@@ -1,0 +1,27 @@
+{
+  "name": "Drawer",
+  "tier": "A",
+  "element": "dialog",
+  "parts": ["root", "header", "heading", "title", "description", "close", "body", "footer", "separator"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg", "full"],
+  "states": ["open", "closing", "closed", "dragging"],
+  "dataAttributes": ["data-fkc-side", "data-fkc-size", "data-fkc-state"],
+  "tokens": ["--fkc-drawer-size", "--fkc-drawer-backdrop-bg"],
+  "texts": ["dialog.close"],
+  "shortcuts": [],
+  "primitives": ["P2 LayerStack"],
+  "configKey": "components.defaults.Drawer",
+  "specSources": ["File 05 A13", "Native HTML dialog element", "APG: window splitter pattern"],
+  "spec": "spec/components/Drawer.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the A13 contract, native dialog semantics and the APG window splitter pattern description",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/",
+      "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element"
+    ],
+    "assistedBy": null
+  }
+}

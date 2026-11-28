@@ -1,0 +1,184 @@
+/* Collapse — Tier 3 · spec: spec/components/Collapse.md (ARIA region, WCAG 2.3.3) */
+
+@layer fkc.components {
+  .fkc-collapse {
+    /* Public tokens are read with a private fallback: only
+       --_* defaults live on the component, so an ancestor value wins. */
+    --_gap: var(--fkc-space-2);
+    --_trigger-bg: var(--fkc-color-surface);
+    --_trigger-bg-hover: var(--fkc-color-surface-sunken);
+    --_trigger-fg: var(--fkc-color-text);
+    --_trigger-fg-disabled: var(--fkc-color-text-disabled);
+    --_trigger-border: var(--fkc-color-border);
+    --_trigger-radius: var(--fkc-radius-md);
+    --_trigger-padding-x: var(--fkc-space-3);
+    --_trigger-padding-y: var(--fkc-space-2);
+    --_trigger-font-size: var(--fkc-text-sm);
+    --_trigger-font-weight: var(--fkc-weight-medium);
+    --_icon-size: var(--fkc-size-16);
+    --_content-padding-y: var(--fkc-space-2);
+    --_duration: var(--fkc-duration-normal);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-collapse-gap, var(--_gap));
+    min-inline-size: 0;
+  }
+
+  .fkc-collapse__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-space-2);
+    inline-size: 100%;
+    min-block-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-collapse-trigger-padding-x, var(--_trigger-padding-x));
+    padding-block: var(--fkc-collapse-trigger-padding-y, var(--_trigger-padding-y));
+    background: var(--fkc-collapse-trigger-bg, var(--_trigger-bg));
+    color: var(--fkc-collapse-trigger-fg, var(--_trigger-fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-collapse-trigger-border, var(--_trigger-border));
+    border-radius: var(--fkc-collapse-trigger-radius, var(--_trigger-radius));
+    font: inherit;
+    font-size: var(--fkc-collapse-trigger-font-size, var(--_trigger-font-size));
+    font-weight: var(--fkc-collapse-trigger-font-weight, var(--_trigger-font-weight));
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--fkc-collapse-duration, var(--_duration)) var(--fkc-ease-standard),
+      color var(--fkc-collapse-duration, var(--_duration)) var(--fkc-ease-standard);
+  }
+
+  .fkc-collapse__trigger:hover {
+    background: var(--fkc-collapse-trigger-bg-hover, var(--_trigger-bg-hover));
+  }
+
+  .fkc-collapse__trigger:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-collapse[data-fkc-disabled] .fkc-collapse__trigger {
+    color: var(--fkc-collapse-trigger-fg-disabled, var(--_trigger-fg-disabled));
+    cursor: not-allowed;
+  }
+
+  .fkc-collapse[data-fkc-disabled] .fkc-collapse__trigger:hover {
+    background: var(--fkc-collapse-trigger-bg, var(--_trigger-bg));
+  }
+
+  .fkc-collapse__label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-collapse__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-collapse-icon-size, var(--_icon-size));
+    block-size: var(--fkc-collapse-icon-size, var(--_icon-size));
+    color: var(--fkc-color-text-muted);
+    transition: rotate var(--fkc-collapse-duration, var(--_duration)) var(--fkc-ease-standard);
+  }
+
+  .fkc-collapse[data-fkc-open] .fkc-collapse__icon {
+    rotate: 180deg;
+  }
+
+  /* The closed region keeps the hidden attribute (and leaves the accessibility tree through
+     visibility), while block-size animates until the duration finishes. */
+  .fkc-collapse__region {
+    overflow: hidden;
+    overflow: clip;
+    block-size: auto;
+    interpolate-size: allow-keywords;
+    transition:
+      block-size var(--fkc-collapse-duration, var(--_duration)) var(--fkc-ease-standard),
+      visibility 0s linear 0s;
+  }
+
+  .fkc-collapse__region[hidden] {
+    display: block;
+    block-size: 0;
+    visibility: hidden;
+    transition:
+      block-size var(--fkc-collapse-duration, var(--_duration)) var(--fkc-ease-standard),
+      visibility 0s linear var(--fkc-collapse-duration, var(--_duration));
+  }
+
+  /* Engines without keyword interpolation animate the row instead of block-size,
+     so the region still expands and collapses instead of snapping. */
+  @supports not (interpolate-size: allow-keywords) {
+    .fkc-collapse__region {
+      display: grid;
+      grid-template-rows: 1fr;
+      block-size: auto;
+      transition:
+        grid-template-rows var(--fkc-collapse-duration, var(--_duration)) var(--fkc-ease-standard),
+        visibility 0s linear 0s;
+    }
+
+    .fkc-collapse__region[hidden] {
+      grid-template-rows: 0fr;
+      block-size: auto;
+      transition:
+        grid-template-rows var(--fkc-collapse-duration, var(--_duration)) var(--fkc-ease-standard),
+        visibility 0s linear var(--fkc-collapse-duration, var(--_duration));
+    }
+
+    .fkc-collapse__content {
+      min-block-size: 0;
+      overflow: hidden;
+    }
+  }
+
+  .fkc-collapse__content {
+    padding-block: var(--fkc-collapse-content-padding-y, var(--_content-padding-y));
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+    line-height: var(--fkc-leading-normal);
+  }
+
+  /* High contrast: the border and the focus ring stay on system colours. */
+  @media (forced-colors: active) {
+    .fkc-collapse__trigger {
+      border-color: ButtonText;
+    }
+
+    .fkc-collapse__trigger:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+  }
+
+  /* Print needs no animation, so the closed region returns to the user agent display. */
+  @media print {
+    .fkc-collapse__region[hidden] {
+      display: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-collapse-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-collapse {
+   *   --fkc-collapse-gap: var(--fkc-space-2);
+   *   --fkc-collapse-trigger-bg: var(--fkc-color-surface);
+   *   --fkc-collapse-trigger-bg-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-collapse-trigger-fg: var(--fkc-color-text);
+   *   --fkc-collapse-trigger-fg-disabled: var(--fkc-color-text-disabled);
+   *   --fkc-collapse-trigger-border: var(--fkc-color-border);
+   *   --fkc-collapse-trigger-radius: var(--fkc-radius-md);
+   *   --fkc-collapse-trigger-padding-x: var(--fkc-space-3);
+   *   --fkc-collapse-trigger-padding-y: var(--fkc-space-2);
+   *   --fkc-collapse-trigger-font-size: var(--fkc-text-sm);
+   *   --fkc-collapse-trigger-font-weight: var(--fkc-weight-medium);
+   *   --fkc-collapse-icon-size: var(--fkc-size-16);
+   *   --fkc-collapse-content-padding-y: var(--fkc-space-2);
+   *   --fkc-collapse-duration: var(--fkc-duration-normal);
+   * }
+   */
+}

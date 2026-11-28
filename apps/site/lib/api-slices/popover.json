@@ -1,0 +1,251 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Panel anchored to a trigger, with interactive content (forms, actions), light focus (no trap).",
+    "behavior": [
+      "Trigger cloned with `aria-haspopup=\"dialog\"`, `aria-expanded`, `aria-controls` (panel id) and a click that toggles (composing the user's `onClick`).",
+      "When open: registers with the **LayerStack** with `contains` = (floating ∪ trigger) — Escape closes (top), outside click closes.",
+      "**Modal:** `closeOnOutside=false` (only Escape/trigger close) + `data-fkc-modal`.",
+      "**Light focus:** on open, focus goes to the panel (`tabindex=\"-1\"`, no trap); on Escape, focus is returned to the trigger (WCAG 2.4.3). An outside click that lands on another focusable control closes the popover but leaves focus on that control.",
+      "Positioning with `createPositioner` (`direction: 'auto'`, arrow via `--fkc-arrow-x/y`); destroyed on close.",
+      "`onOpenChange(open)` fires on every transition (controlled and uncontrolled).",
+      "`arrow={false}` renders no arrow, a modal panel carries `aria-modal`, and the layer calls the latest `onOpenChange`."
+    ],
+    "a11y": [
+      "`role=\"dialog\"` with a name via `aria-labelledby` (title) or the content's `aria-label`; without a title → implicit `aria-label` from the consumer (dev warning if missing? no — the content may name it).",
+      "Trigger: correct `aria-expanded` and `aria-controls` pointing to the panel id; focus returned on Escape, left on a focusable outside click target.",
+      "Panel contrast: token pairs tested."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/popover.css",
+    "classes": [
+      "fkc-popover",
+      "fkc-popover__arrow",
+      "fkc-popover__title"
+    ],
+    "tokens": [
+      "--fkc-popover-bg",
+      "--fkc-popover-border",
+      "--fkc-popover-fg",
+      "--fkc-popover-max-w",
+      "--fkc-popover-padding",
+      "--fkc-popover-radius",
+      "--fkc-popover-shadow"
+    ],
+    "attributes": [
+      "data-fkc-modal"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "title": "Members",
+        "children": "Ada Lovelace and Grace Hopper are members of Apollo."
+      }
+    },
+    {
+      "name": "WithoutArrow",
+      "args": {
+        "title": "Members",
+        "children": "Ada Lovelace and Grace Hopper are members of Apollo.",
+        "arrow": false
+      }
+    },
+    {
+      "name": "Modal",
+      "args": {
+        "title": "Members",
+        "children": "Ada Lovelace and Grace Hopper are members of Apollo.",
+        "modal": true
+      }
+    },
+    {
+      "name": "TopPlacement",
+      "args": {
+        "title": "Members",
+        "children": "Ada Lovelace and Grace Hopper are members of Apollo.",
+        "placement": "top"
+      }
+    },
+    {
+      "name": "BottomPlacement",
+      "args": {
+        "title": "Members",
+        "children": "Ada Lovelace and Grace Hopper are members of Apollo.",
+        "placement": "bottom"
+      }
+    },
+    {
+      "name": "WithOffset",
+      "args": {
+        "title": "Members",
+        "children": "Ada Lovelace and Grace Hopper are members of Apollo.",
+        "offset": 12
+      }
+    },
+    {
+      "name": "WithAccessibleName",
+      "args": {
+        "title": "Members",
+        "children": "Ada Lovelace and Grace Hopper are members of Apollo.",
+        "aria-label": "Project members"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "title": "Apollo members",
+        "children": "Maya Chen (owner), Leo Martins and Priya Nair.",
+        "placement": "bottom-start",
+        "arrow": true,
+        "offset": 8
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "trigger",
+      "kind": "slot",
+      "type": "ReactElement",
+      "required": true,
+      "default": null,
+      "description": "Element that opens the popover."
+    },
+    {
+      "name": "title",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Heading; also the accessible name (not the native `title` attribute)."
+    },
+    {
+      "name": "placement",
+      "kind": "prop",
+      "type": "Placement",
+      "required": false,
+      "default": "'bottom'",
+      "description": "Preferred side relative to the trigger."
+    },
+    {
+      "name": "offset",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "8",
+      "description": "Distance from the trigger in px."
+    },
+    {
+      "name": "arrow",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Shows an arrow pointing at the trigger."
+    },
+    {
+      "name": "modal",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Modal: only Escape/trigger close (outside click does not)."
+    },
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled open state; pair with onOpenChange."
+    },
+    {
+      "name": "defaultOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Initial open state when uncontrolled."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next open state."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-popover-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-popover-bg`."
+    },
+    {
+      "name": "aria-label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name when there is no visible label."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'>, PopoverPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "arrow",
+      "title"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "focus-visible",
+      "modal"
+    ],
+    "dataAttributes": [
+      "data-fkc-modal"
+    ],
+    "tokens": [
+      "--fkc-popover-bg",
+      "--fkc-popover-border",
+      "--fkc-popover-radius",
+      "--fkc-popover-shadow",
+      "--fkc-popover-padding",
+      "--fkc-popover-max-w"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [
+      "LayerStack",
+      "Positioner",
+      "IdGenerator"
+    ],
+    "spec": "spec/components/Popover.md"
+  }
+}

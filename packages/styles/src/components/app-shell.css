@@ -1,0 +1,326 @@
+/* AppShell — Tier 3 — spec: spec/components/AppShell.md (T8.2) */
+
+@layer fkc.components {
+  .fkc-app-shell {
+    /* Public tokens are read with a private fallback: the
+       layout, panel and breakpoint rules below set only --_* tokens, so an
+       ancestor value wins in every layout. */
+    --_sidebar-w: var(--fkc-size-256);
+    --_aside-w: var(--fkc-size-256);
+    --_bg: var(--fkc-color-bg);
+    --_panel-bg: var(--fkc-color-surface);
+    --_border: var(--fkc-color-border);
+    /* Wide screens cap the reading column; the aside stays beside it. */
+    --_content-max: var(--fkc-size-1024);
+    --_fg: var(--fkc-color-text);
+
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-block-size: 100dvh;
+    background: var(--fkc-app-shell-bg, var(--_bg));
+    color: var(--fkc-app-shell-fg, var(--_fg));
+  }
+
+  /* Default: normal document scrolling. The page grows with its content and the
+     header/sidebar pin themselves instead of turning main into a scroll frame. */
+  .fkc-app-shell:not([data-fkc-layout="fixed"]) .fkc-app-shell__header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    max-block-size: 100dvh;
+  }
+
+  .fkc-app-shell__skip {
+    position: fixed;
+    inset-block-start: var(--fkc-space-2);
+    inset-inline-start: var(--fkc-space-2);
+    z-index: 100;
+    padding: var(--fkc-space-2) var(--fkc-space-3);
+    background: var(--fkc-color-surface);
+    color: var(--fkc-color-text);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-focus);
+    border-radius: var(--fkc-radius-md);
+    box-shadow: var(--fkc-shadow-md);
+    font-weight: var(--fkc-weight-medium);
+    transform: translateY(-200%);
+    transition: transform var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-app-shell__skip:focus-visible {
+    transform: translateY(0);
+    outline: var(--fkc-stroke-2) solid var(--fkc-color-focus);
+    outline-offset: var(--fkc-stroke-2);
+  }
+
+  /* The mobile sidebar toggle lives in the top bar; it is revealed only by the
+     viewport breakpoint below. The dialog itself supplies the focus trap. */
+  .fkc-app-shell__toggle {
+    display: none;
+    appearance: none;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--fkc-hit-min);
+    min-block-size: var(--fkc-hit-min);
+    padding: var(--fkc-space-1);
+    background: transparent;
+    border: var(--fkc-stroke-1) solid var(--fkc-app-shell-border, var(--_border));
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .fkc-app-shell__toggle-icon {
+    font-size: var(--fkc-text-lg);
+    line-height: var(--fkc-leading-tight);
+  }
+
+  .fkc-app-shell__toggle:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-app-shell__drawer-host {
+    display: contents;
+  }
+
+  .fkc-app-shell__header,
+  .fkc-app-shell__footer {
+    background: var(--fkc-app-shell-panel-bg, var(--_panel-bg));
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-app-shell-border, var(--_border));
+  }
+
+  .fkc-app-shell__footer {
+    border-block-end: 0;
+    border-block-start: var(--fkc-stroke-1) solid var(--fkc-app-shell-border, var(--_border));
+  }
+
+  .fkc-app-shell[data-fkc-sticky] .fkc-app-shell__header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+  }
+
+  .fkc-app-shell__banner {
+    display: contents;
+  }
+
+  .fkc-app-shell__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "main";
+    gap: var(--fkc-space-4);
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .fkc-app-shell[data-fkc-sidebar] .fkc-app-shell__body {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "sidebar" "main";
+  }
+
+  .fkc-app-shell[data-fkc-aside] .fkc-app-shell__body {
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "main" "aside";
+  }
+
+  .fkc-app-shell[data-fkc-sidebar][data-fkc-aside] .fkc-app-shell__body {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "sidebar" "main" "aside";
+  }
+
+  .fkc-app-shell__sidebar {
+    grid-area: sidebar;
+    min-inline-size: 0;
+    min-block-size: 0;
+    background: var(--fkc-app-shell-panel-bg, var(--_panel-bg));
+    border-inline-end: var(--fkc-stroke-1) solid var(--fkc-app-shell-border, var(--_border));
+  }
+
+  .fkc-app-shell__main {
+    grid-area: main;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .fkc-app-shell__aside {
+    grid-area: aside;
+    min-inline-size: 0;
+    min-block-size: 0;
+    background: var(--fkc-app-shell-panel-bg, var(--_panel-bg));
+    border-inline-start: var(--fkc-stroke-1) solid var(--fkc-app-shell-border, var(--_border));
+  }
+
+  /* Fixed frame: the old 100dvh layout, with main/sidebar/aside as scroll areas. */
+  .fkc-app-shell[data-fkc-layout="fixed"] {
+    block-size: 100dvh;
+    overflow: hidden;
+  }
+
+  .fkc-app-shell[data-fkc-layout="fixed"] .fkc-app-shell__header {
+    position: static;
+    max-block-size: none;
+  }
+
+  .fkc-app-shell[data-fkc-layout="fixed"] .fkc-app-shell__sidebar,
+  .fkc-app-shell[data-fkc-layout="fixed"] .fkc-app-shell__main,
+  .fkc-app-shell[data-fkc-layout="fixed"] .fkc-app-shell__aside {
+    overflow: auto;
+  }
+
+  /* The skip link moves focus here: the target keeps a visible ring inside the scroll area. */
+  .fkc-app-shell__main:focus-visible {
+    outline: var(--fkc-stroke-2) solid var(--fkc-color-focus);
+    outline-offset: calc(-1 * var(--fkc-stroke-2));
+  }
+
+  @media (min-width: 48rem) {
+    .fkc-app-shell:not([data-fkc-layout="fixed"]) .fkc-app-shell__sidebar {
+      position: sticky;
+      inset-block-start: 0;
+      align-self: start;
+      max-block-size: 100dvh;
+      overflow: auto;
+    }
+
+    .fkc-app-shell[data-fkc-sidebar] .fkc-app-shell__body {
+      grid-template-columns: var(--fkc-app-shell-sidebar-w, var(--_sidebar-w)) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-areas: "sidebar main";
+      gap: 0;
+    }
+
+    /* a collapsed Sidebar is an icon rail: the grid column shrinks with it instead of keeping its full width */
+    .fkc-app-shell[data-fkc-sidebar] .fkc-app-shell__body:has(.fkc-sidebar[data-fkc-collapsed]) {
+      --_sidebar-w: var(--fkc-size-64);
+    }
+
+    .fkc-app-shell[data-fkc-sidebar][data-fkc-aside] .fkc-app-shell__body {
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas: "sidebar main" "sidebar aside";
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .fkc-app-shell:not([data-fkc-layout="fixed"]) .fkc-app-shell__aside {
+      position: sticky;
+      inset-block-start: 0;
+      align-self: start;
+      max-block-size: 100dvh;
+      overflow: auto;
+    }
+
+    .fkc-app-shell[data-fkc-aside] .fkc-app-shell__body {
+      grid-template-columns: minmax(0, 1fr) var(--fkc-app-shell-aside-w, var(--_aside-w));
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-areas: "main aside";
+      gap: 0;
+    }
+
+    .fkc-app-shell[data-fkc-sidebar][data-fkc-aside] .fkc-app-shell__body {
+      grid-template-columns: var(--fkc-app-shell-sidebar-w, var(--_sidebar-w)) minmax(0, 1fr) var(--fkc-app-shell-aside-w, var(--_aside-w));
+      grid-template-areas: "sidebar main aside";
+    }
+  }
+
+  /* Mobile (<48rem): the top bar carries a toggle and the sidebar is a modal drawer. */
+  @media (max-width: 47.99rem) {
+    .fkc-app-shell[data-fkc-drawer] .fkc-app-shell__header {
+      display: flex;
+      align-items: center;
+      gap: var(--fkc-space-2);
+    }
+
+    .fkc-app-shell[data-fkc-drawer] .fkc-app-shell__toggle {
+      display: inline-flex;
+    }
+
+    .fkc-app-shell[data-fkc-drawer] .fkc-app-shell__body {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "main";
+    }
+
+    .fkc-app-shell[data-fkc-drawer][data-fkc-aside] .fkc-app-shell__body {
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas: "main" "aside";
+    }
+
+    .fkc-app-shell__main {
+      padding-inline: var(--fkc-space-4);
+    }
+  }
+
+  /* Tablet (48–64rem): the sidebar is an icon rail that grows on hover or focus. */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .fkc-app-shell[data-fkc-sidebar] .fkc-app-shell__body {
+      --_sidebar-w: var(--fkc-size-64);
+    }
+
+    .fkc-app-shell[data-fkc-sidebar] .fkc-app-shell__body:has(.fkc-sidebar:hover),
+    .fkc-app-shell[data-fkc-sidebar] .fkc-app-shell__body:has(.fkc-sidebar:focus-within) {
+      --_sidebar-w: var(--fkc-size-256);
+    }
+  }
+
+  /* Wide (>90rem = 1440px): cap the reading column and keep it centred. */
+  @media (min-width: 90rem) {
+    .fkc-app-shell__main {
+      inline-size: 100%;
+      max-inline-size: var(--fkc-app-shell-content-max, var(--_content-max));
+      margin-inline: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-app-shell__skip {
+      transition: none;
+    }
+  }
+
+  /* High contrast: panel separators and the skip link ring stay visible. */
+  @media (forced-colors: active) {
+    .fkc-app-shell__header,
+    .fkc-app-shell__footer,
+    .fkc-app-shell__sidebar,
+    .fkc-app-shell__aside {
+      border-color: CanvasText;
+    }
+
+    .fkc-app-shell__skip:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+
+    .fkc-app-shell__main:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: calc(-1 * var(--fkc-stroke-2));
+    }
+  }
+
+  .fkc-app-shell__header {
+    grid-row: 1;
+  }
+
+  .fkc-app-shell__body {
+    grid-row: 2;
+  }
+
+  .fkc-app-shell__footer {
+    grid-row: 3;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-app-shell-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-app-shell {
+   *   --fkc-app-shell-sidebar-w: var(--fkc-size-256);
+   *   --fkc-app-shell-aside-w: var(--fkc-size-256);
+   *   --fkc-app-shell-bg: var(--fkc-color-bg);
+   *   --fkc-app-shell-panel-bg: var(--fkc-color-surface);
+   *   --fkc-app-shell-border: var(--fkc-color-border);
+   *   --fkc-app-shell-content-max: var(--fkc-size-1024);
+   * }
+   */
+}

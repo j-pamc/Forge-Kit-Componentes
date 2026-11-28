@@ -1,0 +1,93 @@
+{
+  "name": "Flowchart",
+  "tier": "C",
+  "element": "div",
+  "parts": [
+    "root",
+    "issues",
+    "issue",
+    "severity",
+    "title",
+    "errors"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": [
+    "hover",
+    "focus-visible"
+  ],
+  "dataAttributes": [
+    "data-fkc-notation",
+    "data-fkc-severity"
+  ],
+  "tokens": [],
+  "texts": [
+    "flowchart.label",
+    "flowchart.pending",
+    "flowchart.active",
+    "flowchart.done",
+    "flowchart.failed",
+    "flowchart.issuesTitle",
+    "flowchart.issuesNone",
+    "flowchart.issuesSummary",
+    "flowchart.severityError",
+    "flowchart.severityWarning",
+    "flowchart.errorsTitle",
+    "flowchart.errorInvalidJson",
+    "flowchart.errorShape",
+    "flowchart.errorVersion",
+    "flowchart.errorXmlInvalid",
+    "flowchart.errorXmlRoot",
+    "flowchart.errorXmlNoProcess",
+    "flowchart.errorNoSource",
+    "flowchart.issueDuplicateId",
+    "flowchart.issueUnknownKind",
+    "flowchart.issueUnknownEndpoint",
+    "flowchart.issueNoStart",
+    "flowchart.issueNoEnd",
+    "flowchart.issueStartIncoming",
+    "flowchart.issueEndOutgoing",
+    "flowchart.issueDeadEnd",
+    "flowchart.issueOrphan",
+    "flowchart.issueUnreachable",
+    "flowchart.issueDecisionBranches",
+    "flowchart.issueBranchUnlabelled",
+    "flowchart.issueSelfLoop",
+    "flowchart.issueEmptyLabel",
+    "flowchart.issueUnsupported",
+    "flowchart.kindStart",
+    "flowchart.kindEnd",
+    "flowchart.kindProcess",
+    "flowchart.kindDecision",
+    "flowchart.kindIo",
+    "flowchart.kindSubprocess",
+    "flowchart.kindConnector"
+  ],
+  "shortcuts": [
+    "Arrow keys move to the nearest node",
+    "Enter or Space activates a node",
+    "Plus, minus and zero zoom and fit"
+  ],
+  "primitives": [
+    "Diagram"
+  ],
+  "configKey": "components.defaults.Flowchart",
+  "specSources": [
+    "WCAG 1.4.1: use of colour",
+    "WCAG 1.1.1: text alternative",
+    "WCAG 2.1.1: keyboard",
+    "WCAG 4.1.3: status messages"
+  ],
+  "spec": "spec/components/Flowchart.md",
+  "provenance": {
+    "authors": [
+      "j-pamc"
+    ],
+    "date": "2026-11-17",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/"
+    ],
+    "assistedBy": null
+  }
+}

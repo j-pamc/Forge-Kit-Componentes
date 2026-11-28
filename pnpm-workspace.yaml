@@ -1,0 +1,9 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+  - "templates"
+
+# Approved build scripts (T1.8): esbuild — MIT, provenance-attested, the
+# bundler behind the allowlisted vite/storybook (legal/tooling.md).
+allowBuilds:
+  esbuild: true

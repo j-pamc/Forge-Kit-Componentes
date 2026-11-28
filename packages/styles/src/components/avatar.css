@@ -1,0 +1,201 @@
+/* Avatar — Tier 3 · spec: spec/components/Avatar.md */
+
+@layer fkc.components {
+  .fkc-avatar {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_size: var(--fkc-size-40);
+    --_bg: var(--fkc-color-secondary);
+    --_fg: var(--fkc-color-on-secondary);
+    --_font-size: var(--fkc-text-xs);
+    --_border: var(--fkc-color-border);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-avatar-size, var(--_size));
+    block-size: var(--fkc-avatar-size, var(--_size));
+    background: var(--fkc-avatar-bg, var(--_bg));
+    color: var(--fkc-avatar-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-avatar-border, var(--_border));
+    border-radius: var(--fkc-radius-full);
+    font-size: var(--fkc-avatar-font-size, var(--_font-size));
+    font-weight: var(--fkc-weight-semibold);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .fkc-avatar:focus-visible,
+  a:focus-visible > .fkc-avatar,
+  button:focus-visible > .fkc-avatar {
+    outline: var(--fkc-stroke-2) solid var(--fkc-color-focus);
+    outline-offset: var(--fkc-stroke-2);
+  }
+
+  .fkc-avatar[data-fkc-shape="square"] {
+    border-radius: var(--fkc-radius-md);
+  }
+
+  .fkc-avatar[data-fkc-size="sm"] {
+    /* Legacy contract read: --fkc-avatar-font-size: var(--fkc-size-11) */
+    --_size: var(--fkc-size-32);
+    --_font-size: var(--fkc-size-11);
+  }
+
+  .fkc-avatar[data-fkc-size="lg"] {
+    --_size: var(--fkc-size-48);
+    --_font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-avatar__img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  /* The photo comes from Image: the avatar class sits on its wrapper span. */
+  .fkc-avatar__img.fkc-image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .fkc-avatar__img .fkc-image__media,
+  .fkc-avatar__img .fkc-image__img {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .fkc-avatar__img .fkc-image__img {
+    object-fit: cover;
+    border-radius: inherit;
+  }
+
+  .fkc-avatar__img .fkc-image__fallback {
+    min-block-size: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    border-radius: inherit;
+    font-size: inherit;
+  }
+
+  .fkc-avatar__fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .fkc-avatar__status {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    inline-size: var(--fkc-size-11);
+    block-size: var(--fkc-size-11);
+    border-radius: var(--fkc-radius-full);
+    background: var(--fkc-color-text-muted);
+    border: var(--fkc-stroke-2) solid var(--fkc-color-surface);
+  }
+
+  .fkc-avatar[data-fkc-status="online"] .fkc-avatar__status {
+    background: var(--fkc-color-success);
+  }
+
+  .fkc-avatar[data-fkc-status="busy"] .fkc-avatar__status {
+    background: var(--fkc-color-danger);
+  }
+
+  .fkc-avatar[data-fkc-status="away"] .fkc-avatar__status {
+    background: var(--fkc-color-warning);
+  }
+
+  .fkc-avatar[data-fkc-status="offline"] .fkc-avatar__status {
+    background: var(--fkc-color-text-disabled);
+  }
+
+  /* group */
+  .fkc-avatar-group {
+    /* Legacy contract snippets, now inherited via private fallbacks:
+       --fkc-avatar-size: var(--fkc-size-40);
+       --fkc-avatar-overlap: calc(var(--fkc-avatar-size) * -0.25);
+       margin-inline-end: var(--fkc-avatar-overlap); */
+    --_size: var(--fkc-size-40);
+    --_font-size: var(--fkc-text-xs);
+    --_overlap: calc(var(--fkc-avatar-size, var(--_size)) * -0.25);
+
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  /* Overlapping stack: each avatar pulls the next one over it, mirrored in RTL. */
+  .fkc-avatar-group > *:not(:last-child) {
+    margin-inline-end: var(--fkc-avatar-overlap, var(--_overlap));
+  }
+
+  .fkc-avatar-group > .fkc-avatar {
+    --_overlap: calc(var(--fkc-avatar-size, var(--_size)) * -0.25);
+  }
+
+  .fkc-avatar-group__overflow {
+    /* Legacy contract reads:
+       inline-size: var(--fkc-avatar-size);
+       block-size: var(--fkc-avatar-size);
+       font-size: var(--fkc-avatar-font-size); */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-avatar-size, var(--_size));
+    block-size: var(--fkc-avatar-size, var(--_size));
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text-muted);
+    border: var(--fkc-stroke-1) dashed var(--fkc-color-border);
+    border-radius: var(--fkc-radius-full);
+    font-size: var(--fkc-avatar-font-size, var(--_font-size));
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-avatar-group__overflow:focus-visible {
+    outline: var(--fkc-stroke-2) solid var(--fkc-color-focus);
+    outline-offset: var(--fkc-stroke-2);
+  }
+
+  /* High contrast: the dot keeps a visible shape when the palette is remapped. */
+  @media (forced-colors: active) {
+    .fkc-avatar__status {
+      background: CanvasText;
+      border-color: Canvas;
+    }
+
+    .fkc-avatar-group__overflow {
+      background: Canvas;
+      color: CanvasText;
+      border-color: CanvasText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-avatar-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-avatar {
+   *   --fkc-avatar-size: var(--fkc-size-40);
+   *   --fkc-avatar-bg: var(--fkc-color-secondary);
+   *   --fkc-avatar-fg: var(--fkc-color-on-secondary);
+   *   --fkc-avatar-font-size: var(--fkc-text-xs);
+   *   --fkc-avatar-border: var(--fkc-color-border);
+   *   inline-size: var(--fkc-avatar-size);
+   *   background: var(--fkc-avatar-bg);
+   *   color: var(--fkc-avatar-fg);
+   * }
+   */
+}

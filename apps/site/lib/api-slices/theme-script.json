@@ -1,0 +1,33 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "An inline script that sets the theme attribute before first paint, with no server needed.",
+    "behavior": [
+      "Reads the cookie; anything other than `light` or `dark` falls back to `defaultMode`; `system` resolves through `prefers-color-scheme`.",
+      "Writes one attribute on `<html>` and swallows any error.",
+      "Options are validated (cookie name, `data-*` attribute, mode) and an invalid one throws, so no unsafe string ever reaches the script.",
+      "It is a server component and deterministic for the same options.",
+      "A cookie with malformed percent-encoding falls back to the default mode instead of leaving the attribute unset."
+    ],
+    "a11y": [
+      "No visible output. It only prevents a flash that would change contrast and color scheme under the user."
+    ]
+  },
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "nonce",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "CSP nonce, when the app uses one."
+    }
+  ],
+  "extends": [
+    "ThemeScriptOptions"
+  ],
+  "contract": null
+}

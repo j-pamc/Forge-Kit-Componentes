@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+.turbo/
+*.log
+*.tsbuildinfo
+.DS_Store
+coverage/
+.forgekc/backups/
+playwright-report/
+test-results/
+storybook-static/
+sbom/
+dotnet/**/bin/
+dotnet/**/obj/

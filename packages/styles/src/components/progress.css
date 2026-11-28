@@ -1,0 +1,228 @@
+/* Progress — Tier 3 · spec: spec/components/Progress.md
+   Includes the merged `spinner` and `ring` modes (T1013). */
+
+@layer fkc.components {
+  .fkc-progress {
+    --_h: var(--fkc-size-8);
+    --_bg: var(--fkc-color-surface-sunken);
+    --_fg: var(--fkc-color-primary);
+    --_radius: var(--fkc-radius-full);
+    --_circle-size: var(--fkc-size-64);
+    --_vertical-w: var(--fkc-size-8);
+    --_vertical-h: var(--fkc-size-192);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+  }
+
+  /* `circle` is the original name; `ring` is its alias (both kept in the DOM). */
+  .fkc-progress[data-fkc-shape="circle"],
+  .fkc-progress[data-fkc-shape="ring"] {
+    inline-size: var(--fkc-progress-circle-size, var(--_circle-size));
+    block-size: var(--fkc-progress-circle-size, var(--_circle-size));
+  }
+
+  .fkc-progress[data-fkc-orientation="vertical"] {
+    inline-size: var(--fkc-progress-vertical-w, var(--_vertical-w));
+  }
+
+  .fkc-progress[data-fkc-orientation="vertical"] .fkc-progress__track {
+    display: flex;
+    align-items: end;
+    inline-size: var(--fkc-progress-vertical-w, var(--_vertical-w));
+    block-size: var(--fkc-progress-vertical-h, var(--_vertical-h));
+  }
+
+  .fkc-progress[data-fkc-orientation="vertical"] .fkc-progress__fill {
+    inline-size: 100%;
+    transition: block-size var(--fkc-duration-normal) var(--fkc-ease-out);
+  }
+
+  .fkc-progress[data-fkc-variant="success"] {
+    --_fg: var(--fkc-color-success);
+  }
+
+  .fkc-progress[data-fkc-variant="danger"] {
+    --_fg: var(--fkc-color-danger);
+  }
+
+  .fkc-progress__track {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--fkc-progress-h, var(--_h));
+    background: var(--fkc-progress-bg, var(--_bg));
+    border-radius: var(--fkc-progress-radius, var(--_radius));
+    overflow: hidden;
+  }
+
+  .fkc-progress__fill {
+    display: block;
+    block-size: 100%;
+    background: var(--fkc-progress-fg, var(--_fg));
+    border-radius: inherit;
+    transition: inline-size var(--fkc-duration-normal) var(--fkc-ease-out);
+  }
+
+  .fkc-progress[data-fkc-shape="circle"] .fkc-progress__track,
+  .fkc-progress[data-fkc-shape="ring"] .fkc-progress__track {
+    block-size: auto;
+    overflow: visible;
+    background: none;
+  }
+
+  .fkc-progress[data-fkc-shape="circle"] .fkc-progress__track circle,
+  .fkc-progress[data-fkc-shape="ring"] .fkc-progress__track circle {
+    fill: none;
+    stroke: var(--fkc-progress-bg, var(--_bg));
+    stroke-width: 4;
+  }
+
+  .fkc-progress[data-fkc-shape="circle"] .fkc-progress__fill,
+  .fkc-progress[data-fkc-shape="ring"] .fkc-progress__fill {
+    stroke: var(--fkc-progress-fg, var(--_fg));
+    stroke-width: 4;
+    stroke-linecap: round;
+    rotate: -90deg;
+    transform-origin: center;
+    transition: stroke-dasharray var(--fkc-duration-normal) var(--fkc-ease-out);
+  }
+
+  .fkc-progress[data-fkc-shape="bar"][data-fkc-state="indeterminate"] .fkc-progress__fill {
+    inline-size: 40%;
+    animation: fkc-progress-slide 1.2s var(--fkc-ease-standard) infinite;
+  }
+
+  .fkc-progress[data-fkc-shape="bar"][data-fkc-orientation="vertical"][data-fkc-state="indeterminate"]
+    .fkc-progress__fill {
+    inline-size: 100%;
+    block-size: 40%;
+    animation: fkc-progress-slide-vertical 1.2s var(--fkc-ease-standard) infinite;
+  }
+
+  .fkc-progress[data-fkc-shape="circle"][data-fkc-state="indeterminate"]
+    .fkc-progress__track
+    circle,
+  .fkc-progress[data-fkc-shape="ring"][data-fkc-state="indeterminate"]
+    .fkc-progress__track
+    circle {
+    stroke-dasharray: 25 75;
+  }
+
+  .fkc-progress[data-fkc-shape="circle"][data-fkc-state="indeterminate"] .fkc-progress__track,
+  .fkc-progress[data-fkc-shape="ring"][data-fkc-state="indeterminate"] .fkc-progress__track {
+    animation: fkc-progress-spin 1s linear infinite;
+  }
+
+  /* Spinner (merged from Spinner): an indeterminate ring with its own sizes. The legacy
+     `fkc-spinner__circle` selector is an alias for old markup (one major version). */
+  .fkc-progress[data-fkc-shape="spinner"] {
+    --_spinner-fg: currentColor;
+    --_sm: var(--fkc-size-16);
+    --_md: var(--fkc-size-20);
+    --_lg: var(--fkc-size-32);
+    --_size: var(--fkc-spinner-md, var(--_md)); /* T1264: defined on the root */
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: auto;
+  }
+
+  .fkc-progress[data-fkc-shape="spinner"][data-fkc-size="sm"] {
+    --_size: var(--fkc-spinner-sm, var(--_sm));
+  }
+
+  .fkc-progress[data-fkc-shape="spinner"][data-fkc-size="md"] {
+    --_size: var(--fkc-spinner-md, var(--_md));
+  }
+
+  .fkc-progress[data-fkc-shape="spinner"][data-fkc-size="lg"] {
+    --_size: var(--fkc-spinner-lg, var(--_lg));
+  }
+
+  .fkc-progress[data-fkc-shape="spinner"] .fkc-progress__circle,
+  .fkc-spinner__circle {
+    color: var(--fkc-spinner-fg, var(--_spinner-fg));
+    inline-size: var(--fkc-spinner-size, var(--_size));
+    block-size: var(--fkc-spinner-size, var(--_size));
+    border: var(--fkc-stroke-2) solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: var(--fkc-radius-full);
+    animation: fkc-progress-spinner-spin 700ms linear infinite;
+  }
+
+  .fkc-progress__value {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes fkc-progress-slide {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
+    }
+  }
+
+  @keyframes fkc-progress-slide-vertical {
+    from {
+      translate: 0 -100%;
+    }
+    to {
+      translate: 0 250%;
+    }
+  }
+
+  @keyframes fkc-progress-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes fkc-progress-spinner-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  /* Motion is the only signal of activity, so slow it down instead of removing it. The spinner
+     has no static value to fall back on: a partial ring stays still under reduced motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-progress[data-fkc-shape="bar"][data-fkc-state="indeterminate"] .fkc-progress__fill,
+    .fkc-progress[data-fkc-shape="bar"][data-fkc-orientation="vertical"][data-fkc-state="indeterminate"]
+      .fkc-progress__fill,
+    .fkc-progress[data-fkc-shape="circle"][data-fkc-state="indeterminate"] .fkc-progress__track,
+    .fkc-progress[data-fkc-shape="ring"][data-fkc-state="indeterminate"] .fkc-progress__track {
+      animation-duration: 3s;
+    }
+
+    .fkc-progress[data-fkc-shape="spinner"] .fkc-progress__circle,
+    .fkc-spinner__circle {
+      animation: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-progress-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-progress {
+   *   --fkc-progress-h: var(--fkc-size-8);
+   *   --fkc-progress-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-progress-fg: var(--fkc-color-primary);
+   *   --fkc-progress-radius: var(--fkc-radius-full);
+   *   --fkc-progress-circle-size: var(--fkc-size-64);
+   *   background: var(--fkc-progress-fg);
+   * }
+   * .fkc-progress[data-fkc-shape="spinner"][data-fkc-size="lg"] {
+   *   --fkc-spinner-size: var(--fkc-spinner-lg);
+   * }
+   */
+}

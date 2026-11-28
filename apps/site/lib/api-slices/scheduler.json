@@ -1,0 +1,1014 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A calendar of events with day, week, month and agenda views, where events can be created, moved and resized with the keyboard or the pointer.",
+    "behavior": [
+      "The header has previous, next, today and a view switcher (`role=\"radiogroup\"` of buttons); the title is the Intl-formatted visible range. All calendar maths goes through the `@forgekc/core` date helpers.",
+      "The agenda view is a chronological `ul` grouped by day with every event as a button; it is always offered by the view switcher.",
+      "Week and day views render a time grid (`role=\"grid\"`) with events as buttons positioned by time; month renders a grid of days with event chips and a `+n more` indicator. Grids scroll inside their own container and never widen the page. Day lanes keep a minimum width so slots and overlapping event buttons stay at least 24 px by 24 px targets.",
+      "Arrow keys move the focused slot or event cell by day or step (mirrored under `dir=\"rtl\"`); Enter on a slot creates a one-step range, Enter on an event opens it; Alt+Arrow moves an event by step or day and Alt+Shift+Arrow resizes it, with the new ISO values sent to `onEventMove` / `onEventResize`; moves are announced in a polite live region. A slot covered by an event is `aria-hidden` and not a tab stop — the event button is its accessible and pointer target — but the grid's arrow keys can still focus it.",
+      "Pointer down on an empty slot then drag creates a range; dragging an event body moves it; dragging its bottom edge resizes it. Every pointer action has the keyboard equivalent above.",
+      "Overlapping events share the column width. All times are local, with no time zone conversion.",
+      "The previous and next chevrons mirror in right-to-left.",
+      "**Filtering.** `applyFilters` runs before layout from `filters` / `defaultFilters`, so non-matching events disappear from every view. `filters` is controlled, `defaultFilters` seeds the uncontrolled state and `onFiltersChange` receives the complete next state. The scheduler renders only the `filterBar` element it is given (see Filtering), so an external bar can drive the same state.",
+      "**Month overflow.** A day shows at most `maxEventsPerDay` chips (default 3); the remaining count is a `+n more` button. Clicking or pressing Enter on it opens a `role=\"dialog\"` popover anchored to the day cell with the day title, a close button and ALL that day's events (time, title, colour). Popover events call `onEventOpen` like grid events; Escape closes the popover and returns focus to the trigger. `onMoreClick` overrides the popover with the day (for example to switch to day view). On narrow screens the chips are replaced by dots and a count, and tapping the day cell opens the same list."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/scheduler.css",
+    "classes": [
+      "fkc-scheduler",
+      "fkc-scheduler__agenda",
+      "fkc-scheduler__body",
+      "fkc-scheduler__chip",
+      "fkc-scheduler__column",
+      "fkc-scheduler__corner",
+      "fkc-scheduler__day",
+      "fkc-scheduler__dot",
+      "fkc-scheduler__dots",
+      "fkc-scheduler__empty",
+      "fkc-scheduler__event",
+      "fkc-scheduler__events",
+      "fkc-scheduler__filter-bar",
+      "fkc-scheduler__grid",
+      "fkc-scheduler__header",
+      "fkc-scheduler__lanes",
+      "fkc-scheduler__live",
+      "fkc-scheduler__month",
+      "fkc-scheduler__more",
+      "fkc-scheduler__nav",
+      "fkc-scheduler__popover",
+      "fkc-scheduler__resize",
+      "fkc-scheduler__row",
+      "fkc-scheduler__rows",
+      "fkc-scheduler__scroll",
+      "fkc-scheduler__slot",
+      "fkc-scheduler__time",
+      "fkc-scheduler__title",
+      "fkc-scheduler__today",
+      "fkc-scheduler__toolbar",
+      "fkc-scheduler__view",
+      "fkc-scheduler__views",
+      "fkc-scheduler__week",
+      "fkc-scheduler__weekday",
+      "fkc-scheduler__weekdays"
+    ],
+    "tokens": [
+      "--fkc-scheduler-bg",
+      "--fkc-scheduler-border",
+      "--fkc-scheduler-event-bg",
+      "--fkc-scheduler-event-fg",
+      "--fkc-scheduler-event-padding",
+      "--fkc-scheduler-event-radius",
+      "--fkc-scheduler-fg",
+      "--fkc-scheduler-font-size",
+      "--fkc-scheduler-gap",
+      "--fkc-scheduler-grid-max-block-size",
+      "--fkc-scheduler-header-block-size",
+      "--fkc-scheduler-live-size",
+      "--fkc-scheduler-muted",
+      "--fkc-scheduler-padding",
+      "--fkc-scheduler-radius",
+      "--fkc-scheduler-slot-min-block-size",
+      "--fkc-scheduler-time-width",
+      "--fkc-scheduler-title-font-size"
+    ],
+    "attributes": [
+      "data-fkc-busy",
+      "data-fkc-more",
+      "data-fkc-more-trigger",
+      "data-fkc-outside",
+      "data-fkc-popover",
+      "data-fkc-view=agenda"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Week",
+      "args": {
+        "label": "Team calendar",
+        "defaultDate": "2026-11-12",
+        "events": [
+          {
+            "id": "a",
+            "title": "Sprint planning",
+            "start": "2026-11-12T09:00",
+            "end": "2026-11-12T10:00",
+            "color": "#2563eb"
+          },
+          {
+            "id": "b",
+            "title": "Design review",
+            "start": "2026-11-13T14:00",
+            "end": "2026-11-13T15:30",
+            "color": "#9333ea"
+          },
+          {
+            "id": "c",
+            "title": "Retrospective",
+            "start": "2026-11-12T11:00",
+            "end": "2026-11-12T12:00",
+            "color": "#16a34a"
+          }
+        ],
+        "defaultView": "week"
+      }
+    },
+    {
+      "name": "Day",
+      "args": {
+        "label": "Team calendar",
+        "defaultDate": "2026-11-12",
+        "events": [
+          {
+            "id": "a",
+            "title": "Sprint planning",
+            "start": "2026-11-12T09:00",
+            "end": "2026-11-12T10:00",
+            "color": "#2563eb"
+          },
+          {
+            "id": "b",
+            "title": "Design review",
+            "start": "2026-11-13T14:00",
+            "end": "2026-11-13T15:30",
+            "color": "#9333ea"
+          },
+          {
+            "id": "c",
+            "title": "Retrospective",
+            "start": "2026-11-12T11:00",
+            "end": "2026-11-12T12:00",
+            "color": "#16a34a"
+          }
+        ],
+        "defaultView": "day"
+      }
+    },
+    {
+      "name": "Month",
+      "args": {
+        "label": "Team calendar",
+        "defaultDate": "2026-11-12",
+        "events": [
+          {
+            "id": "a",
+            "title": "Sprint planning",
+            "start": "2026-11-12T09:00",
+            "end": "2026-11-12T10:00",
+            "color": "#2563eb"
+          },
+          {
+            "id": "b",
+            "title": "Design review",
+            "start": "2026-11-13T14:00",
+            "end": "2026-11-13T15:30",
+            "color": "#9333ea"
+          },
+          {
+            "id": "c",
+            "title": "Retrospective",
+            "start": "2026-11-12T11:00",
+            "end": "2026-11-12T12:00",
+            "color": "#16a34a"
+          }
+        ],
+        "defaultView": "month"
+      }
+    },
+    {
+      "name": "Agenda",
+      "args": {
+        "label": "Team calendar",
+        "defaultDate": "2026-11-12",
+        "events": [
+          {
+            "id": "a",
+            "title": "Sprint planning",
+            "start": "2026-11-12T09:00",
+            "end": "2026-11-12T10:00",
+            "color": "#2563eb"
+          },
+          {
+            "id": "b",
+            "title": "Design review",
+            "start": "2026-11-13T14:00",
+            "end": "2026-11-13T15:30",
+            "color": "#9333ea"
+          },
+          {
+            "id": "c",
+            "title": "Retrospective",
+            "start": "2026-11-12T11:00",
+            "end": "2026-11-12T12:00",
+            "color": "#16a34a"
+          }
+        ],
+        "defaultView": "agenda"
+      }
+    },
+    {
+      "name": "WithResources",
+      "args": {
+        "label": "Team calendar",
+        "defaultDate": "2026-11-12",
+        "events": [
+          {
+            "id": "a",
+            "title": "Planning",
+            "start": "2026-11-12T09:00",
+            "end": "2026-11-12T10:00",
+            "resourceId": "ana"
+          },
+          {
+            "id": "b",
+            "title": "Review",
+            "start": "2026-11-12T14:00",
+            "end": "2026-11-12T15:30",
+            "resourceId": "bruno"
+          }
+        ],
+        "defaultView": "day",
+        "resources": [
+          {
+            "id": "ana",
+            "title": "Ana"
+          },
+          {
+            "id": "bruno",
+            "title": "Bruno"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CustomHours",
+      "args": {
+        "label": "Team calendar",
+        "defaultDate": "2026-11-12",
+        "events": [
+          {
+            "id": "a",
+            "title": "Sprint planning",
+            "start": "2026-11-12T09:00",
+            "end": "2026-11-12T10:00",
+            "color": "#2563eb"
+          },
+          {
+            "id": "b",
+            "title": "Design review",
+            "start": "2026-11-13T14:00",
+            "end": "2026-11-13T15:30",
+            "color": "#9333ea"
+          },
+          {
+            "id": "c",
+            "title": "Retrospective",
+            "start": "2026-11-12T11:00",
+            "end": "2026-11-12T12:00",
+            "color": "#16a34a"
+          }
+        ],
+        "defaultView": "day",
+        "dayStartHour": 9,
+        "dayEndHour": 17,
+        "step": 15
+      }
+    },
+    {
+      "name": "MoreEvents",
+      "args": {
+        "label": "Team calendar",
+        "defaultDate": "2026-11-12",
+        "events": [
+          {
+            "id": "a",
+            "title": "Sprint planning",
+            "start": "2026-11-12T09:00",
+            "end": "2026-11-12T10:00",
+            "color": "#2563eb"
+          },
+          {
+            "id": "b",
+            "title": "Design review",
+            "start": "2026-11-13T14:00",
+            "end": "2026-11-13T15:30",
+            "color": "#9333ea"
+          },
+          {
+            "id": "c",
+            "title": "Retrospective",
+            "start": "2026-11-12T11:00",
+            "end": "2026-11-12T12:00",
+            "color": "#16a34a"
+          }
+        ],
+        "defaultView": "month",
+        "maxEventsPerDay": 1
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Team calendar",
+        "defaultDate": "2026-11-12",
+        "events": [],
+        "defaultView": "month"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Customer success week",
+        "defaultDate": "2026-11-12",
+        "events": [
+          {
+            "id": "kickoff",
+            "title": "Acme kickoff",
+            "start": "2026-11-09T09:00",
+            "end": "2026-11-09T10:30",
+            "resourceId": "ana",
+            "color": "#2563eb"
+          },
+          {
+            "id": "demo",
+            "title": "Product demo",
+            "start": "2026-11-10T14:00",
+            "end": "2026-11-10T15:00",
+            "resourceId": "bruno",
+            "color": "#9333ea"
+          },
+          {
+            "id": "checkin",
+            "title": "Renewal check-in",
+            "start": "2026-11-11T11:00",
+            "end": "2026-11-11T11:30",
+            "resourceId": "ana",
+            "color": "#16a34a"
+          },
+          {
+            "id": "support",
+            "title": "Escalation review",
+            "start": "2026-11-12T16:00",
+            "end": "2026-11-12T17:00",
+            "resourceId": "carla",
+            "color": "#dc2626"
+          },
+          {
+            "id": "retro",
+            "title": "Team retrospective",
+            "start": "2026-11-13T15:00",
+            "end": "2026-11-13T16:00",
+            "resourceId": "bruno",
+            "color": "#d97706"
+          }
+        ],
+        "defaultView": "week",
+        "locale": "en",
+        "dayStartHour": 8,
+        "dayEndHour": 18,
+        "step": 30,
+        "resources": [
+          {
+            "id": "ana",
+            "title": "Ana — Account owner"
+          },
+          {
+            "id": "bruno",
+            "title": "Bruno — Solutions"
+          },
+          {
+            "id": "carla",
+            "title": "Carla — Support"
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "View options",
+      "prop": "view",
+      "values": [
+        {
+          "label": "day",
+          "args": {
+            "label": "Team calendar",
+            "defaultDate": "2026-11-12",
+            "events": [
+              {
+                "id": "a",
+                "title": "Sprint planning",
+                "start": "2026-11-12T09:00",
+                "end": "2026-11-12T10:00",
+                "color": "#2563eb"
+              },
+              {
+                "id": "b",
+                "title": "Design review",
+                "start": "2026-11-13T14:00",
+                "end": "2026-11-13T15:30",
+                "color": "#9333ea"
+              },
+              {
+                "id": "c",
+                "title": "Retrospective",
+                "start": "2026-11-12T11:00",
+                "end": "2026-11-12T12:00",
+                "color": "#16a34a"
+              }
+            ],
+            "defaultView": "week",
+            "view": "day"
+          }
+        },
+        {
+          "label": "week",
+          "args": {
+            "label": "Team calendar",
+            "defaultDate": "2026-11-12",
+            "events": [
+              {
+                "id": "a",
+                "title": "Sprint planning",
+                "start": "2026-11-12T09:00",
+                "end": "2026-11-12T10:00",
+                "color": "#2563eb"
+              },
+              {
+                "id": "b",
+                "title": "Design review",
+                "start": "2026-11-13T14:00",
+                "end": "2026-11-13T15:30",
+                "color": "#9333ea"
+              },
+              {
+                "id": "c",
+                "title": "Retrospective",
+                "start": "2026-11-12T11:00",
+                "end": "2026-11-12T12:00",
+                "color": "#16a34a"
+              }
+            ],
+            "defaultView": "week",
+            "view": "week"
+          }
+        },
+        {
+          "label": "month",
+          "args": {
+            "label": "Team calendar",
+            "defaultDate": "2026-11-12",
+            "events": [
+              {
+                "id": "a",
+                "title": "Sprint planning",
+                "start": "2026-11-12T09:00",
+                "end": "2026-11-12T10:00",
+                "color": "#2563eb"
+              },
+              {
+                "id": "b",
+                "title": "Design review",
+                "start": "2026-11-13T14:00",
+                "end": "2026-11-13T15:30",
+                "color": "#9333ea"
+              },
+              {
+                "id": "c",
+                "title": "Retrospective",
+                "start": "2026-11-12T11:00",
+                "end": "2026-11-12T12:00",
+                "color": "#16a34a"
+              }
+            ],
+            "defaultView": "week",
+            "view": "month"
+          }
+        },
+        {
+          "label": "agenda",
+          "args": {
+            "label": "Team calendar",
+            "defaultDate": "2026-11-12",
+            "events": [
+              {
+                "id": "a",
+                "title": "Sprint planning",
+                "start": "2026-11-12T09:00",
+                "end": "2026-11-12T10:00",
+                "color": "#2563eb"
+              },
+              {
+                "id": "b",
+                "title": "Design review",
+                "start": "2026-11-13T14:00",
+                "end": "2026-11-13T15:30",
+                "color": "#9333ea"
+              },
+              {
+                "id": "c",
+                "title": "Retrospective",
+                "start": "2026-11-12T11:00",
+                "end": "2026-11-12T12:00",
+                "color": "#16a34a"
+              }
+            ],
+            "defaultView": "week",
+            "view": "agenda"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Default view options",
+      "prop": "defaultView",
+      "values": [
+        {
+          "label": "day",
+          "args": {
+            "label": "Team calendar",
+            "defaultDate": "2026-11-12",
+            "events": [
+              {
+                "id": "a",
+                "title": "Sprint planning",
+                "start": "2026-11-12T09:00",
+                "end": "2026-11-12T10:00",
+                "color": "#2563eb"
+              },
+              {
+                "id": "b",
+                "title": "Design review",
+                "start": "2026-11-13T14:00",
+                "end": "2026-11-13T15:30",
+                "color": "#9333ea"
+              },
+              {
+                "id": "c",
+                "title": "Retrospective",
+                "start": "2026-11-12T11:00",
+                "end": "2026-11-12T12:00",
+                "color": "#16a34a"
+              }
+            ],
+            "defaultView": "day"
+          }
+        },
+        {
+          "label": "week",
+          "args": {
+            "label": "Team calendar",
+            "defaultDate": "2026-11-12",
+            "events": [
+              {
+                "id": "a",
+                "title": "Sprint planning",
+                "start": "2026-11-12T09:00",
+                "end": "2026-11-12T10:00",
+                "color": "#2563eb"
+              },
+              {
+                "id": "b",
+                "title": "Design review",
+                "start": "2026-11-13T14:00",
+                "end": "2026-11-13T15:30",
+                "color": "#9333ea"
+              },
+              {
+                "id": "c",
+                "title": "Retrospective",
+                "start": "2026-11-12T11:00",
+                "end": "2026-11-12T12:00",
+                "color": "#16a34a"
+              }
+            ],
+            "defaultView": "week"
+          }
+        },
+        {
+          "label": "month",
+          "args": {
+            "label": "Team calendar",
+            "defaultDate": "2026-11-12",
+            "events": [
+              {
+                "id": "a",
+                "title": "Sprint planning",
+                "start": "2026-11-12T09:00",
+                "end": "2026-11-12T10:00",
+                "color": "#2563eb"
+              },
+              {
+                "id": "b",
+                "title": "Design review",
+                "start": "2026-11-13T14:00",
+                "end": "2026-11-13T15:30",
+                "color": "#9333ea"
+              },
+              {
+                "id": "c",
+                "title": "Retrospective",
+                "start": "2026-11-12T11:00",
+                "end": "2026-11-12T12:00",
+                "color": "#16a34a"
+              }
+            ],
+            "defaultView": "month"
+          }
+        },
+        {
+          "label": "agenda",
+          "args": {
+            "label": "Team calendar",
+            "defaultDate": "2026-11-12",
+            "events": [
+              {
+                "id": "a",
+                "title": "Sprint planning",
+                "start": "2026-11-12T09:00",
+                "end": "2026-11-12T10:00",
+                "color": "#2563eb"
+              },
+              {
+                "id": "b",
+                "title": "Design review",
+                "start": "2026-11-13T14:00",
+                "end": "2026-11-13T15:30",
+                "color": "#9333ea"
+              },
+              {
+                "id": "c",
+                "title": "Retrospective",
+                "start": "2026-11-12T11:00",
+                "end": "2026-11-12T12:00",
+                "color": "#16a34a"
+              }
+            ],
+            "defaultView": "agenda"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "events",
+      "kind": "prop",
+      "type": "SchedulerEvent[]",
+      "required": true,
+      "default": null,
+      "description": "Events to display."
+    },
+    {
+      "name": "filterBar",
+      "kind": "slot",
+      "type": "ReactElement<FilterBarProps>",
+      "required": false,
+      "default": null,
+      "description": "A `<FilterBar fields={…} />` element rendered above the views; cloned with `value`, `onChange` and `count`."
+    },
+    {
+      "name": "filters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Controlled filter state."
+    },
+    {
+      "name": "defaultFilters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Initial filter state when uncontrolled."
+    },
+    {
+      "name": "onFiltersChange",
+      "kind": "event",
+      "type": "(state: FilterState) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the complete next filter state on every change."
+    },
+    {
+      "name": "date",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Controlled ISO date the view is centred on."
+    },
+    {
+      "name": "defaultDate",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial ISO date when the component is uncontrolled."
+    },
+    {
+      "name": "onDateChange",
+      "kind": "event",
+      "type": "(date: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the centred ISO date after navigation."
+    },
+    {
+      "name": "view",
+      "kind": "prop",
+      "type": "SchedulerView",
+      "required": false,
+      "default": null,
+      "description": "Controlled view."
+    },
+    {
+      "name": "defaultView",
+      "kind": "prop",
+      "type": "SchedulerView",
+      "required": false,
+      "default": "'week'",
+      "description": "Initial view when the component is uncontrolled."
+    },
+    {
+      "name": "onViewChange",
+      "kind": "event",
+      "type": "(view: SchedulerView) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the selected view."
+    },
+    {
+      "name": "resources",
+      "kind": "prop",
+      "type": "SchedulerResource[]",
+      "required": false,
+      "default": "[]",
+      "description": "Resources shown as columns in the day view."
+    },
+    {
+      "name": "onEventCreate",
+      "kind": "event",
+      "type": "(range: { start: string; end: string; resourceId?: string }) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the range of an empty slot activated with Enter or the pointer."
+    },
+    {
+      "name": "onEventMove",
+      "kind": "event",
+      "type": "(id: string, start: string, end: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the new ISO start and end when an event is moved."
+    },
+    {
+      "name": "onEventResize",
+      "kind": "event",
+      "type": "(id: string, start: string, end: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the new ISO start and end when an event is resized."
+    },
+    {
+      "name": "onEventOpen",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the event id when it is activated."
+    },
+    {
+      "name": "maxEventsPerDay",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "3",
+      "description": "Maximum event chips shown per month day before the \"+N more\" button."
+    },
+    {
+      "name": "onMoreClick",
+      "kind": "event",
+      "type": "(day: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the day instead of opening the month day list (for example to switch to day view)."
+    },
+    {
+      "name": "step",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "30",
+      "description": "Minutes per keyboard move and grid row."
+    },
+    {
+      "name": "dayStartHour",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "8",
+      "description": "First visible hour of the time grid."
+    },
+    {
+      "name": "dayEndHour",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "20",
+      "description": "Last visible hour of the time grid."
+    },
+    {
+      "name": "firstDayOfWeek",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "description": "0 = Sunday.. 6 = Saturday."
+    },
+    {
+      "name": "locale",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "BCP-47 tag for the Intl labels."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the calendar."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-scheduler-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-scheduler-bg`."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<SchedulerPart | 'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names: root, toolbar, title, views, grid, event, empty and live."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<SchedulerPart | 'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    },
+    {
+      "name": "shortcuts",
+      "kind": "prop",
+      "type": "ComponentShortcutsProp",
+      "required": false,
+      "default": null,
+      "description": "Per-instance shortcut overrides keyed by action; `false` disables an action."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ previous?: string; next?: string; today?: string; view?: string; day?: string; week?: string; month?: string; agenda?: string; label?: string; empty?: string; more?: string; close?: string; events?: string; created?: string; moved?: string; resized?: string; }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the built-in texts."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>, SchedulerPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "toolbar",
+      "nav",
+      "title",
+      "views",
+      "view",
+      "scroll",
+      "grid",
+      "header",
+      "corner",
+      "body",
+      "rows",
+      "row",
+      "time",
+      "lanes",
+      "slot",
+      "events",
+      "event",
+      "resize",
+      "month",
+      "weekdays",
+      "weekday",
+      "week",
+      "day",
+      "chip",
+      "more",
+      "dayDots",
+      "dot",
+      "dayCount",
+      "popover",
+      "popoverDay",
+      "popoverClose",
+      "popoverList",
+      "popoverEvent",
+      "popoverTime",
+      "popoverColour",
+      "agenda",
+      "empty",
+      "live"
+    ],
+    "variants": [
+      "day",
+      "week",
+      "month",
+      "agenda"
+    ],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "selected"
+    ],
+    "dataAttributes": [
+      "data-fkc-view",
+      "data-fkc-busy",
+      "data-fkc-outside",
+      "data-fkc-more",
+      "data-fkc-more-trigger",
+      "data-fkc-popover"
+    ],
+    "tokens": [
+      "--fkc-scheduler-gap",
+      "--fkc-scheduler-bg",
+      "--fkc-scheduler-fg",
+      "--fkc-scheduler-muted",
+      "--fkc-scheduler-border",
+      "--fkc-scheduler-radius",
+      "--fkc-scheduler-padding",
+      "--fkc-scheduler-font-size",
+      "--fkc-scheduler-title-font-size",
+      "--fkc-scheduler-time-width",
+      "--fkc-scheduler-slot-min-block-size",
+      "--fkc-scheduler-header-block-size",
+      "--fkc-scheduler-grid-max-block-size",
+      "--fkc-scheduler-event-bg",
+      "--fkc-scheduler-event-fg",
+      "--fkc-scheduler-event-radius",
+      "--fkc-scheduler-event-padding",
+      "--fkc-scheduler-live-size"
+    ],
+    "texts": [
+      "scheduler.previous",
+      "scheduler.next",
+      "scheduler.today",
+      "scheduler.view",
+      "scheduler.day",
+      "scheduler.week",
+      "scheduler.month",
+      "scheduler.agenda",
+      "scheduler.label",
+      "scheduler.empty",
+      "scheduler.more",
+      "scheduler.close",
+      "scheduler.events",
+      "scheduler.created",
+      "scheduler.moved",
+      "scheduler.resized"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Scheduler.md"
+  }
+}

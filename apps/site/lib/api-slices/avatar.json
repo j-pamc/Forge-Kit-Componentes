@@ -1,0 +1,350 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Represents a person or entity. Typographic fallback when there is no image (or it fails).",
+    "behavior": [
+      "Image `onError` → switches to the fallback (internal state, no reload). A new `src` on the mounted avatar clears the failure and renders the image again.",
+      "Initials: first letter of each word, up to 2, uppercased, taken from `name` or, when it is absent, from `alt`; neither → `?`.",
+      "Missing `alt`/`name` → `console.error('[ForgeKC] <Avatar> missing alt. Add alt or name.')` (dev). `alt=\"\"` is a decorative marker and does not warn.",
+      "Decorative (`alt=\"\"`): the root is `aria-hidden=\"true\"` and has no role, so the avatar is skipped by assistive technology.",
+      "Status: the visually-hidden text is referenced by the root through `aria-describedby`, so it is announced as a description of the avatar rather than as stray text."
+    ],
+    "a11y": [
+      "Root: `role=\"img\"` + `aria-label` from `alt` or `name`; the inner image keeps its `alt` and the fallback is presentational.",
+      "Status never color alone: corresponding visually-hidden text, attached with `aria-describedby`.",
+      "Focus: `.fkc-avatar:focus-visible` (and an avatar directly inside a focused link or button) shows the focus ring.",
+      "Forced colors: the status dot keeps a visible shape with `CanvasText`/`Canvas`; the meaning is also in the visually-hidden text.",
+      "Minimum size: non-interactive targets — no target requirement (they are not clickable; if the app makes them clickable, the target size belongs to the app)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/avatar.css",
+    "classes": [
+      "fkc-avatar",
+      "fkc-avatar-group",
+      "fkc-avatar-group__overflow",
+      "fkc-avatar__fallback",
+      "fkc-avatar__img",
+      "fkc-avatar__status",
+      "fkc-image",
+      "fkc-image__fallback",
+      "fkc-image__img",
+      "fkc-image__media"
+    ],
+    "tokens": [
+      "--fkc-avatar-bg",
+      "--fkc-avatar-border",
+      "--fkc-avatar-fg",
+      "--fkc-avatar-font-size",
+      "--fkc-avatar-overlap",
+      "--fkc-avatar-size"
+    ],
+    "attributes": [
+      "data-fkc-shape=square",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-status=away",
+      "data-fkc-status=busy",
+      "data-fkc-status=offline",
+      "data-fkc-status=online"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Initials",
+      "args": {
+        "name": "Ada Lovelace"
+      }
+    },
+    {
+      "name": "Online",
+      "args": {
+        "name": "Ada Lovelace",
+        "status": "online"
+      }
+    },
+    {
+      "name": "Busy",
+      "args": {
+        "name": "Ada Lovelace",
+        "status": "busy"
+      }
+    },
+    {
+      "name": "Away",
+      "args": {
+        "name": "Ada Lovelace",
+        "status": "away"
+      }
+    },
+    {
+      "name": "Offline",
+      "args": {
+        "name": "Ada Lovelace",
+        "status": "offline"
+      }
+    },
+    {
+      "name": "Square",
+      "args": {
+        "name": "Ada Lovelace",
+        "shape": "square"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "name": "Ada Lovelace",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "name": "Ada Lovelace",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "name": "Ada Lovelace",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "name": "Maya Chen",
+        "status": "away",
+        "size": "lg",
+        "shape": "square",
+        "color": "#ffffff",
+        "background": "#7A8B3A"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "name": "Ada Lovelace",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "name": "Ada Lovelace",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "name": "Ada Lovelace",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Shapes",
+      "prop": "shape",
+      "values": [
+        {
+          "label": "circle",
+          "args": {
+            "name": "Ada Lovelace",
+            "shape": "circle"
+          }
+        },
+        {
+          "label": "square",
+          "args": {
+            "name": "Ada Lovelace",
+            "shape": "square"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Statuses",
+      "prop": "status",
+      "values": [
+        {
+          "label": "online",
+          "args": {
+            "name": "Ada Lovelace",
+            "status": "online"
+          }
+        },
+        {
+          "label": "offline",
+          "args": {
+            "name": "Ada Lovelace",
+            "status": "offline"
+          }
+        },
+        {
+          "label": "busy",
+          "args": {
+            "name": "Ada Lovelace",
+            "status": "busy"
+          }
+        },
+        {
+          "label": "away",
+          "args": {
+            "name": "Ada Lovelace",
+            "status": "away"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "src",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Missing or error → fallback"
+    },
+    {
+      "name": "alt",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Required (or `name` to generate) — dev error if both are missing; `alt=\"\"` marks it decorative"
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Generates the fallback initials."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "AvatarSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Diameter token."
+    },
+    {
+      "name": "shape",
+      "kind": "prop",
+      "type": "AvatarShape",
+      "required": false,
+      "default": "'circle'",
+      "description": "`circle` or `square`."
+    },
+    {
+      "name": "status",
+      "kind": "prop",
+      "type": "AvatarStatus",
+      "required": false,
+      "default": null,
+      "description": "`aria-hidden` dot + sr-only text (`avatar.status.<value>`)"
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-avatar-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-avatar-bg`."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<AvatarPart | 'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names: root, img, fallback and status."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<AvatarPart | 'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>, AvatarPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "span",
+    "parts": [
+      "root",
+      "img",
+      "fallback",
+      "status"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-shape",
+      "data-fkc-status"
+    ],
+    "tokens": [
+      "--fkc-avatar-size",
+      "--fkc-avatar-bg",
+      "--fkc-avatar-fg",
+      "--fkc-avatar-font-size",
+      "--fkc-avatar-border"
+    ],
+    "texts": [
+      "avatar.more",
+      "avatar.status.online",
+      "avatar.status.offline",
+      "avatar.status.busy",
+      "avatar.status.away"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Avatar.md"
+  }
+}

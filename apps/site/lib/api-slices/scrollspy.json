@@ -1,0 +1,463 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A table-of-contents navigation (\"On this page\") that highlights the section currently in view. It belongs in the Navigation group of the catalogue.",
+    "behavior": [
+      "Renders a named `nav` with an optional title and an ordered list of links to `#id`; the link of the section in view has `aria-current=\"location\"` and `data-fkc-active`, with a coloured left bar.",
+      "The active section is computed in an effect with `IntersectionObserver` (`rootMargin` derived from `offset`) and falls back to a scroll handler; nothing runs on the server and the first render has no active link, so server and client output match.",
+      "Clicking a link scrolls smoothly unless `prefers-reduced-motion` is set, updates the active item immediately and moves focus to the target section (adding `tabindex=\"-1\"` when missing).",
+      "Levels 2 and 3 are indented progressively with a logical property (`padding-inline-start`).",
+      "A long link list scrolls inside its slot instead of pushing past it.",
+      "`title` defaults to the `scrollspy.title` text and can be overridden or hidden with an empty string.",
+      "`sticky` pins the index with `position: sticky` at `--fkc-scrollspy-sticky-top`.",
+      "With `collapsible`, a narrow container shows a disclosure labelled by the title; the toggle carries `aria-expanded` and `aria-controls`, and the list stays visible in wide containers whatever the toggle state."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/scrollspy.css",
+    "classes": [
+      "fkc-scrollspy",
+      "fkc-scrollspy__chevron",
+      "fkc-scrollspy__item",
+      "fkc-scrollspy__link",
+      "fkc-scrollspy__list",
+      "fkc-scrollspy__title",
+      "fkc-scrollspy__toggle",
+      "fkc-scrollspy__toggle-label"
+    ],
+    "tokens": [
+      "--fkc-scrollspy-accent",
+      "--fkc-scrollspy-active-bg",
+      "--fkc-scrollspy-active-fg",
+      "--fkc-scrollspy-fg",
+      "--fkc-scrollspy-font-size",
+      "--fkc-scrollspy-gap",
+      "--fkc-scrollspy-indent",
+      "--fkc-scrollspy-link-padding",
+      "--fkc-scrollspy-radius",
+      "--fkc-scrollspy-sticky-top",
+      "--fkc-scrollspy-stroke"
+    ],
+    "attributes": [
+      "data-fkc-active",
+      "data-fkc-collapsible",
+      "data-fkc-expanded",
+      "data-fkc-level=2",
+      "data-fkc-level=3",
+      "data-fkc-sticky"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "On this page",
+        "items": [
+          {
+            "id": "intro",
+            "label": "Introduction"
+          },
+          {
+            "id": "usage",
+            "label": "Usage"
+          },
+          {
+            "id": "api",
+            "label": "API"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Nested",
+      "args": {
+        "label": "On this page",
+        "items": [
+          {
+            "id": "intro",
+            "label": "Introduction"
+          },
+          {
+            "id": "usage",
+            "label": "Usage"
+          },
+          {
+            "id": "api",
+            "label": "API",
+            "level": 2
+          },
+          {
+            "id": "props",
+            "label": "Props",
+            "level": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "CustomLabel",
+      "args": {
+        "label": "Contents",
+        "items": [
+          {
+            "id": "intro",
+            "label": "Introduction"
+          },
+          {
+            "id": "usage",
+            "label": "Usage"
+          },
+          {
+            "id": "api",
+            "label": "API"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WideOffset",
+      "args": {
+        "label": "On this page",
+        "items": [
+          {
+            "id": "intro",
+            "label": "Introduction"
+          },
+          {
+            "id": "usage",
+            "label": "Usage"
+          },
+          {
+            "id": "api",
+            "label": "API"
+          }
+        ],
+        "offset": 120
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "On this page",
+        "items": []
+      }
+    },
+    {
+      "name": "HiddenTitle",
+      "args": {
+        "label": "On this page",
+        "items": [
+          {
+            "id": "intro",
+            "label": "Introduction"
+          },
+          {
+            "id": "usage",
+            "label": "Usage"
+          },
+          {
+            "id": "api",
+            "label": "API"
+          }
+        ],
+        "title": ""
+      }
+    },
+    {
+      "name": "TableOfContents",
+      "args": {
+        "label": "On this page",
+        "items": [
+          {
+            "id": "preview",
+            "label": "Preview"
+          },
+          {
+            "id": "modes",
+            "label": "Modes"
+          },
+          {
+            "id": "table-of-contents",
+            "label": "Table of contents",
+            "level": 2
+          },
+          {
+            "id": "sizes",
+            "label": "Sizes"
+          },
+          {
+            "id": "api",
+            "label": "API"
+          }
+        ],
+        "title": "On this page"
+      }
+    },
+    {
+      "name": "Sticky",
+      "args": {
+        "label": "On this page",
+        "items": [
+          {
+            "id": "intro",
+            "label": "Introduction"
+          },
+          {
+            "id": "usage",
+            "label": "Usage"
+          },
+          {
+            "id": "api",
+            "label": "API"
+          }
+        ],
+        "sticky": true
+      }
+    },
+    {
+      "name": "Collapsible",
+      "args": {
+        "label": "On this page",
+        "items": [
+          {
+            "id": "intro",
+            "label": "Introduction"
+          },
+          {
+            "id": "usage",
+            "label": "Usage"
+          },
+          {
+            "id": "api",
+            "label": "API"
+          }
+        ],
+        "collapsible": true
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Account settings sections",
+        "items": [
+          {
+            "id": "general",
+            "label": "General"
+          },
+          {
+            "id": "contact",
+            "label": "Contact details",
+            "level": 2
+          },
+          {
+            "id": "address",
+            "label": "Billing address",
+            "level": 3
+          },
+          {
+            "id": "team",
+            "label": "Team access",
+            "level": 2
+          },
+          {
+            "id": "integrations",
+            "label": "Integrations"
+          },
+          {
+            "id": "audit",
+            "label": "Audit log"
+          }
+        ],
+        "title": "On this page",
+        "offset": 96,
+        "sticky": true,
+        "collapsible": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Sticky",
+          "args": {
+            "label": "On this page",
+            "items": [
+              {
+                "id": "intro",
+                "label": "Introduction"
+              },
+              {
+                "id": "usage",
+                "label": "Usage"
+              },
+              {
+                "id": "api",
+                "label": "API"
+              }
+            ],
+            "sticky": true
+          }
+        },
+        {
+          "label": "Collapsible",
+          "args": {
+            "label": "On this page",
+            "items": [
+              {
+                "id": "intro",
+                "label": "Introduction"
+              },
+              {
+                "id": "usage",
+                "label": "Usage"
+              },
+              {
+                "id": "api",
+                "label": "API"
+              }
+            ],
+            "collapsible": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "ScrollspyItem[]",
+      "required": true,
+      "default": null,
+      "description": "Sections to link to, in document order."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the navigation landmark."
+    },
+    {
+      "name": "title",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible heading above the list; defaults to the `scrollspy.title` text. Pass '' to hide it."
+    },
+    {
+      "name": "offset",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "80",
+      "description": "Distance in pixels from the top that counts as in view."
+    },
+    {
+      "name": "onActiveChange",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the id of the section that becomes active."
+    },
+    {
+      "name": "container",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "CSS selector of the scrolling container; the window by default."
+    },
+    {
+      "name": "sticky",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Pin the index to the top of its scroll container."
+    },
+    {
+      "name": "collapsible",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Turn the heading into a disclosure when the container is narrow."
+    },
+    {
+      "name": "defaultExpanded",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "With `collapsible`, start open on narrow containers (default false: only the toggle shows)."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'onChange'>, ScrollspyPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "nav",
+    "parts": [
+      "root",
+      "title",
+      "toggle",
+      "chevron",
+      "list",
+      "item",
+      "link"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active",
+      "collapsed",
+      "sticky"
+    ],
+    "dataAttributes": [
+      "data-fkc-active",
+      "data-fkc-level",
+      "data-fkc-sticky",
+      "data-fkc-collapsible",
+      "data-fkc-expanded"
+    ],
+    "tokens": [
+      "--fkc-scrollspy-gap",
+      "--fkc-scrollspy-font-size",
+      "--fkc-scrollspy-indent",
+      "--fkc-scrollspy-link-padding",
+      "--fkc-scrollspy-radius",
+      "--fkc-scrollspy-fg",
+      "--fkc-scrollspy-active-fg",
+      "--fkc-scrollspy-active-bg",
+      "--fkc-scrollspy-accent",
+      "--fkc-scrollspy-stroke",
+      "--fkc-scrollspy-sticky-top"
+    ],
+    "texts": [
+      "scrollspy.label",
+      "scrollspy.title"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Scrollspy.md"
+  }
+}

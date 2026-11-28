@@ -1,0 +1,306 @@
+/* Navbar — Tier 3 — spec: spec/components/Navbar.md (T8.3) */
+
+@layer fkc.components {
+  .fkc-navbar {
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border: var(--fkc-color-border);
+    --_h: var(--fkc-size-56);
+
+    position: relative;
+    z-index: 20;
+    /* The bar can live in a sidebar, card or dialog — it responds to its own width. */
+    container-type: inline-size;
+    container-name: fkc-navbar;
+    background: var(--fkc-navbar-bg, var(--_bg));
+    color: var(--fkc-navbar-fg, var(--_fg));
+    border-block-end: 1px solid var(--fkc-navbar-border, var(--_border));
+  }
+
+  .fkc-navbar[data-fkc-variant="transparent"] {
+    --_bg: transparent;
+    --_border: transparent;
+  }
+
+  .fkc-navbar[data-fkc-variant="floating"] {
+    margin: var(--fkc-space-2);
+    border: 1px solid var(--fkc-navbar-border, var(--_border));
+    border-radius: var(--fkc-radius-lg);
+    box-shadow: var(--fkc-shadow-md);
+  }
+
+  .fkc-navbar[data-fkc-sticky] {
+    position: sticky;
+    inset-block-start: 0;
+  }
+
+  .fkc-navbar__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-4);
+    min-block-size: var(--fkc-navbar-h, var(--_h));
+    padding-inline: var(--fkc-space-4);
+  }
+
+  .fkc-navbar__brand {
+    color: var(--fkc-color-primary-text);
+    font-weight: var(--fkc-weight-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .fkc-navbar__brand:focus-visible,
+  .fkc-navbar__link:focus-visible,
+  .fkc-navbar__menu:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+
+  .fkc-navbar__nav {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .fkc-navbar__list,
+  .fkc-navbar__submenu {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fkc-navbar__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--fkc-control-h-sm);
+    padding-inline: var(--fkc-space-2);
+    background: transparent;
+    color: inherit;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .fkc-navbar__link:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-navbar__link[aria-current="page"] {
+    color: var(--fkc-color-primary-text);
+    font-weight: var(--fkc-weight-medium);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .fkc-navbar__disclosure {
+    position: relative;
+  }
+
+  .fkc-navbar__disclosure > summary {
+    list-style: none;
+  }
+
+  .fkc-navbar__disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fkc-navbar__submenu {
+    position: absolute;
+    inset-block-start: calc(100% + var(--fkc-space-1));
+    inset-inline-start: 0;
+    z-index: 30;
+    display: grid;
+    min-inline-size: 12rem;
+    padding: var(--fkc-space-1);
+    background: var(--fkc-color-surface-raised);
+    border: 1px solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+    box-shadow: var(--fkc-shadow-md);
+  }
+
+  .fkc-navbar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    margin-inline-start: auto;
+  }
+
+  .fkc-navbar__menu {
+    display: none;
+    min-block-size: var(--fkc-control-h-sm);
+    padding-inline: var(--fkc-space-3);
+    background: var(--fkc-color-surface);
+    color: var(--fkc-color-text);
+    border: 1px solid var(--fkc-color-control-border);
+    border-radius: var(--fkc-radius-md);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+  }
+
+  /* Tablet overflow: the measured "More" button opens a menu of the links that did not fit. */
+  .fkc-navbar__more {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--fkc-control-h-sm);
+    padding-inline: var(--fkc-space-2);
+    background: var(--fkc-color-surface);
+    color: var(--fkc-color-text);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-control-border);
+    border-radius: var(--fkc-radius-md);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    cursor: pointer;
+  }
+
+  .fkc-navbar[data-fkc-overflow] .fkc-navbar__more {
+    margin-inline-start: var(--fkc-space-1);
+  }
+
+  .fkc-navbar__more:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-navbar__overflow {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: var(--fkc-space-4);
+    z-index: 30;
+    display: grid;
+    gap: var(--fkc-space-1);
+    min-inline-size: 12rem;
+    padding: var(--fkc-space-1);
+    background: var(--fkc-color-surface-raised);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+    box-shadow: var(--fkc-shadow-md);
+  }
+
+  .fkc-navbar__overflow-item {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .fkc-navbar__overflow-item .fkc-navbar__link {
+    inline-size: 100%;
+    justify-content: flex-start;
+  }
+
+  .fkc-navbar__nav--drawer {
+    display: block;
+  }
+
+  .fkc-navbar__nav--drawer .fkc-navbar__list {
+    display: grid;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-navbar__nav--drawer .fkc-navbar__submenu {
+    position: static;
+    box-shadow: none;
+    border: 0;
+    padding-inline-start: var(--fkc-space-4);
+  }
+
+  @media (max-width: 47.99rem) {
+    .fkc-navbar__inner {
+      flex-wrap: wrap;
+      row-gap: var(--fkc-space-2);
+      padding-block: var(--fkc-space-2);
+    }
+
+    .fkc-navbar__brand {
+      order: 1;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fkc-navbar__menu {
+      order: 2;
+      margin-inline-start: auto;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .fkc-navbar__actions {
+      order: 3;
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      min-inline-size: 0;
+      justify-content: flex-start;
+      margin-inline-start: 0;
+    }
+
+    .fkc-navbar__nav {
+      display: none;
+    }
+  }
+
+  /* Container queries: the same bar collapses when placed in a narrow parent. */
+  @container fkc-navbar (max-width: 63.99rem) {
+    .fkc-navbar__actions .fkc-navbar__action-text,
+    .fkc-navbar__actions [data-fkc-action-label] {
+      display: none;
+    }
+  }
+
+  @container fkc-navbar (max-width: 47.99rem) {
+    .fkc-navbar__nav {
+      display: none;
+    }
+
+    .fkc-navbar__more {
+      display: none;
+    }
+
+    .fkc-navbar__actions:not(.fkc-navbar__actions--drawer) {
+      display: none;
+    }
+
+    .fkc-navbar__menu:not([hidden]) {
+      display: inline-flex;
+      align-items: center;
+      margin-inline-start: auto;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-navbar {
+      border-block-end: var(--fkc-stroke-1) solid CanvasText;
+    }
+
+    .fkc-navbar summary:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+
+    .fkc-navbar__more:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  .fkc-navbar summary:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-navbar-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-navbar {
+   *   --fkc-navbar-bg: var(--fkc-color-surface);
+   *   --fkc-navbar-fg: var(--fkc-color-text);
+   *   --fkc-navbar-border: var(--fkc-color-border);
+   *   --fkc-navbar-h: var(--fkc-size-56);
+   * }
+   */
+}

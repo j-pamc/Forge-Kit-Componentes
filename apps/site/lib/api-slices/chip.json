@@ -1,0 +1,326 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A compact selectable or removable label (filter chip, choice chip, input chip). ## When to use Use Chip when the user acts on the label: a filter to toggle, a value to remove, or a choice to click. | Question | Chip | Badge | | --- | --- | --- | | Interactive? | Yes — select, remove or click it | No — a static label | | Shows a status or count? | No — it shows a filter or a value | Yes — that is its job | | Selectable or removable? | Yes — toggle or remove it | No | See [Badge](./Badge.md) for a static status or count, often placed on another element.",
+    "behavior": [
+      "A selectable chip renders a `button.fkc-chip__toggle` inside the root with `aria-pressed` reflecting `selected`; Enter and Space toggle it and call `onSelectedChange`; a non-selectable chip renders no toggle button. The root element stays a `span` when selectability props arrive after mount.",
+      "With `onRemove` a separate remove button with accessible name `Remove <label>` is rendered. It is a sibling of the toggle, never a child, so no button is nested inside another button. Backspace/Delete on the chip calls `onRemove`; the remove button is in the tab order.",
+      "`data-fkc-selected`, `data-fkc-variant` and `data-fkc-size` are set on the root, and `data-fkc-disabled` is added when `disabled` is true; selected is never shown by color alone (a check mark icon and font weight are added).",
+      "`disabled` disables the toggle and the remove button and sets `aria-disabled` on both. The root carries `data-fkc-disabled` for the visual state; a plain `span` does not support `aria-disabled`, so the root never claims it.",
+      "A controlled chip that becomes uncontrolled keeps the last value of `selected` as its internal state.",
+      "The label truncates with an ellipsis and keeps the full text in `title`, so a long label stays recoverable.",
+      "The icon and check slots keep a `--fkc-size-16` minimum on both axes and grow with their content instead of squashing larger icons.",
+      "The remove target is `--fkc-hit-min` wide and `--fkc-chip-min-h` tall, so it is not smaller than the chip and does not stretch a `sm` chip under a coarse pointer.",
+      "In forced-colors mode the chip keeps a `ButtonText` edge, a selected chip keeps a `Highlight` edge, and both focusable controls draw a `Highlight` outline, because the `box-shadow` ring is invisible there."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/chip.css",
+    "classes": [
+      "fkc-chip",
+      "fkc-chip__check",
+      "fkc-chip__icon",
+      "fkc-chip__label",
+      "fkc-chip__remove",
+      "fkc-chip__toggle"
+    ],
+    "tokens": [
+      "--fkc-chip-bg",
+      "--fkc-chip-border",
+      "--fkc-chip-fg",
+      "--fkc-chip-font-size",
+      "--fkc-chip-gap",
+      "--fkc-chip-min-h",
+      "--fkc-chip-padding-x",
+      "--fkc-chip-radius"
+    ],
+    "attributes": [
+      "data-fkc-disabled=true",
+      "data-fkc-selected=true",
+      "data-fkc-size=sm",
+      "data-fkc-variant=filled",
+      "data-fkc-variant=outlined"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Outlined",
+      "args": {
+        "label": "Design"
+      }
+    },
+    {
+      "name": "Filled",
+      "args": {
+        "label": "Design",
+        "variant": "filled"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Design",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Backend",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Selected",
+      "args": {
+        "label": "Design",
+        "selected": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Archived",
+        "disabled": true
+      }
+    },
+    {
+      "name": "WithIcon",
+      "args": {
+        "label": "Starred",
+        "icon": "★"
+      }
+    },
+    {
+      "name": "RemovableFilter",
+      "args": {
+        "label": "Design",
+        "variant": "outlined"
+      }
+    },
+    {
+      "name": "SelectableChipGroup",
+      "args": {
+        "label": "Design",
+        "defaultSelected": true,
+        "variant": "outlined"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "High priority",
+        "variant": "filled",
+        "size": "sm",
+        "icon": "!",
+        "defaultSelected": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "filled",
+          "args": {
+            "label": "Design",
+            "variant": "filled"
+          }
+        },
+        {
+          "label": "outlined",
+          "args": {
+            "label": "Design",
+            "variant": "outlined"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Design",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Design",
+            "size": "md"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Design",
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Visible text of the chip, also used in the remove button name."
+    },
+    {
+      "name": "selected",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled selected state; turns the chip into a toggle button."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Initial selected state when the chip is uncontrolled."
+    },
+    {
+      "name": "onSelectedChange",
+      "kind": "event",
+      "type": "(selected: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next selected state when the chip is toggled."
+    },
+    {
+      "name": "onRemove",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Shows a separate remove button and handles Backspace/Delete."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "ChipVariant",
+      "required": false,
+      "default": "'outlined'",
+      "description": "Visual style of the chip surface."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "ChipSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Height and text size token."
+    },
+    {
+      "name": "icon",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Decorative content shown before the label."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables the toggle and remove controls."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ remove?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible and announced texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'children'>, ChipPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "span",
+    "parts": [
+      "root",
+      "toggle",
+      "icon",
+      "check",
+      "label",
+      "remove"
+    ],
+    "variants": [
+      "filled",
+      "outlined"
+    ],
+    "sizes": [
+      "sm",
+      "md"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active",
+      "selected",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-selected",
+      "data-fkc-variant",
+      "data-fkc-size",
+      "data-fkc-disabled"
+    ],
+    "tokens": [
+      "--fkc-chip-bg",
+      "--fkc-chip-fg",
+      "--fkc-chip-border",
+      "--fkc-chip-radius",
+      "--fkc-chip-font-size",
+      "--fkc-chip-padding-x",
+      "--fkc-chip-min-h",
+      "--fkc-chip-gap"
+    ],
+    "texts": [
+      "chip.remove"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Chip.md"
+  }
+}

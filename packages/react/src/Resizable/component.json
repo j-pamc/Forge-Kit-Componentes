@@ -1,0 +1,24 @@
+{
+  "name": "Resizable",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "start", "handle", "end"],
+  "variants": ["orientation"],
+  "sizes": [],
+  "states": ["dragging", "disabled", "persisted"],
+  "dataAttributes": ["data-fkc-orientation"],
+  "tokens": ["--fkc-resizable-handle-size", "--fkc-resizable-size"],
+  "texts": ["resizable.separator"],
+  "shortcuts": ["Arrow keys", "Home", "End"],
+  "primitives": [],
+  "configKey": "components.defaults.Resizable",
+  "specSources": ["File 05 window splitter", "W3C ARIA APG: Window Splitter"],
+  "spec": "spec/components/Resizable.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-10",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG Window Splitter pattern and native pointer events.",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/"],
+    "assistedBy": null
+  }
+}

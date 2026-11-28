@@ -1,0 +1,360 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Location trail built from explicit items or from a pathname, with automatic collapsing (`maxItems`) and an expand affordance. Pathname mode absorbs the AutoBreadcrumb behaviour; AutoBreadcrumb is now a deprecated wrapper around this component.",
+    "behavior": [
+      "**`nav` + `aria-label`** (`breadcrumb.label`) and an ordered list — hierarchy is semantic, not visual.",
+      "**Either source:** `items` renders the supplied trail; `pathname` builds it exactly as AutoBreadcrumb did (root at `/`, cumulative segments, route labels, humanised unknown segments, invalid percent escapes repaired, no raw slugs or `%` shown). The **last crumb is always the current page**: it renders as `span.fkc-breadcrumb__text[aria-current=\"page\"]` and is never a link or a button, even when `href` or `onClick` is supplied (T1297). Every other crumb is an `<a>` when `href` is given, a `<button>` when `onClick` is given, and static text when neither is given.",
+      "**Collapse:** with `maxItems > 0` (default 4) and more items, show the **first**, the **“…” expand control**, and the **last two of the remaining items**; the middle is replaced by the control (`aria-expanded`, named `breadcrumb.expand` / `breadcrumb.collapse`). Expanding reveals everything (`data-fkc-collapsed` removed, `data-fkc-expanded` added) and the control is then named `breadcrumb.collapse`. A change to the number of items, or to whether the trail can collapse, starts the trail collapsed again.",
+      "**Separators** are decorative (`aria-hidden`), rendered between items (never after the last). The default is a directional `chevron-right` icon; the `separator` prop still accepts any node.",
+      "**Expansion motion:** expanding fades the trail in with a short duration and easing from tokens; `prefers-reduced-motion: reduce` removes the animation.",
+      "**Mobile:** when the component container is narrower than `28rem`, only the parent crumb is shown, as one `‹ Parent` link (directional `chevron-left`); the rest of the trail and the expand control are hidden. On a single-crumb trail the current crumb stays visible.",
+      "**No loose strings** beyond the message keys and the consumer's labels; the first crumb label defaults to `breadcrumb.home`, never a hard-coded `Home`.",
+      "**Direction:** separator and parent chevrons mirror under `[dir=\"rtl\"]`.",
+      "**One row, ellipsised:** the trail never stacks; the list scrolls horizontally on overflow, and a crumb caps its width with `--fkc-breadcrumb-link-max`, ellipsising in its label container and exposing a string label through `title`.",
+      "**Wide (≥28rem):** the trail follows `maxItems` (first + ellipsis + last two while collapsed).",
+      "**Narrow (<28rem):** only the **first** crumb, the ellipsis button and the **last** crumb remain,",
+      "Long string labels keep their full text in `title` while the label element ellipsises, at every"
+    ],
+    "a11y": [
+      "Landmark navigation with a name; `aria-current=\"page\"` marks the current crumb, which is text rather than a link.",
+      "The expand control is a real button whose name follows its action (`aria-expanded`) and whose visual mark is an ellipsis.",
+      "Collapsed content is not in the accessibility tree while collapsed (the middle links are not rendered at all).",
+      "A crumb with no action is text, not a focusable control; a truncated string label keeps its full text in `title` and in its accessible name.",
+      "Focus stays visible in forced-colors mode through an outline built from the stroke token.",
+      "The narrow-container parent shortcut is a normal link with a decorative directional chevron; reduced motion is respected."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/breadcrumb.css",
+    "classes": [
+      "fkc-breadcrumb",
+      "fkc-breadcrumb__expand",
+      "fkc-breadcrumb__expand-label",
+      "fkc-breadcrumb__item",
+      "fkc-breadcrumb__label",
+      "fkc-breadcrumb__link",
+      "fkc-breadcrumb__list",
+      "fkc-breadcrumb__more-item",
+      "fkc-breadcrumb__more-menu",
+      "fkc-breadcrumb__parent-icon",
+      "fkc-breadcrumb__separator",
+      "fkc-breadcrumb__text"
+    ],
+    "tokens": [
+      "--fkc-breadcrumb-gap",
+      "--fkc-breadcrumb-link-max",
+      "--fkc-breadcrumb-sep-color"
+    ],
+    "attributes": [
+      "data-fkc-collapsed",
+      "data-fkc-expanded",
+      "data-fkc-mobile",
+      "data-fkc-narrow",
+      "data-fkc-parent"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "items": [
+          {
+            "label": "Home",
+            "href": "/"
+          },
+          {
+            "label": "Accounts",
+            "href": "/accounts"
+          },
+          {
+            "label": "Acme Corporation"
+          }
+        ],
+        "maxItems": 0
+      }
+    },
+    {
+      "name": "Pathname",
+      "args": {
+        "pathname": "/accounts/acme/opportunities/q4-renewal",
+        "routes": {
+          "/accounts": "Accounts",
+          "acme": {
+            "label": "Acme Corporation",
+            "href": "/accounts/acme"
+          },
+          "opportunities": "Opportunities"
+        },
+        "maxItems": 0
+      }
+    },
+    {
+      "name": "Collapsed",
+      "args": {
+        "maxItems": 4,
+        "items": [
+          {
+            "label": "Home",
+            "href": "/"
+          },
+          {
+            "label": "Accounts",
+            "href": "/accounts"
+          },
+          {
+            "label": "Acme Corporation",
+            "href": "/accounts/acme"
+          },
+          {
+            "label": "Opportunities",
+            "href": "/accounts/acme/opportunities"
+          },
+          {
+            "label": "Q4 renewal",
+            "href": "/accounts/acme/opportunities/q4-renewal"
+          },
+          {
+            "label": "Edit terms"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithRoutes",
+      "args": {
+        "pathname": "/deals/apollo/notes",
+        "routes": [
+          {
+            "path": "/deals",
+            "label": "Deals",
+            "href": "/deals"
+          },
+          {
+            "path": "/deals/apollo",
+            "label": "Apollo rollout"
+          },
+          {
+            "path": "/deals/apollo/notes",
+            "label": "Notes"
+          }
+        ],
+        "maxItems": 0
+      }
+    },
+    {
+      "name": "HomeLabel",
+      "args": {
+        "pathname": "/tasks/overdue",
+        "homeLabel": "Workspace",
+        "maxItems": 0
+      }
+    },
+    {
+      "name": "CustomSeparator",
+      "args": {
+        "separator": "›",
+        "items": [
+          {
+            "label": "Home",
+            "href": "/"
+          },
+          {
+            "label": "Tasks",
+            "href": "/tasks"
+          },
+          {
+            "label": "Overdue"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AccessibleLabel",
+      "args": {
+        "label": "Account location",
+        "items": [
+          {
+            "label": "Accounts",
+            "href": "/accounts"
+          },
+          {
+            "label": "Acme Corporation",
+            "href": "/accounts/acme"
+          },
+          {
+            "label": "Contacts"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SingleItem",
+      "args": {
+        "items": [
+          {
+            "label": "Dashboard"
+          }
+        ],
+        "maxItems": 0
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "items": []
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "maxItems": 0,
+        "label": "Workspace location",
+        "items": [
+          {
+            "label": "Home",
+            "href": "/"
+          },
+          {
+            "label": "Accounts",
+            "href": "/accounts"
+          },
+          {
+            "label": "Acme Corporation",
+            "href": "/accounts/acme"
+          },
+          {
+            "label": "Opportunities",
+            "href": "/accounts/acme/opportunities"
+          },
+          {
+            "label": "Q4 renewal",
+            "href": "/accounts/acme/opportunities/q4-renewal"
+          },
+          {
+            "label": "Edit terms"
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "BreadcrumbItem[]",
+      "required": false,
+      "default": null,
+      "description": "Explicit trail: `{ label, href? }`. Provide either this or `pathname`."
+    },
+    {
+      "name": "pathname",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Current path; the trail is built from it exactly like AutoBreadcrumb."
+    },
+    {
+      "name": "routes",
+      "kind": "prop",
+      "type": "BreadcrumbRoutes",
+      "required": false,
+      "default": null,
+      "description": "Route labels for `pathname`: explicit routes, a label map, or a resolver function."
+    },
+    {
+      "name": "homeLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "First-crumb label in pathname mode; defaults to `breadcrumb.home`."
+    },
+    {
+      "name": "maxItems",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "4",
+      "description": "Collapse when there are more items than this (0 = never)."
+    },
+    {
+      "name": "separator",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": "<Icon name=\"chevron-right\" size=\"sm\" directional />",
+      "description": "Node drawn between items; defaults to a directional chevron icon."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Overrides breadcrumb.label."
+    },
+    {
+      "name": "linkComponent",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "Host router link component (for example Next.js Link); defaults to `<a>`."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'children'>, BreadcrumbPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "nav",
+    "parts": [
+      "root",
+      "list",
+      "item",
+      "link",
+      "label",
+      "text",
+      "separator",
+      "expand",
+      "expand-label",
+      "parent-icon",
+      "more-menu",
+      "more-item"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "collapsed"
+    ],
+    "dataAttributes": [
+      "data-fkc-collapsed",
+      "data-fkc-narrow"
+    ],
+    "tokens": [
+      "--fkc-breadcrumb-gap",
+      "--fkc-breadcrumb-sep-color",
+      "--fkc-breadcrumb-link-max"
+    ],
+    "texts": [
+      "breadcrumb.label",
+      "breadcrumb.expand",
+      "breadcrumb.collapse",
+      "breadcrumb.more"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Breadcrumb.md"
+  }
+}

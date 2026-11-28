@@ -1,0 +1,692 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "The top navigation bar: a brand, primary links (one disclosure level), actions and a responsive menu that becomes a Drawer below 48rem. It is a `<header>` with a named `<nav>` and never duplicates the page's main landmark.",
+    "behavior": [
+      "**Landmarks:** one `<header>` and one named `<nav>` when items exist; no `<main>`.",
+      "**Items:** `href` renders a link through `linkComponent` (anchor by default), `onSelect` renders a button; only the item marked `current` gets `aria-current=\"page\"`.",
+      "**Disclosure:** items with `children` render `<details>`/`<summary>` with the nested links; keyboard and Escape are the native details behaviour; only one level is rendered.",
+      "**Mobile:** below 48rem the inline nav is visually hidden and the Menu button opens a Drawer containing the same links, named by `navLabel`; choosing an item closes the Drawer.",
+      "**Brand/actions:** the brand is the first link in the bar and actions come after the nav; both are optional.",
+      "**Variants:** `transparent` and `floating` only change the surface/shadow tokens, never semantics; `sticky` pins the header without covering skip links.",
+      "**No hidden controls:** the Menu button exists only below 48rem visually but stays keyboard reachable when present; the Drawer is closed by default and returns focus to the trigger.",
+      "The disclosure summary shows the focus ring and the bar keeps a boundary in forced-colors mode.",
+      "**Mobile (<48rem):** brand plus a Menu button; the button opens the Drawer with the same links",
+      "**Tablet (48–64rem):** links are measured with `ResizeObserver`; the ones that do not fit move to",
+      "**Desktop (≥64rem):** every link that fits stays inline; action labels marked with",
+      "The wide form stays the single inline copy of the links; the drawer copy is mounted only below"
+    ],
+    "a11y": [
+      "`<header>` + `<nav aria-label>` landmarks; the current page is exposed with `aria-current=\"page\"`.",
+      "The disclosure is native `<details>`/`<summary>`, so Enter/Space, focus order and expanded state come from the platform.",
+      "The mobile Drawer uses the native dialog frame and the P2 layer stack; focus returns to the Menu button.",
+      "No navigation is hover-only; every item is a real link/button with a visible focus style."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/navbar.css",
+    "classes": [
+      "fkc-navbar",
+      "fkc-navbar__action-text",
+      "fkc-navbar__actions",
+      "fkc-navbar__actions--drawer",
+      "fkc-navbar__brand",
+      "fkc-navbar__disclosure",
+      "fkc-navbar__inner",
+      "fkc-navbar__link",
+      "fkc-navbar__list",
+      "fkc-navbar__menu",
+      "fkc-navbar__more",
+      "fkc-navbar__nav",
+      "fkc-navbar__nav--drawer",
+      "fkc-navbar__overflow",
+      "fkc-navbar__overflow-item",
+      "fkc-navbar__submenu"
+    ],
+    "tokens": [
+      "--fkc-navbar-bg",
+      "--fkc-navbar-border",
+      "--fkc-navbar-fg",
+      "--fkc-navbar-h"
+    ],
+    "attributes": [
+      "data-fkc-action-label",
+      "data-fkc-overflow",
+      "data-fkc-sticky",
+      "data-fkc-variant=floating",
+      "data-fkc-variant=transparent"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "brand": "ForgeKC",
+        "brandHref": "/",
+        "navLabel": "Main navigation",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "docs",
+            "label": "Documentation",
+            "href": "/docs"
+          },
+          {
+            "id": "products",
+            "label": "Products",
+            "children": [
+              {
+                "id": "components",
+                "label": "Components",
+                "href": "/components"
+              },
+              {
+                "id": "tokens",
+                "label": "Tokens",
+                "href": "/tokens"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Transparent",
+      "args": {
+        "brand": "ForgeKC",
+        "brandHref": "/",
+        "navLabel": "Main navigation",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "docs",
+            "label": "Documentation",
+            "href": "/docs"
+          },
+          {
+            "id": "products",
+            "label": "Products",
+            "children": [
+              {
+                "id": "components",
+                "label": "Components",
+                "href": "/components"
+              },
+              {
+                "id": "tokens",
+                "label": "Tokens",
+                "href": "/tokens"
+              }
+            ]
+          }
+        ],
+        "variant": "transparent"
+      }
+    },
+    {
+      "name": "Floating",
+      "args": {
+        "brand": "ForgeKC",
+        "brandHref": "/",
+        "navLabel": "Main navigation",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "docs",
+            "label": "Documentation",
+            "href": "/docs"
+          },
+          {
+            "id": "products",
+            "label": "Products",
+            "children": [
+              {
+                "id": "components",
+                "label": "Components",
+                "href": "/components"
+              },
+              {
+                "id": "tokens",
+                "label": "Tokens",
+                "href": "/tokens"
+              }
+            ]
+          }
+        ],
+        "variant": "floating"
+      }
+    },
+    {
+      "name": "Sticky",
+      "args": {
+        "brand": "ForgeKC",
+        "brandHref": "/",
+        "navLabel": "Main navigation",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "docs",
+            "label": "Documentation",
+            "href": "/docs"
+          },
+          {
+            "id": "products",
+            "label": "Products",
+            "children": [
+              {
+                "id": "components",
+                "label": "Components",
+                "href": "/components"
+              },
+              {
+                "id": "tokens",
+                "label": "Tokens",
+                "href": "/tokens"
+              }
+            ]
+          }
+        ],
+        "sticky": true
+      }
+    },
+    {
+      "name": "NoItems",
+      "args": {
+        "brand": "ForgeKC",
+        "brandHref": "/",
+        "navLabel": "Main navigation",
+        "items": []
+      }
+    },
+    {
+      "name": "WithActions",
+      "args": {
+        "brand": "ForgeKC",
+        "brandHref": "/",
+        "navLabel": "Main navigation",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "docs",
+            "label": "Documentation",
+            "href": "/docs"
+          },
+          {
+            "id": "products",
+            "label": "Products",
+            "children": [
+              {
+                "id": "components",
+                "label": "Components",
+                "href": "/components"
+              },
+              {
+                "id": "tokens",
+                "label": "Tokens",
+                "href": "/tokens"
+              }
+            ]
+          }
+        ],
+        "actions": "Sign in"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "brand": "ForgeCRM",
+        "brandHref": "/",
+        "navLabel": "Main navigation",
+        "items": [
+          {
+            "id": "home",
+            "label": "Overview",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "deals",
+            "label": "Deals",
+            "href": "/deals"
+          },
+          {
+            "id": "contacts",
+            "label": "Contacts",
+            "href": "/contacts"
+          },
+          {
+            "id": "reports",
+            "label": "Reports",
+            "children": [
+              {
+                "id": "sales",
+                "label": "Sales performance",
+                "href": "/reports/sales"
+              },
+              {
+                "id": "exports",
+                "label": "Exports",
+                "href": "/reports/exports"
+              }
+            ]
+          }
+        ],
+        "variant": "default",
+        "sticky": true,
+        "moreLabel": "More links",
+        "actions": "Sign in"
+      }
+    },
+    {
+      "name": "Base",
+      "args": {
+        "brand": "ForgeKit",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "product",
+            "label": "Product",
+            "href": "/product"
+          },
+          {
+            "id": "docs",
+            "label": "Docs",
+            "href": "/docs"
+          },
+          {
+            "id": "resources",
+            "label": "Resources",
+            "children": [
+              {
+                "id": "guides",
+                "label": "Guides",
+                "href": "/guides"
+              },
+              {
+                "id": "api",
+                "label": "API reference",
+                "href": "/api"
+              },
+              {
+                "id": "changelog",
+                "label": "Changelog",
+                "href": "/changelog"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "default",
+          "args": {
+            "brand": "ForgeKC",
+            "brandHref": "/",
+            "navLabel": "Main navigation",
+            "items": [
+              {
+                "id": "home",
+                "label": "Home",
+                "href": "/",
+                "current": true
+              },
+              {
+                "id": "docs",
+                "label": "Documentation",
+                "href": "/docs"
+              },
+              {
+                "id": "products",
+                "label": "Products",
+                "children": [
+                  {
+                    "id": "components",
+                    "label": "Components",
+                    "href": "/components"
+                  },
+                  {
+                    "id": "tokens",
+                    "label": "Tokens",
+                    "href": "/tokens"
+                  }
+                ]
+              }
+            ],
+            "variant": "default"
+          }
+        },
+        {
+          "label": "transparent",
+          "args": {
+            "brand": "ForgeKC",
+            "brandHref": "/",
+            "navLabel": "Main navigation",
+            "items": [
+              {
+                "id": "home",
+                "label": "Home",
+                "href": "/",
+                "current": true
+              },
+              {
+                "id": "docs",
+                "label": "Documentation",
+                "href": "/docs"
+              },
+              {
+                "id": "products",
+                "label": "Products",
+                "children": [
+                  {
+                    "id": "components",
+                    "label": "Components",
+                    "href": "/components"
+                  },
+                  {
+                    "id": "tokens",
+                    "label": "Tokens",
+                    "href": "/tokens"
+                  }
+                ]
+              }
+            ],
+            "variant": "transparent"
+          }
+        },
+        {
+          "label": "floating",
+          "args": {
+            "brand": "ForgeKC",
+            "brandHref": "/",
+            "navLabel": "Main navigation",
+            "items": [
+              {
+                "id": "home",
+                "label": "Home",
+                "href": "/",
+                "current": true
+              },
+              {
+                "id": "docs",
+                "label": "Documentation",
+                "href": "/docs"
+              },
+              {
+                "id": "products",
+                "label": "Products",
+                "children": [
+                  {
+                    "id": "components",
+                    "label": "Components",
+                    "href": "/components"
+                  },
+                  {
+                    "id": "tokens",
+                    "label": "Tokens",
+                    "href": "/tokens"
+                  }
+                ]
+              }
+            ],
+            "variant": "floating"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Sticky",
+          "args": {
+            "brand": "ForgeKC",
+            "brandHref": "/",
+            "navLabel": "Main navigation",
+            "items": [
+              {
+                "id": "home",
+                "label": "Home",
+                "href": "/",
+                "current": true
+              },
+              {
+                "id": "docs",
+                "label": "Documentation",
+                "href": "/docs"
+              },
+              {
+                "id": "products",
+                "label": "Products",
+                "children": [
+                  {
+                    "id": "components",
+                    "label": "Components",
+                    "href": "/components"
+                  },
+                  {
+                    "id": "tokens",
+                    "label": "Tokens",
+                    "href": "/tokens"
+                  }
+                ]
+              }
+            ],
+            "sticky": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "brand",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "rendered as a link"
+    },
+    {
+      "name": "brandHref",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": "'/'",
+      "description": "brand target"
+    },
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "NavbarItem[]",
+      "required": false,
+      "default": "[]",
+      "description": "`{ id, label, href?, onSelect?, current?, children? }`"
+    },
+    {
+      "name": "actions",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "right-side actions"
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "NavbarVariant",
+      "required": false,
+      "default": "'default'",
+      "description": "visual surface"
+    },
+    {
+      "name": "sticky",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "pins the bar to the top"
+    },
+    {
+      "name": "menuLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "mobile menu button"
+    },
+    {
+      "name": "navLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "`<nav>` accessible name"
+    },
+    {
+      "name": "moreLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the tablet \"More\" menu."
+    },
+    {
+      "name": "linkComponent",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "Host router link component (for example Next.js Link); defaults to `<a>`."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-navbar-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-navbar-bg`."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<NavbarPart | 'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names: root, inner, brand, nav, list, link and the menu parts."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<NavbarPart | 'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'children'>, NavbarPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "header",
+    "parts": [
+      "root",
+      "inner",
+      "brand",
+      "nav",
+      "list",
+      "link",
+      "disclosure",
+      "submenu",
+      "actions",
+      "menu",
+      "more",
+      "overflow",
+      "overflow-item"
+    ],
+    "variants": [
+      "default",
+      "transparent",
+      "floating"
+    ],
+    "sizes": [],
+    "states": [
+      "sticky",
+      "mobile"
+    ],
+    "dataAttributes": [
+      "data-fkc-variant",
+      "data-fkc-sticky",
+      "data-fkc-overflow"
+    ],
+    "tokens": [
+      "--fkc-navbar-bg",
+      "--fkc-navbar-fg",
+      "--fkc-navbar-border",
+      "--fkc-navbar-h"
+    ],
+    "texts": [
+      "navbar.menu",
+      "navbar.label",
+      "navbar.more"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "LayerStack"
+    ],
+    "spec": "spec/components/Navbar.md"
+  }
+}

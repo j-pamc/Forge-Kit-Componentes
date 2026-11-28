@@ -1,0 +1,411 @@
+/* Sidebar — Tier 3 — spec: spec/components/Sidebar.md (T8.3) */
+
+@layer fkc.components {
+  .fkc-sidebar {
+    --_bg: var(--fkc-color-surface);
+    --_border: var(--fkc-color-border);
+    --_link-h: var(--fkc-control-h-sm);
+    --_overlay-w: var(--fkc-size-256);
+    --_fg: var(--fkc-color-text);
+    --_sticky-top: 0;
+    --_max-block-size: 100dvh;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+    min-inline-size: 0;
+    padding: var(--fkc-space-3);
+    background: var(--fkc-sidebar-bg, var(--_bg));
+    color: var(--fkc-sidebar-fg, var(--_fg));
+  }
+
+  .fkc-sidebar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-sidebar__title {
+    font-weight: var(--fkc-weight-semibold);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-sidebar__toggle,
+  .fkc-sidebar__mobile-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fkc-space-1);
+    min-block-size: var(--fkc-sidebar-link-h, var(--_link-h));
+    padding-inline: var(--fkc-space-2);
+    background: transparent;
+    color: var(--fkc-color-text-muted);
+    border: 1px solid transparent;
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-sidebar__toggle:hover,
+  .fkc-sidebar__mobile-toggle:hover {
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-sidebar__toggle:focus-visible,
+  .fkc-sidebar__mobile-toggle:focus-visible,
+  .fkc-sidebar__link:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+
+  .fkc-sidebar__nav {
+    min-inline-size: 0;
+  }
+
+  .fkc-sidebar__group + .fkc-sidebar__group {
+    margin-block-start: var(--fkc-space-3);
+  }
+
+  .fkc-sidebar__group-label {
+    margin: 0 0 var(--fkc-space-1);
+    padding-inline: var(--fkc-space-2);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  /* minmax(0, 1fr): a long label shortens with an ellipsis instead of widening the column and
+     scrolling the sidebar sideways. */
+  .fkc-sidebar__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fkc-sidebar__link {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    inline-size: 100%;
+    min-block-size: var(--fkc-sidebar-link-h, var(--_link-h));
+    padding-inline: var(--fkc-space-2);
+    background: transparent;
+    color: inherit;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    text-align: start;
+    text-decoration: none;
+  }
+
+  .fkc-sidebar__link:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-sidebar__link[aria-current="page"] {
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-primary-text);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-sidebar__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  /* Collapsed item without an icon: the label is visually hidden, so the first letter
+     keeps the link recognisable instead of leaving a blank target. */
+  .fkc-sidebar__initial {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-size-24);
+    block-size: var(--fkc-size-24);
+    border-radius: var(--fkc-radius-full);
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-size-11);
+    font-weight: var(--fkc-weight-semibold);
+    line-height: 1;
+  }
+
+  .fkc-sidebar__badge {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    padding-inline: var(--fkc-space-1);
+    border-radius: var(--fkc-radius-full);
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--fkc-leading-tight);
+  }
+
+  .fkc-sidebar__summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .fkc-sidebar__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fkc-sidebar__chevron {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    color: var(--fkc-color-text-muted);
+    transition: rotate var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-sidebar__disclosure[open] > .fkc-sidebar__summary .fkc-sidebar__chevron {
+    rotate: 90deg;
+  }
+
+  [dir="rtl"] .fkc-sidebar__disclosure[open] > .fkc-sidebar__summary .fkc-sidebar__chevron {
+    rotate: -90deg;
+  }
+
+  .fkc-sidebar__sublist {
+    margin-block-start: 2px;
+    padding-inline-start: var(--fkc-space-4);
+  }
+
+  .fkc-sidebar__label {
+    min-inline-size: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fkc-sidebar__footer {
+    margin-block-start: auto;
+    padding-block-start: var(--fkc-space-3);
+    border-block-start: 1px solid var(--fkc-sidebar-border, var(--_border));
+  }
+
+  .fkc-sidebar__mobile-toggle {
+    display: none;
+  }
+
+  /* the icon rail shows icons only: labels, title, group labels and the free-text footer stay readable by
+     assistive technology but take no room (a long footer used to spill out of the rail) */
+  .fkc-sidebar[data-fkc-collapsed] .fkc-sidebar__label,
+  .fkc-sidebar[data-fkc-collapsed] .fkc-sidebar__badge,
+  .fkc-sidebar[data-fkc-collapsed] .fkc-sidebar__chevron,
+  .fkc-sidebar[data-fkc-collapsed] .fkc-sidebar__title,
+  .fkc-sidebar[data-fkc-collapsed] .fkc-sidebar__group-label,
+  .fkc-sidebar[data-fkc-collapsed] .fkc-sidebar__footer {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .fkc-sidebar[data-fkc-collapsed] .fkc-sidebar__link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  /* overlay variant: the expanded sidebar floats over the content on wide screens */
+  @media (min-width: 48rem) {
+    .fkc-sidebar[data-fkc-variant="overlay"]:not([data-fkc-collapsed]) {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: var(--fkc-z-dropdown);
+      inline-size: var(--fkc-sidebar-overlay-w, var(--_overlay-w));
+      overflow: auto;
+      border-inline-end: 1px solid var(--fkc-sidebar-border, var(--_border));
+      box-shadow: var(--fkc-shadow-lg);
+    }
+  }
+
+  /* The docs-style sidebar sticks inside its own container and scrolls the tree, not the page. */
+  .fkc-sidebar[data-fkc-sticky] {
+    position: sticky;
+    inset-block-start: var(--fkc-sidebar-sticky-top, var(--_sticky-top));
+    max-block-size: var(--fkc-sidebar-max-block-size, var(--_max-block-size));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  /* In the scrolling docs sidebar the filter stays at the top while the tree scrolls under it. */
+  .fkc-sidebar[data-fkc-sticky] .fkc-sidebar__filter-wrap {
+    position: sticky;
+    inset-block-start: calc(-1 * var(--fkc-space-3));
+    z-index: 1;
+    margin-block: calc(-1 * var(--fkc-space-3)) calc(-1 * var(--fkc-space-1));
+    padding-block: var(--fkc-space-3) var(--fkc-space-1);
+    background: var(--fkc-sidebar-bg, var(--_bg));
+  }
+
+  .fkc-sidebar__filter-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .fkc-sidebar__filter-icon {
+    position: absolute;
+    inset-inline-start: var(--fkc-space-2);
+    pointer-events: none;
+  }
+
+  .fkc-sidebar__filter {
+    inline-size: 100%;
+    min-block-size: var(--fkc-sidebar-link-h, var(--_link-h));
+    padding: 0 var(--fkc-space-2) 0 calc(var(--fkc-space-2) + var(--fkc-size-16));
+    background: var(--fkc-color-surface);
+    color: var(--fkc-color-text);
+    border: 1px solid var(--fkc-sidebar-border, var(--_border));
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-sidebar__filter::placeholder {
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-sidebar__filter:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 1px;
+  }
+
+  .fkc-sidebar mark {
+    padding-inline: 1px;
+    border-radius: 2px;
+    background: var(--fkc-color-primary);
+    color: var(--fkc-color-surface);
+  }
+
+  .fkc-sidebar__group-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-block-size: var(--fkc-sidebar-link-h, var(--_link-h));
+    padding-inline: var(--fkc-space-2);
+    color: var(--fkc-color-text-muted);
+    cursor: pointer;
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-semibold);
+    list-style: none;
+  }
+
+  .fkc-sidebar__group-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fkc-sidebar__group-summary::marker {
+    content: none;
+  }
+
+  .fkc-sidebar__group-summary .fkc-sidebar__group-label {
+    margin: 0;
+    padding: 0;
+  }
+
+  .fkc-sidebar__group-disclosure[open] > .fkc-sidebar__group-summary .fkc-sidebar__chevron {
+    rotate: 90deg;
+  }
+
+  [dir="rtl"] .fkc-sidebar__group-disclosure[open] > .fkc-sidebar__group-summary .fkc-sidebar__chevron {
+    rotate: -90deg;
+  }
+
+  .fkc-sidebar__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--fkc-size-20);
+    padding-inline: var(--fkc-space-1);
+    border-radius: var(--fkc-radius-full);
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-sidebar__section {
+    margin-block-start: var(--fkc-space-3);
+  }
+
+  .fkc-sidebar__section-label {
+    margin: 0;
+    padding-inline: var(--fkc-space-2);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-sidebar__section:first-child {
+    margin-block-start: 0;
+  }
+
+  .fkc-sidebar__separator {
+    margin-block: var(--fkc-space-2);
+    border: 0;
+    border-block-start: 1px solid var(--fkc-sidebar-border, var(--_border));
+  }
+
+  .fkc-sidebar__empty {
+    margin: 0;
+    padding: var(--fkc-space-3) var(--fkc-space-2);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-sidebar__link[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* An explicit drawerBelow breakpoint (or the overlay variant on small screens) uses
+     the same toggle and Drawer as the built-in 48rem rule. */
+  .fkc-sidebar[data-fkc-drawer] .fkc-sidebar__nav,
+  .fkc-sidebar[data-fkc-drawer] .fkc-sidebar__footer,
+  .fkc-sidebar[data-fkc-drawer] .fkc-sidebar__header {
+    display: none;
+  }
+
+  .fkc-sidebar[data-fkc-drawer] .fkc-sidebar__mobile-toggle {
+    display: inline-flex;
+  }
+
+  @media (max-width: 47.99rem) {
+    .fkc-sidebar__nav,
+    .fkc-sidebar__footer,
+    .fkc-sidebar__header {
+      display: none;
+    }
+
+    .fkc-sidebar__mobile-toggle {
+      display: inline-flex;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-sidebar-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-sidebar {
+   *   --fkc-sidebar-bg: var(--fkc-color-surface);
+   *   --fkc-sidebar-border: var(--fkc-color-border);
+   *   --fkc-sidebar-link-h: var(--fkc-control-h-sm);
+   * }
+   */
+}

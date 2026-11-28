@@ -1,0 +1,464 @@
+/* Carousel — Tier 3 · spec: spec/components/Carousel.md (APG carousel; WCAG 2.2.2 pause, stop, hide) */
+
+@layer fkc.components {
+  .fkc-carousel {
+    /* Public tokens are read with a private fallback: the
+       root and its parts set only --_* tokens, so an ancestor value wins. */
+    --_gap: var(--fkc-space-2);
+    --_radius: var(--fkc-radius-lg);
+    --_control-size: var(--fkc-size-40);
+    --_control-bg: color-mix(in srgb, var(--fkc-color-surface) 85%, transparent);
+    --_control-fg: var(--fkc-color-text);
+    --_control-border: var(--fkc-color-border-strong);
+    --_indicator-size: var(--fkc-size-8);
+    --_indicator-active-size: var(--fkc-size-24);
+    --_indicator-bg: var(--fkc-color-border-strong);
+    --_indicator-active-bg: var(--fkc-color-primary);
+    --_bg: var(--fkc-color-surface-sunken);
+    --_fg: var(--fkc-color-text);
+    --_slide-bg: var(--fkc-carousel-bg, var(--_bg));
+    --_caption-scrim: linear-gradient(to top, rgb(0 0 0 / .55), transparent);
+    --_caption-fg: #fff;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-carousel-gap, var(--_gap));
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--fkc-carousel-fg, var(--_fg));
+  }
+
+  /* The slide box: a fixed ratio, so media and captions never make the height jump. */
+  .fkc-carousel__viewport {
+    position: relative;
+    aspect-ratio: var(--fkc-carousel-aspect-ratio, 16 / 9);
+    border-radius: var(--fkc-carousel-radius, var(--_radius));
+    overflow: hidden;
+    background: var(--fkc-carousel-slide-bg, var(--_slide-bg));
+  }
+
+  .fkc-carousel__track {
+    display: flex;
+    block-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    touch-action: pan-y;
+    user-select: none;
+    translate: calc((var(--fkc-carousel-drag, 0) - var(--fkc-carousel-index, 0)) * 100%) 0;
+    transition: translate var(--fkc-duration-normal) var(--fkc-ease-standard);
+  }
+
+  /* In RTL the slides are laid out from the end, so the track moves the other way. */
+  [dir="rtl"] .fkc-carousel__track {
+    translate: calc((var(--fkc-carousel-index, 0) - var(--fkc-carousel-drag, 0)) * 100%) 0;
+  }
+
+  /* The track is a tab stop: keep its ring inside the scroll box so it is not clipped. */
+  .fkc-carousel__track:focus-visible {
+    outline: var(--fkc-stroke-2) solid var(--fkc-color-focus);
+    outline-offset: calc(-1 * var(--fkc-stroke-2));
+  }
+
+  .fkc-carousel__slide {
+    position: relative;
+    display: block;
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    aspect-ratio: var(--fkc-carousel-aspect-ratio, 16 / 9);
+    scroll-snap-align: start;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    background: var(--fkc-carousel-slide-bg, var(--_slide-bg));
+    border-radius: var(--fkc-carousel-radius, var(--_radius));
+  }
+
+  /* Text-only slides are centred and readable at a glance. */
+  .fkc-carousel__content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--fkc-space-6);
+    font-size: var(--fkc-text-lg);
+    text-align: center;
+  }
+
+  /* Embedded media never grows past the slide. */
+  .fkc-carousel__slide :where(img, video) {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  /* Media covers the whole box, including the area behind a caption. */
+  .fkc-carousel__content > :where(img, video) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .fkc-carousel__caption {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    box-sizing: border-box;
+    padding: var(--fkc-space-6) var(--fkc-space-4) var(--fkc-space-4);
+    background: var(--fkc-carousel-caption-scrim, var(--_caption-scrim));
+    color: var(--fkc-carousel-caption-fg, var(--_caption-fg));
+    font-size: var(--fkc-text-sm);
+    text-align: start;
+  }
+
+  /* Controls sit over the slide, not in a row underneath it. */
+  .fkc-carousel__controls {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--fkc-space-3);
+    pointer-events: none;
+  }
+
+  .fkc-carousel__previous,
+  .fkc-carousel__next,
+  .fkc-carousel__play,
+  .fkc-carousel__fullscreen {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-carousel-control-size, var(--_control-size));
+    block-size: var(--fkc-carousel-control-size, var(--_control-size));
+    padding: 0;
+    background: var(--fkc-carousel-control-bg, var(--_control-bg));
+    color: var(--fkc-carousel-control-fg, var(--_control-fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-carousel-control-border, var(--_control-border));
+    border-radius: var(--fkc-radius-full);
+    box-shadow: var(--fkc-shadow-sm);
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .fkc-carousel__play,
+  .fkc-carousel__fullscreen {
+    position: absolute;
+    inset-block-start: var(--fkc-space-2);
+    inset-inline-end: var(--fkc-space-2);
+  }
+
+  /* With auto-play, the pause button sits beside the fullscreen button. */
+  .fkc-carousel--gallery .fkc-carousel__play {
+    inset-inline-end: calc(
+      var(--fkc-space-2) + var(--fkc-carousel-control-size, var(--_control-size)) + var(--fkc-carousel-gap, var(--_gap))
+    );
+  }
+
+  .fkc-carousel__previous:hover,
+  .fkc-carousel__next:hover,
+  .fkc-carousel__play:hover,
+  .fkc-carousel__fullscreen:hover {
+    background: var(--fkc-color-secondary);
+  }
+
+  .fkc-carousel__previous:focus-visible,
+  .fkc-carousel__next:focus-visible,
+  .fkc-carousel__play:focus-visible,
+  .fkc-carousel__fullscreen:focus-visible,
+  .fkc-carousel__thumbnail:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* At the ends the button is both disabled and invisible; the transition applies on the way out. */
+  .fkc-carousel__previous,
+  .fkc-carousel__next {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--fkc-duration-normal) var(--fkc-ease-standard),
+      visibility var(--fkc-duration-normal);
+  }
+
+  .fkc-carousel__previous:disabled,
+  .fkc-carousel__next:disabled {
+    color: var(--fkc-color-text-disabled);
+    cursor: default;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Pointer devices reveal the arrows on hover or keyboard focus; touch always shows them. */
+  @media (hover: hover) and (pointer: fine) {
+    .fkc-carousel:hover .fkc-carousel__previous:not(:disabled),
+    .fkc-carousel:hover .fkc-carousel__next:not(:disabled),
+    .fkc-carousel:focus-within .fkc-carousel__previous:not(:disabled),
+    .fkc-carousel:focus-within .fkc-carousel__next:not(:disabled) {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  @media (hover: none) {
+    .fkc-carousel__previous:not(:disabled),
+    .fkc-carousel__next:not(:disabled) {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  /* Indicators stay under the slide: small pills, with the active one twice as wide. */
+  .fkc-carousel__indicators {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fkc-carousel-gap, var(--_gap));
+  }
+
+  .fkc-carousel__indicator {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-full);
+    cursor: pointer;
+  }
+
+  .fkc-carousel__indicator::before {
+    content: "";
+    inline-size: var(--fkc-carousel-indicator-size, var(--_indicator-size));
+    block-size: var(--fkc-carousel-indicator-size, var(--_indicator-size));
+    background: var(--fkc-carousel-indicator-bg, var(--_indicator-bg));
+    border-radius: var(--fkc-radius-full);
+    transition:
+      inline-size var(--fkc-duration-normal) var(--fkc-ease-standard),
+      background-color var(--fkc-duration-normal) var(--fkc-ease-standard);
+  }
+
+  .fkc-carousel__indicator[aria-current="true"]::before {
+    inline-size: var(--fkc-carousel-indicator-active-size, var(--_indicator-active-size));
+    background: var(--fkc-carousel-indicator-active-bg, var(--_indicator-active-bg));
+  }
+
+  .fkc-carousel__indicator:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* High contrast: the dot is painted with a background, so give it a system colour. */
+  @media (forced-colors: active) {
+    .fkc-carousel__indicator::before {
+      background: CanvasText;
+    }
+
+    .fkc-carousel__indicator[aria-current="true"]::before {
+      background: Highlight;
+    }
+  }
+
+  /* Visually hidden live region, never display:none. */
+  .fkc-carousel__live {
+    position: absolute;
+    inline-size: var(--fkc-stroke-1);
+    block-size: var(--fkc-stroke-1);
+    padding: 0;
+    margin: calc(var(--fkc-stroke-1) * -1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Gallery mode: the same slides with a thumbnail strip, a counter and fullscreen. */
+  .fkc-carousel__viewport[data-fkc-fit="contain"] .fkc-carousel__content > :where(img, video) {
+    object-fit: contain;
+  }
+
+  .fkc-carousel__caption-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--fkc-carousel-gap, var(--_gap));
+    min-inline-size: 0;
+  }
+
+  .fkc-carousel__caption-row .fkc-carousel__caption {
+    position: static;
+    inset: auto;
+    padding: 0;
+    background: none;
+    color: var(--fkc-color-text);
+    font-weight: var(--fkc-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-carousel__counter {
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--fkc-leading-normal);
+  }
+
+  /* A thumbnail strip: a scrollable row with the active slide ringed. */
+  .fkc-carousel__thumbnails {
+    /* The thumbnail strip keeps its own private defaults for the three
+       thumbnail-only tokens; public values still win when inherited. */
+    --_thumb-size: var(--fkc-size-64);
+    --_thumb-gap: var(--fkc-stroke-2);
+    --_thumb-active-border: var(--fkc-color-primary);
+
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-carousel-thumb-gap, var(--_thumb-gap));
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding-block: var(--fkc-stroke-2);
+    padding-inline: var(--fkc-stroke-1);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    list-style: none;
+  }
+
+  .fkc-carousel__thumb {
+    flex: 0 0 auto;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+
+  .fkc-carousel__thumbnail {
+    appearance: none;
+    display: flex;
+    box-sizing: border-box;
+    inline-size: var(--fkc-carousel-thumb-size, var(--_thumb-size));
+    block-size: var(--fkc-carousel-thumb-size, var(--_thumb-size));
+    padding: 0;
+    overflow: hidden;
+    background: var(--fkc-color-surface-sunken);
+    color: inherit;
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+    opacity: 0.6;
+    cursor: pointer;
+    transition: opacity var(--fkc-duration-normal) var(--fkc-ease-standard);
+  }
+
+  .fkc-carousel__thumbnail:hover,
+  .fkc-carousel__thumbnail[aria-current="true"] {
+    opacity: 1;
+  }
+
+  .fkc-carousel__thumbnail[aria-current="true"] {
+    outline: var(--fkc-stroke-2) solid var(--fkc-carousel-thumb-active-border, var(--_thumb-active-border));
+    outline-offset: calc(var(--fkc-stroke-1) * -1);
+  }
+
+  .fkc-carousel__thumbnail img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* The fullscreen Dialog reuses the same stage with more room around it. */
+  .fkc-carousel__dialog .fkc-dialog__body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fkc-carousel__fullscreen-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-carousel-gap, var(--_gap));
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--fkc-size-1024);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-carousel__track {
+      scroll-behavior: auto;
+      transition: none;
+    }
+
+    .fkc-carousel__thumbnails {
+      scroll-behavior: auto;
+    }
+
+    .fkc-carousel__previous,
+    .fkc-carousel__next,
+    .fkc-carousel__thumbnail,
+    .fkc-carousel__indicator::before {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-carousel__thumbnail[aria-current="true"] {
+      outline-color: Highlight;
+    }
+
+    .fkc-carousel__thumbnail:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-carousel-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-carousel {
+   *   --fkc-carousel-gap: var(--fkc-space-2);
+   *   --fkc-carousel-radius: var(--fkc-radius-lg);
+   *   --fkc-carousel-control-size: var(--fkc-size-40);
+   *   --fkc-carousel-control-bg: color-mix(in srgb, var(--fkc-color-surface) 85%, transparent);
+   *   --fkc-carousel-control-fg: var(--fkc-color-text);
+   *   --fkc-carousel-control-border: var(--fkc-color-border-strong);
+   *   --fkc-carousel-indicator-size: var(--fkc-size-8);
+   *   --fkc-carousel-indicator-active-size: var(--fkc-size-24);
+   *   --fkc-carousel-indicator-bg: var(--fkc-color-border-strong);
+   *   --fkc-carousel-indicator-active-bg: var(--fkc-color-primary);
+   *   --fkc-carousel-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-carousel-fg: var(--fkc-color-text);
+   *   --fkc-carousel-slide-bg: var(--fkc-carousel-bg);
+   *   --fkc-carousel-caption-scrim: linear-gradient(to top, rgb(0 0 0 / .55), transparent);
+   *   --fkc-carousel-caption-fg: #fff;
+   * }
+   * .fkc-carousel__thumbnails {
+   *   --fkc-carousel-thumb-size: var(--fkc-size-64);
+   *   --fkc-carousel-thumb-gap: var(--fkc-stroke-2);
+   *   --fkc-carousel-thumb-active-border: var(--fkc-color-primary);
+   * }
+   */
+}

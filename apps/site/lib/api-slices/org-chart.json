@@ -1,0 +1,286 @@
+{
+  "entry": "@forgekc/react/diagrams",
+  "spec": {
+    "purpose": "Shows a reporting hierarchy as a tree diagram, vertical or horizontal, with a nested-list structure that assistive technology can follow.",
+    "behavior": [
+      "The hierarchy is drawn by Diagram (tree layout); each node is a card with the label and description. The nested list is kept as the hidden text alternative: real nested `ul`/`li` elements (no `role=\"tree\"`) that carry the same labels and depth.",
+      "With `onSelect` each card is a button; with `collapsible` a toggle button with `aria-expanded` shows or hides the branch and the layout is recomputed; Enter/Space activate.",
+      "`orientation` sets `data-fkc-orientation`: vertical lays children in a row below the parent, horizontal lays them in a column beside it; the canvas pans and zooms inside its own viewport and never makes the page scroll sideways.",
+      "A hierarchy of 200 nodes renders without performance problems (no per-node effects).",
+      "Without `collapsible` every branch is shown (a branch collapsed earlier cannot stay hidden); `OrgNode` is exported with `OrgChartProps`.",
+      "**Props added:** `minimap?`, `export?`, `height?` and `texts?` as Diagram; the root and the nodes keep the same shape.",
+      "A hierarchy of 200 nodes renders with one layout computation (memoised on the tree and the collapsed set) and no per-node effects."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/org-chart.css",
+    "classes": [
+      "fkc-diagram__plot",
+      "fkc-org-chart"
+    ],
+    "tokens": [],
+    "attributes": [
+      "data-fkc-orientation=horizontal"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Vertical",
+      "args": {
+        "label": "Company",
+        "root": {
+          "id": "ceo",
+          "label": "CEO",
+          "description": "Leads the company",
+          "children": [
+            {
+              "id": "cto",
+              "label": "CTO",
+              "children": [
+                {
+                  "id": "dev",
+                  "label": "Engineering"
+                }
+              ]
+            },
+            {
+              "id": "cfo",
+              "label": "CFO"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Horizontal",
+      "args": {
+        "label": "Company",
+        "root": {
+          "id": "ceo",
+          "label": "CEO",
+          "description": "Leads the company",
+          "children": [
+            {
+              "id": "cto",
+              "label": "CTO",
+              "children": [
+                {
+                  "id": "dev",
+                  "label": "Engineering"
+                }
+              ]
+            },
+            {
+              "id": "cfo",
+              "label": "CFO"
+            }
+          ]
+        },
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "Collapsible",
+      "args": {
+        "label": "Company",
+        "root": {
+          "id": "ceo",
+          "label": "CEO",
+          "description": "Leads the company",
+          "children": [
+            {
+              "id": "cto",
+              "label": "CTO",
+              "children": [
+                {
+                  "id": "dev",
+                  "label": "Engineering"
+                }
+              ]
+            },
+            {
+              "id": "cfo",
+              "label": "CFO"
+            }
+          ]
+        },
+        "collapsible": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Company",
+            "root": {
+              "id": "ceo",
+              "label": "CEO",
+              "description": "Leads the company",
+              "children": [
+                {
+                  "id": "cto",
+                  "label": "CTO",
+                  "children": [
+                    {
+                      "id": "dev",
+                      "label": "Engineering"
+                    }
+                  ]
+                },
+                {
+                  "id": "cfo",
+                  "label": "CFO"
+                }
+              ]
+            },
+            "orientation": "vertical"
+          }
+        },
+        {
+          "label": "horizontal",
+          "args": {
+            "label": "Company",
+            "root": {
+              "id": "ceo",
+              "label": "CEO",
+              "description": "Leads the company",
+              "children": [
+                {
+                  "id": "cto",
+                  "label": "CTO",
+                  "children": [
+                    {
+                      "id": "dev",
+                      "label": "Engineering"
+                    }
+                  ]
+                },
+                {
+                  "id": "cfo",
+                  "label": "CFO"
+                }
+              ]
+            },
+            "orientation": "horizontal"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Collapsible",
+          "args": {
+            "label": "Company",
+            "root": {
+              "id": "ceo",
+              "label": "CEO",
+              "description": "Leads the company",
+              "children": [
+                {
+                  "id": "cto",
+                  "label": "CTO",
+                  "children": [
+                    {
+                      "id": "dev",
+                      "label": "Engineering"
+                    }
+                  ]
+                },
+                {
+                  "id": "cfo",
+                  "label": "CFO"
+                }
+              ]
+            },
+            "collapsible": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "root",
+      "kind": "prop",
+      "type": "OrgNode",
+      "required": true,
+      "default": null,
+      "description": "Root node of the hierarchy."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "'vertical' | 'horizontal'",
+      "required": false,
+      "default": "'vertical'",
+      "description": "Layout direction: vertical puts children below, horizontal beside the parent."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the chart."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the node id when a card is activated."
+    },
+    {
+      "name": "collapsible",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Adds a toggle to each branch so it can be collapsed and expanded."
+    }
+  ],
+  "extends": [
+    "Omit< DiagramProps, 'nodes' | 'edges' | 'label' | 'layout' | 'direction' | 'arrows' | 'selected' | 'onNodeToggle' | 'alternative' | 'onNodeMove' >"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "figure",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "collapsed"
+    ],
+    "dataAttributes": [
+      "data-fkc-orientation"
+    ],
+    "tokens": [],
+    "texts": [
+      "orgChart.label",
+      "orgChart.expand",
+      "orgChart.collapse"
+    ],
+    "shortcuts": [
+      "Enter or Space activates a card when onSelect is set",
+      "Enter or Space toggles a branch when collapsible is set"
+    ],
+    "primitives": [
+      "Diagram"
+    ],
+    "spec": "spec/components/OrgChart.md"
+  }
+}

@@ -1,0 +1,78 @@
+/* Theme axis — T2.6.
+   glass and neu are EXPERIMENTAL. Both combine with data-mode and degrade to
+   opaque surfaces when transparency or backdrop-filter is unavailable. */
+
+@layer fkc.base {
+  /* Glass: translucent surfaces with a blur, opaque without support. */
+  [data-theme="glass"] {
+    --fkc-glass-blur: blur(16px);
+    --fkc-color-surface: rgb(255 255 255 / .55);
+    --fkc-color-surface-raised: rgb(255 255 255 / .70);
+  }
+
+  [data-theme="glass"][data-mode="dark"] {
+    --fkc-color-surface: rgb(3 7 18 / .55);
+    --fkc-color-surface-raised: rgb(3 7 18 / .70);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-theme="glass"] {
+      --fkc-color-surface: var(--fkc-p-neutral-0);
+      --fkc-color-surface-raised: var(--fkc-p-neutral-0);
+    }
+
+    [data-theme="glass"][data-mode="dark"] {
+      --fkc-color-surface: var(--fkc-p-neutral-900);
+      --fkc-color-surface-raised: var(--fkc-p-neutral-800);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    [data-theme="glass"] {
+      --fkc-color-surface: var(--fkc-p-neutral-0);
+      --fkc-color-surface-raised: var(--fkc-p-neutral-0);
+    }
+
+    [data-theme="glass"][data-mode="dark"] {
+      --fkc-color-surface: var(--fkc-p-neutral-900);
+      --fkc-color-surface-raised: var(--fkc-p-neutral-800);
+    }
+  }
+
+  [data-theme="glass"] .fkc-dialog,
+  [data-theme="glass"] .fkc-popover,
+  [data-theme="glass"] .fkc-dropdown-menu,
+  [data-theme="glass"] .fkc-context-menu {
+    -webkit-backdrop-filter: var(--fkc-glass-blur);
+    backdrop-filter: var(--fkc-glass-blur);
+  }
+
+  /* Neu: soft raised surfaces. Experimental and demos only (edge contrast). */
+  [data-theme="neu"] {
+    --fkc-color-surface: var(--fkc-p-neutral-100);
+    --fkc-color-surface-raised: var(--fkc-p-neutral-50);
+    --fkc-color-surface-sunken: var(--fkc-p-neutral-200);
+    --fkc-radius-base: 1rem;
+    --fkc-radius-sm: .5rem;
+    --fkc-radius-md: 1rem;
+    --fkc-radius-lg: 1.5rem;
+    --fkc-radius-xl: 2rem;
+    --fkc-shadow-sm: 2px 2px 4px rgb(0 0 0 / .12), -2px -2px 4px rgb(255 255 255 / .80);
+    --fkc-shadow-md: 4px 4px 8px rgb(0 0 0 / .14), -4px -4px 8px rgb(255 255 255 / .85);
+  }
+
+  [data-theme="neu"][data-mode="dark"] {
+    --fkc-color-surface: var(--fkc-p-neutral-900);
+    --fkc-color-surface-raised: var(--fkc-p-neutral-800);
+    --fkc-color-surface-sunken: var(--fkc-p-neutral-950);
+    --fkc-shadow-sm: 2px 2px 4px rgb(0 0 0 / .50), -2px -2px 4px rgb(255 255 255 / .06);
+    --fkc-shadow-md: 4px 4px 8px rgb(0 0 0 / .55), -4px -4px 8px rgb(255 255 255 / .08);
+  }
+
+  /* High contrast: the 3px ring is part of the theme. */
+  [data-contrast="high"] :focus-visible,
+  [data-theme="high-contrast"] :focus-visible {
+    outline: 3px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+}

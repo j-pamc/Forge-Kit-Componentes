@@ -1,0 +1,130 @@
+/* Toolbar — Tier 3 · spec: spec/components/Toolbar.md (APG toolbar) */
+
+@layer fkc.components {
+  .fkc-toolbar {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-secondary);
+    --_fg: var(--fkc-color-on-secondary);
+    --_gap: var(--fkc-space-1);
+    --_padding: var(--fkc-space-1);
+    --_radius: var(--fkc-radius-md);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-toolbar-gap, var(--_gap));
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding: var(--fkc-toolbar-padding, var(--_padding));
+    overflow-x: auto;
+    scrollbar-width: thin;
+    background: var(--fkc-toolbar-bg, var(--_bg));
+    color: var(--fkc-toolbar-fg, var(--_fg));
+    border-radius: var(--fkc-toolbar-radius, var(--_radius));
+  }
+
+  .fkc-toolbar[data-fkc-size="sm"] {
+    --_gap: var(--fkc-space-1);
+    --_padding: var(--fkc-space-1);
+    --_radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-toolbar[data-fkc-size="md"] {
+    --_gap: var(--fkc-space-1);
+    --_padding: var(--fkc-space-1);
+    --_radius: var(--fkc-radius-md);
+  }
+
+  .fkc-toolbar[data-fkc-size="lg"] {
+    --_gap: var(--fkc-space-2);
+    --_padding: var(--fkc-space-2);
+    --_radius: var(--fkc-radius-lg);
+  }
+
+  .fkc-toolbar[data-fkc-orientation="vertical"] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .fkc-toolbar[data-fkc-orientation="vertical"] {
+    overflow-x: visible;
+    overflow-y: auto;
+  }
+
+  .fkc-toolbar__items {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-toolbar-gap, var(--_gap));
+    min-inline-size: 0;
+  }
+
+  .fkc-toolbar__item {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .fkc-toolbar__more {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--fkc-hit-min);
+    min-block-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-space-1);
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .fkc-toolbar__more-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fkc-toolbar__more:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* Portaled overflow reads the same public tokens with the same fallback. */
+  .fkc-toolbar__overflow {
+    position: absolute;
+    z-index: var(--fkc-z-dropdown, 1200);
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: var(--fkc-size-192);
+    padding: var(--fkc-space-2);
+    background: var(--fkc-color-surface);
+    color: var(--fkc-color-text);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+    box-shadow: var(--fkc-shadow-md);
+  }
+
+  .fkc-toolbar__overflowitem {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-toolbar-bg, var(--_bg)) / var(--fkc-toolbar-fg, var(--_fg));
+   * the values below are recorded for the contract tooling only.
+   *
+   * .fkc-toolbar {
+   *   --fkc-toolbar-bg: var(--fkc-color-secondary);
+   *   --fkc-toolbar-fg: var(--fkc-color-on-secondary);
+   *   --fkc-toolbar-gap: var(--fkc-space-1);
+   *   --fkc-toolbar-padding: var(--fkc-space-1);
+   *   --fkc-toolbar-radius: var(--fkc-radius-md);
+   * }
+   */
+}

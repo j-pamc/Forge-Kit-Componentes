@@ -1,0 +1,6 @@
+{
+  "id": "dashboard",
+  "title": "Dashboard",
+  "description": "Key figures, a chart, usage bars and a recent activity list on a responsive grid.",
+  "components": ["Grid", "Card", "Charts", "Progress", "Heading", "Text"]
+}

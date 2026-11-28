@@ -1,0 +1,761 @@
+/* Charts — Tier B · spec: spec/components/Charts.md (WCAG 1.4.1: series never colour alone) */
+
+@layer fkc.components {
+  .fkc-charts {
+    /* Public tokens are read with a private fallback: the
+       root and the per-series rules set only --_* tokens, so an ancestor wins. */
+    --_series-1: var(--fkc-chart-1);
+    --_series-2: var(--fkc-chart-2);
+    --_series-3: var(--fkc-chart-3);
+    --_series-4: var(--fkc-chart-4);
+    --_series-5: var(--fkc-chart-5);
+    --_series-6: var(--fkc-chart-6);
+    --_series-7: var(--fkc-chart-7);
+    --_series-8: var(--fkc-chart-8);
+    --_series-color: var(--fkc-chart-series-1, var(--_series-1));
+    --_height: var(--fkc-size-256);
+    /* Pixel gap between stacked segments; zero keeps the stack continuous. */
+    --_stack-gap: 0;
+    --_axis: var(--fkc-color-border-strong);
+    --_grid: var(--fkc-color-border);
+    --_text: var(--fkc-color-text-muted);
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface);
+
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    color: var(--fkc-charts-fg, var(--_fg));
+    background: var(--fkc-charts-bg, var(--_bg));
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-charts [data-fkc-series="1"] {
+    --_series-color: var(--fkc-chart-series-1, var(--_series-1));
+  }
+
+  .fkc-charts [data-fkc-series="2"] {
+    --_series-color: var(--fkc-chart-series-2, var(--_series-2));
+  }
+
+  .fkc-charts [data-fkc-series="3"] {
+    --_series-color: var(--fkc-chart-series-3, var(--_series-3));
+  }
+
+  .fkc-charts [data-fkc-series="4"] {
+    --_series-color: var(--fkc-chart-series-4, var(--_series-4));
+  }
+
+  .fkc-charts [data-fkc-series="5"] {
+    --_series-color: var(--fkc-chart-series-5, var(--_series-5));
+  }
+
+  .fkc-charts [data-fkc-series="6"] {
+    --_series-color: var(--fkc-chart-series-6, var(--_series-6));
+  }
+
+  .fkc-charts [data-fkc-series="7"] {
+    --_series-color: var(--fkc-chart-series-7, var(--_series-7));
+  }
+
+  .fkc-charts [data-fkc-series="8"] {
+    --_series-color: var(--fkc-chart-series-8, var(--_series-8));
+  }
+
+  .fkc-charts[data-fkc-type="pie"] .fkc-charts__legend {
+    justify-content: center;
+  }
+
+  .fkc-charts[data-fkc-empty] {
+    padding-block: var(--fkc-space-2);
+  }
+
+  /* The export menu sits in the top-right corner of the chart header. */
+  .fkc-charts[data-fkc-export] .fkc-charts__title,
+  .fkc-charts[data-fkc-export] .fkc-charts__description {
+    padding-inline-end: var(--fkc-size-40);
+  }
+
+  .fkc-charts__title {
+    margin: 0 0 var(--fkc-space-1);
+    font-size: var(--fkc-text-md);
+    font-weight: var(--fkc-weight-semibold);
+    line-height: var(--fkc-leading-tight);
+  }
+
+  .fkc-charts__description {
+    margin: 0 0 var(--fkc-space-2);
+    color: var(--fkc-charts-text, var(--_text));
+    font-size: var(--fkc-text-sm);
+    line-height: var(--fkc-leading-normal);
+  }
+
+  .fkc-charts__plot {
+    position: relative;
+    inline-size: 100%;
+    block-size: var(--fkc-charts-height, var(--_height));
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+
+  .fkc-charts__svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: 100%;
+    overflow: hidden;
+  }
+
+  .fkc-charts__grid {
+    stroke: var(--fkc-color-border);
+    stroke-width: var(--fkc-stroke-1);
+    stroke-dasharray: 4 4;
+  }
+
+  .fkc-charts__axis {
+    stroke: var(--fkc-charts-axis, var(--_axis));
+    stroke-width: var(--fkc-stroke-1);
+  }
+
+  .fkc-charts__tick {
+    fill: var(--fkc-color-text-muted);
+    stroke: none;
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Every series shape carries the shared mark class, so the hover transition is defined once. */
+  .fkc-charts__mark {
+    transition: opacity var(--fkc-duration-fast) var(--fkc-ease-out);
+  }
+
+  .fkc-charts__bar {
+    stroke: var(--fkc-color-surface);
+    stroke-width: var(--fkc-stroke-1);
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    transition:
+      opacity var(--fkc-duration-fast) var(--fkc-ease-out),
+      filter var(--fkc-duration-fast) var(--fkc-ease-out),
+      stroke var(--fkc-duration-fast) var(--fkc-ease-out);
+    animation: fkc-charts-grow 400ms var(--fkc-ease-out) both;
+  }
+
+  /* A surface-coloured outline would split a stack into floating slivers, and scaling each
+     segment from its own bottom would separate the segments while the entry animation runs. */
+  .fkc-charts[data-fkc-stacked] .fkc-charts__bar {
+    stroke: none;
+    animation: none;
+  }
+
+  /* The hovered column lifts, keeps its series outline and leaves its neighbours in the background. */
+  .fkc-charts__bar[data-fkc-active] {
+    filter: brightness(1.08);
+    stroke: var(--fkc-charts-series-color, var(--_series-color));
+    stroke-opacity: 0.4;
+    stroke-width: var(--fkc-stroke-2);
+  }
+
+  .fkc-charts__bar[data-fkc-dim="category"] {
+    opacity: 0.55;
+  }
+
+  .fkc-charts__bar[data-fkc-dim="legend"] {
+    opacity: 0.25;
+  }
+
+  /* A negative bar grows downward from the zero line, so it is anchored at its top edge. */
+  .fkc-charts__bar[data-fkc-negative] {
+    transform-origin: center top;
+  }
+
+  .fkc-charts__line {
+    fill: none;
+    stroke: var(--fkc-charts-series-color, var(--_series-color));
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition:
+      opacity var(--fkc-duration-fast) var(--fkc-ease-out),
+      stroke-width var(--fkc-duration-fast) var(--fkc-ease-out);
+    animation: fkc-charts-draw 400ms var(--fkc-ease-out) both;
+  }
+
+  .fkc-charts__area {
+    fill-opacity: 0.85;
+    stroke: none;
+    transition: fill-opacity var(--fkc-duration-fast) var(--fkc-ease-out);
+  }
+
+  /* Hovering a legend item (legend) is stronger than hovering one line (series). */
+  .fkc-charts__series[data-fkc-dim="series"] .fkc-charts__line {
+    opacity: 0.35;
+  }
+
+  .fkc-charts__series[data-fkc-dim="series"] .fkc-charts__area {
+    opacity: 0.35;
+  }
+
+  .fkc-charts__series[data-fkc-dim="legend"] .fkc-charts__line,
+  .fkc-charts__series[data-fkc-dim="legend"] .fkc-charts__area,
+  .fkc-charts__series[data-fkc-dim="legend"] .fkc-charts__point {
+    opacity: 0.25;
+  }
+
+  .fkc-charts__series[data-fkc-active] .fkc-charts__line {
+    stroke-width: 3;
+  }
+
+  .fkc-charts__series[data-fkc-active] .fkc-charts__area {
+    fill-opacity: 1;
+  }
+
+  /* Pointing at a line or an area emphasises that series while the others recede. */
+  .fkc-charts__series:hover .fkc-charts__line {
+    stroke-width: 3;
+  }
+
+  .fkc-charts__series:hover .fkc-charts__area {
+    fill-opacity: 1;
+  }
+
+  .fkc-charts__plot:has(.fkc-charts__series:hover) .fkc-charts__series:not(:hover) .fkc-charts__line {
+    opacity: 0.35;
+  }
+
+  .fkc-charts__plot:has(.fkc-charts__series:hover) .fkc-charts__series:not(:hover) .fkc-charts__area {
+    opacity: 0.35;
+  }
+
+  .fkc-charts__slice {
+    stroke: var(--fkc-color-surface);
+    stroke-width: var(--fkc-stroke-1);
+    /* The visible arc pops; the transparent hit area underneath stays still. */
+    pointer-events: none;
+    /* The hovered arc pops out of the ring; the others recede. */
+    transform-box: fill-box;
+    transition:
+      opacity var(--fkc-duration-fast) var(--fkc-ease-out),
+      transform var(--fkc-duration-fast) var(--fkc-ease-out);
+    animation: fkc-charts-enter var(--fkc-duration-normal) var(--fkc-ease-out);
+  }
+
+  .fkc-charts__slice[data-fkc-dim="slice"] {
+    opacity: 0.35;
+  }
+
+  .fkc-charts__center {
+    pointer-events: none;
+  }
+
+  .fkc-charts__center-value {
+    fill: var(--fkc-color-text);
+    stroke: none;
+    font-size: var(--fkc-text-lg);
+    font-weight: var(--fkc-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-charts__center-label {
+    fill: var(--fkc-charts-text, var(--_text));
+    stroke: none;
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-charts__point {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .fkc-charts__point-mark {
+    fill: var(--fkc-charts-series-color, var(--_series-color));
+    stroke: var(--fkc-color-surface);
+    stroke-width: var(--fkc-stroke-1);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity var(--fkc-duration-fast) var(--fkc-ease-out),
+      transform var(--fkc-duration-fast) var(--fkc-ease-out),
+      stroke-width var(--fkc-duration-fast) var(--fkc-ease-out);
+  }
+
+  /* Markers of a line or area are hidden until their category is hovered/focused; the last one stays. */
+  .fkc-charts__point--marker .fkc-charts__point-mark {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  .fkc-charts__point--marker.fkc-charts__point--last .fkc-charts__point-mark {
+    opacity: 1;
+    transform: scale(1);
+    /* Appears once the line has reached it, never as a dot ahead of the drawn line. */
+    animation: fkc-charts-enter 200ms var(--fkc-ease-out) 400ms both;
+  }
+
+  .fkc-charts__point--marker[data-fkc-active] .fkc-charts__point-mark,
+  .fkc-charts__point[data-fkc-active] .fkc-charts__point-mark,
+  .fkc-charts__point--marker:hover .fkc-charts__point-mark,
+  .fkc-charts__point--marker:focus-visible .fkc-charts__point-mark {
+    opacity: 1;
+    transform: scale(1.25);
+    stroke-width: 3px;
+  }
+
+  /* Every other category recedes while one is active; hidden markers stay hidden. */
+  .fkc-charts__point[data-fkc-dim="category"] .fkc-charts__point-mark {
+    opacity: 0.3;
+  }
+
+  .fkc-charts__point--marker[data-fkc-dim="category"] .fkc-charts__point-mark {
+    opacity: 0;
+  }
+
+  .fkc-charts__hit {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: var(--fkc-stroke-2);
+  }
+
+  .fkc-charts__point:hover .fkc-charts__hit,
+  .fkc-charts__point:focus-visible .fkc-charts__hit {
+    stroke: var(--fkc-color-focus);
+  }
+
+  .fkc-charts__bar:focus-visible,
+  .fkc-charts__slice:focus-visible {
+    outline: none;
+    stroke: var(--fkc-color-focus);
+    stroke-width: var(--fkc-stroke-2);
+  }
+
+  .fkc-charts__band {
+    fill: var(--fkc-color-surface-sunken);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .fkc-charts__crosshair {
+    stroke: var(--fkc-charts-axis, var(--_axis));
+    stroke-width: var(--fkc-stroke-1);
+    stroke-dasharray: 3 3;
+    pointer-events: none;
+  }
+
+  /* One stable target per category (or per slice): moving between neighbouring marks never
+     leaves a hit area, so the index tooltip is never torn down and rebuilt. */
+  .fkc-charts__hit-area {
+    fill: transparent;
+    stroke: none;
+    pointer-events: all;
+    cursor: pointer;
+  }
+
+  .fkc-charts__center-percent {
+    fill: var(--fkc-charts-text, var(--_text));
+    stroke: none;
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-charts__tooltip {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: var(--fkc-size-104);
+    max-inline-size: var(--fkc-size-288);
+    padding: var(--fkc-space-2) var(--fkc-space-3);
+    border-radius: var(--fkc-radius-md);
+    background: var(--fkc-color-text);
+    box-shadow: var(--fkc-shadow-lg);
+    color: var(--fkc-color-surface);
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.96);
+    transform-origin: 0 0;
+    transition:
+      opacity var(--fkc-duration-fast) var(--fkc-ease-out),
+      transform var(--fkc-duration-fast) var(--fkc-ease-out),
+      left 60ms linear,
+      top 60ms linear;
+  }
+
+  .fkc-charts__tooltip[data-fkc-visible] {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .fkc-charts__tooltip-title {
+    color: var(--fkc-color-surface);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-charts__tooltip-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fkc-charts__tooltip-row {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-charts__tooltip-swatch {
+    flex: 0 0 auto;
+    inline-size: var(--fkc-size-8);
+    block-size: var(--fkc-size-8);
+  }
+
+  .fkc-charts__tooltip-name {
+    min-inline-size: 0;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--fkc-color-surface) 82%, transparent);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-charts__tooltip-value {
+    margin-inline-start: auto;
+    color: var(--fkc-color-surface);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .fkc-charts__tooltip-total {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    margin-block-start: var(--fkc-space-1);
+    padding-block-start: var(--fkc-space-1);
+    border-block-start: var(--fkc-stroke-1) solid color-mix(in srgb, var(--fkc-color-surface) 25%, transparent);
+    color: var(--fkc-color-surface);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-charts__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fkc-space-1) var(--fkc-space-2);
+    margin: 0;
+    padding: var(--fkc-space-2) 0 0;
+    list-style: none;
+  }
+
+  .fkc-charts__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+    color: var(--fkc-charts-text, var(--_text));
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-charts__legend-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--fkc-space-1) var(--fkc-space-2);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-full);
+    background: var(--fkc-color-surface-sunken);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background var(--fkc-duration-fast) var(--fkc-ease-out),
+      border-color var(--fkc-duration-fast) var(--fkc-ease-out),
+      opacity var(--fkc-duration-fast) var(--fkc-ease-out);
+  }
+
+  .fkc-charts__legend-button:hover {
+    border-color: var(--fkc-charts-series-color, var(--_series-color));
+    background: var(--fkc-color-border);
+  }
+
+  .fkc-charts__legend-button:focus-visible {
+    outline: var(--fkc-stroke-2) solid var(--fkc-color-focus);
+    outline-offset: var(--fkc-stroke-1);
+  }
+
+  /* A hidden series stays listed, dimmed, so it can be brought back. */
+  .fkc-charts__legend-button[aria-pressed="false"] {
+    opacity: 0.35;
+  }
+
+  .fkc-charts__swatch {
+    flex: 0 0 auto;
+    inline-size: var(--fkc-size-14);
+    block-size: var(--fkc-size-14);
+  }
+
+  .fkc-charts__dot {
+    fill: var(--fkc-charts-series-color, var(--_series-color));
+  }
+
+  .fkc-charts__item-value,
+  .fkc-charts__item-percent {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-charts__table-wrap {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .fkc-charts__table {
+    inline-size: 100%;
+    margin-block-start: var(--fkc-space-2);
+    border-collapse: collapse;
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-charts__table th,
+  .fkc-charts__table td {
+    padding: var(--fkc-space-1) var(--fkc-space-2);
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-charts-grid, var(--_grid));
+    text-align: start;
+  }
+
+  .fkc-charts__table th {
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-charts__empty {
+    margin: var(--fkc-space-4) 0;
+    padding: var(--fkc-space-4);
+    color: var(--fkc-charts-text, var(--_text));
+    text-align: center;
+  }
+
+  .fkc-charts__axistitle {
+    fill: var(--fkc-color-text-muted);
+    stroke: none;
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-charts__zero {
+    stroke: var(--fkc-charts-axis, var(--_axis));
+    stroke-width: var(--fkc-stroke-2);
+  }
+
+  .fkc-charts__hole {
+    fill: none;
+    stroke: var(--fkc-charts-grid, var(--_grid));
+    stroke-width: var(--fkc-stroke-1);
+    pointer-events: none;
+  }
+
+  .fkc-charts__tick[data-fkc-axis="x"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-charts__point-mark[data-fkc-shape] {
+    paint-order: stroke;
+  }
+
+  .fkc-charts__toolbar {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--fkc-space-2);
+    margin: 0;
+  }
+
+  .fkc-charts__menu {
+    position: absolute;
+    inset-block-start: calc(100% + var(--fkc-space-1));
+    inset-inline-end: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: var(--fkc-size-192);
+    padding: var(--fkc-space-1);
+    border-radius: var(--fkc-radius-md);
+    background: var(--fkc-color-surface-raised);
+    box-shadow: var(--fkc-shadow-md);
+  }
+
+  .fkc-charts__menu-item {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--fkc-size-32);
+    margin: 0;
+    padding: 0 var(--fkc-space-2);
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    background: transparent;
+    color: var(--fkc-color-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .fkc-charts__menu-item:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-charts__menu-item:focus-visible {
+    background: var(--fkc-color-surface-sunken);
+    outline: var(--fkc-stroke-2) solid var(--fkc-color-focus);
+    outline-offset: calc(-1 * var(--fkc-stroke-2));
+  }
+
+  .fkc-charts__status {
+    margin: var(--fkc-space-2) 0 0;
+    color: var(--fkc-charts-text, var(--_text));
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-charts[aria-busy="true"] .fkc-charts__status {
+    padding: var(--fkc-space-4);
+    text-align: center;
+  }
+
+  .fkc-charts[data-fkc-sampled] .fkc-charts__status {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes fkc-charts-enter {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fkc-charts-grow {
+    from {
+      transform: scaleY(0);
+    }
+
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes fkc-charts-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-charts__bar,
+    .fkc-charts__line,
+    .fkc-charts__slice,
+    .fkc-charts__point-mark,
+    .fkc-charts__mark,
+    .fkc-charts__tooltip,
+    .fkc-charts__legend-button {
+      animation: none;
+      transition: none;
+    }
+
+    .fkc-charts__bar {
+      transform: none;
+    }
+
+    .fkc-charts__line {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* High contrast: patterns (hatching) are the only cue left once forced colours replace the palette.
+     They are never used outside this media query and print. */
+  @media (forced-colors: active) {
+    .fkc-charts__grid {
+      stroke: GrayText;
+    }
+
+    .fkc-charts__svg pattern > :first-child {
+      fill: CanvasText;
+    }
+
+    .fkc-charts__svg pattern > :not(:first-child) {
+      fill: Canvas;
+      stroke: Canvas;
+    }
+
+    .fkc-charts__bar,
+    .fkc-charts__slice,
+    .fkc-charts__area,
+    .fkc-charts__point-mark,
+    .fkc-charts__dot,
+    .fkc-charts__swatch rect,
+    .fkc-charts__swatch .fkc-charts__point-mark {
+      fill: var(--fkc-charts-pattern, CanvasText);
+    }
+
+    .fkc-charts__line {
+      stroke: var(--fkc-charts-pattern, CanvasText);
+    }
+  }
+
+  /* Print keeps the same hatching so series survive a black-and-white printer. */
+  @media print {
+    .fkc-charts__bar,
+    .fkc-charts__slice,
+    .fkc-charts__area,
+    .fkc-charts__point-mark,
+    .fkc-charts__dot,
+    .fkc-charts__swatch rect,
+    .fkc-charts__swatch .fkc-charts__point-mark {
+      fill: var(--fkc-charts-pattern, var(--fkc-color-text));
+    }
+
+    .fkc-charts__line {
+      stroke: var(--fkc-charts-pattern, var(--fkc-color-text));
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-chart-…, var(--_*)) / var(--fkc-charts-…, var(--_*));
+   * never declared on the component.
+   *
+   * .fkc-charts {
+   *   --fkc-chart-series-1: var(--fkc-chart-1);
+   *   --fkc-chart-series-2: var(--fkc-chart-2);
+   *   --fkc-chart-series-3: var(--fkc-chart-3);
+   *   --fkc-chart-series-4: var(--fkc-chart-4);
+   *   --fkc-chart-series-5: var(--fkc-chart-5);
+   *   --fkc-chart-series-6: var(--fkc-chart-6);
+   *   --fkc-chart-series-7: var(--fkc-chart-7);
+   *   --fkc-chart-series-8: var(--fkc-chart-8);
+   *   --fkc-charts-series-color: var(--fkc-chart-series-1);
+   *   --fkc-charts-height: var(--fkc-size-256);
+   *   --fkc-chart-stack-gap: 0;
+   *   --fkc-charts-axis: var(--fkc-color-border-strong);
+   *   --fkc-charts-grid: var(--fkc-color-border);
+   *   --fkc-charts-text: var(--fkc-color-text-muted);
+   * }
+   */
+}

@@ -1,0 +1,271 @@
+/* Tree — treegrid (columns) mode · spec: spec/components/Tree.md (APG treegrid).
+ * TreeTable is now a thin wrapper over Tree; the look lives on the Tree classes. The
+ * `fkc-tree-table*` names and `--fkc-tree-table-*` tokens stay as aliases for one major
+ * version so consumer CSS and the deprecated contract keep working.
+ */
+
+@layer fkc.components {
+  .fkc-tree-table {
+    /* Public tokens are read with a private fallback. The private
+       names are prefixed so they cannot collide with the Tree root on the same
+       element; only --_* tokens hold the defaults. */
+    --_table-bg: var(--fkc-color-surface);
+    --_table-fg: var(--fkc-color-text);
+    --_table-border: var(--fkc-color-border);
+    --_table-header-bg: var(--fkc-color-surface-sunken);
+    --_table-row-hover: var(--fkc-color-surface-sunken);
+    --_table-row-selected: var(--fkc-color-secondary);
+    --_table-marker-fg: var(--fkc-color-primary);
+    --_table-toggle-fg: var(--fkc-color-text-muted);
+    --_table-radius: var(--fkc-radius-md);
+    --_table-cell-padding: var(--fkc-space-3);
+    --_table-row-min-h: var(--fkc-size-44);
+    --_table-indent: var(--fkc-space-4);
+    --_table-toggle-size: var(--fkc-size-24);
+    --_table-font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-tree[data-fkc-layout="grid"],
+  .fkc-tree-table {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    color: var(--fkc-tree-table-fg, var(--_table-fg));
+    font-size: var(--fkc-tree-table-font-size, var(--_table-font-size));
+  }
+
+  .fkc-tree__filter-bar,
+  .fkc-tree-table__filter-bar {
+    margin-block-end: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-tree__scroll,
+  .fkc-tree-table__scroll {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    background: var(--fkc-tree-table-bg, var(--_table-bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-tree-table-border, var(--_table-border));
+    border-radius: var(--fkc-tree-table-radius, var(--_table-radius));
+  }
+
+  .fkc-tree__table,
+  .fkc-tree-table__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+  }
+
+  .fkc-tree__caption,
+  .fkc-tree-table__caption {
+    padding-block: var(--fkc-space-2);
+    padding-inline: var(--fkc-tree-table-cell-padding, var(--_table-cell-padding));
+    text-align: start;
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-tree__head,
+  .fkc-tree-table__head {
+    background: var(--fkc-tree-table-header-bg, var(--_table-header-bg));
+  }
+
+  .fkc-tree__header,
+  .fkc-tree__cell,
+  .fkc-tree-table__header,
+  .fkc-tree-table__cell {
+    padding-block: var(--fkc-space-2);
+    padding-inline: var(--fkc-tree-table-cell-padding, var(--_table-cell-padding));
+    text-align: start;
+    vertical-align: top;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-inline-size: 0;
+  }
+
+  .fkc-tree__header,
+  .fkc-tree-table__header {
+    font-weight: var(--fkc-weight-medium);
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-tree-table-border, var(--_table-border));
+  }
+
+  .fkc-tree__header[data-fkc-align="center"],
+  .fkc-tree__cell[data-fkc-align="center"],
+  .fkc-tree-table__header[data-fkc-align="center"],
+  .fkc-tree-table__cell[data-fkc-align="center"] {
+    text-align: center;
+  }
+
+  .fkc-tree__header[data-fkc-align="end"],
+  .fkc-tree__cell[data-fkc-align="end"],
+  .fkc-tree-table__header[data-fkc-align="end"],
+  .fkc-tree-table__cell[data-fkc-align="end"] {
+    text-align: end;
+  }
+
+  .fkc-tree__grid-row,
+  .fkc-tree-table__row {
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-tree-table-border, var(--_table-border));
+  }
+
+  .fkc-tree__grid-row:last-child,
+  .fkc-tree-table__row:last-child {
+    border-block-end: 0;
+  }
+
+  .fkc-tree__grid-row:hover,
+  .fkc-tree-table__row:hover {
+    background: var(--fkc-tree-table-row-hover, var(--_table-row-hover));
+  }
+
+  .fkc-tree__grid-row[data-fkc-selected],
+  .fkc-tree-table__row[data-fkc-selected] {
+    background: var(--fkc-tree-table-row-selected, var(--_table-row-selected));
+  }
+
+  .fkc-tree__cell:focus-visible,
+  .fkc-tree-table__cell:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-tree__lead,
+  .fkc-tree-table__lead {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-block-size: var(--fkc-tree-table-row-min-h, var(--_table-row-min-h));
+    min-inline-size: 0;
+  }
+
+  .fkc-tree__indent,
+  .fkc-tree-table__indent {
+    flex: 0 0 auto;
+    inline-size: calc(var(--fkc-tree-table-indent, var(--_table-indent)) * var(--fkc-tree-table-depth, 0));
+  }
+
+  .fkc-tree__expand,
+  .fkc-tree__gap,
+  .fkc-tree-table__toggle,
+  .fkc-tree-table__spacer {
+    flex: 0 0 auto;
+    inline-size: var(--fkc-tree-table-toggle-size, var(--_table-toggle-size));
+    block-size: var(--fkc-tree-table-toggle-size, var(--_table-toggle-size));
+  }
+
+  .fkc-tree__expand,
+  .fkc-tree-table__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--fkc-tree-table-toggle-fg, var(--_table-toggle-fg));
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+  }
+
+  .fkc-tree__expand:hover,
+  .fkc-tree-table__toggle:hover {
+    background: var(--fkc-tree-table-row-hover, var(--_table-row-hover));
+  }
+
+  .fkc-tree__expand:focus-visible,
+  .fkc-tree-table__toggle:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-tree__expand::before,
+  .fkc-tree-table__toggle::before {
+    content: "";
+    inline-size: calc(var(--fkc-tree-table-toggle-size, var(--_table-toggle-size)) * 0.35);
+    block-size: calc(var(--fkc-tree-table-toggle-size, var(--_table-toggle-size)) * 0.35);
+    border-block-start: var(--fkc-stroke-2) solid currentColor;
+    border-inline-end: var(--fkc-stroke-2) solid currentColor;
+    rotate: 45deg;
+  }
+
+  :dir(rtl) .fkc-tree__expand::before,
+  :dir(rtl) .fkc-tree-table__toggle::before {
+    rotate: -45deg;
+  }
+
+  .fkc-tree__grid-row[aria-expanded="true"] .fkc-tree__expand::before,
+  .fkc-tree-table__row[aria-expanded="true"] .fkc-tree-table__toggle::before {
+    rotate: 135deg;
+  }
+
+  :dir(rtl) .fkc-tree__grid-row[aria-expanded="true"] .fkc-tree__expand::before,
+  :dir(rtl) .fkc-tree-table__row[aria-expanded="true"] .fkc-tree-table__toggle::before {
+    rotate: -135deg;
+  }
+
+  .fkc-tree__marker,
+  .fkc-tree-table__marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-tree-table-toggle-size, var(--_table-toggle-size));
+    block-size: var(--fkc-tree-table-toggle-size, var(--_table-toggle-size));
+  }
+
+  .fkc-tree__grid-row[data-fkc-selected] .fkc-tree__marker::after,
+  .fkc-tree-table__row[data-fkc-selected] .fkc-tree-table__marker::after {
+    content: "";
+    display: block;
+    inline-size: calc(var(--fkc-tree-table-toggle-size, var(--_table-toggle-size)) * 0.25);
+    block-size: calc(var(--fkc-tree-table-toggle-size, var(--_table-toggle-size)) * 0.5);
+    border-inline-end: var(--fkc-stroke-2) solid var(--fkc-tree-table-marker-fg, var(--_table-marker-fg));
+    border-block-end: var(--fkc-stroke-2) solid var(--fkc-tree-table-marker-fg, var(--_table-marker-fg));
+    rotate: 45deg;
+  }
+
+  .fkc-tree__text,
+  .fkc-tree-table__text {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Visually hidden selection text, never display:none. */
+  .fkc-tree__sr,
+  .fkc-tree-table__sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-tree-table-…, var(--_table-*)); never declared on the component.
+   *
+   * .fkc-tree-table {
+   *   --fkc-tree-table-bg: var(--fkc-color-surface);
+   *   --fkc-tree-table-fg: var(--fkc-color-text);
+   *   --fkc-tree-table-border: var(--fkc-color-border);
+   *   --fkc-tree-table-header-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-tree-table-row-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-tree-table-row-selected: var(--fkc-color-secondary);
+   *   --fkc-tree-table-marker-fg: var(--fkc-color-primary);
+   *   --fkc-tree-table-toggle-fg: var(--fkc-color-text-muted);
+   *   --fkc-tree-table-radius: var(--fkc-radius-md);
+   *   --fkc-tree-table-cell-padding: var(--fkc-space-3);
+   *   --fkc-tree-table-row-min-h: var(--fkc-size-44);
+   *   --fkc-tree-table-indent: var(--fkc-space-4);
+   *   --fkc-tree-table-toggle-size: var(--fkc-size-24);
+   *   --fkc-tree-table-font-size: var(--fkc-text-sm);
+   * }
+   */
+}

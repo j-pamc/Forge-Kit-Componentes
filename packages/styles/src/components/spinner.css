@@ -1,0 +1,53 @@
+/* Spinner — @deprecated thin wrapper over Progress shape="spinner" (spec: spec/components/Spinner.md).
+   The wrapper renders `fkc-progress` classes and the ring styles live in progress.css. These rules
+   keep the old `fkc-spinner*` classes and tokens as aliases for one major version. */
+
+@layer fkc.components {
+  .fkc-spinner {
+    color: var(--fkc-spinner-fg, var(--fkc-color-text));
+    /* Public tokens are read with a private fallback: only --_*
+       tokens hold the defaults, so an ancestor value is inherited. */
+    --_sm: var(--fkc-spinner-sm, var(--fkc-size-16));
+    --_md: var(--fkc-spinner-md, var(--fkc-size-20));
+    --_lg: var(--fkc-spinner-lg, var(--fkc-size-32));
+    /* T1264: the size is defined on the root; the portaled ring in progress.css
+       reads the same public token with this private fallback. */
+    --_size: var(--fkc-spinner-size, var(--_md));
+    --_fg: currentColor; /* inherit the caller's colour when no custom fg is given */
+    --_bg: transparent;
+
+    background: var(--fkc-spinner-bg, var(--_bg));
+  }
+
+  .fkc-spinner[data-fkc-size="sm"] {
+    --_size: var(--fkc-spinner-size, var(--_sm));
+  }
+
+  .fkc-spinner[data-fkc-size="md"] {
+    --_size: var(--fkc-spinner-size, var(--_md));
+  }
+
+  .fkc-spinner[data-fkc-size="lg"] {
+    --_size: var(--fkc-spinner-size, var(--_lg));
+  }
+
+  /* Legacy markup stops spinning too; new markup is covered in progress.css. */
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-spinner__circle {
+      animation: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-spinner-size, var(--_size)) / var(--fkc-spinner-bg, var(--_bg));
+   * the values below are recorded for the contract tooling only.
+   *
+   * .fkc-spinner {
+   *   --fkc-spinner-sm: var(--fkc-size-16);
+   *   --fkc-spinner-md: var(--fkc-size-20);
+   *   --fkc-spinner-lg: var(--fkc-size-32);
+   *   --fkc-spinner-size: var(--fkc-spinner-md);
+   * }
+   */
+}

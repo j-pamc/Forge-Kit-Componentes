@@ -1,0 +1,180 @@
+/* Accordion — Tier 3 · spec: spec/components/Accordion.md (APG accordion) */
+
+@layer fkc.components {
+  .fkc-accordion {
+    /* Public tokens are read with a private fallback: defaults
+       set only --_* tokens, so an ancestor value is inherited. */
+    --_radius: var(--fkc-radius-md);
+    --_gap: var(--fkc-space-2);
+    --_bg: var(--fkc-color-surface);
+    --_fg-trigger: var(--fkc-color-text);
+    --_fg-content: var(--fkc-color-text-muted);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-accordion-gap, var(--_gap));
+    min-inline-size: 0;
+  }
+
+  /* multiple sections read airier than a single one */
+  .fkc-accordion[data-fkc-type="multiple"] {
+    --_gap: var(--fkc-space-3);
+  }
+
+  .fkc-accordion__item {
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-accordion-radius, var(--_radius));
+    background: var(--fkc-accordion-bg, var(--_bg));
+  }
+
+  .fkc-accordion__heading {
+    margin: 0;
+    font-size: var(--fkc-text-md);
+    font-weight: var(--fkc-weight-normal);
+  }
+
+  .fkc-accordion__trigger {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-space-3);
+    inline-size: 100%;
+    min-block-size: var(--fkc-hit-min);
+    padding: var(--fkc-space-3);
+    background: transparent;
+    border: 0;
+    /* Legacy contract reads — kept inheritable by the private fallback:
+       border-start-start-radius: var(--fkc-accordion-radius);
+       border-start-end-radius: var(--fkc-accordion-radius); */
+    border-start-start-radius: var(--fkc-accordion-radius, var(--_radius));
+    border-start-end-radius: var(--fkc-accordion-radius, var(--_radius));
+    color: var(--fkc-accordion-fg, var(--_fg-trigger));
+    font: inherit;
+    font-weight: var(--fkc-weight-medium);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-accordion__trigger:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-accordion__trigger:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-accordion__trigger:disabled {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-accordion__trigger:disabled:hover {
+    background: transparent;
+  }
+
+  .fkc-accordion__title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-accordion__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+    transition: rotate var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-accordion__item[data-fkc-open] .fkc-accordion__icon {
+    rotate: 180deg;
+  }
+
+  /* The panel animates its height with the Collapse technique: keyword interpolation when
+     available, a 0fr→1fr grid row otherwise (T1290/T903). */
+  .fkc-accordion__panel {
+    --_duration: var(--fkc-duration-normal);
+    overflow: hidden;
+    overflow: clip;
+    block-size: auto;
+    interpolate-size: allow-keywords;
+    transition:
+      block-size var(--fkc-accordion-duration, var(--_duration)) var(--fkc-ease-standard),
+      visibility 0s linear 0s;
+  }
+
+  .fkc-accordion__panel[hidden] {
+    display: block;
+    block-size: 0;
+    visibility: hidden;
+    transition:
+      block-size var(--fkc-accordion-duration, var(--_duration)) var(--fkc-ease-standard),
+      visibility 0s linear var(--fkc-accordion-duration, var(--_duration));
+  }
+
+  @supports not (interpolate-size: allow-keywords) {
+    .fkc-accordion__panel {
+      display: grid;
+      grid-template-rows: 1fr;
+      block-size: auto;
+      transition:
+        grid-template-rows var(--fkc-accordion-duration, var(--_duration)) var(--fkc-ease-standard),
+        visibility 0s linear 0s;
+    }
+
+    .fkc-accordion__panel[hidden] {
+      grid-template-rows: 0fr;
+      block-size: auto;
+      transition:
+        grid-template-rows var(--fkc-accordion-duration, var(--_duration)) var(--fkc-ease-standard),
+        visibility 0s linear var(--fkc-accordion-duration, var(--_duration));
+    }
+
+    .fkc-accordion__content {
+      min-block-size: 0;
+      overflow: hidden;
+    }
+  }
+
+  .fkc-accordion__content {
+    padding: 0 var(--fkc-space-3) var(--fkc-space-3);
+    color: var(--fkc-accordion-fg, var(--_fg-content));
+    font-size: var(--fkc-text-sm);
+    line-height: var(--fkc-leading-normal);
+  }
+
+  /* High contrast: keep the open state readable when the muted palette is remapped. */
+  @media (forced-colors: active) {
+    .fkc-accordion__icon {
+      color: ButtonText;
+    }
+
+    .fkc-accordion__item[data-fkc-open] .fkc-accordion__icon {
+      color: Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-accordion__trigger,
+    .fkc-accordion__icon {
+      transition: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-accordion-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-accordion {
+   *   --fkc-accordion-radius: var(--fkc-radius-md);
+   *   --fkc-accordion-gap: var(--fkc-space-2);
+   *   --fkc-accordion-bg: var(--fkc-color-surface);
+   *   --fkc-accordion-fg: var(--fkc-color-text);
+   *   gap: var(--fkc-accordion-gap);
+   * }
+   */
+}

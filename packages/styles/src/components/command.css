@@ -1,0 +1,181 @@
+/* Command — Tier 3 · spec: spec/components/Command.md (combobox + grouped listbox) */
+
+@layer fkc.components {
+  .fkc-command {
+    /* Public tokens are read with a private fallback: only
+       --_* defaults live on the component, so an ancestor value wins. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_radius: var(--fkc-radius-md);
+    --_max-h: var(--fkc-size-320);
+    --_option-h: var(--fkc-size-40);
+    --_padding: var(--fkc-space-2);
+    --_highlight-bg: var(--fkc-color-surface-sunken);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+    color: var(--fkc-command-fg, var(--_fg));
+    background: var(--fkc-command-bg, var(--_bg));
+  }
+
+  /* The palette keeps its own search frame: Input is unstyled and its parts are
+     re-dressed here, so no new Input variant or prop is needed. */
+  .fkc-command__search-root {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .fkc-command__search-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    inline-size: 100%;
+    min-block-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-space-3);
+    color: var(--fkc-command-fg, var(--_fg));
+    background: var(--fkc-command-bg, var(--_bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-color-control-border);
+    border-radius: var(--fkc-command-radius, var(--_radius));
+  }
+
+  .fkc-command__search-wrap:focus-within {
+    outline: none;
+    border-color: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* Borderless field: the frame around it carries the palette's stroke. */
+  .fkc-command__search {
+    flex: 1 1 auto;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding-block: var(--fkc-space-2);
+    color: var(--fkc-command-fg, var(--_fg));
+    background: transparent;
+    border: 0;
+    outline: none;
+    font: inherit;
+  }
+
+  .fkc-command__search::placeholder {
+    color: var(--fkc-color-text-muted);
+    opacity: 1;
+  }
+
+  .fkc-command__search-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-command__search-clear {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    padding: 0;
+    color: var(--fkc-color-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+  }
+
+  .fkc-command__search-clear:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-command__list {
+    display: flex;
+    flex-direction: column;
+    max-block-size: var(--fkc-command-max-h, var(--_max-h));
+    /* On mobile the viewport is the limit: dvh follows the visible keyboard/viewport. */
+    max-block-size: min(var(--fkc-command-max-h, var(--_max-h)), 60dvh);
+    padding: var(--fkc-command-padding, var(--_padding));
+    overflow-y: auto;
+  }
+
+  .fkc-command__group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fkc-command__group + .fkc-command__group {
+    margin-block-start: var(--fkc-space-2);
+  }
+
+  .fkc-command__grouplabel {
+    padding-inline: var(--fkc-space-2);
+    padding-block: var(--fkc-space-1);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-command__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-space-2);
+    min-block-size: var(--fkc-command-option-h, var(--_option-h));
+    padding-inline: var(--fkc-space-2);
+    border-radius: var(--fkc-command-radius, var(--_radius));
+    cursor: pointer;
+  }
+
+  .fkc-command__option[aria-selected="true"] {
+    background: var(--fkc-command-highlight-bg, var(--_highlight-bg));
+  }
+
+  .fkc-command__option[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .fkc-command__optionlabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-command__shortcut {
+    flex: 0 0 auto;
+  }
+
+  .fkc-command__empty {
+    padding-inline: var(--fkc-space-2);
+    padding-block: var(--fkc-space-1);
+    color: var(--fkc-color-text-muted);
+  }
+
+  /* High contrast: the active row carries its only cue in the background. */
+  @media (forced-colors: active) {
+    .fkc-command__option[aria-selected="true"] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-command-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-command {
+   *   --fkc-command-bg: var(--fkc-color-surface);
+   *   --fkc-command-fg: var(--fkc-color-text);
+   *   --fkc-command-radius: var(--fkc-radius-md);
+   *   --fkc-command-max-h: var(--fkc-size-320);
+   *   --fkc-command-option-h: var(--fkc-size-40);
+   *   --fkc-command-padding: var(--fkc-space-2);
+   *   --fkc-command-highlight-bg: var(--fkc-color-surface-sunken);
+   * }
+   */
+}

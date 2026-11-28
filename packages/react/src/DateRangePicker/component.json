@@ -1,0 +1,41 @@
+{
+  "name": "DateRangePicker",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "fields", "field", "presets", "preset", "clear", "panel"],
+  "variants": [],
+  "sizes": [],
+  "states": ["invalid", "disabled", "inline", "readonly"],
+  "dataAttributes": ["data-fkc-invalid", "data-fkc-disabled", "data-fkc-inline", "data-fkc-readonly"],
+  "tokens": [
+    "--fkc-date-picker-bg",
+    "--fkc-date-picker-border-color"
+  ],
+  "texts": [
+    "datepicker.open",
+    "datepicker.clear",
+    "datepicker.start",
+    "datepicker.end",
+    "datepicker.day",
+    "datepicker.month",
+    "datepicker.year"
+  ],
+  "shortcuts": [],
+  "primitives": ["P2 LayerStack", "P7 Positioner"],
+  "configKey": "components.defaults.DateRangePicker",
+  "specSources": [
+    "File 05 A9: DateRangePicker contract",
+    "ADR-0003: ISO dates, visible error",
+    "APG: date picker dialog pattern"
+  ],
+  "spec": "spec/components/DateRangePicker.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; built from the accepted ADR-0003, our DatePicker/Calendar specs and the APG pattern description",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/date-picker-dialog/"
+    ],
+    "assistedBy": null
+  }
+}

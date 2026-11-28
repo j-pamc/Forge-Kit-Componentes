@@ -1,0 +1,396 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Lets the user pick, or shows, a rating from 1 to N stars.",
+    "behavior": [
+      "Interactive: a radio group (`role=\"radiogroup\"`, `aria-label` from `label`) of `max` radios, each named with `texts.value`; arrows move and select like native radios; Home/End select the first and last; clicking the current value clears it to 0 only when not `required`.",
+      "`readOnly` or `disabled`: a single `role=\"img\"` element whose `aria-label` is `texts.value` with the current value; no radios.",
+      "Filled and empty stars use the built-in stroked icon style with a shape difference (filled vs outline), never colour alone.",
+      "A hidden input with `name` carries the value for forms.",
+      "Left and Right arrows follow the reading direction (in right-to-left ArrowRight selects the previous star)."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/rating.css",
+    "classes": [
+      "fkc-field-error",
+      "fkc-field-hint",
+      "fkc-rating",
+      "fkc-rating__field",
+      "fkc-rating__input",
+      "fkc-rating__item",
+      "fkc-rating__star",
+      "fkc-rating__star-half"
+    ],
+    "tokens": [
+      "--fkc-rating-color",
+      "--fkc-rating-empty-color",
+      "--fkc-rating-gap",
+      "--fkc-rating-radius",
+      "--fkc-rating-star-size"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-filled=true",
+      "data-fkc-readonly",
+      "data-fkc-size=lg",
+      "data-fkc-size=md",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 3
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 4
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 3,
+        "error": "Choose a rating before submitting"
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 3,
+        "required": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 3,
+        "readOnly": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 3,
+        "disabled": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 3,
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 3,
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 3,
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Rate this project",
+        "defaultValue": 4,
+        "max": 5,
+        "allowHalf": false,
+        "hint": "One to five stars; your review is anonymous.",
+        "required": true,
+        "size": "md"
+      }
+    },
+    {
+      "name": "TenStars",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 7,
+        "max": 10
+      }
+    },
+    {
+      "name": "HalfStars",
+      "args": {
+        "label": "Rate this product",
+        "defaultValue": 3.5,
+        "allowHalf": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Rate this product",
+            "defaultValue": 3,
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Rate this product",
+            "defaultValue": 3,
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Rate this product",
+            "defaultValue": 3,
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Rate this product",
+            "defaultValue": 3,
+            "readOnly": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Rate this product",
+            "defaultValue": 3,
+            "disabled": true
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Rate this product",
+            "defaultValue": 3,
+            "required": true
+          }
+        },
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Rate this product",
+            "defaultValue": 3,
+            "hint": "Helpful guidance for this field."
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Controlled rating from 0 to max."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Initial rating when the component is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: number) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the selected value, never the event."
+    },
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "5",
+      "description": "Number of stars rendered in the group."
+    },
+    {
+      "name": "allowHalf",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Allows half-star values (one radio per half step)."
+    },
+    {
+      "name": "icon",
+      "kind": "slot",
+      "type": "ReactNode | string",
+      "required": false,
+      "default": null,
+      "description": "Custom icon by core name or a node rendered in place of the star."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows a single read-only image instead of the radio group."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables every control and marks the root as disabled."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the rating group."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name carried by the hidden input."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "RatingSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Star size token."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Keeps the current value from being cleared when it is clicked again."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ value?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the announced value text."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text rendered after the control and linked with `aria-describedby`."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the rating invalid; a string is also used as the visible error message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; marks the rating invalid when not empty."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, RatingPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "item",
+      "input",
+      "star",
+      "star-half",
+      "field"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "disabled",
+      "readonly"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-readonly",
+      "data-fkc-disabled",
+      "data-fkc-filled"
+    ],
+    "tokens": [
+      "--fkc-rating-star-size",
+      "--fkc-rating-gap",
+      "--fkc-rating-color",
+      "--fkc-rating-empty-color",
+      "--fkc-rating-radius"
+    ],
+    "texts": [
+      "rating.value"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Rating.md"
+  }
+}

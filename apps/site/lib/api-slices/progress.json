@@ -1,0 +1,433 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Determinate or indeterminate completion indicator, bar, ring (`circle`) or spinner. The `spinner` mode absorbs the former `Spinner` component (T1013): an indeterminate ring with its own sizes and a `status` label.",
+    "behavior": [
+      "`role=\"progressbar\"`; **determinate:** `aria-valuenow` = clamped `value` (0..max), `aria-valuemin=\"0\"`, `aria-valuemax={max}`; **indeterminate:** `aria-valuenow` **omitted**, `data-fkc-state=\"indeterminate\"`.",
+      "Clamping: `value < 0` → 0; `value > max` → `max` (both in aria and fill width).",
+      "Fill width = `(clamped / max) * 100%` (bar, inline style); circle uses `stroke-dasharray` proportional (assert the computed percent is exposed as `data-fkc-percent` for testability in both shapes).",
+      "`showValue` renders `.fkc-progress__value` with `{percent}%` (round to integer); hidden otherwise.",
+      "`variant`/`shape` map to their data attributes (style contract).",
+      "A non-finite `value` (NaN, Infinity) reads as 0 instead of writing `aria-valuenow=\"NaN\"`."
+    ],
+    "a11y": [
+      "Accessible name via `aria-label` (when provided); value semantics per APG; indeterminate never fakes a number (WCAG honesty).",
+      "Percent text visible only when asked (`showValue`), otherwise the value lives in ARIA."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/progress.css",
+    "classes": [
+      "fkc-progress",
+      "fkc-progress__circle",
+      "fkc-progress__fill",
+      "fkc-progress__track",
+      "fkc-progress__value",
+      "fkc-spinner__circle"
+    ],
+    "tokens": [
+      "--fkc-progress-bg",
+      "--fkc-progress-circle-size",
+      "--fkc-progress-fg",
+      "--fkc-progress-h",
+      "--fkc-progress-radius",
+      "--fkc-spinner-size"
+    ],
+    "attributes": [
+      "data-fkc-orientation=vertical",
+      "data-fkc-shape=bar",
+      "data-fkc-shape=circle",
+      "data-fkc-shape=ring",
+      "data-fkc-shape=spinner",
+      "data-fkc-size=lg",
+      "data-fkc-size=md",
+      "data-fkc-size=sm",
+      "data-fkc-state=indeterminate",
+      "data-fkc-variant=danger",
+      "data-fkc-variant=success"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Bar",
+      "args": {
+        "value": 40,
+        "label": "Sprint progress"
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "value": 40,
+        "label": "Sprint progress",
+        "showValue": true
+      }
+    },
+    {
+      "name": "Success",
+      "args": {
+        "value": 100,
+        "label": "Sprint progress",
+        "variant": "success",
+        "showValue": true
+      }
+    },
+    {
+      "name": "Danger",
+      "args": {
+        "value": 15,
+        "label": "Sprint progress",
+        "variant": "danger",
+        "showValue": true
+      }
+    },
+    {
+      "name": "Indeterminate",
+      "args": {
+        "value": 40,
+        "label": "Sprint progress",
+        "indeterminate": true
+      }
+    },
+    {
+      "name": "Segments",
+      "args": {
+        "value": 3,
+        "label": "Release steps",
+        "max": 4,
+        "showValue": true
+      }
+    },
+    {
+      "name": "Circle",
+      "args": {
+        "value": 40,
+        "label": "Sprint progress",
+        "shape": "circle"
+      }
+    },
+    {
+      "name": "Ring",
+      "args": {
+        "value": 60,
+        "label": "Sprint progress",
+        "shape": "ring",
+        "showValue": true
+      }
+    },
+    {
+      "name": "Spinner",
+      "args": {
+        "value": 40,
+        "label": "Saving…",
+        "shape": "spinner",
+        "size": "md"
+      }
+    },
+    {
+      "name": "SpinnerSmall",
+      "args": {
+        "value": 40,
+        "label": "Loading…",
+        "shape": "spinner",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "SpinnerLarge",
+      "args": {
+        "value": 40,
+        "label": "Please wait…",
+        "shape": "spinner",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "value": 68,
+        "label": "Apollo release",
+        "max": 100,
+        "showValue": true,
+        "variant": "success",
+        "shape": "bar",
+        "size": "md"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Shapes",
+      "prop": "shape",
+      "values": [
+        {
+          "label": "bar",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "shape": "bar"
+          }
+        },
+        {
+          "label": "circle",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "shape": "circle"
+          }
+        },
+        {
+          "label": "ring",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "shape": "ring"
+          }
+        },
+        {
+          "label": "spinner",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "shape": "spinner"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "horizontal",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "primary",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "variant": "primary"
+          }
+        },
+        {
+          "label": "success",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "variant": "success"
+          }
+        },
+        {
+          "label": "danger",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "variant": "danger"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Indeterminate",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "indeterminate": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "0",
+      "description": "Current value."
+    },
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "100",
+      "description": "Value that means 100%."
+    },
+    {
+      "name": "shape",
+      "kind": "prop",
+      "type": "ProgressShape",
+      "required": false,
+      "default": "'bar'",
+      "description": "`bar`, `circle` (`ring`), or `spinner` (indeterminate ring with a status label)."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "ProgressSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Diameter of the `spinner` ring: `sm` → 16, `md` → 20, `lg` → 32."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "'horizontal' | 'vertical'",
+      "required": false,
+      "default": "'horizontal'",
+      "description": "Direction of the bar fill; `circle`, `ring` and `spinner` ignore it."
+    },
+    {
+      "name": "indeterminate",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Unknown progress; hides the value."
+    },
+    {
+      "name": "showValue",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows the percentage as text."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "'primary' | 'success' | 'danger'",
+      "required": false,
+      "default": "'primary'",
+      "description": "Color intent."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name; for `spinner` it overrides the status label."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ value?: string; label?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the rendered value text and the `spinner` status label."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>, ProgressPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "track",
+      "fill",
+      "value",
+      "circle"
+    ],
+    "variants": [
+      "primary",
+      "success",
+      "danger"
+    ],
+    "sizes": [],
+    "states": [
+      "indeterminate"
+    ],
+    "dataAttributes": [
+      "data-fkc-shape",
+      "data-fkc-variant",
+      "data-fkc-state"
+    ],
+    "tokens": [
+      "--fkc-progress-h",
+      "--fkc-progress-bg",
+      "--fkc-progress-fg",
+      "--fkc-progress-radius",
+      "--fkc-progress-circle-size"
+    ],
+    "texts": [
+      "progress.value"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Progress.md"
+  }
+}

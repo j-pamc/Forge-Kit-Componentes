@@ -1,0 +1,296 @@
+/* TransferList — Tier 3 · spec: spec/components/TransferList.md (WCAG 1.4.1: never colour alone) */
+
+@layer fkc.components {
+  .fkc-transfer-list {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_gap: var(--fkc-space-3);
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-border);
+    --_radius: var(--fkc-radius-md);
+    --_padding: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-md);
+    --_title-font-weight: var(--fkc-weight-semibold);
+    /* 12rem + 2rem = 14rem, built from tokens so the lint stays token-only. */
+    --_list-min-h: calc(var(--fkc-size-192) + var(--fkc-space-4));
+    --_list-max-h: var(--fkc-size-320);
+    --_list-bg: var(--fkc-color-surface);
+    --_option-padding-x: var(--fkc-space-3);
+    --_option-padding-y: var(--fkc-space-2);
+    --_option-hover-bg: var(--fkc-color-surface-sunken);
+    --_option-selected-bg: var(--fkc-color-secondary);
+    --_option-selected-fg: var(--fkc-color-on-secondary);
+    --_option-disabled-fg: var(--fkc-color-text-disabled);
+    --_option-icon-size: var(--fkc-size-16);
+    --_controls-gap: var(--fkc-space-2);
+    --_button-size: var(--fkc-control-h-sm);
+    --_button-bg: var(--fkc-color-surface);
+    --_button-fg: var(--fkc-color-text);
+    --_button-border-color: var(--fkc-color-border-strong);
+    --_button-hover-bg: var(--fkc-color-secondary);
+    --_button-radius: var(--fkc-radius-sm);
+    --_search-min-h: var(--fkc-control-h-sm);
+    --_search-radius: var(--fkc-radius-sm);
+    --_live-size: var(--fkc-stroke-1);
+
+    box-sizing: border-box;
+    display: block;
+    /* The docs preview is a flex surface: without this, the control shrinks to its content. */
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    container-type: inline-size;
+    container-name: fkc-transfer-list;
+    padding: var(--fkc-transfer-list-padding, var(--_padding));
+    background: var(--fkc-transfer-list-bg, var(--_bg));
+    color: var(--fkc-transfer-list-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-transfer-list-border-color, var(--_border-color));
+    border-radius: var(--fkc-transfer-list-radius, var(--_radius));
+    font-size: var(--fkc-transfer-list-font-size, var(--_font-size));
+  }
+
+  .fkc-transfer-list[data-fkc-size="sm"] {
+    --_gap: var(--fkc-space-2);
+    --_padding: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-sm);
+    --_list-min-h: var(--fkc-size-104);
+    --_option-padding-x: var(--fkc-space-2);
+    --_option-padding-y: var(--fkc-space-1);
+    --_button-size: var(--fkc-size-28);
+    --_search-min-h: var(--fkc-size-28);
+  }
+
+  .fkc-transfer-list__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--fkc-transfer-list-gap, var(--_gap));
+  }
+
+  .fkc-transfer-list__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-transfer-list__header {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-transfer-list__title {
+    flex: 1 1 auto;
+    font-weight: var(--fkc-transfer-list-title-font-weight, var(--_title-font-weight));
+    line-height: var(--fkc-leading-tight);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-transfer-list__count {
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .fkc-transfer-list__select-all {
+    flex: 0 0 auto;
+  }
+
+  .fkc-transfer-list__search {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .fkc-transfer-list__list {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-block-size: var(--fkc-transfer-list-list-min-h, var(--_list-min-h));
+    max-block-size: var(--fkc-transfer-list-max-h, var(--fkc-transfer-list-list-max-h, var(--_list-max-h)));
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--fkc-transfer-list-list-bg, var(--_list-bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-transfer-list-border-color, var(--_border-color));
+    border-radius: var(--fkc-transfer-list-radius, var(--_radius));
+    list-style: none;
+  }
+
+  .fkc-transfer-list__list[data-fkc-drop] {
+    border-color: var(--fkc-color-primary);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-transfer-list__option {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+    padding-inline: var(--fkc-transfer-list-option-padding-x, var(--_option-padding-x));
+    padding-block: var(--fkc-transfer-list-option-padding-y, var(--_option-padding-y));
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .fkc-transfer-list__option:hover {
+    background: var(--fkc-transfer-list-option-hover-bg, var(--_option-hover-bg));
+  }
+
+  .fkc-transfer-list__option:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-transfer-list__option[data-fkc-selected] {
+    background: var(--fkc-transfer-list-option-selected-bg, var(--_option-selected-bg));
+    color: var(--fkc-transfer-list-option-selected-fg, var(--_option-selected-fg));
+  }
+
+  .fkc-transfer-list__option[data-fkc-disabled] {
+    color: var(--fkc-transfer-list-option-disabled-fg, var(--_option-disabled-fg));
+    cursor: not-allowed;
+  }
+
+  .fkc-transfer-list__option[data-fkc-disabled]:hover {
+    background: transparent;
+  }
+
+  .fkc-transfer-list__option[data-fkc-dragging] {
+    opacity: 0.6;
+  }
+
+  .fkc-transfer-list__option-check {
+    flex: 0 0 auto;
+  }
+
+  .fkc-transfer-list__option-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-transfer-list__option-icon .fkc-icon {
+    inline-size: var(--fkc-transfer-list-option-icon-size, var(--_option-icon-size));
+    block-size: var(--fkc-transfer-list-option-icon-size, var(--_option-icon-size));
+  }
+
+  .fkc-transfer-list__option-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  .fkc-transfer-list__option-description {
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-transfer-list__empty {
+    padding-inline: var(--fkc-transfer-list-option-padding-x, var(--_option-padding-x));
+    padding-block: var(--fkc-transfer-list-option-padding-y, var(--_option-padding-y));
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-transfer-list__controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--fkc-transfer-list-controls-gap, var(--_controls-gap));
+  }
+
+  .fkc-transfer-list__button {
+    flex: 0 0 auto;
+    min-inline-size: var(--fkc-transfer-list-button-size, var(--_button-size));
+    min-block-size: var(--fkc-transfer-list-button-size, var(--_button-size));
+  }
+
+  .fkc-transfer-list__arrow {
+    flex: 0 0 auto;
+  }
+
+  .fkc-transfer-list__arrows {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .fkc-transfer-list__live {
+    position: absolute;
+    inline-size: var(--fkc-transfer-list-live-size, var(--_live-size));
+    block-size: var(--fkc-transfer-list-live-size, var(--_live-size));
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* the panes keep their order in right-to-left, so the arrows flip to keep pointing at the target pane */
+  .fkc-transfer-list__arrow:dir(rtl) {
+    display: inline-block;
+    scale: -1 1;
+  }
+
+  /* narrow hosts stack the panes; the horizontal arrows become vertical ones */
+  @container fkc-transfer-list (max-width: 32rem) {
+    .fkc-transfer-list__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fkc-transfer-list__controls {
+      flex-direction: row;
+      flex-wrap: nowrap;
+    }
+
+    .fkc-transfer-list__button[data-fkc-direction="right"] .fkc-transfer-list__arrow {
+      rotate: 90deg;
+    }
+
+    .fkc-transfer-list__button[data-fkc-direction="left"] .fkc-transfer-list__arrow {
+      rotate: -90deg;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-transfer-list-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-transfer-list {
+   *   --fkc-transfer-list-gap: var(--fkc-space-3);
+   *   --fkc-transfer-list-bg: var(--fkc-color-surface);
+   *   --fkc-transfer-list-fg: var(--fkc-color-text);
+   *   --fkc-transfer-list-border-color: var(--fkc-color-border);
+   *   --fkc-transfer-list-radius: var(--fkc-radius-md);
+   *   --fkc-transfer-list-padding: var(--fkc-space-3);
+   *   --fkc-transfer-list-font-size: var(--fkc-text-md);
+   *   --fkc-transfer-list-title-font-weight: var(--fkc-weight-semibold);
+   *   --fkc-transfer-list-list-min-h: calc(var(--fkc-size-192) + var(--fkc-space-4));
+   *   --fkc-transfer-list-list-max-h: var(--fkc-size-320);
+   *   --fkc-transfer-list-list-bg: var(--fkc-color-surface);
+   *   --fkc-transfer-list-option-padding-x: var(--fkc-space-3);
+   *   --fkc-transfer-list-option-padding-y: var(--fkc-space-2);
+   *   --fkc-transfer-list-option-hover-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-transfer-list-option-selected-bg: var(--fkc-color-secondary);
+   *   --fkc-transfer-list-option-selected-fg: var(--fkc-color-on-secondary);
+   *   --fkc-transfer-list-option-disabled-fg: var(--fkc-color-text-disabled);
+   *   --fkc-transfer-list-option-icon-size: var(--fkc-size-16);
+   *   --fkc-transfer-list-controls-gap: var(--fkc-space-2);
+   *   --fkc-transfer-list-button-size: var(--fkc-control-h-sm);
+   *   --fkc-transfer-list-button-bg: var(--fkc-color-surface);
+   *   --fkc-transfer-list-button-fg: var(--fkc-color-text);
+   *   --fkc-transfer-list-button-border-color: var(--fkc-color-border-strong);
+   *   --fkc-transfer-list-button-hover-bg: var(--fkc-color-secondary);
+   *   --fkc-transfer-list-button-radius: var(--fkc-radius-sm);
+   *   --fkc-transfer-list-search-min-h: var(--fkc-control-h-sm);
+   *   --fkc-transfer-list-search-radius: var(--fkc-radius-sm);
+   *   --fkc-transfer-list-live-size: var(--fkc-stroke-1);
+   * }
+   */
+}

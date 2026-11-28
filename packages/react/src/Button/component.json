@@ -1,0 +1,37 @@
+{
+  "name": "Button",
+  "tier": "A",
+  "element": "button",
+  "parts": ["root", "icon", "label", "spinner"],
+  "variants": ["primary", "secondary", "outline", "ghost", "danger", "link"],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus-visible", "active", "disabled", "loading"],
+  "dataAttributes": ["data-fkc-variant", "data-fkc-size", "data-fkc-loading", "data-fkc-disabled"],
+  "tokens": [
+    "--fkc-button-bg",
+    "--fkc-button-bg-hover",
+    "--fkc-button-fg",
+    "--fkc-button-radius",
+    "--fkc-button-min-h",
+    "--fkc-button-padding-x",
+    "--fkc-button-font-size",
+    "--fkc-button-transition",
+    "--fkc-button-spinner-size"
+  ],
+  "texts": ["button.loading"],
+  "shortcuts": [],
+  "primitives": ["PressAndFocus"],
+  "configKey": "components.defaults.Button",
+  "specSources": ["W3C ARIA APG: Button pattern", "WHATWG HTML: button element"],
+  "spec": "spec/components/Button.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+      "https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element"
+    ],
+    "assistedBy": null
+  }
+}

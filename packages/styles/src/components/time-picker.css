@@ -1,0 +1,314 @@
+/* TimePicker — Tier 3 · spec: spec/components/TimePicker.md */
+
+@layer fkc.components {
+  .fkc-time-picker {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+    --_radius: var(--fkc-radius-md);
+    --_min-h: var(--fkc-control-h-md);
+    --_padding-x: var(--fkc-space-3);
+    --_segment-w: var(--fkc-size-28);
+    --_font-size: var(--fkc-text-sm);
+    --_readonly-bg: var(--fkc-color-surface-sunken);
+    --_column-h: var(--fkc-size-192);
+    --_option-h: var(--fkc-size-32);
+    --_option-w: var(--fkc-size-56);
+
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    max-inline-size: var(--fkc-field-max-w);
+    min-inline-size: 0;
+    color: var(--fkc-time-picker-fg, var(--_fg));
+  }
+
+  .fkc-time-picker[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-time-picker[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-control-h-lg);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  .fkc-time-picker[data-fkc-full] {
+    max-inline-size: none;
+  }
+
+  .fkc-time-picker__label {
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-time-picker-fg, var(--_fg));
+  }
+
+  .fkc-time-picker__wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    min-block-size: max(var(--fkc-time-picker-min-h, var(--_min-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-time-picker-padding-x, var(--_padding-x));
+    background: var(--fkc-time-picker-bg, var(--_bg));
+    border: 1px solid var(--fkc-time-picker-border-color, var(--_border-color));
+    border-radius: var(--fkc-time-picker-radius, var(--_radius));
+  }
+
+  .fkc-time-picker__wrap:focus-within {
+    border-color: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-time-picker[data-fkc-invalid] .fkc-time-picker__wrap {
+    border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-time-picker[data-fkc-disabled] .fkc-time-picker__wrap {
+    background: var(--fkc-color-surface-sunken);
+    border-color: var(--fkc-color-border);
+    color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-time-picker[data-fkc-readonly] .fkc-time-picker__wrap {
+    background: var(--fkc-time-picker-readonly-bg, var(--_readonly-bg));
+  }
+
+  .fkc-time-picker[data-fkc-readonly] .fkc-time-picker__segment {
+    cursor: default;
+  }
+
+  .fkc-time-picker__segment {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-time-picker-segment-w, var(--_segment-w));
+    min-block-size: var(--fkc-hit-min);
+    border-radius: var(--fkc-radius-sm);
+    color: inherit;
+    font-size: var(--fkc-time-picker-font-size, var(--_font-size));
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    outline: none;
+    cursor: text;
+  }
+
+  .fkc-time-picker__segment[data-fkc-part="period"] {
+    inline-size: auto;
+    min-inline-size: var(--fkc-time-picker-segment-w, var(--_segment-w));
+    padding-inline: var(--fkc-space-1);
+  }
+
+  .fkc-time-picker__segment[data-fkc-empty] {
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-time-picker__segment[aria-invalid="true"] {
+    color: var(--fkc-color-danger);
+  }
+
+  .fkc-time-picker__segment:focus-visible {
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-time-picker__segment[aria-disabled="true"] {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-time-picker__separator {
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-time-picker-font-size, var(--_font-size));
+  }
+
+  .fkc-time-picker__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+  }
+
+  .fkc-time-picker__clear,
+  .fkc-time-picker__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    background: transparent;
+    color: var(--fkc-color-text-muted);
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .fkc-time-picker[data-fkc-open] .fkc-time-picker__toggle {
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-time-picker__clear:hover,
+  .fkc-time-picker__toggle:hover {
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-time-picker__clear:focus-visible,
+  .fkc-time-picker__toggle:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-time-picker__clear:disabled,
+  .fkc-time-picker__toggle:disabled {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Popup: one scrollable single-select list per part, like the DatePicker
+     popup. The selected item sits in the middle of its column. */
+  .fkc-time-picker__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-time-picker__columns {
+    display: flex;
+    align-items: stretch;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-time-picker__column {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  .fkc-time-picker__column-label {
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    text-align: center;
+  }
+
+  .fkc-time-picker__options {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    block-size: var(--fkc-time-picker-column-h, var(--_column-h));
+    min-inline-size: var(--fkc-time-picker-option-w, var(--_option-w));
+    padding-block: var(--fkc-space-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y proximity;
+    background: var(--fkc-color-surface);
+    border: 1px solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+  }
+
+  .fkc-time-picker__option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-block-size: var(--fkc-time-picker-option-h, var(--_option-h));
+    padding-inline: var(--fkc-space-2);
+    background: none;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-time-picker-font-size, var(--_font-size));
+    font-variant-numeric: tabular-nums;
+    scroll-snap-align: center;
+    cursor: pointer;
+  }
+
+  .fkc-time-picker__option:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-time-picker__option[aria-selected="true"] {
+    background: var(--fkc-color-primary);
+    color: var(--fkc-color-on-primary);
+    font-weight: var(--fkc-weight-medium, 500);
+  }
+
+  .fkc-time-picker__option:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-time-picker__option:disabled,
+  .fkc-time-picker__option[aria-disabled="true"] {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-time-picker__option:disabled:hover,
+  .fkc-time-picker__option[aria-disabled="true"]:hover {
+    background: none;
+  }
+
+  .fkc-time-picker__now {
+    align-self: flex-end;
+    padding-inline: var(--fkc-space-3);
+    padding-block: var(--fkc-space-1);
+    background: none;
+    border: 1px solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+    cursor: pointer;
+  }
+
+  .fkc-time-picker__now:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-time-picker__now:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-time-picker__hint {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-time-picker__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-time-picker-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-time-picker {
+   *   --fkc-time-picker-bg: var(--fkc-color-surface);
+   *   --fkc-time-picker-border-color: var(--fkc-color-control-border);
+   *   --fkc-time-picker-radius: var(--fkc-radius-md);
+   *   --fkc-time-picker-min-h: var(--fkc-control-h-md);
+   *   --fkc-time-picker-padding-x: var(--fkc-space-3);
+   *   --fkc-time-picker-segment-w: var(--fkc-size-28);
+   *   --fkc-time-picker-font-size: var(--fkc-text-sm);
+   *   --fkc-time-picker-readonly-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-time-picker-column-h: var(--fkc-size-192);
+   *   --fkc-time-picker-option-h: var(--fkc-size-32);
+   *   --fkc-time-picker-option-w: var(--fkc-size-56);
+   * }
+   */
+}

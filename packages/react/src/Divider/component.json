@@ -1,0 +1,29 @@
+{
+  "name": "Divider",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "label"],
+  "variants": ["solid", "dashed", "dotted"],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": ["data-fkc-variant", "data-fkc-orientation", "data-fkc-spacing"],
+  "tokens": [
+    "--fkc-divider-color",
+    "--fkc-divider-thickness",
+    "--fkc-divider-min-h",
+    "--fkc-divider-space"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Divider",
+  "specSources": ["WAI-ARIA: separator role"],
+  "spec": "spec/components/Divider.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/TR/wai-aria-1.2/#separator"],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,238 @@
+/* Nav — Tier 3 · spec: spec/components/Nav.md (WAI-ARIA navigation landmark) */
+
+@layer fkc.components {
+  .fkc-nav {
+    --_gap: var(--fkc-space-1);
+    --_radius: var(--fkc-radius-sm);
+    --_font-size: var(--fkc-text-sm);
+    --_item-padding-x: var(--fkc-space-2);
+    --_item-padding-y: var(--fkc-space-1);
+    --_fg: var(--fkc-color-text-muted);
+    --_current-fg: var(--fkc-color-text);
+    --_current-bg: var(--fkc-color-surface-sunken);
+    --_accent: var(--fkc-color-primary);
+    --_on-accent: var(--fkc-color-on-primary);
+    --_stroke: var(--fkc-stroke-2);
+
+    position: relative;
+    /* The nav can sit in a card, drawer or grid cell — measure its own width. */
+    container-type: inline-size;
+    container-name: fkc-nav;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--fkc-nav-fg, var(--_fg));
+    font-size: var(--fkc-nav-font-size, var(--_font-size));
+  }
+
+  .fkc-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: var(--fkc-nav-gap, var(--_gap));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .fkc-nav[data-fkc-orientation="horizontal"] .fkc-nav__list {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .fkc-nav[data-fkc-orientation="vertical"] .fkc-nav__list {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+
+  .fkc-nav__item {
+    min-inline-size: 0;
+  }
+
+  .fkc-nav__link,
+  .fkc-nav__button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--fkc-hit-min);
+    padding-block: var(--fkc-nav-item-padding-y, var(--_item-padding-y));
+    padding-inline: var(--fkc-nav-item-padding-x, var(--_item-padding-x));
+    border: 0;
+    border-radius: var(--fkc-nav-radius, var(--_radius));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .fkc-nav[data-fkc-orientation="vertical"] .fkc-nav__link,
+  .fkc-nav[data-fkc-orientation="vertical"] .fkc-nav__button {
+    inline-size: 100%;
+    justify-content: flex-start;
+  }
+
+  .fkc-nav__link:hover,
+  .fkc-nav__button:hover {
+    color: var(--fkc-nav-current-fg, var(--_current-fg));
+    background: var(--fkc-nav-current-bg, var(--_current-bg));
+  }
+
+  .fkc-nav__link:focus-visible,
+  .fkc-nav__button:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-nav__link[aria-current="page"],
+  .fkc-nav__button[aria-current="page"] {
+    color: var(--fkc-nav-current-fg, var(--_current-fg));
+    background: var(--fkc-nav-current-bg, var(--_current-bg));
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-nav__link[aria-disabled="true"],
+  .fkc-nav__button[aria-disabled="true"] {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-nav__link[aria-disabled="true"]:hover,
+  .fkc-nav__button[aria-disabled="true"]:hover {
+    color: var(--fkc-color-text-disabled);
+    background: transparent;
+  }
+
+  /* tabs: an underline for the current item */
+  .fkc-nav[data-fkc-variant="tabs"] .fkc-nav__list {
+    gap: 0;
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-color-border);
+  }
+
+  .fkc-nav[data-fkc-variant="tabs"] .fkc-nav__link,
+  .fkc-nav[data-fkc-variant="tabs"] .fkc-nav__button {
+    border-radius: 0;
+    border-block-end: var(--fkc-nav-stroke, var(--_stroke)) solid transparent;
+    margin-block-end: calc(var(--fkc-nav-stroke, var(--_stroke)) * -1);
+  }
+
+  .fkc-nav[data-fkc-variant="tabs"] .fkc-nav__link[aria-current="page"],
+  .fkc-nav[data-fkc-variant="tabs"] .fkc-nav__button[aria-current="page"] {
+    --_current-bg: transparent;
+    border-block-end-color: var(--fkc-nav-accent, var(--_accent));
+  }
+
+  /* pills: a rounded surface for the current item */
+  .fkc-nav[data-fkc-variant="pills"] .fkc-nav__link,
+  .fkc-nav[data-fkc-variant="pills"] .fkc-nav__button {
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-full);
+  }
+
+  .fkc-nav[data-fkc-variant="pills"] .fkc-nav__link[aria-current="page"],
+  .fkc-nav[data-fkc-variant="pills"] .fkc-nav__button[aria-current="page"] {
+    background: var(--fkc-nav-accent, var(--_accent));
+    border-color: var(--fkc-nav-accent, var(--_accent));
+    color: var(--fkc-nav-on-accent, var(--_on-accent));
+  }
+
+  /* A narrow container tightens the spacing before the More menu takes over. */
+  @container fkc-nav (max-width: 28rem) {
+    .fkc-nav {
+      --_gap: var(--fkc-space-0);
+    }
+  }
+
+  /* Overflow affordance: one measured button opens the links that did not fit. */
+  .fkc-nav__more {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--fkc-hit-min);
+    min-block-size: var(--fkc-hit-min);
+    background: var(--fkc-color-surface);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-nav-radius, var(--_radius));
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .fkc-nav[data-fkc-overflow] .fkc-nav__more {
+    margin-inline-start: auto;
+  }
+
+  .fkc-nav__more-label {
+    font-size: var(--fkc-text-md);
+    line-height: var(--fkc-leading-tight);
+  }
+
+  .fkc-nav__more:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-nav__more-menu {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    z-index: var(--fkc-z-dropdown);
+    display: grid;
+    gap: var(--fkc-space-1);
+    min-inline-size: 12rem;
+    padding: var(--fkc-space-1);
+    background: var(--fkc-color-surface-raised);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+    box-shadow: var(--fkc-shadow-md);
+  }
+
+  .fkc-nav__more-item {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .fkc-nav__more-item .fkc-nav__link,
+  .fkc-nav__more-item .fkc-nav__button {
+    inline-size: 100%;
+    justify-content: flex-start;
+  }
+
+  @media (forced-colors: active) {
+    .fkc-nav__link:focus-visible,
+    .fkc-nav__button:focus-visible,
+    .fkc-nav__more:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+
+    .fkc-nav__link[aria-current="page"] {
+      outline: var(--fkc-stroke-1) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-nav-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-nav {
+   *   --fkc-nav-gap: var(--fkc-space-1);
+   *   --fkc-nav-radius: var(--fkc-radius-sm);
+   *   --fkc-nav-font-size: var(--fkc-text-sm);
+   *   --fkc-nav-item-padding-x: var(--fkc-space-2);
+   *   --fkc-nav-item-padding-y: var(--fkc-space-1);
+   *   --fkc-nav-fg: var(--fkc-color-text-muted);
+   *   --fkc-nav-current-fg: var(--fkc-color-text);
+   *   --fkc-nav-current-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-nav-accent: var(--fkc-color-primary);
+   *   --fkc-nav-on-accent: var(--fkc-color-on-primary);
+   *   --fkc-nav-stroke: var(--fkc-stroke-2);
+   * }
+   */
+}

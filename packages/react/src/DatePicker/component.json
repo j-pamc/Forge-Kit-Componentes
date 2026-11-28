@@ -1,0 +1,58 @@
+{
+  "name": "DatePicker",
+  "tier": "A",
+  "element": "div",
+  "parts": [
+    "root",
+    "label",
+    "panel",
+    "wrap",
+    "segment",
+    "separator",
+    "toggle",
+    "clear",
+    "presets",
+    "preset",
+    "fields",
+    "field",
+    "popover-body",
+    "range-inline"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": ["open", "invalid", "disabled"],
+  "dataAttributes": ["data-fkc-part", "data-fkc-open", "data-fkc-invalid", "data-fkc-disabled", "data-fkc-readonly"],
+  "tokens": [
+    "--fkc-date-picker-bg",
+    "--fkc-date-picker-border-color",
+    "--fkc-date-picker-radius",
+    "--fkc-date-picker-segment-w",
+    "--fkc-date-picker-readonly-bg"
+  ],
+  "texts": [
+    "datepicker.open",
+    "datepicker.clear",
+    "datepicker.day",
+    "datepicker.month",
+    "datepicker.year"
+  ],
+  "shortcuts": [],
+  "primitives": ["P2 LayerStack", "P7 Positioner"],
+  "configKey": "components.defaults.DatePicker",
+  "specSources": [
+    "APG: date picker dialog pattern",
+    "File 05 A9: typeable segments and popover calendar",
+    "ADR-0003: ISO dates, Intl, visible error"
+  ],
+  "spec": "spec/components/DatePicker.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG date picker dialog pattern description and ADR-0003",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/date-picker-dialog/",
+      "https://www.ecma-international.org/ecma-402/"
+    ],
+    "assistedBy": null
+  }
+}

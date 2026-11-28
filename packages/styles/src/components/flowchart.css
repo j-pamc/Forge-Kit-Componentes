@@ -1,0 +1,85 @@
+/* Flowchart — Tier C · spec: spec/components/Flowchart.md (WCAG 1.4.1: severity and state are always text) */
+
+@layer fkc.components {
+  .fkc-flowchart {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-flowchart[data-fkc-notation] .fkc-flowchart__issues {
+    margin-block-start: var(--fkc-space-3);
+  }
+
+  .fkc-flowchart__issues,
+  .fkc-flowchart__errors {
+    padding: var(--fkc-space-3);
+    background: var(--fkc-color-surface);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+  }
+
+  .fkc-flowchart__errors {
+    background: var(--fkc-color-danger-subtle);
+    border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-flowchart__title {
+    margin: 0 0 var(--fkc-space-2);
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  .fkc-flowchart__issues ul,
+  .fkc-flowchart__errors ul {
+    display: grid;
+    gap: var(--fkc-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-inline-size: 0;
+  }
+
+  .fkc-flowchart__issues li {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-flowchart__severity {
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  .fkc-flowchart__issues li[data-fkc-severity="error"] .fkc-flowchart__severity {
+    color: var(--fkc-color-danger);
+  }
+
+  .fkc-flowchart__issue {
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: var(--fkc-space-1);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .fkc-flowchart__issue:focus-visible {
+    outline: var(--fkc-stroke-2) solid var(--fkc-color-focus);
+    outline-offset: var(--fkc-stroke-2);
+  }
+
+  @media (forced-colors: active) {
+    .fkc-flowchart__issues,
+    .fkc-flowchart__errors {
+      background: Canvas;
+      border-color: CanvasText;
+    }
+
+    .fkc-flowchart__issue:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "name": "Charts",
+  "tier": "B",
+  "element": "figure",
+  "parts": [
+    "root",
+    "title",
+    "description",
+    "plot",
+    "svg",
+    "legend",
+    "item",
+    "swatch",
+    "axis",
+    "axistitle",
+    "tick",
+    "grid",
+    "zero",
+    "mark",
+    "hole",
+    "tooltip",
+    "table",
+    "toolbar",
+    "status",
+    "empty"
+  ],
+  "variants": [
+    "bar",
+    "line",
+    "area",
+    "pie",
+    "donut",
+    "scatter",
+    "combo"
+  ],
+  "sizes": [],
+  "states": [
+    "hover",
+    "focus-visible",
+    "empty",
+    "loading",
+    "error",
+    "sampled"
+  ],
+  "dataAttributes": [
+    "data-fkc-type",
+    "data-fkc-series",
+    "data-fkc-empty",
+    "data-fkc-sampled",
+    "data-fkc-shape",
+    "data-fkc-axis"
+  ],
+  "tokens": [
+    "--fkc-chart-1",
+    "--fkc-chart-2",
+    "--fkc-chart-3",
+    "--fkc-chart-4",
+    "--fkc-chart-5",
+    "--fkc-chart-6",
+    "--fkc-chart-7",
+    "--fkc-chart-8",
+    "--fkc-chart-series-1",
+    "--fkc-chart-series-2",
+    "--fkc-chart-series-3",
+    "--fkc-chart-series-4",
+    "--fkc-chart-series-5",
+    "--fkc-chart-series-6",
+    "--fkc-chart-series-7",
+    "--fkc-chart-series-8",
+    "--fkc-charts-series-color",
+    "--fkc-charts-height",
+    "--fkc-charts-axis",
+    "--fkc-charts-grid",
+    "--fkc-charts-text"
+  ],
+  "texts": [
+    "charts.empty",
+    "charts.category",
+    "charts.value",
+    "charts.percent",
+    "charts.loading",
+    "charts.error",
+    "charts.export",
+    "charts.exportCsv",
+    "charts.exportSvg",
+    "charts.sampled"
+  ],
+  "shortcuts": [],
+  "primitives": [
+    "Scale"
+  ],
+  "configKey": "components.defaults.Charts",
+  "specSources": [
+    "WAI-ARIA: img role with an accessible name",
+    "WCAG 1.4.1: use of colour",
+    "WCAG 1.1.1: text alternative for data"
+  ],
+  "spec": "spec/components/Charts.md",
+  "provenance": {
+    "authors": [
+      "j-pamc"
+    ],
+    "date": "2026-11-17",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/"
+    ],
+    "assistedBy": null
+  }
+}

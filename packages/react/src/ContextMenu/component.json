@@ -1,0 +1,24 @@
+{
+  "name": "ContextMenu",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "anchor"],
+  "variants": [],
+  "sizes": [],
+  "states": ["open"],
+  "dataAttributes": ["data-fkc-open"],
+  "tokens": ["--fkc-menu-min-w"],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": ["P2 LayerStack", "P7 Positioner"],
+  "configKey": "components.defaults.ContextMenu",
+  "specSources": ["File 05 A17", "APG: menu pattern"],
+  "spec": "spec/components/Menu.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the A17 contract, the APG menu pattern description and our own P2/P6/P7 primitives",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/menu/"],
+    "assistedBy": null
+  }
+}

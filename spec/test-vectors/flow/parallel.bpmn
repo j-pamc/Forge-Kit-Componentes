@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Definitions_2">
+  <process id="Process_2">
+    <startEvent id="s" name="Start"/>
+    <parallelGateway id="split"/>
+    <task id="a" name="Prepare the invoice"/>
+    <task id="b" name="Prepare the parcel"/>
+    <parallelGateway id="join"/>
+    <inclusiveGateway id="extra" name="Extras?"/>
+    <intermediateThrowEvent id="notify" name="Notify the customer"/>
+    <endEvent id="e" name="End"/>
+    <sequenceFlow id="p1" sourceRef="s" targetRef="split"/>
+    <sequenceFlow id="p2" sourceRef="split" targetRef="a"/>
+    <sequenceFlow id="p3" sourceRef="split" targetRef="b"/>
+    <sequenceFlow id="p4" sourceRef="a" targetRef="join"/>
+    <sequenceFlow id="p5" sourceRef="b" targetRef="join"/>
+    <sequenceFlow id="p6" sourceRef="join" targetRef="extra"/>
+    <sequenceFlow id="p7" sourceRef="extra" targetRef="notify" name="gift"/>
+    <sequenceFlow id="p8" sourceRef="extra" targetRef="e" name="none"/>
+    <sequenceFlow id="p9" sourceRef="notify" targetRef="e"/>
+  </process>
+</definitions>

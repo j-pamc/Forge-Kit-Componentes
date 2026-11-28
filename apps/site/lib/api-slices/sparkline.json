@@ -1,0 +1,324 @@
+{
+  "entry": "@forgekc/react/charts",
+  "spec": {
+    "purpose": "A word-sized chart of one series that sits inside text, a table cell or a card, without axes, legend or interaction.",
+    "behavior": [
+      "Renders an `svg` with `role=\"img\"` and an `aria-label` made from the `charts.sparkline` text: the label, the number of values, the first and last value and the lowest and highest value, each formatted by `formatValue`. The marks inside are hidden from assistive technology.",
+      "Values that are not finite numbers are ignored. With no finite value it renders the `charts.empty` text in a `span` and no svg.",
+      "The vertical scale comes from the lowest and highest value (zero is included for `bar`); a series with a single distinct value is drawn as a flat line at mid height.",
+      "`line` and `area` draw one path scaled with `linearScale`; the last point carries a marker shape so the end of the series is visible without colour. `bar` draws one rect per value; negative values hang below the zero line.",
+      "More values than `maxPoints` are reduced with `lttb` before drawing; the accessible name still counts, and reports the extremes of, the full series.",
+      "The svg is `display: inline-block`, sized by `width` and `height` in px through custom properties and limited by `max-inline-size: 100%`, so it never overflows its container. It is not focusable and has no tooltip.",
+      "Under `forced-colors: active` the stroke and fill use system colours."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/sparkline.css",
+    "classes": [
+      "fkc-sparkline",
+      "fkc-sparkline__area",
+      "fkc-sparkline__bar",
+      "fkc-sparkline__empty",
+      "fkc-sparkline__end",
+      "fkc-sparkline__line",
+      "fkc-sparkline__zero"
+    ],
+    "tokens": [
+      "--fkc-sparkline-color",
+      "--fkc-sparkline-height",
+      "--fkc-sparkline-width"
+    ],
+    "attributes": []
+  },
+  "examples": [
+    {
+      "name": "Line",
+      "args": {
+        "label": "Weekly signups",
+        "values": [
+          12,
+          18,
+          15,
+          24,
+          20,
+          31,
+          28
+        ],
+        "type": "line"
+      }
+    },
+    {
+      "name": "Area",
+      "args": {
+        "label": "Weekly signups",
+        "values": [
+          12,
+          18,
+          15,
+          24,
+          20,
+          31,
+          28
+        ],
+        "type": "area"
+      }
+    },
+    {
+      "name": "Bar",
+      "args": {
+        "label": "Weekly signups",
+        "values": [
+          12,
+          18,
+          15,
+          24,
+          20,
+          31,
+          28
+        ],
+        "type": "bar"
+      }
+    },
+    {
+      "name": "WithNegatives",
+      "args": {
+        "label": "Net pipeline movement",
+        "values": [
+          14,
+          -6,
+          22,
+          -9,
+          18,
+          5
+        ],
+        "type": "bar"
+      }
+    },
+    {
+      "name": "Wide",
+      "args": {
+        "label": "Weekly signups",
+        "values": [
+          12,
+          18,
+          15,
+          24,
+          20,
+          31,
+          28
+        ],
+        "width": 240,
+        "height": 48
+      }
+    },
+    {
+      "name": "Tall",
+      "args": {
+        "label": "Weekly signups",
+        "values": [
+          12,
+          18,
+          15,
+          24,
+          20,
+          31,
+          28
+        ],
+        "width": 200,
+        "height": 64,
+        "type": "area"
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Weekly signups",
+        "values": []
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Qualified leads per day",
+        "values": [
+          8,
+          11,
+          9,
+          17,
+          14,
+          21,
+          19,
+          26
+        ],
+        "type": "area",
+        "width": 180,
+        "height": 40
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Types",
+      "prop": "type",
+      "values": [
+        {
+          "label": "line",
+          "args": {
+            "label": "Weekly signups",
+            "values": [
+              12,
+              18,
+              15,
+              24,
+              20,
+              31,
+              28
+            ],
+            "type": "line"
+          }
+        },
+        {
+          "label": "area",
+          "args": {
+            "label": "Weekly signups",
+            "values": [
+              12,
+              18,
+              15,
+              24,
+              20,
+              31,
+              28
+            ],
+            "type": "area"
+          }
+        },
+        {
+          "label": "bar",
+          "args": {
+            "label": "Weekly signups",
+            "values": [
+              12,
+              18,
+              15,
+              24,
+              20,
+              31,
+              28
+            ],
+            "type": "bar"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "values",
+      "kind": "prop",
+      "type": "number[]",
+      "required": true,
+      "default": null,
+      "description": "The series to draw; values that are not finite numbers are ignored."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "What the series represents; the accessible name starts with it."
+    },
+    {
+      "name": "type",
+      "kind": "prop",
+      "type": "SparklineType",
+      "required": false,
+      "default": "'line'",
+      "description": "Chart family."
+    },
+    {
+      "name": "width",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "120",
+      "description": "View width in pixels."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "32",
+      "description": "View height in pixels."
+    },
+    {
+      "name": "formatValue",
+      "kind": "prop",
+      "type": "(value: number) => string",
+      "required": false,
+      "default": null,
+      "description": "Formats every number in the accessible name."
+    },
+    {
+      "name": "maxPoints",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "120",
+      "description": "Maximum number of points drawn; the name still describes the full series."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<SVGProps<SVGSVGElement>, 'values'>, SparklinePartsProps"
+  ],
+  "contract": {
+    "tier": "B",
+    "element": "svg",
+    "parts": [
+      "root",
+      "line",
+      "area",
+      "bar",
+      "zero",
+      "end",
+      "empty"
+    ],
+    "variants": [
+      "line",
+      "area",
+      "bar"
+    ],
+    "sizes": [],
+    "states": [
+      "empty"
+    ],
+    "dataAttributes": [
+      "data-fkc-type"
+    ],
+    "tokens": [
+      "--fkc-sparkline-width",
+      "--fkc-sparkline-height",
+      "--fkc-sparkline-color"
+    ],
+    "texts": [
+      "charts.empty",
+      "charts.sparkline"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "Scale"
+    ],
+    "spec": "spec/components/Sparkline.md"
+  }
+}

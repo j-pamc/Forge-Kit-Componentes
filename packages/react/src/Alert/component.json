@@ -1,0 +1,24 @@
+{
+  "name": "Alert",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "icon", "content", "title", "description", "action", "dismiss"],
+  "variants": ["info", "success", "warning", "error"],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": ["data-fkc-variant"],
+  "tokens": ["--fkc-alert-bg", "--fkc-alert-border-color", "--fkc-alert-fg"],
+  "texts": ["alert.dismiss"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Alert",
+  "specSources": ["APG: alert pattern", "File 05 A19"],
+  "spec": "spec/components/Alert.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG alert pattern description and the A19 contract",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/alert/"],
+    "assistedBy": null
+  }
+}

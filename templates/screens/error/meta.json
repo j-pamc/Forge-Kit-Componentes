@@ -1,0 +1,6 @@
+{
+  "id": "error",
+  "title": "Error and not found",
+  "description": "One screen for a missing page and for an unexpected failure, with retry and home actions.",
+  "components": ["EmptyState", "Button", "Stack"]
+}

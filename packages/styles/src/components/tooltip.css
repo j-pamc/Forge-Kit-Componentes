@@ -1,0 +1,43 @@
+/* Tooltip — Tier 3 · spec: spec/components/Tooltip.md */
+
+@layer fkc.components {
+  .fkc-tooltip {
+    /* Public tokens are read with a private fallback: defaults
+       set only --_* tokens, so an ancestor value (or an inline prop) wins. */
+    --_bg: var(--fkc-color-text);
+    --_fg: var(--fkc-color-bg);
+    --_radius: var(--fkc-radius-sm);
+    --_padding: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-xs);
+    --_max-w: var(--fkc-size-288);
+
+    position: fixed;
+    z-index: var(--fkc-z-tooltip);
+    max-inline-size: var(--fkc-tooltip-max-w, var(--_max-w));
+    padding: var(--fkc-tooltip-padding, var(--_padding));
+    background: var(--fkc-tooltip-bg, var(--_bg));
+    color: var(--fkc-tooltip-fg, var(--_fg));
+    border-radius: var(--fkc-tooltip-radius, var(--_radius));
+    box-shadow: var(--fkc-shadow-md);
+    font-size: var(--fkc-tooltip-font-size, var(--_font-size));
+    line-height: var(--fkc-leading-normal);
+    /* keeps the pointer over the tooltip (WCAG 1.4.13 hoverable) */
+    pointer-events: auto;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-tooltip-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-tooltip {
+   *   --fkc-tooltip-bg: var(--fkc-color-text);
+   *   --fkc-tooltip-fg: var(--fkc-color-bg);
+   *   --fkc-tooltip-radius: var(--fkc-radius-sm);
+   *   --fkc-tooltip-padding: var(--fkc-space-2);
+   *   --fkc-tooltip-font-size: var(--fkc-text-xs);
+   *   --fkc-tooltip-max-w: var(--fkc-size-288);
+   *   background: var(--fkc-tooltip-bg);
+   *   color: var(--fkc-tooltip-fg);
+   * }
+   */
+}

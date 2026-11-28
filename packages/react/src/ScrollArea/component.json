@@ -1,0 +1,40 @@
+{
+  "name": "ScrollArea",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root"],
+  "variants": ["vertical", "horizontal", "both"],
+  "sizes": [],
+  "states": ["focus-visible", "scrollable"],
+  "dataAttributes": [
+    "data-fkc-orientation",
+    "data-fkc-more-start",
+    "data-fkc-more-end"
+  ],
+  "tokens": [
+    "--fkc-scroll-area-thumb",
+    "--fkc-scroll-area-track",
+    "--fkc-scroll-area-shadow",
+    "--fkc-scroll-area-shadow-size"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.ScrollArea",
+  "specSources": [
+    "CSS Overflow: scroll containers",
+    "WAI-ARIA: region role",
+    "WCAG 2.2: 1.4.3, 2.1.1"
+  ],
+  "spec": "spec/components/ScrollArea.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-color",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/region/"
+    ],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,546 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Range field: two typeable segment fields (start, end) in the locale order plus **one shared calendar** for the two-click range flow.",
+    "behavior": [
+      "**Two fields, one identity:** each field is a `role=\"group\"` named by `datepicker.start`/`datepicker.end`; segments follow the locale order (shared `localeShape` with DatePicker).",
+      "**Strict typing per field:** same rules as DatePicker (digits only, caps, 4-digit year, never self-correcting). **Cross-field rule:** committing a value that would make `start > end` sets the visible error on that field (`aria-invalid` + root `data-fkc-invalid`) and does **not** call `onChange`.",
+      "**Two-click range flow (shared calendar):** opening the calendar sets the picking mode from the field whose toggle was used —",
+      "from **start**: first click sets `start:= D` and clears `end` if `end < D` (order is never broken), the popover stays open picking the end; second click sets `end:= D` when `D >= start`, otherwise `start:= D` (the range widens), and closes;",
+      "from **end**: a single click sets `end:= D` when `D >= start`, otherwise `start:= D` with `end` unchanged (the range widens), and closes.",
+      "**Focus:** opening moves focus into the calendar's active day; after the final pick, focus returns to the field that changed (APG dialog).",
+      "**Escape** on segments reverts that field to the committed value; `Escape`/outside click in the popover closes it (LayerStack, focus back to the toggle).",
+      "**Clear** (clearable + any value) → `onChange({ start: null, end: null })`, both fields emptied, popover closed.",
+      "**Presets:** clicking one calls `onChange` with the preset's range and fills both fields; presets carry **consumer** labels (no keys of ours).",
+      "**Disabled:** all segments/toggles disabled, no popover.",
+      "**`inline`:** the calendar renders in the panel without a popover (`data-fkc-inline`), always visible; toggle buttons hidden.",
+      "**Bounds/`disabledDates`/`disabledDays`/`firstDayOfWeek`/`showWeekNumbers`** forwarded to `Calendar`.",
+      "A disabled control ignores presets, clear and calendar picks (their buttons are disabled). Picking the end with no start starts the range (no end-only value is reported). Clear keeps focus in the first field."
+    ],
+    "a11y": [
+      "Group semantics on both fields and on the whole control; segment names from the keys above.",
+      "The vertical `Divider` between the fields is the visual/semantic separator (no text of ours).",
+      "Error state via `aria-invalid`; range order is never conveyed by colour alone (the values themselves are the source)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/date-range-picker.css",
+    "classes": [
+      "fkc-date-picker--range",
+      "fkc-date-range-picker",
+      "fkc-date-range-picker__clear",
+      "fkc-date-range-picker__field",
+      "fkc-date-range-picker__fields",
+      "fkc-date-range-picker__label",
+      "fkc-date-range-picker__panel",
+      "fkc-date-range-picker__preset",
+      "fkc-date-range-picker__presets"
+    ],
+    "tokens": [],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-inline",
+      "data-fkc-invalid"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20"
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "value": {
+          "start": "2026-11-15",
+          "end": "2026-11-21"
+        }
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "disabled": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "value": {
+          "start": "2026-11-15",
+          "end": "2026-11-21"
+        },
+        "readOnly": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "error": "Choose both dates",
+        "errorMessage": "The window needs a start and an end date."
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "required": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Inline",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "inline": true,
+        "defaultMonth": "2026-11-01"
+      }
+    },
+    {
+      "name": "WithPresets",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "presets": [
+          {
+            "label": "Next 7 days",
+            "start": "2026-11-15",
+            "end": "2026-11-21"
+          },
+          {
+            "label": "This month",
+            "start": "2026-11-01",
+            "end": "2026-11-30"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Reporting period",
+        "today": "2026-11-20",
+        "defaultMonth": "2026-11-01",
+        "value": {
+          "start": "2026-11-15",
+          "end": "2026-11-21"
+        },
+        "min": "2026-11-01",
+        "max": "2026-11-30",
+        "disabledDates": [
+          "2026-11-12"
+        ],
+        "disabledDays": [
+          0,
+          6
+        ],
+        "hint": "Pick a window inside the current month.",
+        "clearable": true,
+        "required": true,
+        "fullWidth": true,
+        "size": "md",
+        "presets": [
+          {
+            "label": "Next 7 days",
+            "start": "2026-11-15",
+            "end": "2026-11-21"
+          },
+          {
+            "label": "This month",
+            "start": "2026-11-01",
+            "end": "2026-11-30"
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Sprint window",
+            "today": "2026-11-20",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Sprint window",
+            "today": "2026-11-20",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Sprint window",
+            "today": "2026-11-20",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Sprint window",
+            "today": "2026-11-20",
+            "fullWidth": true
+          }
+        },
+        {
+          "label": "Clearable",
+          "args": {
+            "label": "Sprint window",
+            "today": "2026-11-20",
+            "clearable": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Sprint window",
+            "today": "2026-11-20",
+            "disabled": true
+          }
+        },
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Sprint window",
+            "today": "2026-11-20",
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Sprint window",
+            "today": "2026-11-20",
+            "required": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Sprint window",
+            "today": "2026-11-20",
+            "readOnly": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Fill the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "DateRange",
+      "required": false,
+      "default": null,
+      "description": "Selected range `{ start, end }` (controlled)."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: DateRange) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the new range."
+    },
+    {
+      "name": "presets",
+      "kind": "prop",
+      "type": "{ label: string; start: ISODate; end: ISODate }[]",
+      "required": false,
+      "default": null,
+      "description": "Quick ranges with consumer-provided labels (no keys of ours)."
+    },
+    {
+      "name": "inline",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Calendar always visible, no popover."
+    },
+    {
+      "name": "clearable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows a clear button."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the component."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": null,
+      "description": "Control height, like Input (default md)."
+    },
+    {
+      "name": "locale",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "BCP-47 tag for month and weekday names."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Name for the whole control (role=group)."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text linked by `aria-describedby`."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the message when errorMessage is absent."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks both fields as required (native `required` on the segments)."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name; hidden inputs submit the ISO start and end dates (repeated name)."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Read-only: the value can be read, focused and copied but not changed."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ open?: string; clear?: string; start?: string; end?: string; day?: string; month?: string; year?: string; }",
+      "required": false,
+      "default": null,
+      "description": "Per-instance text overrides; context texts and built-in defaults apply to the keys you omit."
+    },
+    {
+      "name": "today",
+      "kind": "prop",
+      "type": "CalendarGridProps['today']",
+      "required": false,
+      "default": null,
+      "description": "Overrides today (useful in tests)."
+    },
+    {
+      "name": "defaultMonth",
+      "kind": "prop",
+      "type": "CalendarGridProps['defaultMonth']",
+      "required": false,
+      "default": null,
+      "description": "Month shown first when there is no value."
+    },
+    {
+      "name": "min",
+      "kind": "prop",
+      "type": "CalendarGridProps['min']",
+      "required": false,
+      "default": null,
+      "description": "Earliest selectable date."
+    },
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "CalendarGridProps['max']",
+      "required": false,
+      "default": null,
+      "description": "Latest selectable date."
+    },
+    {
+      "name": "disabledDates",
+      "kind": "prop",
+      "type": "CalendarGridProps['disabledDates']",
+      "required": false,
+      "default": null,
+      "description": "Dates that cannot be selected."
+    },
+    {
+      "name": "disabledDays",
+      "kind": "prop",
+      "type": "CalendarGridProps['disabledDays']",
+      "required": false,
+      "default": null,
+      "description": "Weekdays that cannot be selected, 0 = Sunday.. 6 = Saturday."
+    },
+    {
+      "name": "firstDayOfWeek",
+      "kind": "prop",
+      "type": "CalendarGridProps['firstDayOfWeek']",
+      "required": false,
+      "default": null,
+      "description": "First weekday of the grid, 0 = Sunday.. 6 = Saturday."
+    },
+    {
+      "name": "showWeekNumbers",
+      "kind": "prop",
+      "type": "CalendarGridProps['showWeekNumbers']",
+      "required": false,
+      "default": null,
+      "description": "Shows the ISO week number column."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>, DateRangePickerPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "fields",
+      "field",
+      "presets",
+      "preset",
+      "clear",
+      "panel"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "invalid",
+      "disabled",
+      "inline",
+      "readonly"
+    ],
+    "dataAttributes": [
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-inline",
+      "data-fkc-readonly"
+    ],
+    "tokens": [
+      "--fkc-date-picker-bg",
+      "--fkc-date-picker-border-color"
+    ],
+    "texts": [
+      "datepicker.open",
+      "datepicker.clear",
+      "datepicker.start",
+      "datepicker.end",
+      "datepicker.day",
+      "datepicker.month",
+      "datepicker.year"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "P2 LayerStack",
+      "P7 Positioner"
+    ],
+    "spec": "spec/components/DateRangePicker.md"
+  }
+}

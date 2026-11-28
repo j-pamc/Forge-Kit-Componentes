@@ -1,0 +1,178 @@
+/* Timeline — Tier 3 · spec: spec/components/Timeline.md (WCAG 1.4.1: tone never alone) */
+
+@layer fkc.components {
+  .fkc-timeline {
+    /* Public tokens are read with a private fallback: defaults
+       and tones set only --_* tokens, so an ancestor value is inherited. */
+    --_fg: var(--fkc-color-text);
+    --_gap: var(--fkc-space-3);
+    --_marker-size: var(--fkc-size-16);
+    --_connector-width: var(--fkc-stroke-2);
+    --_marker-bg: var(--fkc-color-surface);
+    --_marker-fg: var(--fkc-color-text-muted);
+    --_marker-border: var(--fkc-color-border-strong);
+    --_connector-bg: var(--fkc-color-border);
+    --_title-fg: var(--fkc-color-text);
+    --_time-fg: var(--fkc-color-text-muted);
+    --_description-fg: var(--fkc-color-text-muted);
+    --_radius: var(--fkc-radius-full);
+
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--fkc-timeline-fg, var(--_fg));
+    font-size: var(--fkc-text-sm);
+    list-style: none;
+    inline-size: 100%;
+    container-type: inline-size;
+  }
+
+  .fkc-timeline__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--fkc-timeline-marker-size, var(--_marker-size)) minmax(0, 1fr);
+    column-gap: var(--fkc-timeline-gap, var(--_gap));
+    align-items: start;
+    padding-block-end: var(--fkc-timeline-gap, var(--_gap));
+  }
+
+  .fkc-timeline__item:last-child {
+    padding-block-end: 0;
+  }
+
+  .fkc-timeline__marker {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    grid-column: 1;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--fkc-timeline-marker-size, var(--_marker-size));
+    block-size: var(--fkc-timeline-marker-size, var(--_marker-size));
+    background: var(--fkc-timeline-marker-bg, var(--_marker-bg));
+    color: var(--fkc-timeline-marker-fg, var(--_marker-fg));
+    border: var(--fkc-timeline-connector-width, var(--_connector-width)) solid
+      var(--fkc-timeline-marker-border, var(--_marker-border));
+    border-radius: var(--fkc-timeline-radius, var(--_radius));
+    font-size: var(--fkc-text-xs);
+    line-height: 1;
+  }
+
+  .fkc-timeline__connector {
+    position: absolute;
+    inset-block-start: var(--fkc-timeline-marker-size, var(--_marker-size));
+    inset-block-end: 0;
+    inset-inline-start: calc(
+      var(--fkc-timeline-marker-size, var(--_marker-size)) / 2 -
+        var(--fkc-timeline-connector-width, var(--_connector-width)) / 2
+    );
+    inline-size: var(--fkc-timeline-connector-width, var(--_connector-width));
+    background: var(--fkc-timeline-connector-bg, var(--_connector-bg));
+  }
+
+  .fkc-timeline__content {
+    display: flex;
+    flex-direction: column;
+    grid-column: 2;
+    grid-row: 1;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  .fkc-timeline__time {
+    color: var(--fkc-timeline-time-fg, var(--_time-fg));
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-timeline__title {
+    color: var(--fkc-timeline-title-fg, var(--_title-fg));
+    font-weight: var(--fkc-weight-medium);
+    line-height: var(--fkc-leading-tight);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-timeline__description {
+    color: var(--fkc-timeline-description-fg, var(--_description-fg));
+    font-size: var(--fkc-text-sm);
+    line-height: var(--fkc-leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  /* tone — the marker is decorative; the title always carries the meaning */
+  .fkc-timeline__item[data-fkc-tone="neutral"] {
+    --_marker-bg: var(--fkc-color-surface);
+    --_marker-fg: var(--fkc-color-text-muted);
+    --_marker-border: var(--fkc-color-border-strong);
+  }
+
+  .fkc-timeline__item[data-fkc-tone="success"] {
+    --_marker-bg: var(--fkc-color-success-subtle);
+    --_marker-fg: var(--fkc-color-success-text);
+    --_marker-border: var(--fkc-color-success-text);
+  }
+
+  .fkc-timeline__item[data-fkc-tone="warning"] {
+    --_marker-bg: var(--fkc-color-warning-subtle);
+    --_marker-fg: var(--fkc-color-warning-text);
+    --_marker-border: var(--fkc-color-warning-text);
+  }
+
+  .fkc-timeline__item[data-fkc-tone="danger"] {
+    --_marker-bg: var(--fkc-color-danger-subtle);
+    --_marker-fg: var(--fkc-color-danger-text);
+    --_marker-border: var(--fkc-color-danger-text);
+  }
+
+  /* Reverse keeps the same DOM data; the attribute is a styling hook for consumers. */
+  .fkc-timeline[data-fkc-reverse] .fkc-timeline__item:last-child .fkc-timeline__connector {
+    display: none;
+  }
+
+  /* Alternate sides on wide containers, one column in narrow ones. */
+  @container (min-width: 40rem) {
+    .fkc-timeline[data-fkc-align="alternate"] .fkc-timeline__item {
+      grid-template-columns: minmax(0, 1fr) var(--fkc-timeline-marker-size, var(--_marker-size)) minmax(0, 1fr);
+    }
+
+    .fkc-timeline[data-fkc-align="alternate"] .fkc-timeline__marker {
+      grid-column: 2;
+    }
+
+    .fkc-timeline[data-fkc-align="alternate"] .fkc-timeline__item:nth-child(odd) .fkc-timeline__content {
+      grid-column: 1;
+      text-align: end;
+    }
+
+    .fkc-timeline[data-fkc-align="alternate"] .fkc-timeline__item:nth-child(even) .fkc-timeline__content {
+      grid-column: 3;
+    }
+
+    .fkc-timeline[data-fkc-align="alternate"] .fkc-timeline__connector {
+      inset-inline-start: calc(50% - var(--fkc-timeline-connector-width, var(--_connector-width)) / 2);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-timeline-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-timeline {
+   *   --fkc-timeline-gap: var(--fkc-space-3);
+   *   --fkc-timeline-marker-size: var(--fkc-size-16);
+   *   --fkc-timeline-connector-width: var(--fkc-stroke-2);
+   *   --fkc-timeline-marker-bg: var(--fkc-color-surface);
+   *   --fkc-timeline-marker-fg: var(--fkc-color-text-muted);
+   *   --fkc-timeline-marker-border: var(--fkc-color-border-strong);
+   *   --fkc-timeline-connector-bg: var(--fkc-color-border);
+   *   --fkc-timeline-title-fg: var(--fkc-color-text);
+   *   --fkc-timeline-time-fg: var(--fkc-color-text-muted);
+   *   --fkc-timeline-description-fg: var(--fkc-color-text-muted);
+   *   --fkc-timeline-radius: var(--fkc-radius-full);
+   * }
+   */
+}

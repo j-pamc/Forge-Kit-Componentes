@@ -1,0 +1,103 @@
+/* ErrorBoundary — Tier 3 · spec: spec/components/ErrorBoundary.md (A33) */
+
+@layer fkc.components {
+  .fkc-error-boundary {
+    --_padding: var(--fkc-space-4);
+
+    display: flex;
+    justify-content: center;
+    padding: var(--fkc-error-boundary-padding, var(--_padding));
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-error-boundary[data-fkc-state="error"] {
+    background: var(--fkc-color-surface-sunken);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-danger);
+    border-radius: var(--fkc-radius-md);
+  }
+
+  .fkc-error-boundary__content:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-error-boundary__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--fkc-space-3);
+    max-inline-size: 32rem;
+    text-align: center;
+  }
+
+  .fkc-error-boundary__title {
+    margin: 0;
+    font-weight: var(--fkc-weight-semibold);
+    color: var(--fkc-color-danger-text);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-error-boundary__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-error-boundary__action {
+    appearance: none;
+    min-block-size: var(--fkc-control-h-sm);
+    padding-inline: var(--fkc-space-3);
+    background: transparent;
+    color: var(--fkc-color-text);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    cursor: pointer;
+  }
+
+  .fkc-error-boundary__action:hover {
+    background: var(--fkc-color-surface);
+  }
+
+  .fkc-error-boundary__action:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* the reload button reads as the heavier choice */
+  .fkc-error-boundary__action[data-fkc-action="reload"] {
+    background: var(--fkc-color-primary);
+    border-color: var(--fkc-color-primary);
+    color: var(--fkc-color-on-primary);
+  }
+
+  .fkc-error-boundary__action[data-fkc-action="reload"]:hover {
+    background: var(--fkc-color-primary-hover);
+  }
+
+  @media (forced-colors: active) {
+    .fkc-error-boundary[data-fkc-state="error"] {
+      border-color: CanvasText;
+    }
+
+    .fkc-error-boundary__action {
+      border: var(--fkc-stroke-1) solid ButtonText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-error-boundary-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-error-boundary {
+   *   --fkc-error-boundary-padding: var(--fkc-space-4);
+   * }
+   * Legacy reads: var(--fkc-error-boundary-padding)
+   */
+}

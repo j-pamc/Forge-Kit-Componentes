@@ -1,0 +1,41 @@
+{
+  "name": "SessionTimeout",
+  "tier": "B",
+  "element": "div",
+  "parts": ["root", "message", "countdown", "live"],
+  "variants": [],
+  "sizes": [],
+  "states": ["idle", "warning", "expired"],
+  "dataAttributes": [],
+  "tokens": [
+    "--fkc-session-timeout-gap",
+    "--fkc-session-timeout-countdown-font-size",
+    "--fkc-session-timeout-countdown-weight"
+  ],
+  "texts": [
+    "sessionTimeout.title",
+    "sessionTimeout.message",
+    "sessionTimeout.extend",
+    "sessionTimeout.signOut",
+    "sessionTimeout.remaining"
+  ],
+  "shortcuts": [],
+  "primitives": ["AlertDialog"],
+  "configKey": "components.defaults.SessionTimeout",
+  "specSources": [
+    "WAI-ARIA: alertdialog and live region semantics",
+    "WCAG 2.2.1: timing adjustable",
+    "WCAG 2.1.1: keyboard"
+  ],
+  "spec": "spec/components/SessionTimeout.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/",
+      "https://www.w3.org/TR/WCAG22/#timing-adjustable"
+    ],
+    "assistedBy": null
+  }
+}

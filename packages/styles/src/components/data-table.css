@@ -1,0 +1,1007 @@
+/* DataTable — Tier 3 — spec: spec/components/DataTable.md (T7.1 base) */
+
+@layer fkc.components {
+  .fkc-data-table {
+    /* Public tokens are read with a private fallback: an
+       ancestor or an inline style wins, so the root declares only --_* tokens.
+       The header and pinned cells keep their own private surface defaults. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border: var(--fkc-color-border);
+    --_header-bg: var(--fkc-color-surface-sunken);
+    --_row-hover: var(--fkc-color-surface-sunken);
+    --_row-selected: color-mix(in srgb, var(--fkc-color-primary) 12%, transparent);
+    --_zebra: color-mix(in srgb, var(--fkc-color-surface-sunken) 40%, var(--fkc-color-surface));
+    --_header-shadow: var(--fkc-shadow-sm);
+    --_pin-shadow: var(--fkc-shadow-sm);
+    --_state-padding: var(--fkc-space-6);
+    --_select-w: var(--fkc-size-44);
+    --_cell-padding: var(--fkc-space-3);
+    --_radius: var(--fkc-radius-md);
+    --_min-w: var(--fkc-size-512);
+    --_row-h: var(--fkc-size-44);
+    --_virtual-h: var(--fkc-size-512);
+    /* Card fields: grid-template-columns: minmax(6rem, 40%) 1fr — 6rem from two space-12 tokens, no literal sizes. */
+    --_card-label-width: minmax(calc(var(--fkc-space-12) * 2), 40%);
+    --_sort-fg: var(--fkc-color-primary);
+    --_pin-offset: 0;
+    --_column-menu-min-w: var(--fkc-size-192);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+    min-inline-size: 0;
+    container-type: inline-size;
+  }
+
+  /* Toolbar button labels never wrap under their icon; the buttons keep their size in the bar. */
+  .fkc-data-table__btn-label {
+    white-space: nowrap;
+  }
+
+  .fkc-filter-bar__actions > .fkc-button {
+    flex-shrink: 0;
+  }
+
+  /* Toolbar buttons keep their text while the table is at least 40rem wide; below that they are icons. */
+  @container (max-width: 40rem) {
+    .fkc-data-table__btn-label {
+      display: none;
+    }
+  }
+
+  .fkc-data-table__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-data-table__column-menu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: var(--fkc-data-table-column-menu-min-w, var(--_column-menu-min-w));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fkc-data-table__column-menu-row {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-data-table__column-menu-row .fkc-checkbox {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .fkc-data-table__column-move {
+    flex: 0 0 auto;
+  }
+
+  .fkc-data-table__column-name {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-data-table__filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-data-table__filter-bar > .fkc-filter-bar {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .fkc-data-table__sort-menu {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: var(--fkc-size-192);
+    margin: 0;
+    padding: var(--fkc-space-1) 0;
+    list-style: none;
+  }
+
+  .fkc-data-table__sort-row {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    padding-inline: var(--fkc-space-2);
+  }
+
+  .fkc-data-table__sort-row > .fkc-select {
+    flex: 1 1 auto;
+    min-inline-size: 8rem;
+  }
+
+  .fkc-data-table__sort-add {
+    align-self: flex-start;
+    margin-inline: var(--fkc-space-2);
+  }
+
+  .fkc-data-table__sort-level {
+    min-inline-size: 1ch;
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--_sort-fg);
+  }
+
+  .fkc-data-table__sort-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-space-2);
+    min-block-size: var(--fkc-control-h-sm);
+    padding-inline: var(--fkc-space-2);
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-color-text);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .fkc-data-table__sort-item:hover,
+  .fkc-data-table__sort-item:focus-visible {
+    outline: none;
+    background: var(--fkc-color-secondary);
+  }
+
+  .fkc-data-table__sort-item[aria-pressed="true"] {
+    color: var(--_sort-fg);
+  }
+
+  .fkc-data-table__filter-bar-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-data-table__column-filter {
+    flex: 0 0 auto;
+  }
+
+  /* Legacy part name kept for the contract: the sort control is the Sort popover now. */
+  .fkc-data-table__sort-control {
+    /* reserved */
+  }
+
+  /*
+   * Legacy filter part names stay in the published DataTable contract; the shared FilterBar
+   * (`.fkc-filter-bar`) owns every filter control now, so these selectors have no declarations.
+   */
+  .fkc-data-table[data-fkc-filters-open],
+  .fkc-data-table__search,
+  .fkc-data-table__search-input,
+  .fkc-data-table__filters-toggle,
+  .fkc-data-table__filter-panel,
+  .fkc-data-table__filter-field,
+  .fkc-data-table__saved,
+  .fkc-data-table__filter-save,
+  .fkc-data-table__filter-actions {
+    /* reserved */
+  }
+
+  .fkc-data-table__selection {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+  }
+
+  /* Medium widths keep the table and scroll it; its first column stays in view. */
+  .fkc-data-table[data-fkc-layout="medium"] .fkc-data-table__header:first-child,
+  .fkc-data-table[data-fkc-layout="medium"] .fkc-data-table__cell:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--_bg);
+  }
+
+  .fkc-data-table[data-fkc-layout="medium"] .fkc-data-table__header:first-child {
+    background: var(--_header-bg);
+  }
+
+  .fkc-data-table__header-label,
+  .fkc-data-table__sort > span:first-child {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-data-table__clear-selection {
+    min-block-size: var(--fkc-control-h-sm);
+    padding-inline: var(--fkc-space-3);
+    background: var(--fkc-color-surface);
+    color: var(--fkc-color-text);
+    border: 1px solid var(--fkc-color-control-border);
+    border-radius: var(--fkc-radius-md);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    cursor: pointer;
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-data-table__clear-selection:hover:not(:disabled) {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-data-table__clear-selection:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .fkc-data-table__clear-selection:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+
+  .fkc-data-table__bulk-action {
+    min-block-size: var(--fkc-control-h-sm);
+    padding-inline: var(--fkc-space-3);
+    background: var(--fkc-color-surface);
+    color: var(--fkc-color-text);
+    border: 1px solid var(--fkc-color-control-border);
+    border-radius: var(--fkc-radius-md);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-data-table__bulk-action[data-fkc-danger] {
+    color: var(--fkc-color-danger-text);
+    border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-data-table__bulk-action:hover:not(:disabled) {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-data-table__bulk-action:disabled {
+    opacity: 0.6;
+  }
+
+  .fkc-data-table__bulk-action:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Before the first measurement the table layout is rendered; it must never widen its container
+     (it scrolls inside the wrap) so there is no transient horizontal page scroll on narrow screens. */
+  /* The root is a size container, so its width cannot come from its content: it fills the
+     available width explicitly, or a centring flex parent would collapse it to zero. */
+  .fkc-data-table {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: clip;
+  }
+
+  .fkc-data-table__wrap {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    background: var(--fkc-data-table-bg, var(--_bg));
+    color: var(--fkc-data-table-fg, var(--_fg));
+    border: 1px solid var(--fkc-data-table-border, var(--_border));
+    border-radius: var(--fkc-data-table-radius, var(--_radius));
+  }
+
+  /* fill: the table takes the height of its container; the rows scroll inside, the header stays */
+  .fkc-data-table[data-fkc-fill] {
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
+  .fkc-data-table[data-fkc-fill] .fkc-data-table__wrap {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+
+  .fkc-data-table[data-fkc-fill] .fkc-data-table__head th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--fkc-data-table-header-bg, var(--_header-bg));
+  }
+
+  /* windowed rows: bounded scroller, sticky header, uniform row height (useVirtualWindow) */
+  .fkc-data-table__wrap[data-fkc-virtual] {
+    overflow-y: auto;
+    max-block-size: var(--fkc-data-table-virtual-h, var(--_virtual-h));
+  }
+
+  .fkc-data-table__wrap[data-fkc-virtual] .fkc-data-table__head th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--fkc-data-table-bg, var(--_bg));
+  }
+
+  .fkc-data-table__wrap[data-fkc-virtual] tr[data-fkc-row] {
+    block-size: var(--fkc-data-table-row-h, var(--_row-h));
+  }
+
+  .fkc-data-table__wrap[data-fkc-virtual] tr[data-fkc-row] td {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* windowed cards (narrow layout): bounded scroller, spacing as margin so the pitch is measurable */
+  .fkc-data-table__cards-wrap[data-fkc-virtual] {
+    overflow-y: auto;
+    max-block-size: var(--fkc-data-table-virtual-h, var(--_virtual-h));
+  }
+
+  .fkc-data-table__cards-wrap[data-fkc-virtual] .fkc-data-table__cards {
+    display: block;
+  }
+
+  .fkc-data-table__cards-wrap[data-fkc-virtual] .fkc-data-table__card {
+    margin-block-end: var(--fkc-space-2);
+  }
+
+  .fkc-data-table__cards [data-fkc-spacer] {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  tr[data-fkc-spacer] td {
+    padding: 0;
+    border: 0;
+  }
+
+  .fkc-data-table__wrap:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+
+  .fkc-data-table__table {
+    inline-size: 100%;
+    min-inline-size: var(--fkc-data-table-min-w, var(--_min-w));
+    border-collapse: collapse;
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-data-table__head {
+    display: table-header-group;
+  }
+
+  .fkc-data-table__body {
+    display: table-row-group;
+  }
+
+  .fkc-data-table__caption {
+    padding: var(--fkc-space-3);
+    text-align: start;
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-data-table__header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    padding: 0;
+    background: var(--fkc-data-table-header-bg, var(--_header-bg));
+    color: var(--fkc-color-text);
+    border-block-end: 1px solid var(--fkc-data-table-border, var(--_border));
+    box-shadow: var(--fkc-data-table-header-shadow, var(--_header-shadow));
+    font-weight: var(--fkc-weight-medium);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .fkc-data-table__header[data-fkc-align="center"] {
+    text-align: center;
+  }
+
+  .fkc-data-table__header[data-fkc-align="end"] {
+    text-align: end;
+  }
+
+  .fkc-data-table__header-label {
+    display: block;
+    padding: var(--fkc-space-2) var(--fkc-data-table-cell-padding, var(--_cell-padding));
+  }
+
+  .fkc-data-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    min-block-size: var(--fkc-control-h-sm);
+    padding: var(--fkc-space-2) var(--fkc-data-table-cell-padding, var(--_cell-padding));
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    text-align: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-data-table__sort:hover {
+    background: var(--fkc-color-surface-raised);
+    color: var(--fkc-data-table-sort-fg, var(--_sort-fg));
+  }
+
+  .fkc-data-table__sort:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: -2px;
+  }
+
+  .fkc-data-table__sort-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--fkc-data-table-sort-fg, var(--_sort-fg));
+  }
+
+  .fkc-data-table__resize {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-hit-min);
+    min-block-size: var(--fkc-hit-min);
+    padding: 0;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .fkc-data-table__resize::after {
+    content: "";
+    inline-size: var(--fkc-stroke-1);
+    block-size: 100%;
+    background: var(--fkc-data-table-border, var(--_border));
+    transition: inline-size var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-data-table__resize:hover::after,
+  .fkc-data-table__resize:focus-visible::after {
+    inline-size: var(--fkc-stroke-2);
+    background: var(--fkc-color-focus);
+  }
+
+  .fkc-data-table__resize:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: -2px;
+  }
+
+  .fkc-data-table__cell {
+    padding: var(--fkc-space-2) var(--fkc-data-table-cell-padding, var(--_cell-padding));
+    border-block-end: 1px solid var(--fkc-data-table-border, var(--_border));
+    vertical-align: top;
+  }
+
+  .fkc-data-table__cell[data-fkc-align="center"] {
+    text-align: center;
+  }
+
+  .fkc-data-table__cell[data-fkc-align="end"] {
+    text-align: end;
+  }
+
+  /* One row pitch per density: the showcase changes only --fkc-data-table-row-h and the cell padding. */
+  tr[data-fkc-row] {
+    min-block-size: var(--fkc-data-table-row-h, var(--_row-h));
+  }
+
+  .fkc-data-table__row:last-child .fkc-data-table__cell {
+    border-block-end: 0;
+  }
+
+  /* Zebra is quieter than hover and selection, which both win over it. */
+  .fkc-data-table__body tr[data-fkc-row]:nth-child(even) {
+    background: var(--fkc-data-table-zebra, var(--_zebra));
+  }
+
+  .fkc-data-table__row:hover {
+    background: var(--fkc-data-table-row-hover, var(--_row-hover));
+  }
+
+  .fkc-data-table__row[data-fkc-selected] {
+    background: var(--fkc-data-table-row-selected, var(--_row-selected));
+  }
+
+  /* pinned columns: sticky at the start or end edge, offset by the earlier pins of that side */
+  .fkc-data-table__header[data-fkc-pin],
+  .fkc-data-table__cell[data-fkc-pin] {
+    position: sticky;
+    background: var(--fkc-data-table-bg, var(--_bg));
+  }
+
+  .fkc-data-table__header[data-fkc-pin] {
+    z-index: 1;
+    background: var(--fkc-data-table-header-bg, var(--_header-bg));
+  }
+
+  .fkc-data-table__cell[data-fkc-pin] {
+    z-index: 0;
+    box-shadow: var(--fkc-data-table-pin-shadow, var(--_pin-shadow));
+  }
+
+  .fkc-data-table__header[data-fkc-pin] {
+    z-index: 2;
+    box-shadow: var(--fkc-data-table-pin-shadow, var(--_pin-shadow));
+  }
+
+  .fkc-data-table__body tr[data-fkc-row]:nth-child(even) .fkc-data-table__cell[data-fkc-pin] {
+    background:
+      linear-gradient(var(--fkc-data-table-zebra, var(--_zebra)), var(--fkc-data-table-zebra, var(--_zebra))),
+      var(--fkc-data-table-bg, var(--_bg));
+  }
+
+  .fkc-data-table__header[data-fkc-pin="start"],
+  .fkc-data-table__cell[data-fkc-pin="start"] {
+    inset-inline-start: var(--fkc-data-table-pin-offset, var(--_pin-offset));
+    border-inline-end: 1px solid var(--fkc-data-table-border, var(--_border));
+  }
+
+  .fkc-data-table__header[data-fkc-pin="end"],
+  .fkc-data-table__cell[data-fkc-pin="end"] {
+    inset-inline-end: var(--fkc-data-table-pin-offset, var(--_pin-offset));
+    border-inline-start: 1px solid var(--fkc-data-table-border, var(--_border));
+  }
+
+  .fkc-data-table__row:hover .fkc-data-table__cell[data-fkc-pin] {
+    background:
+      linear-gradient(var(--fkc-data-table-row-hover, var(--_row-hover)), var(--fkc-data-table-row-hover, var(--_row-hover))),
+      var(--fkc-data-table-bg, var(--_bg));
+  }
+
+  .fkc-data-table__row[data-fkc-selected] .fkc-data-table__cell[data-fkc-pin] {
+    background:
+      linear-gradient(var(--fkc-data-table-row-selected, var(--_row-selected)), var(--fkc-data-table-row-selected, var(--_row-selected))),
+      var(--fkc-data-table-bg, var(--_bg));
+  }
+
+  .fkc-data-table__select-cell {
+    inline-size: var(--fkc-data-table-select-w, var(--_select-w));
+    padding-inline: var(--fkc-space-2);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .fkc-data-table__select-cell input[type="radio"] {
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    margin: 0;
+    accent-color: var(--fkc-color-primary);
+  }
+
+  .fkc-data-table__expand-cell,
+  .fkc-data-table__row-actions {
+    inline-size: 1px;
+    padding-inline: var(--fkc-space-1);
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .fkc-data-table__expand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--fkc-hit-min);
+    min-block-size: var(--fkc-hit-min);
+    padding: 0;
+    background: transparent;
+    color: var(--fkc-color-text-muted);
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-data-table__expand:hover {
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-data-table__expand:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: -2px;
+  }
+
+  .fkc-data-table__detail-row {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-data-table__detail-cell {
+    padding: var(--fkc-space-3);
+    border-block-end: 1px solid var(--fkc-data-table-border, var(--_border));
+  }
+
+  .fkc-data-table__detail {
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-data-table__cell:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: -2px;
+  }
+
+  .fkc-data-table__edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  /* The Input primitive owns the field chrome; the class stays for the table's own hooks. */
+  .fkc-data-table__edit-input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
+  }
+
+  .fkc-data-table__edit-error {
+    margin: 0;
+    color: var(--fkc-color-danger-text);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-data-table__row-edit {
+    inline-size: 1%;
+    padding-inline: var(--fkc-space-2);
+    white-space: nowrap;
+  }
+
+  .fkc-data-table__row-edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-data-table__row-edit-open[data-fkc-edit-row],
+  .fkc-data-table__row-edit-save,
+  .fkc-data-table__row-edit-cancel {
+    min-block-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-space-2);
+    background: transparent;
+    color: var(--fkc-color-primary-text);
+    border: 1px solid transparent;
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    font-size: var(--fkc-text-xs);
+    text-decoration: underline;
+  }
+
+  .fkc-data-table__row-edit-open[data-fkc-edit-row]:hover,
+  .fkc-data-table__row-edit-save:hover,
+  .fkc-data-table__row-edit-cancel:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-data-table__row-edit-open[data-fkc-edit-row]:focus-visible,
+  .fkc-data-table__row-edit-save:focus-visible,
+  .fkc-data-table__row-edit-cancel:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+
+  .fkc-data-table__cards-wrap {
+    min-inline-size: 0;
+  }
+
+  .fkc-data-table__cards {
+    display: grid;
+    gap: var(--fkc-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fkc-data-table__card {
+    display: grid;
+    gap: var(--fkc-space-2);
+    padding: var(--fkc-space-3);
+    background: var(--fkc-data-table-bg, var(--_bg));
+    color: var(--fkc-data-table-fg, var(--_fg));
+    border: 1px solid var(--fkc-data-table-border, var(--_border));
+    border-radius: var(--fkc-data-table-radius, var(--_radius));
+  }
+
+  .fkc-data-table__card[data-fkc-selected] {
+    border-color: var(--fkc-color-primary);
+    background: var(--fkc-data-table-row-selected, var(--_row-selected));
+  }
+
+  .fkc-data-table__card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-data-table__card-head input[type="radio"] {
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    margin: 0;
+    accent-color: var(--fkc-color-primary);
+  }
+
+  .fkc-data-table__card-title {
+    display: grid;
+    flex: 1;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  /* The title already heads the card next to its controls: its value takes the whole width and
+     its label stays for screen readers only, instead of a label column squeezing the title. */
+  .fkc-data-table__card-title-field {
+    display: grid;
+    min-inline-size: 0;
+    font-weight: var(--fkc-weight-semibold);
+    overflow-wrap: break-word;
+  }
+
+  .fkc-data-table__card-title-field > .fkc-data-table__card-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .fkc-data-table__card-label,
+  .fkc-data-table__card-field dt {
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    text-align: start;
+  }
+
+  .fkc-data-table__card-value {
+    font-weight: var(--fkc-weight-medium);
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    overflow-wrap: anywhere;
+    min-inline-size: 0;
+  }
+
+  .fkc-data-table__card-value[data-fkc-align="end"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-data-table__card-value-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  .fkc-data-table__card-value-row .fkc-data-table__card-value {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .fkc-data-table__card-edit {
+    flex: 0 0 auto;
+    min-block-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-space-2);
+    background: transparent;
+    color: var(--fkc-color-primary-text);
+    border: 1px solid transparent;
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    font-size: var(--fkc-text-xs);
+    text-decoration: underline;
+  }
+
+  .fkc-data-table__card-edit:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-data-table__card-edit:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+
+  .fkc-data-table__card-value:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+
+  .fkc-data-table__card-fields {
+    display: grid;
+    gap: var(--fkc-space-1);
+    margin: 0;
+  }
+
+  .fkc-data-table__card-field {
+    display: grid;
+    grid-template-columns: var(--fkc-data-table-card-label-width, var(--_card-label-width)) 1fr;
+    align-items: start;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-data-table__card-field dd {
+    margin: 0;
+    min-inline-size: 0;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-data-table__card-field dd:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+
+  /* list view: the cards renderer, compacted to one row per record */
+  .fkc-data-table[data-fkc-view="list"] .fkc-data-table__cards {
+    gap: 0;
+    border: 1px solid var(--fkc-data-table-border, var(--_border));
+    border-radius: var(--fkc-data-table-radius, var(--_radius));
+  }
+
+  .fkc-data-table[data-fkc-view="list"] .fkc-data-table__card {
+    gap: var(--fkc-space-1);
+    padding: var(--fkc-space-2) var(--fkc-space-3);
+    border: 0;
+    border-block-end: 1px solid var(--fkc-data-table-border, var(--_border));
+    border-radius: 0;
+  }
+
+  .fkc-data-table[data-fkc-view="list"] .fkc-data-table__card:last-child {
+    border-block-end: 0;
+  }
+
+  .fkc-data-table[data-fkc-view="list"] .fkc-data-table__card-title .fkc-data-table__card-label {
+    display: none;
+  }
+
+  .fkc-data-table[data-fkc-view="list"] .fkc-data-table__card-fields {
+    gap: 0;
+  }
+
+  .fkc-data-table[data-fkc-view="list"] .fkc-data-table__card-field {
+    gap: var(--fkc-space-1);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-data-table[data-fkc-view="list"] .fkc-data-table__card-title-field > .fkc-data-table__card-value-row {
+    grid-column: 1 / -1;
+  }
+
+  .fkc-data-table__cards-empty {
+    margin: 0;
+    padding: var(--fkc-data-table-state-padding, var(--_state-padding));
+    background: var(--fkc-data-table-bg, var(--_bg));
+    color: var(--fkc-color-text-muted);
+    border: 1px solid var(--fkc-data-table-border, var(--_border));
+    border-radius: var(--fkc-data-table-radius, var(--_radius));
+    text-align: center;
+  }
+
+  .fkc-data-table__card-detail {
+    padding-block-start: var(--fkc-space-2);
+    border-block-start: 1px solid var(--fkc-data-table-border, var(--_border));
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-data-table__state {
+    background: var(--fkc-data-table-bg, var(--_bg));
+    border: 1px solid var(--fkc-data-table-border, var(--_border));
+    border-radius: var(--fkc-data-table-radius, var(--_radius));
+  }
+
+  .fkc-data-table__state-message {
+    margin: 0;
+    padding: var(--fkc-data-table-state-padding, var(--_state-padding));
+    color: var(--fkc-color-text-muted);
+    text-align: center;
+  }
+
+  /* The Progress primitive owns the indeterminate slide (and slows it under reduced motion). */
+  .fkc-data-table__loading-bar.fkc-progress {
+    --fkc-progress-h: var(--fkc-stroke-2);
+    --fkc-progress-radius: var(--fkc-radius-sm);
+    opacity: 0.6;
+  }
+
+  .fkc-data-table__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+    padding: var(--fkc-space-4);
+  }
+
+  .fkc-data-table__skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-3);
+  }
+
+  .fkc-data-table__skeleton-row .fkc-data-table__skeleton-bar {
+    display: block;
+    flex: 1 1 0;
+    block-size: 0.9rem;
+    padding: 0;
+    background: var(--fkc-color-surface-sunken);
+    border-radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-data-table__empty {
+    padding-block: var(--fkc-space-6);
+    color: var(--fkc-color-text-muted);
+    text-align: center;
+  }
+
+  .fkc-data-table__pagination {
+    align-self: end;
+    padding-block-start: var(--fkc-space-3);
+  }
+
+  .fkc-data-table[data-fkc-loading] {
+    cursor: progress;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * The component reads these with a private fallback and never declares them on itself,
+   * so an ancestor (or the `color`/`background` prop) wins. Being inside a comment, the
+   * lines below have no effect on the cascade; they record the defaults for contract tooling.
+   *
+   * .fkc-data-table {
+   *   --fkc-data-table-bg: var(--fkc-color-surface);
+   *   --fkc-data-table-fg: var(--fkc-color-text);
+   *   --fkc-data-table-border: var(--fkc-color-border);
+   *   --fkc-data-table-header-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-data-table-row-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-data-table-row-selected: color-mix(in srgb, var(--fkc-color-primary) 12%, transparent);
+   *   --fkc-data-table-zebra: color-mix(in srgb, var(--fkc-color-surface-sunken) 40%, var(--fkc-color-surface));
+   *   --fkc-data-table-header-shadow: var(--fkc-shadow-sm);
+   *   --fkc-data-table-pin-shadow: var(--fkc-shadow-sm);
+   *   --fkc-data-table-state-padding: var(--fkc-space-6);
+   *   --fkc-data-table-select-w: var(--fkc-size-44);
+   *   --fkc-data-table-cell-padding: var(--fkc-space-3);
+   *   --fkc-data-table-radius: var(--fkc-radius-md);
+   *   --fkc-data-table-min-w: var(--fkc-size-512);
+   *   --fkc-data-table-row-h: var(--fkc-size-44);
+   *   --fkc-data-table-virtual-h: var(--fkc-size-512);
+   *   --fkc-data-table-card-label-width: minmax(calc(var(--fkc-space-12) * 2), 40%);
+   *   --fkc-data-table-sort-fg: var(--fkc-color-primary);
+   *   --fkc-data-table-pin-offset: 0;
+   *   --fkc-data-table-column-menu-min-w: var(--fkc-size-192);
+   * }
+   */
+}

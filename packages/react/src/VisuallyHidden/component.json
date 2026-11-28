@@ -1,0 +1,24 @@
+{
+  "name": "VisuallyHidden",
+  "tier": "A",
+  "element": "span",
+  "parts": ["root"],
+  "variants": [],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": [],
+  "tokens": [],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.VisuallyHidden",
+  "specSources": ["WAI-ARIA: accessibility tree", "WCAG 1.3.1"],
+  "spec": "spec/components/AccessibilityUtilities.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-11",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/WCAG21/Understanding/info-and-relationships.html"],
+    "assistedBy": null
+  }
+}

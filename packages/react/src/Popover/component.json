@@ -1,0 +1,31 @@
+{
+  "name": "Popover",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "arrow", "title"],
+  "variants": [],
+  "sizes": [],
+  "states": ["focus-visible", "modal"],
+  "dataAttributes": ["data-fkc-modal"],
+  "tokens": [
+    "--fkc-popover-bg",
+    "--fkc-popover-border",
+    "--fkc-popover-radius",
+    "--fkc-popover-shadow",
+    "--fkc-popover-padding",
+    "--fkc-popover-max-w"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": ["LayerStack", "Positioner", "IdGenerator"],
+  "configKey": "components.defaults.Popover",
+  "specSources": ["APG: Dialog (Modal) — closing and focus restore", "WCAG 2.4.3"],
+  "spec": "spec/components/Popover.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"],
+    "assistedBy": null
+  }
+}

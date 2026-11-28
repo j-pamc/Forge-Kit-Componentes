@@ -1,0 +1,688 @@
+{
+  "entry": "@forgekc/react/diagrams",
+  "spec": {
+    "purpose": "One component for anything that is a tree drawn as a diagram: an organisation, a mind map, a taxonomy. The layout is a prop. It can be viewed or edited.",
+    "behavior": [
+      "`layout=\"org\"`: cards with avatar (image or initials), name and role; children centred under the parent;",
+      "`layout=\"mind\"`: the root is a pill in the centre; first-level branches alternate left and right; edges are",
+      "A collapsed node shows a count badge (`+5`) instead of its subtree.",
+      "Edit mode:",
+      "Selected node shows a small toolbar: add child, add sibling, rename, delete.",
+      "Keyboard: Tab adds a child, Enter adds a sibling, F2 renames, Delete removes (with its subtree, after a",
+      "Drag a node onto another to make it its child; a drop indicator shows the target.",
+      "Undo/redo (Ctrl+Z / Ctrl+Y); every change calls `onChange` once.",
+      "Text never renders below 12 px (same rule as Flow)."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/hierarchy.css",
+    "classes": [
+      "fkc-diagram__avatar-bg",
+      "fkc-diagram__avatar-image",
+      "fkc-diagram__badge",
+      "fkc-diagram__box",
+      "fkc-diagram__initials",
+      "fkc-diagram__label",
+      "fkc-diagram__node",
+      "fkc-diagram__plot",
+      "fkc-hierarchy"
+    ],
+    "tokens": [],
+    "attributes": [
+      "data-fkc-branch",
+      "data-fkc-layout=mind",
+      "data-fkc-layout=org",
+      "data-fkc-orientation=horizontal",
+      "data-fkc-root"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Org",
+      "args": {
+        "label": "Company",
+        "defaultValue": {
+          "id": "ada",
+          "label": "Ada Lovelace",
+          "role": "CEO",
+          "description": "Leads the company and the board",
+          "avatar": "AL",
+          "children": [
+            {
+              "id": "grace",
+              "label": "Grace Hopper",
+              "role": "CTO",
+              "tone": "info",
+              "children": [
+                {
+                  "id": "alan",
+                  "label": "Alan Turing",
+                  "role": "Engineering lead"
+                },
+                {
+                  "id": "margaret",
+                  "label": "Margaret Hamilton",
+                  "role": "Software lead"
+                }
+              ]
+            },
+            {
+              "id": "katherine",
+              "label": "Katherine Johnson",
+              "role": "CFO",
+              "tone": "success"
+            }
+          ]
+        },
+        "layout": "org"
+      }
+    },
+    {
+      "name": "Mind",
+      "args": {
+        "label": "Launch plan",
+        "defaultValue": {
+          "id": "launch",
+          "label": "Launch",
+          "children": [
+            {
+              "id": "product",
+              "label": "Product",
+              "children": [
+                {
+                  "id": "scope",
+                  "label": "Scope"
+                },
+                {
+                  "id": "design",
+                  "label": "Design"
+                }
+              ]
+            },
+            {
+              "id": "market",
+              "label": "Market"
+            },
+            {
+              "id": "team",
+              "label": "Team"
+            }
+          ]
+        },
+        "layout": "mind"
+      }
+    },
+    {
+      "name": "Horizontal",
+      "args": {
+        "label": "Company",
+        "defaultValue": {
+          "id": "ada",
+          "label": "Ada Lovelace",
+          "role": "CEO",
+          "description": "Leads the company and the board",
+          "avatar": "AL",
+          "children": [
+            {
+              "id": "grace",
+              "label": "Grace Hopper",
+              "role": "CTO",
+              "tone": "info",
+              "children": [
+                {
+                  "id": "alan",
+                  "label": "Alan Turing",
+                  "role": "Engineering lead"
+                },
+                {
+                  "id": "margaret",
+                  "label": "Margaret Hamilton",
+                  "role": "Software lead"
+                }
+              ]
+            },
+            {
+              "id": "katherine",
+              "label": "Katherine Johnson",
+              "role": "CFO",
+              "tone": "success"
+            }
+          ]
+        },
+        "layout": "org",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "Collapsible",
+      "args": {
+        "label": "Company",
+        "defaultValue": {
+          "id": "ada",
+          "label": "Ada Lovelace",
+          "role": "CEO",
+          "description": "Leads the company and the board",
+          "avatar": "AL",
+          "children": [
+            {
+              "id": "grace",
+              "label": "Grace Hopper",
+              "role": "CTO",
+              "tone": "info",
+              "children": [
+                {
+                  "id": "alan",
+                  "label": "Alan Turing",
+                  "role": "Engineering lead"
+                },
+                {
+                  "id": "margaret",
+                  "label": "Margaret Hamilton",
+                  "role": "Software lead"
+                }
+              ]
+            },
+            {
+              "id": "katherine",
+              "label": "Katherine Johnson",
+              "role": "CFO",
+              "tone": "success"
+            }
+          ]
+        },
+        "layout": "org",
+        "collapsible": true,
+        "defaultCollapsed": [
+          "grace"
+        ]
+      }
+    },
+    {
+      "name": "Selected",
+      "args": {
+        "label": "Company",
+        "defaultValue": {
+          "id": "ada",
+          "label": "Ada Lovelace",
+          "role": "CEO",
+          "description": "Leads the company and the board",
+          "avatar": "AL",
+          "children": [
+            {
+              "id": "grace",
+              "label": "Grace Hopper",
+              "role": "CTO",
+              "tone": "info",
+              "children": [
+                {
+                  "id": "alan",
+                  "label": "Alan Turing",
+                  "role": "Engineering lead"
+                },
+                {
+                  "id": "margaret",
+                  "label": "Margaret Hamilton",
+                  "role": "Software lead"
+                }
+              ]
+            },
+            {
+              "id": "katherine",
+              "label": "Katherine Johnson",
+              "role": "CFO",
+              "tone": "success"
+            }
+          ]
+        },
+        "layout": "org",
+        "selected": "grace",
+        "collapsible": true
+      }
+    },
+    {
+      "name": "CustomSize",
+      "args": {
+        "label": "Company",
+        "defaultValue": {
+          "id": "ada",
+          "label": "Ada Lovelace",
+          "role": "CEO",
+          "description": "Leads the company and the board",
+          "avatar": "AL",
+          "children": [
+            {
+              "id": "grace",
+              "label": "Grace Hopper",
+              "role": "CTO",
+              "tone": "info",
+              "children": [
+                {
+                  "id": "alan",
+                  "label": "Alan Turing",
+                  "role": "Engineering lead"
+                },
+                {
+                  "id": "margaret",
+                  "label": "Margaret Hamilton",
+                  "role": "Software lead"
+                }
+              ]
+            },
+            {
+              "id": "katherine",
+              "label": "Katherine Johnson",
+              "role": "CFO",
+              "tone": "success"
+            }
+          ]
+        },
+        "layout": "org",
+        "nodeWidth": 160,
+        "nodeHeight": 52,
+        "height": 260
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Account team",
+        "defaultValue": {
+          "id": "sponsor",
+          "label": "Dora Chen",
+          "role": "Executive sponsor",
+          "description": "Approves the renewal",
+          "tone": "success",
+          "children": [
+            {
+              "id": "owner",
+              "label": "Miguel Santos",
+              "role": "Account owner",
+              "description": "Owns the relationship",
+              "tone": "info",
+              "children": [
+                {
+                  "id": "cs",
+                  "label": "Priya Nair",
+                  "role": "Customer success"
+                },
+                {
+                  "id": "support",
+                  "label": "Tom Price",
+                  "role": "Support lead"
+                }
+              ]
+            },
+            {
+              "id": "success",
+              "label": "Renewal team",
+              "role": "Commercial",
+              "children": [
+                {
+                  "id": "legal",
+                  "label": "Legal review"
+                },
+                {
+                  "id": "finance",
+                  "label": "Finance review"
+                }
+              ]
+            }
+          ]
+        },
+        "layout": "org",
+        "orientation": "horizontal",
+        "collapsible": true,
+        "defaultCollapsed": [
+          "success"
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Layout options",
+      "prop": "layout",
+      "values": [
+        {
+          "label": "org",
+          "args": {
+            "label": "Company",
+            "defaultValue": {
+              "id": "ada",
+              "label": "Ada Lovelace",
+              "role": "CEO",
+              "description": "Leads the company and the board",
+              "avatar": "AL",
+              "children": [
+                {
+                  "id": "grace",
+                  "label": "Grace Hopper",
+                  "role": "CTO",
+                  "tone": "info",
+                  "children": [
+                    {
+                      "id": "alan",
+                      "label": "Alan Turing",
+                      "role": "Engineering lead"
+                    },
+                    {
+                      "id": "margaret",
+                      "label": "Margaret Hamilton",
+                      "role": "Software lead"
+                    }
+                  ]
+                },
+                {
+                  "id": "katherine",
+                  "label": "Katherine Johnson",
+                  "role": "CFO",
+                  "tone": "success"
+                }
+              ]
+            },
+            "layout": "org"
+          }
+        },
+        {
+          "label": "mind",
+          "args": {
+            "label": "Company",
+            "defaultValue": {
+              "id": "ada",
+              "label": "Ada Lovelace",
+              "role": "CEO",
+              "description": "Leads the company and the board",
+              "avatar": "AL",
+              "children": [
+                {
+                  "id": "grace",
+                  "label": "Grace Hopper",
+                  "role": "CTO",
+                  "tone": "info",
+                  "children": [
+                    {
+                      "id": "alan",
+                      "label": "Alan Turing",
+                      "role": "Engineering lead"
+                    },
+                    {
+                      "id": "margaret",
+                      "label": "Margaret Hamilton",
+                      "role": "Software lead"
+                    }
+                  ]
+                },
+                {
+                  "id": "katherine",
+                  "label": "Katherine Johnson",
+                  "role": "CFO",
+                  "tone": "success"
+                }
+              ]
+            },
+            "layout": "mind"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Company",
+            "defaultValue": {
+              "id": "ada",
+              "label": "Ada Lovelace",
+              "role": "CEO",
+              "description": "Leads the company and the board",
+              "avatar": "AL",
+              "children": [
+                {
+                  "id": "grace",
+                  "label": "Grace Hopper",
+                  "role": "CTO",
+                  "tone": "info",
+                  "children": [
+                    {
+                      "id": "alan",
+                      "label": "Alan Turing",
+                      "role": "Engineering lead"
+                    },
+                    {
+                      "id": "margaret",
+                      "label": "Margaret Hamilton",
+                      "role": "Software lead"
+                    }
+                  ]
+                },
+                {
+                  "id": "katherine",
+                  "label": "Katherine Johnson",
+                  "role": "CFO",
+                  "tone": "success"
+                }
+              ]
+            },
+            "layout": "org",
+            "orientation": "vertical"
+          }
+        },
+        {
+          "label": "horizontal",
+          "args": {
+            "label": "Company",
+            "defaultValue": {
+              "id": "ada",
+              "label": "Ada Lovelace",
+              "role": "CEO",
+              "description": "Leads the company and the board",
+              "avatar": "AL",
+              "children": [
+                {
+                  "id": "grace",
+                  "label": "Grace Hopper",
+                  "role": "CTO",
+                  "tone": "info",
+                  "children": [
+                    {
+                      "id": "alan",
+                      "label": "Alan Turing",
+                      "role": "Engineering lead"
+                    },
+                    {
+                      "id": "margaret",
+                      "label": "Margaret Hamilton",
+                      "role": "Software lead"
+                    }
+                  ]
+                },
+                {
+                  "id": "katherine",
+                  "label": "Katherine Johnson",
+                  "role": "CFO",
+                  "tone": "success"
+                }
+              ]
+            },
+            "layout": "org",
+            "orientation": "horizontal"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Collapsible",
+          "args": {
+            "label": "Company",
+            "defaultValue": {
+              "id": "ada",
+              "label": "Ada Lovelace",
+              "role": "CEO",
+              "description": "Leads the company and the board",
+              "avatar": "AL",
+              "children": [
+                {
+                  "id": "grace",
+                  "label": "Grace Hopper",
+                  "role": "CTO",
+                  "tone": "info",
+                  "children": [
+                    {
+                      "id": "alan",
+                      "label": "Alan Turing",
+                      "role": "Engineering lead"
+                    },
+                    {
+                      "id": "margaret",
+                      "label": "Margaret Hamilton",
+                      "role": "Software lead"
+                    }
+                  ]
+                },
+                {
+                  "id": "katherine",
+                  "label": "Katherine Johnson",
+                  "role": "CFO",
+                  "tone": "success"
+                }
+              ]
+            },
+            "layout": "org",
+            "collapsible": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "HierarchyNode",
+      "required": false,
+      "default": null,
+      "description": "Root node of the hierarchy."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "HierarchyNode",
+      "required": false,
+      "default": null,
+      "description": "Root node used when the component is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(root: HierarchyNode) => void",
+      "required": false,
+      "default": null,
+      "description": "Edit mode only: receives the new root after each change. The viewer does not call it yet."
+    },
+    {
+      "name": "layout",
+      "kind": "prop",
+      "type": "'org' | 'mind'",
+      "required": false,
+      "default": "'org'",
+      "description": "Org draws cards with a tree layout; mind draws a central idea with branches on both sides."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "'vertical' | 'horizontal'",
+      "required": false,
+      "default": "'vertical'",
+      "description": "Org only: vertical puts children below, horizontal beside the parent."
+    },
+    {
+      "name": "collapsible",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "layout === 'mind'",
+      "description": "Adds a toggle to each branch so it can be collapsed and expanded."
+    },
+    {
+      "name": "defaultCollapsed",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Ids of the branches collapsed at the start."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the hierarchy."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit< DiagramProps, | 'nodes' | 'edges' | 'label' | 'layout' | 'direction' | 'arrows' | 'onNodeToggle' | 'alternative' | 'onNodeMove' | 'defaultValue' | 'onChange' >, HierarchyPartsProps"
+  ],
+  "contract": {
+    "tier": "C",
+    "element": "figure",
+    "parts": [
+      "root"
+    ],
+    "variants": [
+      "org",
+      "mind"
+    ],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "collapsed"
+    ],
+    "dataAttributes": [
+      "data-fkc-layout",
+      "data-fkc-orientation"
+    ],
+    "tokens": [],
+    "texts": [
+      "orgChart.label",
+      "orgChart.expand",
+      "orgChart.collapse",
+      "mindMap.label",
+      "diagram.hiddenCount"
+    ],
+    "shortcuts": [
+      "Arrow keys move between nodes",
+      "Enter or Space activates a node",
+      "Enter or Space toggles a branch when collapsible is set"
+    ],
+    "primitives": [
+      "Diagram"
+    ],
+    "spec": "spec/components/Hierarchy.md"
+  }
+}

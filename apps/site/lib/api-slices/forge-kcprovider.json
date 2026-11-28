@@ -1,0 +1,79 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Root provider: theme mode, config, texts and the shortcut engine.",
+    "behavior": [
+      "After mount it writes `data-mode` on `<html>` (the resolved light or dark; `system` follows `prefers-color-scheme`) and the `fkc-mode` cookie (path `/`, one year, `samesite=lax`).",
+      "It creates the shortcut engine from `config.shortcuts` (profile, conflict strategy, sequence timeout, disabled, overrides) and attaches it to `window`.",
+      "Components read texts through `useForgeKC()`; a text prop wins over a context text, which wins over the built-in default.",
+      "It never navigates: the app stays a single page.",
+      "With `mode=\"system\"` the provider follows `prefers-color-scheme` while mounted (the listener is removed on unmount), and `manageTheme` is part of the context value."
+    ],
+    "a11y": [
+      "Because the attribute is written after mount, pair it with `ThemeScript` to avoid a flash of the wrong theme."
+    ]
+  },
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "mode",
+      "kind": "prop",
+      "type": "Mode",
+      "required": false,
+      "default": "'system'",
+      "description": "Theme mode; 'system' follows prefers-color-scheme."
+    },
+    {
+      "name": "config",
+      "kind": "prop",
+      "type": "ForgeKCConfig",
+      "required": false,
+      "default": null,
+      "description": "Config validated by the schema — full type (config.schema.json)."
+    },
+    {
+      "name": "manageTheme",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "When false the provider leaves `data-mode` and the `fkc-mode` cookie alone (the app owns the theme). Default true."
+    },
+    {
+      "name": "locale",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Language tag (`pt-AO`, `fr`, `es`, …). Selects the bundled message pack; English when absent or unknown."
+    },
+    {
+      "name": "icons",
+      "kind": "prop",
+      "type": "Record<string, IconDefinition | IconComponent>",
+      "required": false,
+      "default": null,
+      "description": "Extra icons by name: SVG path data for a 24x24 box (`{ rocket: { d: 'M…' } }`) or a component (`{ x: X }` from lucide-react). They are looked up before the core set."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "Record<string, string>",
+      "required": false,
+      "default": null,
+      "description": "Texts by key (namespace.key). They override the language pack, which overrides the English defaults."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [],
+  "contract": null
+}

@@ -1,0 +1,476 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A rich text editor that works out of the box: it provides the label, the error convention, a grouped toolbar, paste normalisation and a safe HTML sanitizer. The built-in engine is a `contenteditable` region driven by browser editing commands; `renderEditor` remains available for applications that bring their own engine.",
+    "behavior": [
+      "Without `renderEditor`, the editor renders a `div` with `contenteditable=\"true\"`, `role=\"textbox\"`, `aria-multiline=\"true\"` and `aria-labelledby` pointing at the visible label. `readOnly` and `disabled` render `contenteditable=\"false\"`; `readOnly` also hides the toolbar.",
+      "Toolbar buttons and shortcuts run `document.execCommand` through one `run(cmd, value)` helper: bold, italic, underline, strike, ordered/bullet/task lists, alignment, `formatBlock` (headings, quote, pre), `createLink`, `removeFormat`, undo and redo. Shortcuts: `Mod+B`, `Mod+I`, `Mod+U`, `Mod+Shift+X`, `Mod+Shift+7`, `Mod+Shift+8`, `Mod+Shift+9`, `Mod+K`, `Mod+Z` and `Mod+Shift+Z`.",
+      "The link button and `Mod+K` open a Popover with an Input for the URL; the URL must use `http`, `https` or `mailto`. There is no `window.prompt`.",
+      "Toolbar `aria-pressed` comes from `document.queryCommandState`; the heading Select follows `queryCommandValue('formatBlock')` and both update on `selectionchange` while the selection is inside the editor.",
+      "`value` is controlled and `defaultValue` initial; `onChange(html)` fires on input after 150 ms and always receives sanitized HTML. The built-in DOM is only replaced when an external `value` differs from the last emitted HTML, so typing does not move the caret.",
+      "Paste turns plain text into paragraphs (one per line) and sanitizes HTML after reducing Word/Google Docs markup to structure: block containers become paragraphs, styles and classes are dropped, spans/fonts are unwrapped, styled bold/italic/underline/strike becomes semantic tags, and unsafe links are removed.",
+      "An empty editor shows the placeholder through `:empty::before { content: attr(data-placeholder) }`.",
+      "A task list is a `ul[data-task-list]` whose `li` items carry `data-checked` and a `contenteditable=\"false\"` checkbox span. Clicking the checkbox toggles the item, and `Mod+Shift+9` or the toolbar button toggles the task-list state around the selection.",
+      "A hidden input with `name` carries the sanitized HTML for forms.",
+      "Every value passed to `onChange`, and the hidden input, is sanitized by the exported `sanitizeHtml(html, { allowedTags, allowedAttributes })`: it parses in a `<template>` with `DOMParser` (no scripts execute), keeps `p, br, strong, b, em, i, u, s, h1-h3, ul, ol, li, blockquote, pre, code, a, span, img, table, thead, tbody, tr, th, td`, keeps `a[href http(s)/mailto, title, target]`, `img[src, alt, data-align, data-size]`, `th[colspan, rowspan]`, `td[colspan, rowspan]` and a `style` attribute only for `text-align`, adds `target=\"_blank\"` and `rel=\"noopener noreferrer\"` to links, removes event handlers and `javascript:`, `data:` and `vbscript:` URLs (image `src` keeps only `http(s)`, relative, `blob:` and `data:image`), and returns the cleaned HTML. `colspan`/`rowspan` are kept only as positive integers. With no `DOMParser` it returns the text content escaped.",
+      "In `readOnly` mode the sanitized HTML is rendered by walking the parsed DOM with `createElement`, never with `dangerouslySetInnerHTML` or `innerHTML`.",
+      "Sanitising drops `script`, `style`, `template`, `noscript`, `iframe`, `object`, `embed`, `textarea` and `title` elements together with their text instead of unwrapping them.",
+      "The toolbar `image` command opens a Popover titled \"Insert image\" with `Upload` and `URL` tabs. Upload offers a file input and a drop zone; URL offers an Input. Both share an alt-text field and size (`small` ≈ 200 px, `medium` ≈ 400 px, `large` ≈ 600 px, `full` width) and alignment (`left`, `center`, `right`) controls.",
+      "`onImageUpload(file)` persists an image and returns `{ src, alt? }`. Without it the editor inserts a `blob:` object URL that lives only while the component is mounted and logs a development warning explaining that a persistent handler is required. Object URLs are revoked on unmount.",
+      "Pasting an image file from the clipboard, or dropping an image file into the editable region, inserts it at the caret or drop point through the same upload/resolve path. Other clipboard content keeps the existing paste rules.",
+      "Clicking an inserted image selects it and opens a floating toolbar with size, alignment, alt-text and remove actions. The selected image is marked only in the live DOM; all changes are emitted as sanitized HTML.",
+      "Images are serialized as `img[src, alt, data-align, data-size]`. Inline `style`, `width` and `height` are not kept: CSS maps `data-size` and `data-align` to presentation. `data-size` accepts `small`, `medium`, `large` and `full`; `data-align` accepts `left`, `center` and `right`.",
+      "The sanitizer accepts only image sources with an `http(s)`, relative, `blob:` or `data:image` URL. `javascript:`, `data:text/html`, `vbscript:` and other schemes are stripped.",
+      "The `table` toolbar command inserts a 3×3 table (`thead` with one header row and `tbody` with two rows) at the caret and places the caret in its first cell. With the caret in a cell, a floating `table-toolbar` offers insert row above/below, insert column left/right, delete row, delete column and delete table. Deleting the last row or the whole table leaves a paragraph ready for typing.",
+      "Inside a table, `Tab` moves to the next cell and `Shift+Tab` to the previous one. `Tab` in the last cell appends a row and moves to its first cell. Table operations work directly on the editable DOM and emit sanitized HTML.",
+      "Right-clicking the editable region, or long-pressing it on touch, opens the library `ContextMenu` named by the registry. It offers Cut, Copy, Paste, Paste as plain text and Select all; when the target is a table cell it also offers all table actions. Clipboard actions restore the saved range first. The same context menu wraps the built-in engine, `renderEditor` and read-only content, so right-click works in every editor mode.",
+      "The source toggle in the toolbar replaces the editable region with a monospace `textarea` containing pretty-indented sanitized HTML. Editing it is local; switching back compacts the indentation, re-sanitizes the HTML, loads it into the editable region and emits it through `onChange`.",
+      "`onSave(html)` fires on `Mod+S` and `Mod+Enter` with sanitized HTML (the source draft in source mode). `preventDefault` is called only when `onSave` is provided.",
+      "`htmlToMarkdown(html)` is exported from the RichTextEditor module. It converts headings, bold, italic, strike, inline code, links, ordered/bullet/task lists (`- [ ]` and `- [x]`), blockquotes and tables as GFM, matching the Markdown subset read by `Text`.",
+      "The toolbar stays visible while the content is long. With `maxHeight` (or the `--fkc-rich-text-editor-max-h` token) the frame is a fixed-height column: `data-fkc-max-h` marks it, only the content area scrolls (`overflow: auto`) and the toolbar sits in its own row. Without a max height the toolbar is `position: sticky` at `inset-block-start: var(--fkc-rich-text-editor-sticky-top, 0)`; a sentinel and `IntersectionObserver` set `data-fkc-stuck` on the frame so the shadow only appears while pinned. The frame never uses `overflow: hidden`, so sticky survives inside it. Floating image/menu surfaces and the table toolbar use a z-index above the sticky toolbar and keep their frame-relative coordinates.",
+      "A right-click anywhere in the editable content opens the library `ContextMenu` at the pointer with four groups separated by separators: Cut, Copy, Paste, Paste as plain text, Select all; Bold, Italic, Underline, Clear formatting; Insert link, Edit link, Remove link; and — only when the target or caret is inside a table — insert/delete row, insert/delete column and delete table. Shortcuts are rendered with `Kbd`. Edit link and Remove link are disabled when no link is under the caret.",
+      "Clipboard actions prefer `navigator.clipboard`: Copy and Cut write both `text/html` and `text/plain`; Cut removes the selected range after a successful write. Paste reads HTML/plain text and Paste as plain text reads text. When reading is unavailable or rejected (for example a missing permission), a short role-status hint \"Use Ctrl+V\" (platform-aware `Mod+V`) replaces the failure. Without `navigator.clipboard`, Cut/Copy fall back to the editing command.",
+      "`Shift+F10` and the ContextMenu key open the menu at the caret through a real `contextmenu` event. Escape closes it, focuses the editable region and restores the saved range.",
+      "In `readOnly` mode the menu contains only Copy and Select all. Copy works on the rendered content; Select all selects the whole read-only region through a DOM range."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/rich-text-editor.css",
+    "classes": [
+      "fkc-context-menu",
+      "fkc-kbd",
+      "fkc-menu__item",
+      "fkc-rich-text-editor",
+      "fkc-rich-text-editor__clipboard-hint",
+      "fkc-rich-text-editor__content",
+      "fkc-rich-text-editor__divider",
+      "fkc-rich-text-editor__editable",
+      "fkc-rich-text-editor__editor",
+      "fkc-rich-text-editor__error",
+      "fkc-rich-text-editor__footer",
+      "fkc-rich-text-editor__frame",
+      "fkc-rich-text-editor__group",
+      "fkc-rich-text-editor__hint",
+      "fkc-rich-text-editor__image-actions",
+      "fkc-rich-text-editor__image-alt",
+      "fkc-rich-text-editor__image-choose",
+      "fkc-rich-text-editor__image-drop",
+      "fkc-rich-text-editor__image-error",
+      "fkc-rich-text-editor__image-field",
+      "fkc-rich-text-editor__image-form",
+      "fkc-rich-text-editor__image-group",
+      "fkc-rich-text-editor__image-group-label",
+      "fkc-rich-text-editor__image-preview",
+      "fkc-rich-text-editor__image-size",
+      "fkc-rich-text-editor__image-status",
+      "fkc-rich-text-editor__image-toolbar",
+      "fkc-rich-text-editor__image-upload",
+      "fkc-rich-text-editor__label",
+      "fkc-rich-text-editor__link-actions",
+      "fkc-rich-text-editor__link-form",
+      "fkc-rich-text-editor__menu-label",
+      "fkc-rich-text-editor__palette",
+      "fkc-rich-text-editor__placeholder",
+      "fkc-rich-text-editor__source",
+      "fkc-rich-text-editor__source-group",
+      "fkc-rich-text-editor__sticky-sentinel",
+      "fkc-rich-text-editor__swatch",
+      "fkc-rich-text-editor__table-toolbar",
+      "fkc-rich-text-editor__tool",
+      "fkc-rich-text-editor__tool--danger",
+      "fkc-rich-text-editor__toolbar",
+      "fkc-select"
+    ],
+    "tokens": [
+      "--fkc-rich-text-editor-bg",
+      "--fkc-rich-text-editor-border-color",
+      "--fkc-rich-text-editor-border-color-invalid",
+      "--fkc-rich-text-editor-fg",
+      "--fkc-rich-text-editor-font-size",
+      "--fkc-rich-text-editor-gap",
+      "--fkc-rich-text-editor-image-h-large",
+      "--fkc-rich-text-editor-image-h-medium",
+      "--fkc-rich-text-editor-image-h-small",
+      "--fkc-rich-text-editor-image-preview-h",
+      "--fkc-rich-text-editor-min-h",
+      "--fkc-rich-text-editor-padding",
+      "--fkc-rich-text-editor-radius",
+      "--fkc-rich-text-editor-sticky-shadow",
+      "--fkc-rich-text-editor-sticky-z",
+      "--fkc-rich-text-editor-task-gap",
+      "--fkc-rich-text-editor-task-size"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-empty",
+      "data-fkc-invalid",
+      "data-fkc-max-h",
+      "data-fkc-readonly",
+      "data-fkc-stuck"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Notes",
+        "defaultValue": "<h2>Release notes</h2><p>The editor now formats <strong>rich text</strong> on its own and keeps <a href=\"https://forgekc.dev\" target=\"_blank\" rel=\"noopener noreferrer\">safe links</a> intact.</p><ul><li>Built-in editing engine</li><li>Paste normalisation</li><li>Task lists with checkboxes</li></ul>"
+      }
+    },
+    {
+      "name": "WithHint",
+      "args": {
+        "label": "Notes",
+        "defaultValue": "<h2>Release notes</h2><p>The editor now formats <strong>rich text</strong> on its own and keeps <a href=\"https://forgekc.dev\" target=\"_blank\" rel=\"noopener noreferrer\">safe links</a> intact.</p><ul><li>Built-in editing engine</li><li>Paste normalisation</li><li>Task lists with checkboxes</li></ul>",
+        "hint": "Formatting is preserved in the saved page."
+      }
+    },
+    {
+      "name": "WithError",
+      "args": {
+        "label": "Notes",
+        "defaultValue": "<h2>Release notes</h2><p>The editor now formats <strong>rich text</strong> on its own and keeps <a href=\"https://forgekc.dev\" target=\"_blank\" rel=\"noopener noreferrer\">safe links</a> intact.</p><ul><li>Built-in editing engine</li><li>Paste normalisation</li><li>Task lists with checkboxes</li></ul>",
+        "error": "Notes are required"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Notes",
+        "defaultValue": "<h2>Release notes</h2><p>The editor now formats <strong>rich text</strong> on its own and keeps <a href=\"https://forgekc.dev\" target=\"_blank\" rel=\"noopener noreferrer\">safe links</a> intact.</p><ul><li>Built-in editing engine</li><li>Paste normalisation</li><li>Task lists with checkboxes</li></ul>",
+        "disabled": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Preview",
+        "defaultValue": "<p>Hello <em>world</em></p>",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "WithToolbar",
+      "args": {
+        "label": "Notes",
+        "defaultValue": "<h2>Release notes</h2><p>The editor now formats <strong>rich text</strong> on its own and keeps <a href=\"https://forgekc.dev\" target=\"_blank\" rel=\"noopener noreferrer\">safe links</a> intact.</p><ul><li>Built-in editing engine</li><li>Paste normalisation</li><li>Task lists with checkboxes</li></ul>",
+        "toolbar": "Bold · Italic · Link"
+      }
+    },
+    {
+      "name": "TaskList",
+      "args": {
+        "label": "Notes",
+        "defaultValue": "<ul data-task-list=\"\"><li data-checked=\"true\"><span data-task-checkbox=\"\" contenteditable=\"false\" role=\"checkbox\" aria-checked=\"true\"></span>&nbsp;Ship the engine</li><li data-checked=\"false\"><span data-task-checkbox=\"\" contenteditable=\"false\" role=\"checkbox\" aria-checked=\"false\"></span>&nbsp;Write the guide</li></ul>"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Notes",
+            "defaultValue": "<h2>Release notes</h2><p>The editor now formats <strong>rich text</strong> on its own and keeps <a href=\"https://forgekc.dev\" target=\"_blank\" rel=\"noopener noreferrer\">safe links</a> intact.</p><ul><li>Built-in editing engine</li><li>Paste normalisation</li><li>Task lists with checkboxes</li></ul>",
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Notes",
+            "defaultValue": "<h2>Release notes</h2><p>The editor now formats <strong>rich text</strong> on its own and keeps <a href=\"https://forgekc.dev\" target=\"_blank\" rel=\"noopener noreferrer\">safe links</a> intact.</p><ul><li>Built-in editing engine</li><li>Paste normalisation</li><li>Task lists with checkboxes</li></ul>",
+            "disabled": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Notes",
+            "defaultValue": "<h2>Release notes</h2><p>The editor now formats <strong>rich text</strong> on its own and keeps <a href=\"https://forgekc.dev\" target=\"_blank\" rel=\"noopener noreferrer\">safe links</a> intact.</p><ul><li>Built-in editing engine</li><li>Paste normalisation</li><li>Task lists with checkboxes</li></ul>",
+            "readOnly": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "renderEditor",
+      "kind": "slot",
+      "type": "(api: RichTextEditorApi) => ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Replaces the built-in editing engine with the application's own editor."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Controlled HTML value."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial HTML when the component is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(html: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with sanitized HTML, never the raw event."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible label text."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Supporting text shown under the label."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the editor invalid; a string is also used as the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the error string."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the editor without unmounting it."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Renders the sanitized HTML as non-editable content."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Name of the hidden input that carries the sanitized HTML for forms."
+    },
+    {
+      "name": "toolbar",
+      "kind": "slot",
+      "type": "(string | string[])[] | false | ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Command names, or groups of command names, in toolbar order; `false` hides it. A React node is still accepted as a custom toolbar slot."
+    },
+    {
+      "name": "minHeight",
+      "kind": "prop",
+      "type": "number | string",
+      "required": false,
+      "default": null,
+      "description": "Minimum height of the content area (number = px). Default: 160px."
+    },
+    {
+      "name": "maxHeight",
+      "kind": "prop",
+      "type": "number | string",
+      "required": false,
+      "default": null,
+      "description": "Maximum height of the frame (number = px). When set, only the content scrolls."
+    },
+    {
+      "name": "showCount",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows the character and word count in a footer."
+    },
+    {
+      "name": "placeholder",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text shown while the content is empty."
+    },
+    {
+      "name": "allowedTags",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Tags kept by the sanitizer."
+    },
+    {
+      "name": "allowedAttributes",
+      "kind": "prop",
+      "type": "RichTextEditorAttributes",
+      "required": false,
+      "default": null,
+      "description": "Attributes per tag kept by the sanitizer."
+    },
+    {
+      "name": "onImageUpload",
+      "kind": "event",
+      "type": "(file: File) => Promise<{ src: string; alt?: string }>",
+      "required": false,
+      "default": null,
+      "description": "Persists an uploaded image and returns the durable URL to insert. Without it, images use object URLs that only live while the editor is mounted."
+    },
+    {
+      "name": "onSave",
+      "kind": "event",
+      "type": "(html: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives sanitized HTML on Mod+S and Mod+Enter."
+    },
+    {
+      "name": "shortcuts",
+      "kind": "prop",
+      "type": "ComponentShortcutsProp",
+      "required": false,
+      "default": null,
+      "description": "Per-instance shortcut overrides keyed by action; `false` disables an action."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'children'>, RichTextEditorPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "label",
+      "toolbar",
+      "editor",
+      "content",
+      "editable",
+      "image-toolbar",
+      "table-toolbar",
+      "source",
+      "hint",
+      "error"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "focus-visible",
+      "invalid",
+      "disabled",
+      "read-only"
+    ],
+    "dataAttributes": [
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-readonly",
+      "data-fkc-max-h",
+      "data-fkc-stuck"
+    ],
+    "tokens": [
+      "--fkc-rich-text-editor-gap",
+      "--fkc-rich-text-editor-radius",
+      "--fkc-rich-text-editor-border-color",
+      "--fkc-rich-text-editor-border-color-invalid",
+      "--fkc-rich-text-editor-bg",
+      "--fkc-rich-text-editor-fg",
+      "--fkc-rich-text-editor-min-h",
+      "--fkc-rich-text-editor-padding",
+      "--fkc-rich-text-editor-font-size",
+      "--fkc-rich-text-editor-task-size",
+      "--fkc-rich-text-editor-task-gap",
+      "--fkc-rich-text-editor-image-h-small",
+      "--fkc-rich-text-editor-image-h-medium",
+      "--fkc-rich-text-editor-image-h-large",
+      "--fkc-rich-text-editor-image-preview-h",
+      "--fkc-rich-text-editor-sticky-z",
+      "--fkc-rich-text-editor-sticky-shadow"
+    ],
+    "texts": [
+      "richTextEditor.label",
+      "richTextEditor.table",
+      "richTextEditor.tableTools",
+      "richTextEditor.rowAbove",
+      "richTextEditor.rowBelow",
+      "richTextEditor.columnLeft",
+      "richTextEditor.columnRight",
+      "richTextEditor.deleteRow",
+      "richTextEditor.deleteColumn",
+      "richTextEditor.deleteTable",
+      "richTextEditor.source",
+      "richTextEditor.contextMenu",
+      "richTextEditor.cut",
+      "richTextEditor.copy",
+      "richTextEditor.paste",
+      "richTextEditor.pastePlain",
+      "richTextEditor.selectAll"
+    ],
+    "shortcuts": [
+      "Mod+B bold",
+      "Mod+I italic",
+      "Mod+U underline",
+      "Mod+Shift+X strikethrough",
+      "Mod+Shift+7 ordered list",
+      "Mod+Shift+8 bullet list",
+      "Mod+Shift+9 task list",
+      "Mod+K link",
+      "Mod+Z undo",
+      "Mod+Shift+Z redo",
+      "Mod+S save",
+      "Mod+Enter save"
+    ],
+    "primitives": [],
+    "spec": "spec/components/RichTextEditor.md"
+  }
+}

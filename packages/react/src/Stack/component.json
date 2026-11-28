@@ -1,0 +1,37 @@
+{
+  "name": "Stack",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root"],
+  "variants": ["direction"],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": [
+    "data-fkc-direction",
+    "data-fkc-gap",
+    "data-fkc-align",
+    "data-fkc-justify",
+    "data-fkc-wrap"
+  ],
+  "tokens": [
+    "--fkc-space-0",
+    "--fkc-space-1",
+    "--fkc-space-2",
+    "--fkc-space-3",
+    "--fkc-space-4",
+    "--fkc-space-6"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Stack",
+  "specSources": ["File 05 A35", "CSS Flexible Box Layout"],
+  "spec": "spec/components/Layout.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-10",
+    "declaration": "No third-party source code consulted or copied; implemented from the CSS Flexbox specification and the project's own inventory.",
+    "referencesConsulted": ["https://www.w3.org/TR/css-flexbox-1/"],
+    "assistedBy": null
+  }
+}

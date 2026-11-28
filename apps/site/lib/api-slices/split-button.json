@@ -1,0 +1,190 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A primary action button joined to a menu button with secondary actions.",
+    "behavior": [
+      "Renders a `ButtonGroup` with two real buttons: the action button and a menu button with `aria-haspopup=\"menu\"` and `aria-expanded`; the menu reuses `DropdownMenu` and the buttons reuse `Button`.",
+      "ArrowDown on the action button, or Alt+ArrowDown, opens the menu with the first item focused; Escape closes it and returns focus to the menu button.",
+      "Selecting an item calls its `onSelect` and closes the menu; a disabled item cannot be selected.",
+      "`disabled` disables both buttons.",
+      "An empty `items` list opens no menu (the caret and ArrowDown do nothing)."
+    ],
+    "a11y": [
+      "The action button and the menu button are separate native buttons with their own accessible names.",
+      "The menu button exposes `aria-haspopup=\"menu\"` and reflects the open state through `aria-expanded`.",
+      "The menu is the shared APG menu surface: roving focus, typeahead, Escape to close and focus return to the menu button.",
+      "Disabled styling is never the only signal: both native buttons are disabled."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/split-button.css",
+    "classes": [
+      "fkc-button",
+      "fkc-split-button",
+      "fkc-split-button__action",
+      "fkc-split-button__caret",
+      "fkc-split-button__menu",
+      "fkc-split-button__menu-button"
+    ],
+    "tokens": [
+      "--fkc-split-button-caret-size",
+      "--fkc-split-button-menu-padding-x",
+      "--fkc-split-button-radius"
+    ],
+    "attributes": [
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "label",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": true,
+      "default": null,
+      "description": "Visible text of the primary action."
+    },
+    {
+      "name": "onClick",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Called when the primary action button is clicked."
+    },
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "SplitButtonItem[]",
+      "required": true,
+      "default": null,
+      "description": "Secondary actions shown in the attached menu."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "SplitButtonVariant",
+      "required": false,
+      "default": "'primary'",
+      "description": "Visual style shared by both buttons."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "SplitButtonSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Height and text size token shared by both buttons."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables the primary action and the menu button."
+    },
+    {
+      "name": "menuLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the menu button."
+    },
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled open state of the secondary menu."
+    },
+    {
+      "name": "defaultOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Initial open state when the menu is uncontrolled."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the requested open state whenever the menu opens or closes."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onClick' | 'children'>, SplitButtonPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "action",
+      "menu",
+      "menu-button",
+      "caret"
+    ],
+    "variants": [
+      "primary",
+      "secondary",
+      "outline"
+    ],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active",
+      "disabled",
+      "open"
+    ],
+    "dataAttributes": [
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-split-button-radius",
+      "--fkc-split-button-menu-padding-x",
+      "--fkc-split-button-caret-size"
+    ],
+    "texts": [
+      "splitButton.menuLabel"
+    ],
+    "shortcuts": [
+      "Alt+ArrowDown"
+    ],
+    "primitives": [
+      "Button",
+      "ButtonGroup",
+      "DropdownMenu"
+    ],
+    "spec": "spec/components/SplitButton.md"
+  }
+}

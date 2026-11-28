@@ -1,0 +1,271 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A row or column of related controls that behaves as one tab stop and moves focus with the arrow keys.",
+    "behavior": [
+      "The root has `role=\"toolbar\"`, `aria-label` from `label` and `aria-orientation`; the roving-focus primitive keeps exactly one descendant control in the tab order, so Tab enters and leaves the toolbar.",
+      "ArrowRight/ArrowLeft (horizontal) or ArrowDown/ArrowUp (vertical) move focus to the next and previous enabled control; arrows are mirrored under `dir=\"rtl\"`; Home/End go to the first and last enabled control.",
+      "Disabled controls are skipped and focus wraps only as the roving primitive loops by default.",
+      "The root wraps its children and scrolls inside its own container, so the page never scrolls sideways.",
+      "A vertical toolbar scrolls on the block axis (`overflow-y: auto`), not the inline one."
+    ],
+    "a11y": [
+      "`role=\"toolbar\"` with a required accessible name groups the controls for assistive technology.",
+      "`aria-orientation` tells assistive technology which arrow keys move focus.",
+      "Roving tabindex keeps one tab stop, and the child controls keep their own names and states.",
+      "Disabled controls stay announced as disabled and are skipped by the arrow keys."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/toolbar.css",
+    "classes": [
+      "fkc-toolbar",
+      "fkc-toolbar__item",
+      "fkc-toolbar__items",
+      "fkc-toolbar__more",
+      "fkc-toolbar__more-icon",
+      "fkc-toolbar__overflow",
+      "fkc-toolbar__overflowitem"
+    ],
+    "tokens": [
+      "--fkc-toolbar-bg",
+      "--fkc-toolbar-fg",
+      "--fkc-toolbar-gap",
+      "--fkc-toolbar-padding",
+      "--fkc-toolbar-radius"
+    ],
+    "attributes": [
+      "data-fkc-orientation=vertical",
+      "data-fkc-size=lg",
+      "data-fkc-size=md",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Horizontal",
+      "args": {
+        "label": "Text formatting",
+        "children": "Bold · Italic · Underline",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "Vertical",
+      "args": {
+        "label": "Text formatting",
+        "children": "Bold\nItalic\nUnderline",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Text formatting",
+        "children": "Bold · Italic · Underline",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Text formatting",
+        "children": "Bold · Italic · Underline",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Text formatting",
+        "children": "Bold · Italic · Underline",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "WithCustomMoreText",
+      "args": {
+        "label": "Text formatting",
+        "children": "Bold · Italic · Underline",
+        "texts": {
+          "more": "More actions"
+        }
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Text formatting",
+        "children": ""
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Account actions",
+        "children": "Edit · Assign · Email · Archive",
+        "size": "sm",
+        "orientation": "horizontal",
+        "texts": {
+          "more": "More account actions"
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "horizontal",
+          "args": {
+            "label": "Text formatting",
+            "children": "Bold · Italic · Underline",
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Text formatting",
+            "children": "Bold · Italic · Underline",
+            "orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Text formatting",
+            "children": "Bold · Italic · Underline",
+            "orientation": "horizontal",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Text formatting",
+            "children": "Bold · Italic · Underline",
+            "orientation": "horizontal",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Text formatting",
+            "children": "Bold · Italic · Underline",
+            "orientation": "horizontal",
+            "size": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Accessible name of the toolbar."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "ToolbarOrientation",
+      "required": false,
+      "default": "'horizontal'",
+      "description": "Layout direction and the arrow-key axis."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Focusable controls placed in the toolbar."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "ToolbarSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Gap and padding token."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ more?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the overflow button text."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit< HTMLAttributes<HTMLDivElement>, 'children' | 'role' | 'aria-label' | 'aria-orientation' >, ToolbarPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "items",
+      "item",
+      "more",
+      "more-icon",
+      "overflow",
+      "overflowitem"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "focus-visible"
+    ],
+    "dataAttributes": [
+      "data-fkc-orientation",
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-toolbar-gap",
+      "--fkc-toolbar-padding",
+      "--fkc-toolbar-radius",
+      "--fkc-toolbar-bg"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [
+      "P5 RovingFocus"
+    ],
+    "spec": "spec/components/Toolbar.md"
+  }
+}

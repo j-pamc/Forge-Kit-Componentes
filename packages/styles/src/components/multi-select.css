@@ -1,0 +1,115 @@
+/* MultiSelect — deprecated alias of Select · spec: spec/components/MultiSelect.md
+ *
+ * The component and its visuals now live in Select (`multiple`). These legacy custom
+ * properties and selectors stay for one major version so a consumer theme or override that
+ * targets `.fkc-multi-select*` keeps working. No layout is duplicated here.
+ */
+
+@layer fkc.components {
+  :where(.fkc-multi-select, .fkc-multi-select__list) {
+    --_list-bg: var(--fkc-color-surface-raised);
+    --_list-border-color: var(--fkc-color-border);
+    --_list-radius: var(--fkc-radius-md);
+    --_list-max-h: var(--fkc-size-256);
+    --_option-h: var(--fkc-size-32);
+    --_option-padding-x: var(--fkc-space-2);
+    --_option-active-bg: var(--fkc-color-secondary);
+
+    /* Public fg/bg also reach the portalled list (it is not a DOM descendant). */
+    color: var(--fkc-multi-select-fg, var(--fkc-color-text));
+    background-color: var(--fkc-multi-select-bg, var(--_list-bg));
+  }
+
+  .fkc-multi-select {
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+    --_radius: var(--fkc-radius-md);
+    --_min-h: var(--fkc-control-h-md);
+    --_padding-x: var(--fkc-space-3);
+    --_padding-y: var(--fkc-space-1);
+    --_font-size: var(--fkc-text-sm);
+    --_gap: var(--fkc-space-1);
+    --_placeholder-fg: var(--fkc-color-text-muted);
+    --_readonly-bg: var(--fkc-color-surface-sunken);
+    color: var(--fkc-multi-select-fg, var(--_fg));
+    background: var(--fkc-multi-select-bg, var(--_bg));
+  }
+
+  .fkc-multi-select[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_padding-x: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-multi-select[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-control-h-lg);
+    --_padding-x: var(--fkc-space-4);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  /* Alias selectors: the wrapper still renders these classes, the rules live on .fkc-select*. */
+  .fkc-multi-select__label,
+  .fkc-multi-select__wrap,
+  .fkc-multi-select__field,
+  .fkc-multi-select__list,
+  .fkc-multi-select__option,
+  .fkc-multi-select__selectall,
+  .fkc-multi-select__empty,
+  .fkc-multi-select__hint,
+  .fkc-multi-select__error,
+  .fkc-multi-select__live {
+    /* Intentionally empty — kept so old selectors still match. */
+  }
+
+  .fkc-multi-select[data-fkc-open] .fkc-multi-select__wrap,
+  .fkc-multi-select[data-fkc-invalid] .fkc-multi-select__wrap,
+  .fkc-multi-select[data-fkc-disabled] .fkc-multi-select__wrap,
+  .fkc-multi-select[data-fkc-readonly] .fkc-multi-select__wrap,
+  .fkc-multi-select__list[data-fkc-state="loading"],
+  .fkc-multi-select__option[data-fkc-state="active"],
+  .fkc-multi-select__selectall[data-fkc-mixed] {
+    /* Alias hook: behaviour and paint come from the matching .fkc-select* rules. */
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-multi-select__wrap {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-multi-select__wrap:focus-within {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-multi-select-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-multi-select {
+   *   --fkc-multi-select-bg: var(--fkc-color-surface);
+   *   --fkc-multi-select-fg: var(--fkc-color-text);
+   *   --fkc-multi-select-border-color: var(--fkc-color-control-border);
+   *   --fkc-multi-select-radius: var(--fkc-radius-md);
+   *   --fkc-multi-select-min-h: var(--fkc-control-h-md);
+   *   --fkc-multi-select-padding-x: var(--fkc-space-3);
+   *   --fkc-multi-select-padding-y: var(--fkc-space-1);
+   *   --fkc-multi-select-font-size: var(--fkc-text-sm);
+   *   --fkc-multi-select-gap: var(--fkc-space-1);
+   *   --fkc-multi-select-placeholder-fg: var(--fkc-color-text-muted);
+   *   --fkc-multi-select-readonly-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-multi-select-list-bg: var(--fkc-color-surface-raised);
+   *   --fkc-multi-select-list-border-color: var(--fkc-color-border);
+   *   --fkc-multi-select-list-radius: var(--fkc-radius-md);
+   *   --fkc-multi-select-list-max-h: var(--fkc-size-256);
+   *   --fkc-multi-select-option-h: var(--fkc-size-32);
+   *   --fkc-multi-select-option-padding-x: var(--fkc-space-2);
+   *   --fkc-multi-select-option-active-bg: var(--fkc-color-secondary);
+   * }
+   */
+}

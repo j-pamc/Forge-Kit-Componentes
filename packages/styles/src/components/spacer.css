@@ -1,0 +1,38 @@
+/* Spacer — Tier 3 · spec: spec/components/Divider.md, section 4.5 */
+
+@layer fkc.components {
+  .fkc-spacer {
+    /* Public tokens are read with a private fallback: only --_*
+       tokens hold the defaults, so an ancestor value is inherited. */
+    --_sm: var(--fkc-space-2);
+    --_md: var(--fkc-space-4);
+    --_lg: var(--fkc-space-8);
+
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .fkc-spacer[data-fkc-size="sm"] {
+    block-size: var(--fkc-spacer-sm, var(--_sm));
+  }
+
+  .fkc-spacer[data-fkc-size="md"] {
+    block-size: var(--fkc-spacer-md, var(--_md));
+  }
+
+  .fkc-spacer[data-fkc-size="lg"] {
+    block-size: var(--fkc-spacer-lg, var(--_lg));
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-spacer-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-spacer {
+   *   --fkc-spacer-sm: var(--fkc-space-2);
+   *   --fkc-spacer-md: var(--fkc-space-4);
+   *   --fkc-spacer-lg: var(--fkc-space-8);
+   * }
+   */
+}

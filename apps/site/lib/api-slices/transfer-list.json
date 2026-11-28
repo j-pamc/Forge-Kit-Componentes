@@ -1,0 +1,1376 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Two lists that move items between an available pane and a chosen pane with explicit buttons, so keyboard and screen-reader users never depend on drag and drop.",
+    "behavior": [
+      "Renders a `role=\"group\"` with two `aria-multiselectable` listboxes and a column of four buttons: move selected right, move selected left, move all right, move all left. Every button takes its accessible name from the registry and is disabled when it has nothing to move.",
+      "Options are selected with click, Ctrl/Meta+click, Shift+click ranges or Space; ArrowUp/ArrowDown move the active option; Enter moves the focused option to the other list.",
+      "The buttons are the primary path (no drag and drop); moves are announced through a polite live region with counts.",
+      "`filterable` filters each list by label; the chosen order follows the order of `items`.",
+      "The move arrows mirror in right-to-left so they keep pointing at the target pane."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/transfer-list.css",
+    "classes": [
+      "fkc-icon",
+      "fkc-transfer-list",
+      "fkc-transfer-list__arrow",
+      "fkc-transfer-list__arrows",
+      "fkc-transfer-list__button",
+      "fkc-transfer-list__column",
+      "fkc-transfer-list__controls",
+      "fkc-transfer-list__count",
+      "fkc-transfer-list__empty",
+      "fkc-transfer-list__grid",
+      "fkc-transfer-list__header",
+      "fkc-transfer-list__list",
+      "fkc-transfer-list__live",
+      "fkc-transfer-list__option",
+      "fkc-transfer-list__option-check",
+      "fkc-transfer-list__option-description",
+      "fkc-transfer-list__option-icon",
+      "fkc-transfer-list__option-text",
+      "fkc-transfer-list__search",
+      "fkc-transfer-list__select-all",
+      "fkc-transfer-list__title"
+    ],
+    "tokens": [
+      "--fkc-transfer-list-bg",
+      "--fkc-transfer-list-border-color",
+      "--fkc-transfer-list-button-bg",
+      "--fkc-transfer-list-button-border-color",
+      "--fkc-transfer-list-button-fg",
+      "--fkc-transfer-list-button-hover-bg",
+      "--fkc-transfer-list-button-radius",
+      "--fkc-transfer-list-button-size",
+      "--fkc-transfer-list-controls-gap",
+      "--fkc-transfer-list-fg",
+      "--fkc-transfer-list-font-size",
+      "--fkc-transfer-list-gap",
+      "--fkc-transfer-list-list-bg",
+      "--fkc-transfer-list-list-max-h",
+      "--fkc-transfer-list-list-min-h",
+      "--fkc-transfer-list-live-size",
+      "--fkc-transfer-list-option-disabled-fg",
+      "--fkc-transfer-list-option-hover-bg",
+      "--fkc-transfer-list-option-icon-size",
+      "--fkc-transfer-list-option-padding-x",
+      "--fkc-transfer-list-option-padding-y",
+      "--fkc-transfer-list-option-selected-bg",
+      "--fkc-transfer-list-option-selected-fg",
+      "--fkc-transfer-list-padding",
+      "--fkc-transfer-list-radius",
+      "--fkc-transfer-list-search-min-h",
+      "--fkc-transfer-list-search-radius",
+      "--fkc-transfer-list-title-font-weight"
+    ],
+    "attributes": [
+      "data-fkc-direction=left",
+      "data-fkc-direction=right",
+      "data-fkc-disabled",
+      "data-fkc-dragging",
+      "data-fkc-drop",
+      "data-fkc-selected",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Team",
+        "availableLabel": "Available people",
+        "chosenLabel": "Team members",
+        "items": [
+          {
+            "id": "ada",
+            "label": "Ada Lovelace",
+            "description": "Staff engineer · Data platform"
+          },
+          {
+            "id": "alan",
+            "label": "Alan Turing",
+            "description": "Principal researcher · Applied AI"
+          },
+          {
+            "id": "grace",
+            "label": "Grace Hopper",
+            "description": "Engineering manager · Tooling"
+          },
+          {
+            "id": "linus",
+            "label": "Linus Torvalds",
+            "description": "Systems architect · Kernel"
+          },
+          {
+            "id": "margaret",
+            "label": "Margaret Hamilton",
+            "description": "Flight software lead · Reliability"
+          },
+          {
+            "id": "barbara",
+            "label": "Barbara Liskov",
+            "description": "Programming languages · Design"
+          },
+          {
+            "id": "katherine",
+            "label": "Katherine Johnson",
+            "description": "Analytics lead · Operations research"
+          },
+          {
+            "id": "edsger",
+            "label": "Edsger Dijkstra",
+            "description": "Distinguished engineer · Algorithms"
+          },
+          {
+            "id": "donald",
+            "label": "Donald Knuth",
+            "description": "Algorithm researcher · Performance"
+          },
+          {
+            "id": "radia",
+            "label": "Radia Perlman",
+            "description": "Network architect · Protocols"
+          },
+          {
+            "id": "frances",
+            "label": "Frances Allen",
+            "description": "Compiler optimiser · Parallelism"
+          },
+          {
+            "id": "tim",
+            "label": "Tim Berners-Lee",
+            "description": "Web standards lead · Open platforms"
+          }
+        ],
+        "defaultValue": [
+          "ada",
+          "grace"
+        ]
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Team",
+        "availableLabel": "Available people",
+        "chosenLabel": "Team members",
+        "items": [
+          {
+            "id": "ada",
+            "label": "Ada Lovelace",
+            "description": "Staff engineer · Data platform"
+          },
+          {
+            "id": "alan",
+            "label": "Alan Turing",
+            "description": "Principal researcher · Applied AI"
+          },
+          {
+            "id": "grace",
+            "label": "Grace Hopper",
+            "description": "Engineering manager · Tooling"
+          },
+          {
+            "id": "linus",
+            "label": "Linus Torvalds",
+            "description": "Systems architect · Kernel"
+          },
+          {
+            "id": "margaret",
+            "label": "Margaret Hamilton",
+            "description": "Flight software lead · Reliability"
+          },
+          {
+            "id": "barbara",
+            "label": "Barbara Liskov",
+            "description": "Programming languages · Design"
+          },
+          {
+            "id": "katherine",
+            "label": "Katherine Johnson",
+            "description": "Analytics lead · Operations research"
+          },
+          {
+            "id": "edsger",
+            "label": "Edsger Dijkstra",
+            "description": "Distinguished engineer · Algorithms"
+          },
+          {
+            "id": "donald",
+            "label": "Donald Knuth",
+            "description": "Algorithm researcher · Performance"
+          },
+          {
+            "id": "radia",
+            "label": "Radia Perlman",
+            "description": "Network architect · Protocols"
+          },
+          {
+            "id": "frances",
+            "label": "Frances Allen",
+            "description": "Compiler optimiser · Parallelism"
+          },
+          {
+            "id": "tim",
+            "label": "Tim Berners-Lee",
+            "description": "Web standards lead · Open platforms"
+          }
+        ],
+        "defaultValue": [
+          "ada",
+          "grace"
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Filterable",
+      "args": {
+        "label": "Team",
+        "availableLabel": "Available people",
+        "chosenLabel": "Team members",
+        "items": [
+          {
+            "id": "ada",
+            "label": "Ada Lovelace",
+            "description": "Staff engineer · Data platform"
+          },
+          {
+            "id": "alan",
+            "label": "Alan Turing",
+            "description": "Principal researcher · Applied AI"
+          },
+          {
+            "id": "grace",
+            "label": "Grace Hopper",
+            "description": "Engineering manager · Tooling"
+          },
+          {
+            "id": "linus",
+            "label": "Linus Torvalds",
+            "description": "Systems architect · Kernel"
+          },
+          {
+            "id": "margaret",
+            "label": "Margaret Hamilton",
+            "description": "Flight software lead · Reliability"
+          },
+          {
+            "id": "barbara",
+            "label": "Barbara Liskov",
+            "description": "Programming languages · Design"
+          },
+          {
+            "id": "katherine",
+            "label": "Katherine Johnson",
+            "description": "Analytics lead · Operations research"
+          },
+          {
+            "id": "edsger",
+            "label": "Edsger Dijkstra",
+            "description": "Distinguished engineer · Algorithms"
+          },
+          {
+            "id": "donald",
+            "label": "Donald Knuth",
+            "description": "Algorithm researcher · Performance"
+          },
+          {
+            "id": "radia",
+            "label": "Radia Perlman",
+            "description": "Network architect · Protocols"
+          },
+          {
+            "id": "frances",
+            "label": "Frances Allen",
+            "description": "Compiler optimiser · Parallelism"
+          },
+          {
+            "id": "tim",
+            "label": "Tim Berners-Lee",
+            "description": "Web standards lead · Open platforms"
+          }
+        ],
+        "defaultValue": [
+          "ada",
+          "grace"
+        ],
+        "searchable": true
+      }
+    },
+    {
+      "name": "DisabledItems",
+      "args": {
+        "label": "Team",
+        "availableLabel": "Available people",
+        "chosenLabel": "Team members",
+        "items": [
+          {
+            "id": "ada",
+            "label": "Ada Lovelace",
+            "description": "Staff engineer · Data platform"
+          },
+          {
+            "id": "alan",
+            "label": "Alan Turing",
+            "description": "Principal researcher · Applied AI",
+            "disabled": true
+          },
+          {
+            "id": "grace",
+            "label": "Grace Hopper",
+            "description": "Engineering manager · Tooling"
+          },
+          {
+            "id": "linus",
+            "label": "Linus Torvalds",
+            "description": "Systems architect · Kernel"
+          }
+        ],
+        "defaultValue": [
+          "ada"
+        ]
+      }
+    },
+    {
+      "name": "FilterableDisabled",
+      "args": {
+        "label": "Team",
+        "availableLabel": "Available people",
+        "chosenLabel": "Team members",
+        "items": [
+          {
+            "id": "ada",
+            "label": "Ada Lovelace",
+            "description": "Staff engineer · Data platform",
+            "disabled": true
+          },
+          {
+            "id": "alan",
+            "label": "Alan Turing",
+            "description": "Principal researcher · Applied AI"
+          },
+          {
+            "id": "grace",
+            "label": "Grace Hopper",
+            "description": "Engineering manager · Tooling"
+          },
+          {
+            "id": "linus",
+            "label": "Linus Torvalds",
+            "description": "Systems architect · Kernel"
+          }
+        ],
+        "defaultValue": [
+          "grace"
+        ],
+        "searchable": true
+      }
+    },
+    {
+      "name": "AllChosen",
+      "args": {
+        "label": "Team",
+        "availableLabel": "Available people",
+        "chosenLabel": "Team members",
+        "items": [
+          {
+            "id": "ada",
+            "label": "Ada Lovelace",
+            "description": "Staff engineer · Data platform"
+          },
+          {
+            "id": "alan",
+            "label": "Alan Turing",
+            "description": "Principal researcher · Applied AI"
+          },
+          {
+            "id": "grace",
+            "label": "Grace Hopper",
+            "description": "Engineering manager · Tooling"
+          },
+          {
+            "id": "linus",
+            "label": "Linus Torvalds",
+            "description": "Systems architect · Kernel"
+          },
+          {
+            "id": "margaret",
+            "label": "Margaret Hamilton",
+            "description": "Flight software lead · Reliability"
+          },
+          {
+            "id": "barbara",
+            "label": "Barbara Liskov",
+            "description": "Programming languages · Design"
+          },
+          {
+            "id": "katherine",
+            "label": "Katherine Johnson",
+            "description": "Analytics lead · Operations research"
+          },
+          {
+            "id": "edsger",
+            "label": "Edsger Dijkstra",
+            "description": "Distinguished engineer · Algorithms"
+          },
+          {
+            "id": "donald",
+            "label": "Donald Knuth",
+            "description": "Algorithm researcher · Performance"
+          },
+          {
+            "id": "radia",
+            "label": "Radia Perlman",
+            "description": "Network architect · Protocols"
+          },
+          {
+            "id": "frances",
+            "label": "Frances Allen",
+            "description": "Compiler optimiser · Parallelism"
+          },
+          {
+            "id": "tim",
+            "label": "Tim Berners-Lee",
+            "description": "Web standards lead · Open platforms"
+          }
+        ],
+        "defaultValue": [
+          "ada",
+          "alan",
+          "grace",
+          "linus",
+          "margaret",
+          "barbara",
+          "katherine",
+          "edsger",
+          "donald",
+          "radia",
+          "frances",
+          "tim"
+        ]
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Team",
+        "availableLabel": "Available people",
+        "chosenLabel": "Team members",
+        "items": [],
+        "defaultValue": []
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Team",
+        "availableLabel": "Available people",
+        "chosenLabel": "Team members",
+        "items": [
+          {
+            "id": "ada",
+            "label": "Ada Lovelace",
+            "description": "Staff engineer · Data platform"
+          },
+          {
+            "id": "alan",
+            "label": "Alan Turing",
+            "description": "Principal researcher · Applied AI"
+          },
+          {
+            "id": "grace",
+            "label": "Grace Hopper",
+            "description": "Engineering manager · Tooling"
+          },
+          {
+            "id": "linus",
+            "label": "Linus Torvalds",
+            "description": "Systems architect · Kernel"
+          },
+          {
+            "id": "margaret",
+            "label": "Margaret Hamilton",
+            "description": "Flight software lead · Reliability"
+          },
+          {
+            "id": "barbara",
+            "label": "Barbara Liskov",
+            "description": "Programming languages · Design"
+          },
+          {
+            "id": "katherine",
+            "label": "Katherine Johnson",
+            "description": "Analytics lead · Operations research"
+          },
+          {
+            "id": "edsger",
+            "label": "Edsger Dijkstra",
+            "description": "Distinguished engineer · Algorithms"
+          },
+          {
+            "id": "donald",
+            "label": "Donald Knuth",
+            "description": "Algorithm researcher · Performance"
+          },
+          {
+            "id": "radia",
+            "label": "Radia Perlman",
+            "description": "Network architect · Protocols"
+          },
+          {
+            "id": "frances",
+            "label": "Frances Allen",
+            "description": "Compiler optimiser · Parallelism"
+          },
+          {
+            "id": "tim",
+            "label": "Tim Berners-Lee",
+            "description": "Web standards lead · Open platforms"
+          }
+        ],
+        "defaultValue": [
+          "ada",
+          "grace"
+        ],
+        "required": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Team",
+        "availableLabel": "Available people",
+        "chosenLabel": "Team members",
+        "items": [
+          {
+            "id": "ada",
+            "label": "Ada Lovelace",
+            "description": "Staff engineer · Data platform"
+          },
+          {
+            "id": "alan",
+            "label": "Alan Turing",
+            "description": "Principal researcher · Applied AI"
+          },
+          {
+            "id": "grace",
+            "label": "Grace Hopper",
+            "description": "Engineering manager · Tooling"
+          },
+          {
+            "id": "linus",
+            "label": "Linus Torvalds",
+            "description": "Systems architect · Kernel"
+          },
+          {
+            "id": "margaret",
+            "label": "Margaret Hamilton",
+            "description": "Flight software lead · Reliability"
+          },
+          {
+            "id": "barbara",
+            "label": "Barbara Liskov",
+            "description": "Programming languages · Design"
+          },
+          {
+            "id": "katherine",
+            "label": "Katherine Johnson",
+            "description": "Analytics lead · Operations research"
+          },
+          {
+            "id": "edsger",
+            "label": "Edsger Dijkstra",
+            "description": "Distinguished engineer · Algorithms"
+          },
+          {
+            "id": "donald",
+            "label": "Donald Knuth",
+            "description": "Algorithm researcher · Performance"
+          },
+          {
+            "id": "radia",
+            "label": "Radia Perlman",
+            "description": "Network architect · Protocols"
+          },
+          {
+            "id": "frances",
+            "label": "Frances Allen",
+            "description": "Compiler optimiser · Parallelism"
+          },
+          {
+            "id": "tim",
+            "label": "Tim Berners-Lee",
+            "description": "Web standards lead · Open platforms"
+          }
+        ],
+        "defaultValue": [],
+        "error": "Assign at least one team member"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Team",
+        "availableLabel": "Available people",
+        "chosenLabel": "Team members",
+        "items": [
+          {
+            "id": "ada",
+            "label": "Ada Lovelace",
+            "description": "Staff engineer · Data platform"
+          },
+          {
+            "id": "alan",
+            "label": "Alan Turing",
+            "description": "Principal researcher · Applied AI"
+          },
+          {
+            "id": "grace",
+            "label": "Grace Hopper",
+            "description": "Engineering manager · Tooling"
+          },
+          {
+            "id": "linus",
+            "label": "Linus Torvalds",
+            "description": "Systems architect · Kernel"
+          },
+          {
+            "id": "margaret",
+            "label": "Margaret Hamilton",
+            "description": "Flight software lead · Reliability"
+          },
+          {
+            "id": "barbara",
+            "label": "Barbara Liskov",
+            "description": "Programming languages · Design"
+          },
+          {
+            "id": "katherine",
+            "label": "Katherine Johnson",
+            "description": "Analytics lead · Operations research"
+          },
+          {
+            "id": "edsger",
+            "label": "Edsger Dijkstra",
+            "description": "Distinguished engineer · Algorithms"
+          },
+          {
+            "id": "donald",
+            "label": "Donald Knuth",
+            "description": "Algorithm researcher · Performance"
+          },
+          {
+            "id": "radia",
+            "label": "Radia Perlman",
+            "description": "Network architect · Protocols"
+          },
+          {
+            "id": "frances",
+            "label": "Frances Allen",
+            "description": "Compiler optimiser · Parallelism"
+          },
+          {
+            "id": "tim",
+            "label": "Tim Berners-Lee",
+            "description": "Web standards lead · Open platforms"
+          }
+        ],
+        "defaultValue": [
+          "ada",
+          "grace"
+        ],
+        "disabled": true
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Apollo account team",
+        "availableLabel": "Available",
+        "chosenLabel": "Assigned to account",
+        "items": [
+          {
+            "id": "ada",
+            "label": "Ada Lovelace",
+            "description": "Account executive"
+          },
+          {
+            "id": "grace",
+            "label": "Grace Hopper",
+            "description": "Solutions engineer"
+          },
+          {
+            "id": "sam",
+            "label": "Sam Okafor",
+            "description": "Customer success"
+          },
+          {
+            "id": "maya",
+            "label": "Maya Chen",
+            "description": "Product specialist",
+            "disabled": true
+          },
+          {
+            "id": "leo",
+            "label": "Leo Martins",
+            "description": "Implementation lead"
+          }
+        ],
+        "defaultValue": [
+          "ada",
+          "grace"
+        ],
+        "hint": "Assigned people receive deal updates and renewal reminders.",
+        "name": "accountTeam",
+        "required": true,
+        "searchable": true,
+        "size": "md",
+        "maxHeight": "18rem",
+        "texts": {
+          "search": "Find a person",
+          "empty": "Nobody left to assign"
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Team",
+            "availableLabel": "Available people",
+            "chosenLabel": "Team members",
+            "items": [
+              {
+                "id": "ada",
+                "label": "Ada Lovelace",
+                "description": "Staff engineer · Data platform"
+              },
+              {
+                "id": "alan",
+                "label": "Alan Turing",
+                "description": "Principal researcher · Applied AI"
+              },
+              {
+                "id": "grace",
+                "label": "Grace Hopper",
+                "description": "Engineering manager · Tooling"
+              },
+              {
+                "id": "linus",
+                "label": "Linus Torvalds",
+                "description": "Systems architect · Kernel"
+              },
+              {
+                "id": "margaret",
+                "label": "Margaret Hamilton",
+                "description": "Flight software lead · Reliability"
+              },
+              {
+                "id": "barbara",
+                "label": "Barbara Liskov",
+                "description": "Programming languages · Design"
+              },
+              {
+                "id": "katherine",
+                "label": "Katherine Johnson",
+                "description": "Analytics lead · Operations research"
+              },
+              {
+                "id": "edsger",
+                "label": "Edsger Dijkstra",
+                "description": "Distinguished engineer · Algorithms"
+              },
+              {
+                "id": "donald",
+                "label": "Donald Knuth",
+                "description": "Algorithm researcher · Performance"
+              },
+              {
+                "id": "radia",
+                "label": "Radia Perlman",
+                "description": "Network architect · Protocols"
+              },
+              {
+                "id": "frances",
+                "label": "Frances Allen",
+                "description": "Compiler optimiser · Parallelism"
+              },
+              {
+                "id": "tim",
+                "label": "Tim Berners-Lee",
+                "description": "Web standards lead · Open platforms"
+              }
+            ],
+            "defaultValue": [
+              "ada",
+              "grace"
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Team",
+            "availableLabel": "Available people",
+            "chosenLabel": "Team members",
+            "items": [
+              {
+                "id": "ada",
+                "label": "Ada Lovelace",
+                "description": "Staff engineer · Data platform"
+              },
+              {
+                "id": "alan",
+                "label": "Alan Turing",
+                "description": "Principal researcher · Applied AI"
+              },
+              {
+                "id": "grace",
+                "label": "Grace Hopper",
+                "description": "Engineering manager · Tooling"
+              },
+              {
+                "id": "linus",
+                "label": "Linus Torvalds",
+                "description": "Systems architect · Kernel"
+              },
+              {
+                "id": "margaret",
+                "label": "Margaret Hamilton",
+                "description": "Flight software lead · Reliability"
+              },
+              {
+                "id": "barbara",
+                "label": "Barbara Liskov",
+                "description": "Programming languages · Design"
+              },
+              {
+                "id": "katherine",
+                "label": "Katherine Johnson",
+                "description": "Analytics lead · Operations research"
+              },
+              {
+                "id": "edsger",
+                "label": "Edsger Dijkstra",
+                "description": "Distinguished engineer · Algorithms"
+              },
+              {
+                "id": "donald",
+                "label": "Donald Knuth",
+                "description": "Algorithm researcher · Performance"
+              },
+              {
+                "id": "radia",
+                "label": "Radia Perlman",
+                "description": "Network architect · Protocols"
+              },
+              {
+                "id": "frances",
+                "label": "Frances Allen",
+                "description": "Compiler optimiser · Parallelism"
+              },
+              {
+                "id": "tim",
+                "label": "Tim Berners-Lee",
+                "description": "Web standards lead · Open platforms"
+              }
+            ],
+            "defaultValue": [
+              "ada",
+              "grace"
+            ],
+            "size": "md"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Team",
+            "availableLabel": "Available people",
+            "chosenLabel": "Team members",
+            "items": [
+              {
+                "id": "ada",
+                "label": "Ada Lovelace",
+                "description": "Staff engineer · Data platform"
+              },
+              {
+                "id": "alan",
+                "label": "Alan Turing",
+                "description": "Principal researcher · Applied AI"
+              },
+              {
+                "id": "grace",
+                "label": "Grace Hopper",
+                "description": "Engineering manager · Tooling"
+              },
+              {
+                "id": "linus",
+                "label": "Linus Torvalds",
+                "description": "Systems architect · Kernel"
+              },
+              {
+                "id": "margaret",
+                "label": "Margaret Hamilton",
+                "description": "Flight software lead · Reliability"
+              },
+              {
+                "id": "barbara",
+                "label": "Barbara Liskov",
+                "description": "Programming languages · Design"
+              },
+              {
+                "id": "katherine",
+                "label": "Katherine Johnson",
+                "description": "Analytics lead · Operations research"
+              },
+              {
+                "id": "edsger",
+                "label": "Edsger Dijkstra",
+                "description": "Distinguished engineer · Algorithms"
+              },
+              {
+                "id": "donald",
+                "label": "Donald Knuth",
+                "description": "Algorithm researcher · Performance"
+              },
+              {
+                "id": "radia",
+                "label": "Radia Perlman",
+                "description": "Network architect · Protocols"
+              },
+              {
+                "id": "frances",
+                "label": "Frances Allen",
+                "description": "Compiler optimiser · Parallelism"
+              },
+              {
+                "id": "tim",
+                "label": "Tim Berners-Lee",
+                "description": "Web standards lead · Open platforms"
+              }
+            ],
+            "defaultValue": [
+              "ada",
+              "grace"
+            ],
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Team",
+            "availableLabel": "Available people",
+            "chosenLabel": "Team members",
+            "items": [
+              {
+                "id": "ada",
+                "label": "Ada Lovelace",
+                "description": "Staff engineer · Data platform"
+              },
+              {
+                "id": "alan",
+                "label": "Alan Turing",
+                "description": "Principal researcher · Applied AI"
+              },
+              {
+                "id": "grace",
+                "label": "Grace Hopper",
+                "description": "Engineering manager · Tooling"
+              },
+              {
+                "id": "linus",
+                "label": "Linus Torvalds",
+                "description": "Systems architect · Kernel"
+              },
+              {
+                "id": "margaret",
+                "label": "Margaret Hamilton",
+                "description": "Flight software lead · Reliability"
+              },
+              {
+                "id": "barbara",
+                "label": "Barbara Liskov",
+                "description": "Programming languages · Design"
+              },
+              {
+                "id": "katherine",
+                "label": "Katherine Johnson",
+                "description": "Analytics lead · Operations research"
+              },
+              {
+                "id": "edsger",
+                "label": "Edsger Dijkstra",
+                "description": "Distinguished engineer · Algorithms"
+              },
+              {
+                "id": "donald",
+                "label": "Donald Knuth",
+                "description": "Algorithm researcher · Performance"
+              },
+              {
+                "id": "radia",
+                "label": "Radia Perlman",
+                "description": "Network architect · Protocols"
+              },
+              {
+                "id": "frances",
+                "label": "Frances Allen",
+                "description": "Compiler optimiser · Parallelism"
+              },
+              {
+                "id": "tim",
+                "label": "Tim Berners-Lee",
+                "description": "Web standards lead · Open platforms"
+              }
+            ],
+            "defaultValue": [
+              "ada",
+              "grace"
+            ],
+            "required": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Team",
+            "availableLabel": "Available people",
+            "chosenLabel": "Team members",
+            "items": [
+              {
+                "id": "ada",
+                "label": "Ada Lovelace",
+                "description": "Staff engineer · Data platform"
+              },
+              {
+                "id": "alan",
+                "label": "Alan Turing",
+                "description": "Principal researcher · Applied AI"
+              },
+              {
+                "id": "grace",
+                "label": "Grace Hopper",
+                "description": "Engineering manager · Tooling"
+              },
+              {
+                "id": "linus",
+                "label": "Linus Torvalds",
+                "description": "Systems architect · Kernel"
+              },
+              {
+                "id": "margaret",
+                "label": "Margaret Hamilton",
+                "description": "Flight software lead · Reliability"
+              },
+              {
+                "id": "barbara",
+                "label": "Barbara Liskov",
+                "description": "Programming languages · Design"
+              },
+              {
+                "id": "katherine",
+                "label": "Katherine Johnson",
+                "description": "Analytics lead · Operations research"
+              },
+              {
+                "id": "edsger",
+                "label": "Edsger Dijkstra",
+                "description": "Distinguished engineer · Algorithms"
+              },
+              {
+                "id": "donald",
+                "label": "Donald Knuth",
+                "description": "Algorithm researcher · Performance"
+              },
+              {
+                "id": "radia",
+                "label": "Radia Perlman",
+                "description": "Network architect · Protocols"
+              },
+              {
+                "id": "frances",
+                "label": "Frances Allen",
+                "description": "Compiler optimiser · Parallelism"
+              },
+              {
+                "id": "tim",
+                "label": "Tim Berners-Lee",
+                "description": "Web standards lead · Open platforms"
+              }
+            ],
+            "defaultValue": [
+              "ada",
+              "grace"
+            ],
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "TransferListItem[]",
+      "required": true,
+      "default": null,
+      "description": "Items offered by the two lists."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Controlled ids in the chosen list."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Initial ids in the chosen list when the component is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(ids: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the chosen ids, ordered as in items, not the event."
+    },
+    {
+      "name": "availableLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible heading of the available list."
+    },
+    {
+      "name": "chosenLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible heading of the chosen list."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the group."
+    },
+    {
+      "name": "searchable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows a search field above each pane. Defaults to true when a pane has more than 8 items."
+    },
+    {
+      "name": "filterable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Alias of `searchable`, kept for existing callers."
+    },
+    {
+      "name": "maxHeight",
+      "kind": "prop",
+      "type": "string | number",
+      "required": false,
+      "default": "'20rem'",
+      "description": "Maximum height of a pane before it scrolls; a CSS length or a number of pixels."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "TransferListSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Control height token."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text rendered after the control and linked by `aria-describedby`."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the group invalid; a string is also used as the visible message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over a string `error`."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks the group as required (`aria-required`) and shows the shared required marker."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables every interactive element and marks the root with `data-fkc-disabled`."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name; one hidden input is rendered per chosen id."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ label?: string; available?: string; chosen?: string; search?: string; count?: string; selectAll?: string; empty?: string; moveRight?: string; moveLeft?: string; moveAllRight?: string; moveAllLeft?: string; movedRight?: string; movedLeft?: string; }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible and announced texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, TransferListPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "column",
+      "title",
+      "search",
+      "list",
+      "option",
+      "controls",
+      "button",
+      "live"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "selected",
+      "disabled",
+      "invalid"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-selected",
+      "data-fkc-disabled",
+      "data-fkc-invalid"
+    ],
+    "tokens": [
+      "--fkc-transfer-list-gap",
+      "--fkc-transfer-list-bg",
+      "--fkc-transfer-list-fg",
+      "--fkc-transfer-list-border-color",
+      "--fkc-transfer-list-radius",
+      "--fkc-transfer-list-padding",
+      "--fkc-transfer-list-font-size",
+      "--fkc-transfer-list-title-font-weight",
+      "--fkc-transfer-list-list-min-h",
+      "--fkc-transfer-list-list-bg",
+      "--fkc-transfer-list-option-padding-x",
+      "--fkc-transfer-list-option-padding-y",
+      "--fkc-transfer-list-option-hover-bg",
+      "--fkc-transfer-list-option-selected-bg",
+      "--fkc-transfer-list-option-selected-fg",
+      "--fkc-transfer-list-option-disabled-fg",
+      "--fkc-transfer-list-controls-gap",
+      "--fkc-transfer-list-button-size",
+      "--fkc-transfer-list-button-bg",
+      "--fkc-transfer-list-button-fg",
+      "--fkc-transfer-list-button-border-color",
+      "--fkc-transfer-list-button-hover-bg",
+      "--fkc-transfer-list-button-radius",
+      "--fkc-transfer-list-search-min-h",
+      "--fkc-transfer-list-search-radius",
+      "--fkc-transfer-list-live-size"
+    ],
+    "texts": [
+      "transferList.label",
+      "transferList.available",
+      "transferList.chosen",
+      "transferList.search",
+      "transferList.moveRight",
+      "transferList.moveLeft",
+      "transferList.moveAllRight",
+      "transferList.moveAllLeft",
+      "transferList.movedRight",
+      "transferList.movedLeft"
+    ],
+    "shortcuts": [
+      "Space selects or deselects the focused option",
+      "Ctrl/Meta+click toggles one option",
+      "Shift+click selects a range",
+      "ArrowUp/ArrowDown move the active option",
+      "Enter moves the focused option to the other list"
+    ],
+    "primitives": [],
+    "spec": "spec/components/TransferList.md"
+  }
+}

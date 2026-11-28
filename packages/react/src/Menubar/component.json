@@ -1,0 +1,38 @@
+{
+  "name": "Menubar",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "item", "collapsed"],
+  "variants": [],
+  "sizes": ["sm", "md"],
+  "states": ["hover", "focus-visible", "expanded"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-orientation", "data-fkc-collapsed"],
+  "tokens": [
+    "--fkc-menubar-bg",
+    "--fkc-menubar-fg",
+    "--fkc-menubar-gap",
+    "--fkc-menubar-padding",
+    "--fkc-menubar-radius",
+    "--fkc-menubar-item-h",
+    "--fkc-menubar-font-size"
+  ],
+  "texts": ["menubar.label", "menubar.menu"],
+  "shortcuts": [],
+  "primitives": ["P2 LayerStack"],
+  "configKey": "components.defaults.Menubar",
+  "specSources": [
+    "W3C ARIA APG: menubar pattern",
+    "WAI-ARIA: aria-haspopup and aria-expanded"
+  ],
+  "spec": "spec/components/Menubar.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/menubar/",
+      "https://www.w3.org/TR/wai-aria-1.2/#menubar"
+    ],
+    "assistedBy": null
+  }
+}

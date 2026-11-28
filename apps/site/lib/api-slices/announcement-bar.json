@@ -1,0 +1,248 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A full-width message at the top of a page that the user can dismiss and that stays dismissed.",
+    "behavior": [
+      "Renders a region (`role=\"region\"` with `aria-label` from `label`, then a native `aria-label`, then the provider text, default `Announcement`); the variant is shown with a text-based icon name and `data-fkc-variant`, never by color alone.",
+      "When `dismissible`, a dismiss button with the accessible name from `texts` is shown; activating it hides the bar, calls `onDismiss` and, when `storageKey` is given, stores the dismissal under `fkc-announcement:<storageKey>`.",
+      "A stored dismissal keeps the bar hidden on the next mount only while the bar is `dismissible`; changing `storageKey` re-reads the stored value, so an unused key shows the bar again. The stored value is read in a layout effect so the server and client first render match and a returning visitor never sees the bar flash.",
+      "A failing `localStorage` never throws: the bar stays visible on read and the dismissal lasts for the current mount on write.",
+      "Activating the dismiss button moves focus to the next focusable control after the bar, or to the previous one when nothing follows it, so focus never falls to `body`.",
+      "The `danger` mark is not the dismiss glyph, so an error bar never shows a severity mark shaped like a control."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/announcement-bar.css",
+    "classes": [
+      "fkc-announcement-bar",
+      "fkc-announcement-bar__action",
+      "fkc-announcement-bar__content",
+      "fkc-announcement-bar__dismiss",
+      "fkc-announcement-bar__icon"
+    ],
+    "tokens": [
+      "--fkc-announcement-bar-bg",
+      "--fkc-announcement-bar-border-color",
+      "--fkc-announcement-bar-fg",
+      "--fkc-announcement-bar-font-size",
+      "--fkc-announcement-bar-gap",
+      "--fkc-announcement-bar-padding-x",
+      "--fkc-announcement-bar-padding-y",
+      "--fkc-announcement-bar-radius"
+    ],
+    "attributes": []
+  },
+  "examples": [
+    {
+      "name": "Info",
+      "args": {
+        "children": "Version 2 is available."
+      }
+    },
+    {
+      "name": "Success",
+      "args": {
+        "children": "Your changes were saved.",
+        "variant": "success"
+      }
+    },
+    {
+      "name": "Warning",
+      "args": {
+        "children": "Your trial ends in 3 days.",
+        "variant": "warning"
+      }
+    },
+    {
+      "name": "Danger",
+      "args": {
+        "children": "Billing failed.",
+        "variant": "danger"
+      }
+    },
+    {
+      "name": "CustomLabel",
+      "args": {
+        "children": "Version 2 is available.",
+        "label": "Release notice"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "info",
+          "args": {
+            "children": "Version 2 is available.",
+            "variant": "info"
+          }
+        },
+        {
+          "label": "success",
+          "args": {
+            "children": "Version 2 is available.",
+            "variant": "success"
+          }
+        },
+        {
+          "label": "warning",
+          "args": {
+            "children": "Version 2 is available.",
+            "variant": "warning"
+          }
+        },
+        {
+          "label": "danger",
+          "args": {
+            "children": "Version 2 is available.",
+            "variant": "danger"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Dismissible",
+          "args": {
+            "children": "Version 2 is available.",
+            "dismissible": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": true,
+      "default": null,
+      "description": "Message shown in the bar."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "AnnouncementBarVariant",
+      "required": false,
+      "default": null,
+      "description": "Severity: `info`, `success`, `warning` or `danger`."
+    },
+    {
+      "name": "dismissible",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows the dismiss button and allows the bar to be hidden."
+    },
+    {
+      "name": "storageKey",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Remembers the dismissal in localStorage under `fkc-announcement:<storageKey>`."
+    },
+    {
+      "name": "action",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "A link or button shown next to the message."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the region."
+    },
+    {
+      "name": "onDismiss",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Called when the dismiss button is activated."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ dismiss?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text colour, token name or CSS colour; feeds `--fkc-announcement-bar-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface colour, token name or CSS colour; feeds `--fkc-announcement-bar-bg`."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, AnnouncementBarPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "icon",
+      "content",
+      "action",
+      "dismiss"
+    ],
+    "variants": [
+      "info",
+      "success",
+      "warning",
+      "danger"
+    ],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible"
+    ],
+    "dataAttributes": [
+      "data-fkc-variant"
+    ],
+    "tokens": [
+      "--fkc-announcement-bar-bg",
+      "--fkc-announcement-bar-fg",
+      "--fkc-announcement-bar-border-color",
+      "--fkc-announcement-bar-padding-x",
+      "--fkc-announcement-bar-padding-y",
+      "--fkc-announcement-bar-gap",
+      "--fkc-announcement-bar-font-size",
+      "--fkc-announcement-bar-radius"
+    ],
+    "texts": [
+      "announcementBar.label",
+      "announcementBar.dismiss"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/AnnouncementBar.md"
+  }
+}

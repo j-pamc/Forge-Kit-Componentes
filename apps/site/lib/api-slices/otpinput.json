@@ -1,0 +1,435 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A one-time-code field made of N single-character boxes with paste, auto-advance and a single accessible group.",
+    "behavior": [
+      "Root is `role=\"group\"` with `aria-label` from `label`; each box is an `input` with `maxLength` 1, `inputMode` numeric or text, `autoComplete=\"one-time-code\"` on the first box, and an accessible name like `Digit 1 of 6` built from `texts.digit`.",
+      "Typing a valid character fills the box and moves focus to the next; Backspace on an empty box moves to the previous and clears it; ArrowLeft/ArrowRight move between boxes (mirrored under `dir=\"rtl\"`); Home/End go to the first/last box.",
+      "Pasting a code fills the boxes from the focused one on, ignoring characters not allowed by `type`; `onChange` gets the joined value; `onComplete` runs once when all boxes are filled.",
+      "A hidden input with the given `name` carries the joined value for forms.",
+      "IME composition must not advance focus.",
+      "`onComplete` is not called for a code already complete at mount, only when a change completes it; a disabled field does not submit its code."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/otpinput.css",
+    "classes": [
+      "fkc-otpinput",
+      "fkc-otpinput__box",
+      "fkc-otpinput__boxes",
+      "fkc-otpinput__error",
+      "fkc-otpinput__label"
+    ],
+    "tokens": [
+      "--fkc-otpinput-bg",
+      "--fkc-otpinput-border-color",
+      "--fkc-otpinput-border-color-invalid",
+      "--fkc-otpinput-box-size",
+      "--fkc-otpinput-fg",
+      "--fkc-otpinput-font-size",
+      "--fkc-otpinput-gap",
+      "--fkc-otpinput-radius"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Numeric",
+      "args": {
+        "label": "Verification code",
+        "length": 6
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Verification code",
+        "length": 6,
+        "defaultValue": "482913"
+      }
+    },
+    {
+      "name": "Alphanumeric",
+      "args": {
+        "label": "Verification code",
+        "length": 6,
+        "type": "alphanumeric"
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Verification code",
+        "length": 6,
+        "error": "That code has expired."
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Verification code",
+        "length": 6,
+        "required": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Verification code",
+        "length": 6,
+        "disabled": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Verification code",
+        "length": 6,
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Verification code",
+        "length": 6,
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Verification code",
+        "length": 6,
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Masked",
+      "args": {
+        "label": "Verification code",
+        "length": 6,
+        "mask": true
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Two-factor code",
+        "length": 6,
+        "type": "numeric",
+        "defaultValue": "482913",
+        "hint": "Enter the 6-digit code from your authenticator app.",
+        "required": true,
+        "fullWidth": true,
+        "size": "md"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Types",
+      "prop": "type",
+      "values": [
+        {
+          "label": "numeric",
+          "args": {
+            "label": "Verification code",
+            "length": 6,
+            "type": "numeric"
+          }
+        },
+        {
+          "label": "alphanumeric",
+          "args": {
+            "label": "Verification code",
+            "length": 6,
+            "type": "alphanumeric"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Verification code",
+            "length": 6,
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Verification code",
+            "length": 6,
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Verification code",
+            "length": 6,
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Verification code",
+            "length": 6,
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Verification code",
+            "length": 6,
+            "required": true
+          }
+        },
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Verification code",
+            "length": 6,
+            "fullWidth": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Verification code",
+            "length": 6,
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "length",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "6",
+      "description": "Number of single-character boxes (default 6)."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Controlled value: the joined code."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": "''",
+      "description": "Initial value when the field is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the joined value whenever a box changes."
+    },
+    {
+      "name": "onComplete",
+      "kind": "event",
+      "type": "(value: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Runs once when every box is filled."
+    },
+    {
+      "name": "type",
+      "kind": "prop",
+      "type": "OTPInputType",
+      "required": false,
+      "default": "'numeric'",
+      "description": "Allowed characters: digits only or letters and digits (default numeric)."
+    },
+    {
+      "name": "mask",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows dots instead of the characters (default false)."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible group label and accessible name."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the group invalid; a string is also used as the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text linked to the boxes with `aria-describedby`."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks the group as required (`aria-required`) and shows the shared required marker."
+    },
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Fill the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables every box."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Name of the hidden input that carries the joined value."
+    },
+    {
+      "name": "autoFocus",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Focuses the first box on mount."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "OTPInputSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Box size token (default md)."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "OTPInputTexts",
+      "required": false,
+      "default": null,
+      "description": "Accessible text overrides."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'>, OTPInputPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "label",
+      "boxes",
+      "box",
+      "error"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "focus-visible",
+      "invalid",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-disabled"
+    ],
+    "tokens": [
+      "--fkc-otpinput-gap",
+      "--fkc-otpinput-bg",
+      "--fkc-otpinput-fg",
+      "--fkc-otpinput-border-color",
+      "--fkc-otpinput-border-color-invalid",
+      "--fkc-otpinput-radius",
+      "--fkc-otpinput-box-size",
+      "--fkc-otpinput-font-size"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/OTPInput.md"
+  }
+}

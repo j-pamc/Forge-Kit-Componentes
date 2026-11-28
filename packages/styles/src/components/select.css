@@ -1,0 +1,509 @@
+/* Select — Tier 3 · spec: spec/components/Select.md (APG select-only combobox) */
+
+@layer fkc.components {
+  /* The list is portaled out of the field: it needs its own copy of these tokens (R4).
+     They are private defaults read with a public fallback, so an ancestor still wins. */
+  :where(.fkc-select, .fkc-select__list) {
+    --_list-max-h: var(--fkc-size-256);
+    --_option-h: var(--fkc-size-32);
+  }
+
+  .fkc-select {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+    --_radius: var(--fkc-radius-md);
+    --_min-h: var(--fkc-control-h-md);
+    --_padding-x: var(--fkc-space-3);
+    --_placeholder-fg: var(--fkc-color-text-muted);
+    --_readonly-bg: var(--fkc-color-surface-sunken);
+    --_option-bg-hover: var(--fkc-color-surface-sunken);
+    --_option-bg-active: var(--fkc-color-secondary);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    max-inline-size: var(--fkc-field-max-w);
+    min-inline-size: 0;
+    /* Legacy contract read: color: var(--fkc-select-fg); */
+    color: var(--fkc-select-fg, var(--_fg));
+  }
+
+  .fkc-select[data-fkc-full] {
+    max-inline-size: none;
+  }
+
+  .fkc-select__label {
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-select__wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-block-size: max(var(--fkc-select-min-h, var(--_min-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-select-padding-x, var(--_padding-x));
+    background: var(--fkc-select-bg, var(--_bg));
+    border: 1px solid var(--fkc-select-border-color, var(--_border-color));
+    border-radius: var(--fkc-select-radius, var(--_radius));
+    transition:
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      box-shadow var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  /* Hover edge on the trigger surface; focus and invalid states win below. */
+  .fkc-select__wrap:hover {
+    border-color: var(--fkc-color-border-strong);
+  }
+
+  .fkc-select__wrap:focus-within,
+  .fkc-select[data-fkc-open] .fkc-select__wrap {
+    border-color: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* Multiple and editable modes: the wrap becomes a field surface that holds chips and input. */
+  .fkc-select[data-fkc-multiple] .fkc-select__wrap,
+  .fkc-select[data-fkc-editable] .fkc-select__wrap {
+    flex-wrap: wrap;
+    padding-block: var(--fkc-space-1);
+  }
+
+  .fkc-select[data-fkc-invalid] .fkc-select__wrap {
+    border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-select[data-fkc-disabled] .fkc-select__wrap {
+    background: var(--fkc-color-surface-sunken);
+    border-color: var(--fkc-color-border);
+    color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-select[data-fkc-readonly] .fkc-select__wrap {
+    background: var(--fkc-select-readonly-bg, var(--_readonly-bg));
+  }
+
+  .fkc-select[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_padding-x: var(--fkc-space-2);
+  }
+
+  .fkc-select[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-control-h-lg);
+    --_padding-x: var(--fkc-space-4);
+  }
+
+  .fkc-select__trigger {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    appearance: none;
+    padding: var(--fkc-space-1) 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .fkc-select__trigger:disabled {
+    cursor: not-allowed;
+  }
+
+  .fkc-select__field {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-block: var(--fkc-space-1);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    outline: none;
+  }
+
+  .fkc-select[data-fkc-size="sm"] .fkc-select__field {
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-select[data-fkc-size="lg"] .fkc-select__field {
+    font-size: var(--fkc-text-md);
+  }
+
+  .fkc-select__field::placeholder {
+    color: var(--fkc-select-placeholder-fg, var(--_placeholder-fg));
+    opacity: 1;
+  }
+
+  .fkc-select__field:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Legacy MultiSelect/Combobox field classes used to size themselves; keep a target for them. */
+  .fkc-select__field:focus-visible {
+    outline: none;
+  }
+
+  .fkc-select[data-fkc-readonly] .fkc-select__trigger {
+    cursor: default;
+  }
+
+  .fkc-select__value-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-select__value {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--fkc-select-fg, var(--_fg));
+  }
+
+  .fkc-select__value[data-fkc-placeholder] {
+    color: var(--fkc-select-placeholder-fg, var(--_placeholder-fg));
+  }
+
+  .fkc-select__caret {
+    flex: 0 0 auto;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-inline: 4px solid transparent;
+    border-block-end: 5px solid currentColor;
+    transition: rotate var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-select[data-fkc-open] .fkc-select__caret {
+    rotate: 180deg;
+  }
+
+  .fkc-select__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    background: transparent;
+    color: var(--fkc-color-text-muted);
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+  }
+
+  .fkc-select__clear:hover {
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-select__clear:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-select__hint {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-select__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+  }
+
+  /* popup (portal, positioned by P7) */
+  .fkc-select__list {
+    position: fixed;
+    z-index: var(--fkc-z-dropdown);
+    max-block-size: var(--fkc-select-list-max-h, var(--_list-max-h));
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: var(--fkc-space-1);
+    overflow-y: auto;
+    background: var(--fkc-color-surface-raised);
+    border: 1px solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+    box-shadow: var(--fkc-shadow-lg);
+  }
+
+  .fkc-select__list[data-fkc-state="loading"] {
+    min-block-size: var(--fkc-select-option-h, var(--_option-h));
+    cursor: progress;
+  }
+
+  /* Search stays at the top while the options scroll underneath. */
+  .fkc-select__search-wrap {
+    position: sticky;
+    inset-block-start: calc(-1 * var(--fkc-space-1));
+    z-index: 1;
+    padding-block-end: var(--fkc-space-1);
+    background: var(--fkc-color-surface-raised);
+  }
+
+  .fkc-select__search {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--fkc-hit-min);
+    padding: var(--fkc-space-1) var(--fkc-space-2);
+    background: var(--fkc-select-bg, var(--_bg));
+    border: 1px solid var(--fkc-select-border-color, var(--_border-color));
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-select-fg, var(--_fg));
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-select__search::placeholder {
+    color: var(--fkc-select-placeholder-fg, var(--_placeholder-fg));
+  }
+
+  .fkc-select__search:focus-visible {
+    outline: none;
+    border-color: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-select__group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Headers separate groups, matching the menu item rhythm. */
+  .fkc-select__group + .fkc-select__group {
+    margin-block-start: var(--fkc-space-1);
+    border-block-start: 1px solid var(--fkc-color-border);
+  }
+
+  .fkc-select__group-label {
+    padding: var(--fkc-space-1) var(--fkc-space-3);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-select__option {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-block-size: max(var(--fkc-select-option-h, var(--_option-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-space-3);
+    padding-block: var(--fkc-space-1);
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  /* windowed lists need uniform row heights (useVirtualWindow) */
+  .fkc-select__list[data-fkc-virtual] .fkc-select__option {
+    block-size: max(var(--fkc-select-option-h, var(--_option-h)), var(--fkc-hit-min));
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .fkc-select__option:hover:not([aria-disabled="true"]) {
+    background: var(--fkc-select-option-bg-hover, var(--_option-bg-hover));
+  }
+
+  .fkc-select__option[data-fkc-state="active"] {
+    background: var(--fkc-select-option-bg-active, var(--_option-bg-active));
+  }
+
+  .fkc-select__option[data-fkc-state="disabled"],
+  .fkc-select__option[aria-disabled="true"] {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-select__option[aria-disabled="true"]:hover {
+    background: transparent;
+  }
+
+  .fkc-select__option[aria-selected="true"] {
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  .fkc-select__option-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-select__option-content {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--fkc-stroke-1) * 2);
+  }
+
+  .fkc-select__option-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-select__option-description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-weight: normal;
+  }
+
+  .fkc-select__option-check {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-select__mark {
+    background: var(--fkc-color-warning-subtle);
+    color: inherit;
+    border-radius: var(--fkc-radius-sm);
+    padding-inline: var(--fkc-stroke-1);
+  }
+
+  /* The select-all row of multiple mode. */
+  .fkc-select__selectall {
+    display: flex;
+    align-items: center;
+    min-block-size: max(var(--fkc-select-option-h, var(--_option-h)), var(--fkc-hit-min));
+    margin-block-end: var(--fkc-space-1);
+    padding-inline: var(--fkc-space-3);
+    border-block-end: 1px solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+    font-weight: var(--fkc-weight-medium);
+    cursor: pointer;
+    transition: background-color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-select__selectall[data-fkc-mixed] {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-select__selectall[data-fkc-state="active"] {
+    background: var(--fkc-select-option-bg-active, var(--_option-bg-active));
+  }
+
+  .fkc-select__selectall[data-fkc-state="disabled"],
+  .fkc-select__selectall[aria-disabled="true"] {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-select__loading {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--fkc-select-option-h, var(--_option-h));
+    padding-inline: var(--fkc-space-3);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+  }
+
+  /* Overflow chip for more selected values than the trigger can show. */
+  /* Chip aliases: the chip visuals come from chip.css, these keep the Select parts targetable. */
+  .fkc-select__chip,
+  .fkc-select__chip-label,
+  .fkc-select__chip-remove {
+    /* Intentionally empty — the look lives on .fkc-chip. */
+  }
+
+  .fkc-select__more {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-space-2);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-select__live {
+    white-space: nowrap;
+  }
+
+  .fkc-select__empty,
+  .fkc-select__no-results {
+    padding: var(--fkc-space-2);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+  }
+
+  @media (forced-colors: active) {
+    .fkc-select__wrap:focus-within {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+
+    .fkc-select__option[data-fkc-state="active"],
+    .fkc-select__selectall[data-fkc-state="active"] {
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .fkc-select__mark {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-select__option,
+    .fkc-select__selectall,
+    .fkc-select__wrap {
+      transition: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-select-…, var(--_*)); never declared on the component.
+   * The portaled list carries its own private copy of the two sizing tokens.
+   *
+   * .fkc-select {
+   *   --fkc-select-bg: var(--fkc-color-surface);
+   *   --fkc-select-fg: var(--fkc-color-text);
+   *   --fkc-select-border-color: var(--fkc-color-control-border);
+   *   --fkc-select-radius: var(--fkc-radius-md);
+   *   --fkc-select-min-h: var(--fkc-control-h-md);
+   *   --fkc-select-padding-x: var(--fkc-space-3);
+   *   --fkc-select-list-max-h: var(--fkc-size-256);
+   *   --fkc-select-option-h: var(--fkc-size-32);
+   *   --fkc-select-placeholder-fg: var(--fkc-color-text-muted);
+   *   --fkc-select-readonly-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-select-option-bg-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-select-option-bg-active: var(--fkc-color-secondary);
+   *   max-block-size: var(--fkc-select-list-max-h);
+   *   color: var(--fkc-select-placeholder-fg);
+   * }
+   */
+}

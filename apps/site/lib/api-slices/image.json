@@ -1,0 +1,513 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "One image component with three modes: a plain image (`variant=\"image\"`), a small tinted icon (`variant=\"icon\"`, formerly ImageIcon) and a brand logo that switches with the theme (`variant=\"logo\"`, formerly Logo). All modes load lazily, keep their box stable and fall back when the image fails. `ImageIcon` and `Logo` are deprecated aliases that forward to this component.",
+    "behavior": [
+      "Renders an `img` with `loading=\"lazy\"`, `decoding=\"async\"`, the given `alt` and the `width`/`height` attributes; the wrapper carries the CSS `aspect-ratio`, so nothing shifts.",
+      "On `error` the `img` is replaced by the fallback, and `role=\"img\"` with the alt text is kept for assistive technology.",
+      "The image never exceeds its container: `max-inline-size: 100%`, and `object-fit` comes from `fit`.",
+      "With `zoomable` the image is wrapped in a button (accessible name from `texts.zoom` plus the alt) that opens the existing Dialog with `size=\"lg\"` and the same image; Escape closes it and focus returns to the button.",
+      "A `src` that is not http(s), relative or a `data:image` URL is not rendered, and a development console error is logged.",
+      "Turning `zoomable` off, or a load failure, closes the enlarged view, and turning it on again does not reopen it by itself.",
+      "`variant=\"icon\"` renders the mask-tinted `span.fkc-image-icon`: `size` uses the Icon size steps, `color` tints the shape (currentColor by default, CanvasText in forced colors), and a name from `label` or `alt` gives it `role=\"img\"`; a failed load shows initials (or the custom fallback).",
+      "`variant=\"logo\"` renders `span.fkc-logo` with a lazy light image and, when `srcDark` is set, a dark one; CSS shows only the matching theme, `height` uses the size tokens and `href` wraps both images in a named link. A failed load shows the shared fallback.",
+      "Ratio, fit, radius and the fallback work in every mode; the root carries `data-fkc-variant`, `data-fkc-fit`, `data-fkc-radius`, `data-fkc-ratio` and `data-fkc-failed`."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/image.css",
+    "classes": [
+      "fkc-image",
+      "fkc-image__button",
+      "fkc-image__fallback",
+      "fkc-image__img",
+      "fkc-image__media",
+      "fkc-image__placeholder",
+      "fkc-image__probe",
+      "fkc-image__zoom",
+      "fkc-image__zoom-img"
+    ],
+    "tokens": [
+      "--fkc-image-fallback-bg",
+      "--fkc-image-fallback-fg",
+      "--fkc-image-fallback-font-size",
+      "--fkc-image-fallback-min-block",
+      "--fkc-image-fallback-padding",
+      "--fkc-image-radius"
+    ],
+    "attributes": [
+      "data-fkc-failed",
+      "data-fkc-fit=contain",
+      "data-fkc-fit=cover",
+      "data-fkc-radius=lg",
+      "data-fkc-radius=md",
+      "data-fkc-radius=sm",
+      "data-fkc-ratio",
+      "data-fkc-variant=image"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "alt": "ForgeKC logo",
+        "width": 320,
+        "height": 80
+      }
+    },
+    {
+      "name": "Ratio",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "alt": "ForgeKC logo",
+        "width": 320,
+        "height": 80,
+        "ratio": "16 / 9"
+      }
+    },
+    {
+      "name": "Contained",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "alt": "ForgeKC logo",
+        "width": 320,
+        "height": 80,
+        "ratio": "3 / 1",
+        "fit": "contain"
+      }
+    },
+    {
+      "name": "SmallRadius",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "alt": "ForgeKC logo",
+        "width": 320,
+        "height": 80,
+        "radius": "sm",
+        "ratio": "16 / 9"
+      }
+    },
+    {
+      "name": "MediumRadius",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "alt": "ForgeKC logo",
+        "width": 320,
+        "height": 80,
+        "radius": "md",
+        "ratio": "1 / 1"
+      }
+    },
+    {
+      "name": "LargeRadius",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "alt": "ForgeKC logo",
+        "width": 320,
+        "height": 80,
+        "radius": "lg",
+        "ratio": "4 / 3"
+      }
+    },
+    {
+      "name": "Zoomable",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "alt": "ForgeKC logo",
+        "width": 320,
+        "height": 80,
+        "zoomable": true,
+        "ratio": "16 / 9"
+      }
+    },
+    {
+      "name": "Decorative",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "alt": "",
+        "width": 320,
+        "height": 80
+      }
+    },
+    {
+      "name": "Fallback",
+      "args": {
+        "src": "data:image/png;base64,AAAA",
+        "alt": "ForgeKC logo",
+        "width": 320,
+        "height": 80,
+        "fallback": "Logo unavailable"
+      }
+    },
+    {
+      "name": "IconMode",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+        "alt": "Launch",
+        "width": 320,
+        "height": 80,
+        "variant": "icon"
+      }
+    },
+    {
+      "name": "LogoMode",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "alt": "ForgeKC",
+        "width": 320,
+        "height": 80,
+        "variant": "logo",
+        "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='180' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23eef2ff'/%3E%3Ccircle cx='80' cy='45' r='22' fill='%234f46e5'/%3E%3C/svg%3E",
+        "alt": "Account workspace cover",
+        "width": 320,
+        "height": 180,
+        "ratio": "16 / 9",
+        "radius": "md",
+        "fit": "cover",
+        "zoomable": true,
+        "fallback": "Cover image unavailable"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "image",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "variant": "image"
+          }
+        },
+        {
+          "label": "icon",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "variant": "icon"
+          }
+        },
+        {
+          "label": "logo",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "variant": "logo"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Fit options",
+      "prop": "fit",
+      "values": [
+        {
+          "label": "cover",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "fit": "cover"
+          }
+        },
+        {
+          "label": "contain",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "fit": "contain"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Radius options",
+      "prop": "radius",
+      "values": [
+        {
+          "label": "none",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "radius": "none"
+          }
+        },
+        {
+          "label": "sm",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "radius": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "radius": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "radius": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "alt": "ForgeKC logo",
+            "width": 320,
+            "height": 80,
+            "size": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "src",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Image URL; only http(s), relative and data:image URLs are rendered."
+    },
+    {
+      "name": "alt",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Alternative text; use '' only when the image is decorative."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "ImageVariant",
+      "required": false,
+      "default": "'image'",
+      "description": "Which form to render: a plain image (default), an icon or a brand logo."
+    },
+    {
+      "name": "fallback",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content shown when the image fails to load; defaults to the alt text, or initials in icon mode."
+    },
+    {
+      "name": "ratio",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "CSS aspect ratio such as `16 / 9`, applied to the box so nothing shifts."
+    },
+    {
+      "name": "fit",
+      "kind": "prop",
+      "type": "ImageFit",
+      "required": false,
+      "default": "'cover'",
+      "description": "How the image fills its box."
+    },
+    {
+      "name": "radius",
+      "kind": "prop",
+      "type": "ImageRadius",
+      "required": false,
+      "default": "'none'",
+      "description": "Corner radius token."
+    },
+    {
+      "name": "zoomable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Opens the image larger in a dialog when clicked (image mode only)."
+    },
+    {
+      "name": "width",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Intrinsic width, kept on the img to avoid layout shift."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "number | LogoHeight",
+      "required": false,
+      "default": null,
+      "description": "Intrinsic pixel height, or a height token when `variant=\"logo\"`."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ close?: string; zoom?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the enlarged view texts."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "ImageIconSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Icon mode: size token, using the same steps as Icon."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Icon mode: tint (`--my-token`, `var(--my-token)` or any CSS color)."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Icon mode: accessible name; without `alt` the icon is decorative."
+    },
+    {
+      "name": "srcDark",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Logo mode: logo used in the dark theme; when missing, `src` is used in both."
+    },
+    {
+      "name": "href",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Logo mode: wraps the logo in a link to this URL."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>, ImagePartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "span",
+    "parts": [
+      "root",
+      "media",
+      "img",
+      "fallback",
+      "placeholder",
+      "button",
+      "zoom",
+      "probe"
+    ],
+    "variants": [
+      "image",
+      "icon",
+      "logo",
+      "cover",
+      "contain"
+    ],
+    "sizes": [
+      "none",
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "error"
+    ],
+    "dataAttributes": [
+      "data-fkc-variant",
+      "data-fkc-fit",
+      "data-fkc-radius",
+      "data-fkc-failed",
+      "data-fkc-ratio"
+    ],
+    "tokens": [
+      "--fkc-image-radius",
+      "--fkc-image-fallback-bg",
+      "--fkc-image-fallback-fg",
+      "--fkc-image-fallback-font-size",
+      "--fkc-image-fallback-padding",
+      "--fkc-image-fallback-min-block"
+    ],
+    "texts": [
+      "image.close",
+      "image.zoom"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Image.md"
+  }
+}

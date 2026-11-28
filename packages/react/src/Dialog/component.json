@@ -1,0 +1,27 @@
+{
+  "name": "Dialog",
+  "tier": "A",
+  "element": "dialog",
+  "parts": ["root", "header", "title", "close", "body", "footer", "error", "action", "separator"],
+  "variants": [],
+  "sizes": ["xs", "sm", "md", "lg", "xl", "fullscreen"],
+  "states": ["confirming"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-scroll", "data-fkc-state"],
+  "tokens": ["--fkc-dialog-max-w", "--fkc-dialog-min-h", "--fkc-dialog-backdrop-bg"],
+  "texts": ["dialog.close", "dialog.confirmClose", "confirm.title", "confirm.ok", "confirm.cancel"],
+  "shortcuts": [],
+  "primitives": ["P2 LayerStack"],
+  "configKey": "components.defaults.Dialog",
+  "specSources": ["APG: dialog (modal) pattern", "File 05 A12", "Native HTML dialog element"],
+  "spec": "spec/components/Dialog.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG dialog and alertdialog pattern descriptions and the native HTML dialog element semantics",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+      "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element"
+    ],
+    "assistedBy": null
+  }
+}

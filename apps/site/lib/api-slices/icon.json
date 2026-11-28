@@ -1,0 +1,183 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Renders an SVG icon from the project's own set (original simple geometry, 24×24 stroke style). **The bundled set is ours; tracing or converting external icons into it is forbidden**. Apps may instead register icons from any library (for example `lucide-react`) in the provider and use them by name.",
+    "behavior": [
+      "**Named vs decorative:** with `label` → `role=\"img\"` + `aria-label`; without → `aria-hidden=\"true\"` (icons are decoration by default).",
+      "**Unknown name** → in development `console.error('[ForgeKC] <Icon> unknown name \"x\".')` and renders nothing (fail loud, not blank SVG).",
+      "`size` → `data-fkc-size` with global size tokens (`--fkc-icon-sm|md|lg` declared on the root); `strokeWidth` → the SVG `stroke-width` attribute.",
+      "`directional` → class `fkc-icon--directional`; CSS flips with `scale: -1 1` under `[dir=\"rtl\"]` (never mirrored in LTR).",
+      "Tree-shaking: only the referenced path data ships (record import is side-effect free).",
+      "An unknown icon name is reported once per name, not on every render; directional icons also mirror inside any element whose `direction` is rtl (`:dir(rtl)`).",
+      "**Resolution:** provider entry first, then the core set.",
+      "**Component entries** (function or `$$typeof`): rendered inside `<span class=\"fkc-icon\" data-fkc-size aria-hidden|role+aria-label style>`, with the component given `width=\"100%\" height=\"100%\" aria-hidden` and `strokeWidth`; the wrapper carries the size and the accessible name.",
+      "**`fill: true` definitions** render the path with `fill=\"currentColor\"` and `stroke=\"none\"`.",
+      "`color` goes through `cssColor`: `--x` → `var(--x)`, `var(--x)` and CSS colours kept as-is, merged into the root `style` after `style` so it wins."
+    ],
+    "a11y": [
+      "Decorative by default (`aria-hidden`); meaningful icons carry a `label`.",
+      "For component entries the wrapper is the accessible element; the inner component is always `aria-hidden`.",
+      "`currentColor` inherits contrast from the context tokens (no own colors)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/icon.css",
+    "classes": [
+      "fkc-icon",
+      "fkc-icon--directional"
+    ],
+    "tokens": [
+      "--fkc-icon-lg",
+      "--fkc-icon-md",
+      "--fkc-icon-sm"
+    ],
+    "attributes": [
+      "data-fkc-size=lg",
+      "data-fkc-size=md",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Check",
+      "args": {
+        "name": "check"
+      }
+    },
+    {
+      "name": "Decorative",
+      "args": {
+        "name": "search"
+      }
+    },
+    {
+      "name": "Named",
+      "args": {
+        "name": "x",
+        "label": "Close"
+      }
+    },
+    {
+      "name": "Directional",
+      "args": {
+        "name": "arrow-right",
+        "directional": true
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "name": "home",
+        "size": "lg"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "name": "check",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "name": "check",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "name": "check",
+            "size": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "IconName | (string & {})",
+      "required": true,
+      "default": null,
+      "description": "Icon from the core set, or one registered with `ForgeKCProvider icons`."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": "'md'",
+      "description": "Size token."
+    },
+    {
+      "name": "strokeWidth",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "1.75",
+      "description": "Stroke width of the drawing."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name; without it the icon is decorative."
+    },
+    {
+      "name": "directional",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Flips horizontally under [dir=\"rtl\"]."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Colour: token name (`--x`), `var(--x)` or any CSS colour."
+    }
+  ],
+  "extends": [
+    "IconPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "svg",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-icon-sm",
+      "--fkc-icon-md",
+      "--fkc-icon-lg"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Icon.md"
+  }
+}

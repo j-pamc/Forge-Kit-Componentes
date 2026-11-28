@@ -1,0 +1,31 @@
+{
+  "name": "SplitButton",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "action", "menu", "menu-button", "caret"],
+  "variants": ["primary", "secondary", "outline"],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus-visible", "active", "disabled", "open"],
+  "dataAttributes": ["data-fkc-size"],
+  "tokens": [
+    "--fkc-split-button-radius",
+    "--fkc-split-button-menu-padding-x",
+    "--fkc-split-button-caret-size"
+  ],
+  "texts": ["splitButton.menuLabel"],
+  "shortcuts": ["Alt+ArrowDown"],
+  "primitives": ["Button", "ButtonGroup", "DropdownMenu"],
+  "configKey": "components.defaults.SplitButton",
+  "specSources": ["WAI-ARIA: aria-haspopup menu", "W3C ARIA APG: menu button pattern"],
+  "spec": "spec/components/SplitButton.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/menubutton/",
+      "https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup"
+    ],
+    "assistedBy": null
+  }
+}

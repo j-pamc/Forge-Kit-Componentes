@@ -1,0 +1,555 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Shows progress through an ordered process, horizontally or vertically (the common name for a wizard header or step indicator).",
+    "behavior": [
+      "Root is an ordered list (`ol`) inside a `nav` with `aria-label` from `label`; the current step has `aria-current=\"step\"`; each item shows a number or a check for completed steps, the label and optional description; optional steps show an “Optional” text; steps with error show an error mark with text, never colour alone.",
+      "Steps before the current one are completed and after it are upcoming; `data-fkc-state` on each item is `complete`, `current`, `upcoming` or `error`.",
+      "When `clickable`, each reachable step is a button: Enter/Space activates it and calls `onChange`; ArrowRight/ArrowDown and ArrowLeft/ArrowUp move focus between reachable steps according to orientation (mirrored under `dir=rtl`).",
+      "Vertical orientation draws a connector line between items; horizontal orientation wraps or scrolls inside its own container so the page never scrolls sideways (`min-inline-size: 0`).",
+      "`orientation` sets `data-fkc-orientation`; `aria-orientation` semantics are not used on the list.",
+      "An uncontrolled Stepper whose steps arrive after mount, or whose current step was removed, falls back to the first step."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/stepper.css",
+    "classes": [
+      "fkc-stepper",
+      "fkc-stepper__button",
+      "fkc-stepper__connector",
+      "fkc-stepper__content",
+      "fkc-stepper__description",
+      "fkc-stepper__error",
+      "fkc-stepper__item",
+      "fkc-stepper__label",
+      "fkc-stepper__list",
+      "fkc-stepper__marker",
+      "fkc-stepper__optional",
+      "fkc-stepper__sr"
+    ],
+    "tokens": [
+      "--fkc-stepper-accent",
+      "--fkc-stepper-connector-width",
+      "--fkc-stepper-error-bg",
+      "--fkc-stepper-error-fg",
+      "--fkc-stepper-font-size",
+      "--fkc-stepper-gap",
+      "--fkc-stepper-marker-bg",
+      "--fkc-stepper-marker-border",
+      "--fkc-stepper-marker-fg",
+      "--fkc-stepper-marker-size",
+      "--fkc-stepper-on-accent",
+      "--fkc-stepper-radius"
+    ],
+    "attributes": [
+      "data-fkc-orientation=vertical",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-state=complete",
+      "data-fkc-state=current",
+      "data-fkc-state=error",
+      "data-fkc-state=upcoming"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Horizontal",
+      "args": {
+        "label": "Project setup",
+        "current": "payment",
+        "steps": [
+          {
+            "id": "cart",
+            "label": "Cart"
+          },
+          {
+            "id": "payment",
+            "label": "Payment"
+          },
+          {
+            "id": "confirm",
+            "label": "Confirm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vertical",
+      "args": {
+        "label": "Project setup",
+        "current": "payment",
+        "steps": [
+          {
+            "id": "cart",
+            "label": "Cart"
+          },
+          {
+            "id": "payment",
+            "label": "Payment"
+          },
+          {
+            "id": "confirm",
+            "label": "Confirm"
+          }
+        ],
+        "orientation": "vertical"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Project setup",
+        "current": "payment",
+        "steps": [
+          {
+            "id": "cart",
+            "label": "Cart"
+          },
+          {
+            "id": "payment",
+            "label": "Payment"
+          },
+          {
+            "id": "confirm",
+            "label": "Confirm"
+          }
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Project setup",
+        "current": "payment",
+        "steps": [
+          {
+            "id": "cart",
+            "label": "Cart"
+          },
+          {
+            "id": "payment",
+            "label": "Payment"
+          },
+          {
+            "id": "confirm",
+            "label": "Confirm"
+          }
+        ],
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Project setup",
+        "current": "payment",
+        "steps": [
+          {
+            "id": "cart",
+            "label": "Cart"
+          },
+          {
+            "id": "payment",
+            "label": "Payment"
+          },
+          {
+            "id": "confirm",
+            "label": "Confirm"
+          }
+        ],
+        "size": "lg"
+      }
+    },
+    {
+      "name": "WithDescription",
+      "args": {
+        "label": "Project setup",
+        "current": "payment",
+        "steps": [
+          {
+            "id": "cart",
+            "label": "Cart",
+            "description": "Review your items"
+          },
+          {
+            "id": "payment",
+            "label": "Payment",
+            "description": "Card or transfer"
+          },
+          {
+            "id": "confirm",
+            "label": "Confirm",
+            "description": "Place the order"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OptionalStep",
+      "args": {
+        "label": "Project setup",
+        "current": "payment",
+        "steps": [
+          {
+            "id": "cart",
+            "label": "Cart"
+          },
+          {
+            "id": "payment",
+            "label": "Payment"
+          },
+          {
+            "id": "confirm",
+            "label": "Confirm",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithError",
+      "args": {
+        "label": "Project setup",
+        "current": "confirm",
+        "steps": [
+          {
+            "id": "cart",
+            "label": "Cart"
+          },
+          {
+            "id": "payment",
+            "label": "Payment",
+            "error": true
+          },
+          {
+            "id": "confirm",
+            "label": "Confirm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Completed",
+      "args": {
+        "label": "Project setup",
+        "current": "confirm",
+        "steps": [
+          {
+            "id": "cart",
+            "label": "Cart"
+          },
+          {
+            "id": "payment",
+            "label": "Payment"
+          },
+          {
+            "id": "confirm",
+            "label": "Confirm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Apollo onboarding",
+        "current": "members",
+        "steps": [
+          {
+            "id": "details",
+            "label": "Project details",
+            "description": "Name and deadline"
+          },
+          {
+            "id": "members",
+            "label": "Members",
+            "description": "Invite the team",
+            "optional": true
+          },
+          {
+            "id": "billing",
+            "label": "Billing",
+            "description": "Card details",
+            "error": true
+          },
+          {
+            "id": "launch",
+            "label": "Launch",
+            "description": "Make it active"
+          }
+        ],
+        "size": "md",
+        "texts": {
+          "optional": "Can skip",
+          "error": "Check this step"
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "horizontal",
+          "args": {
+            "label": "Project setup",
+            "current": "payment",
+            "steps": [
+              {
+                "id": "cart",
+                "label": "Cart"
+              },
+              {
+                "id": "payment",
+                "label": "Payment"
+              },
+              {
+                "id": "confirm",
+                "label": "Confirm"
+              }
+            ],
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Project setup",
+            "current": "payment",
+            "steps": [
+              {
+                "id": "cart",
+                "label": "Cart"
+              },
+              {
+                "id": "payment",
+                "label": "Payment"
+              },
+              {
+                "id": "confirm",
+                "label": "Confirm"
+              }
+            ],
+            "orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Project setup",
+            "current": "payment",
+            "steps": [
+              {
+                "id": "cart",
+                "label": "Cart"
+              },
+              {
+                "id": "payment",
+                "label": "Payment"
+              },
+              {
+                "id": "confirm",
+                "label": "Confirm"
+              }
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Project setup",
+            "current": "payment",
+            "steps": [
+              {
+                "id": "cart",
+                "label": "Cart"
+              },
+              {
+                "id": "payment",
+                "label": "Payment"
+              },
+              {
+                "id": "confirm",
+                "label": "Confirm"
+              }
+            ],
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Project setup",
+            "current": "payment",
+            "steps": [
+              {
+                "id": "cart",
+                "label": "Cart"
+              },
+              {
+                "id": "payment",
+                "label": "Payment"
+              },
+              {
+                "id": "confirm",
+                "label": "Confirm"
+              }
+            ],
+            "size": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "steps",
+      "kind": "prop",
+      "type": "StepperStep[]",
+      "required": true,
+      "default": null,
+      "description": "Ordered steps of the process."
+    },
+    {
+      "name": "current",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Controlled id of the current step."
+    },
+    {
+      "name": "defaultCurrent",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial current step id when the component is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the step id when a reachable step is activated."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "StepperOrientation",
+      "required": false,
+      "default": "'horizontal'",
+      "description": "Layout direction, horizontal by default."
+    },
+    {
+      "name": "clickable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Makes completed and current steps activatable."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "StepperSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Marker and text size token."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the navigation landmark."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ label?: string; optional?: string; error?: string; completed?: string; }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onChange'>, StepperPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "nav",
+    "parts": [
+      "root",
+      "list",
+      "item",
+      "button",
+      "marker",
+      "connector",
+      "content",
+      "label",
+      "description",
+      "optional",
+      "error",
+      "sr"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "complete",
+      "current",
+      "upcoming",
+      "error",
+      "hover",
+      "focus-visible"
+    ],
+    "dataAttributes": [
+      "data-fkc-orientation",
+      "data-fkc-size",
+      "data-fkc-state"
+    ],
+    "tokens": [
+      "--fkc-stepper-gap",
+      "--fkc-stepper-marker-size",
+      "--fkc-stepper-font-size",
+      "--fkc-stepper-connector-width",
+      "--fkc-stepper-marker-bg",
+      "--fkc-stepper-marker-fg",
+      "--fkc-stepper-marker-border",
+      "--fkc-stepper-accent",
+      "--fkc-stepper-on-accent",
+      "--fkc-stepper-error-bg",
+      "--fkc-stepper-error-fg",
+      "--fkc-stepper-radius"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Stepper.md"
+  }
+}

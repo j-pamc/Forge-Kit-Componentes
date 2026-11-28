@@ -1,0 +1,196 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Warns the user before an inactive session expires, with a countdown and a way to stay signed in. It is only a user warning: the real expiry is enforced by the server.",
+    "behavior": [
+      "`pointerdown`, `keydown`, `scroll` and `touchstart` reset the inactivity timer while the warning is not shown; the timer is cleared on unmount and when `active` becomes false.",
+      "At `timeoutMinutes` minus `warnMinutes` the AlertDialog (`role=\"alertdialog\"`) opens with an mm:ss countdown that updates every second. The countdown is announced politely only every 30 seconds and at 10 seconds, never on every tick.",
+      "Stay signed in calls `onExtend` and restarts the timer. At zero `onExpire` is called once and the dialog closes; sign out closes the dialog and also ends the session through `onExpire`. The real expiry remains server-enforced.",
+      "Every text comes from the message registry (`sessionTimeout.*`) and the initial focus is on the Stay signed in button.",
+      "The final second (00:00) is announced before the dialog closes."
+    ],
+    "a11y": [
+      "The countdown itself is a visual aid (`aria-hidden`); the polite live region announces at 30-second milestones and at 10 seconds.",
+      "The warning is an alert dialog with an accessible title and description; initial focus lands on the safe action (Stay signed in).",
+      "Keyboard: native buttons, Tab and Enter/Space; Escape closes the warning while the countdown continues."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/session-timeout.css",
+    "classes": [
+      "fkc-session-timeout",
+      "fkc-session-timeout__countdown",
+      "fkc-session-timeout__live",
+      "fkc-session-timeout__message"
+    ],
+    "tokens": [
+      "--fkc-session-timeout-countdown-font-size",
+      "--fkc-session-timeout-countdown-weight",
+      "--fkc-session-timeout-gap"
+    ],
+    "attributes": []
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "timeoutMinutes": 30,
+        "warnMinutes": 2
+      }
+    },
+    {
+      "name": "Warning",
+      "args": {
+        "timeoutMinutes": 0.05,
+        "warnMinutes": 0.05
+      }
+    },
+    {
+      "name": "Inactive",
+      "args": {
+        "timeoutMinutes": 30,
+        "warnMinutes": 2,
+        "active": false
+      }
+    },
+    {
+      "name": "ShortSession",
+      "args": {
+        "timeoutMinutes": 5,
+        "warnMinutes": 1
+      }
+    },
+    {
+      "name": "CustomTexts",
+      "args": {
+        "timeoutMinutes": 30,
+        "warnMinutes": 2,
+        "texts": {
+          "title": "Still working?",
+          "message": "Your Apollo CRM session expires soon. Choose Stay signed in to keep working.",
+          "extend": "Stay signed in",
+          "signOut": "Sign out now"
+        }
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "timeoutMinutes": 45,
+        "warnMinutes": 5,
+        "active": true,
+        "texts": {
+          "title": "Your session is about to expire",
+          "message": "You have been inactive for 40 minutes. Stay signed in to keep your work.",
+          "extend": "Stay signed in",
+          "signOut": "Sign out"
+        }
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "timeoutMinutes",
+      "kind": "prop",
+      "type": "number",
+      "required": true,
+      "default": null,
+      "description": "Total inactivity, in minutes, before the session expires."
+    },
+    {
+      "name": "warnMinutes",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "2",
+      "description": "How long before expiry, in minutes, the warning appears."
+    },
+    {
+      "name": "onExtend",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Called when the user chooses to stay signed in."
+    },
+    {
+      "name": "onExpire",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Called once when the countdown reaches zero or the user signs out."
+    },
+    {
+      "name": "active",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Whether the inactivity timer runs."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ title?: string; message?: string; extend?: string; signOut?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, SessionTimeoutPartsProps"
+  ],
+  "contract": {
+    "tier": "B",
+    "element": "div",
+    "parts": [
+      "root",
+      "message",
+      "countdown",
+      "live"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "idle",
+      "warning",
+      "expired"
+    ],
+    "dataAttributes": [],
+    "tokens": [
+      "--fkc-session-timeout-gap",
+      "--fkc-session-timeout-countdown-font-size",
+      "--fkc-session-timeout-countdown-weight"
+    ],
+    "texts": [
+      "sessionTimeout.title",
+      "sessionTimeout.message",
+      "sessionTimeout.extend",
+      "sessionTimeout.signOut",
+      "sessionTimeout.remaining"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "AlertDialog"
+    ],
+    "spec": "spec/components/SessionTimeout.md"
+  }
+}

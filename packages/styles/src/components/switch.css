@@ -1,0 +1,184 @@
+/* Switch — Tier 3 · spec: spec/components/Switch.md */
+
+@layer fkc.components {
+  .fkc-switch {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_w: var(--fkc-size-40);
+    --_h: var(--fkc-size-24);
+    --_thumb: var(--fkc-size-18);
+    --_bg: var(--fkc-color-border-strong);
+    --_bg-on: var(--fkc-color-primary);
+    --_fg: var(--fkc-color-text);
+    --_radius: var(--fkc-radius-full);
+    /* Two stroke steps = +4px while pressed, without a literal size. */
+    --_thumb-pressed: calc(var(--fkc-switch-thumb, var(--_thumb)) + var(--fkc-stroke-2) + var(--fkc-stroke-2));
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-block-size: var(--fkc-hit-min);
+  }
+
+  .fkc-switch[data-fkc-size="sm"] {
+    --_w: var(--fkc-size-32);
+    --_h: var(--fkc-size-20);
+    --_thumb: var(--fkc-size-16);
+  }
+
+  .fkc-switch[data-fkc-size="lg"] {
+    --_w: var(--fkc-size-48);
+    --_h: var(--fkc-size-28);
+    --_thumb: var(--fkc-size-20);
+  }
+
+  .fkc-switch__field {
+    position: relative;
+    appearance: none;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    inline-size: var(--fkc-switch-w, var(--_w));
+    block-size: var(--fkc-switch-h, var(--_h));
+    background: var(--fkc-switch-bg, var(--_bg));
+    border: 0;
+    border-radius: var(--fkc-switch-radius, var(--_radius));
+    cursor: pointer;
+    transition: background-color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-switch__field[aria-checked="true"] {
+    background: var(--fkc-switch-bg-on, var(--_bg-on));
+  }
+
+  .fkc-switch__field:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-switch__field:disabled {
+    cursor: not-allowed;
+  }
+
+  .fkc-switch[data-fkc-disabled] .fkc-switch__field {
+    background: var(--fkc-color-border);
+  }
+
+  /* a checked switch that is disabled still reads as on, only dimmer */
+  .fkc-switch[data-fkc-disabled] .fkc-switch__field[aria-checked="true"] {
+    background: var(--fkc-color-primary);
+    opacity: 0.5;
+  }
+
+  .fkc-switch[data-fkc-disabled] .fkc-switch__label {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Invalid keeps the focus ring; the inset edge marks the error state. */
+  .fkc-switch[data-fkc-invalid] .fkc-switch__field:not(:focus-visible) {
+    box-shadow: inset 0 0 0 var(--fkc-stroke-2) var(--fkc-color-danger);
+  }
+
+  .fkc-switch[data-fkc-loading] .fkc-switch__field {
+    cursor: progress;
+  }
+
+  .fkc-switch__thumb {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc((var(--fkc-switch-h, var(--_h)) - var(--fkc-switch-thumb, var(--_thumb))) / 2);
+    translate: 0 -50%;
+    inline-size: var(--fkc-switch-thumb, var(--_thumb));
+    block-size: var(--fkc-switch-thumb, var(--_thumb));
+    background: var(--fkc-color-surface);
+    border-radius: var(--fkc-radius-full);
+    transition:
+      inset-inline-start var(--fkc-duration-normal)
+        var(--fkc-ease-spring, cubic-bezier(.34,1.56,.64,1)),
+      inline-size var(--fkc-duration-fast)
+        var(--fkc-ease-spring, cubic-bezier(.34,1.56,.64,1));
+  }
+
+  .fkc-switch__field[aria-checked="true"] .fkc-switch__thumb {
+    inset-inline-start: calc(
+      var(--fkc-switch-w, var(--_w)) - (var(--fkc-switch-h, var(--_h)) - var(--fkc-switch-thumb, var(--_thumb))) / 2 -
+        var(--fkc-switch-thumb, var(--_thumb))
+    );
+  }
+
+  /* Pressed: the thumb stretches by 4px and stays centred in its track. */
+  .fkc-switch__field:active:not(:disabled) .fkc-switch__thumb {
+    inline-size: var(--fkc-switch-thumb-pressed, var(--_thumb-pressed));
+    inset-inline-start: calc(
+      (var(--fkc-switch-h, var(--_h)) - var(--fkc-switch-thumb-pressed, var(--_thumb-pressed))) / 2
+    );
+  }
+
+  .fkc-switch__field[aria-checked="true"]:active:not(:disabled) .fkc-switch__thumb {
+    inset-inline-start: calc(
+      var(--fkc-switch-w, var(--_w)) -
+        (var(--fkc-switch-h, var(--_h)) - var(--fkc-switch-thumb-pressed, var(--_thumb-pressed))) / 2 -
+        var(--fkc-switch-thumb-pressed, var(--_thumb-pressed))
+    );
+  }
+
+  .fkc-switch__spinner {
+    position: absolute;
+    inset: 22%;
+    border: var(--fkc-stroke-2) solid var(--fkc-color-primary);
+    border-block-start-color: transparent;
+    border-radius: var(--fkc-radius-full);
+    animation: fkc-switch-spin 700ms linear infinite;
+  }
+
+  .fkc-switch__label {
+    cursor: pointer;
+    color: var(--fkc-switch-fg, var(--_fg));
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-switch__state {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-switch[data-fkc-size="sm"] .fkc-switch__label {
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-switch[data-fkc-size="lg"] .fkc-switch__label {
+    font-size: var(--fkc-text-md);
+  }
+
+  @keyframes fkc-switch-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-switch__spinner {
+      animation: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-switch-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-switch {
+   *   --fkc-switch-w: var(--fkc-size-40);
+   *   --fkc-switch-h: var(--fkc-size-24);
+   *   --fkc-switch-thumb: var(--fkc-size-18);
+   *   --fkc-switch-bg: var(--fkc-color-border-strong);
+   *   --fkc-switch-bg-on: var(--fkc-color-primary);
+   *   --fkc-switch-fg: var(--fkc-color-text);
+   *   --fkc-switch-radius: var(--fkc-radius-full);
+   *   --fkc-switch-thumb-pressed: calc(var(--fkc-switch-thumb) + var(--fkc-stroke-2) + var(--fkc-stroke-2));
+   *   background: var(--fkc-switch-bg);
+   *   background: var(--fkc-switch-bg-on);
+   *   color: var(--fkc-switch-fg);
+   * }
+   */
+}

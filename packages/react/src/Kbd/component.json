@@ -1,0 +1,24 @@
+{
+  "name": "Kbd",
+  "tier": "A",
+  "element": "kbd",
+  "parts": ["root"],
+  "variants": [],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": [],
+  "tokens": [],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Kbd",
+  "specSources": ["HTML: kbd element"],
+  "spec": "spec/components/Typography.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-kbd-element"],
+    "assistedBy": null
+  }
+}

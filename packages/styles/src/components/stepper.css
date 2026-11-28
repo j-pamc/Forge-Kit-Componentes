@@ -1,0 +1,216 @@
+/* Stepper — Tier 3 · spec: spec/components/Stepper.md (WCAG 1.4.1: never color alone) */
+
+@layer fkc.components {
+  .fkc-stepper {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_fg: var(--fkc-color-text);
+    --_gap: var(--fkc-space-2);
+    --_marker-size: var(--fkc-size-32);
+    --_font-size: var(--fkc-text-sm);
+    --_connector-width: var(--fkc-stroke-2);
+    --_marker-bg: var(--fkc-color-surface);
+    --_marker-fg: var(--fkc-color-text-muted);
+    --_marker-border: var(--fkc-color-border-strong);
+    --_accent: var(--fkc-color-primary);
+    --_on-accent: var(--fkc-color-on-primary);
+    --_error-bg: var(--fkc-color-danger-subtle);
+    --_error-fg: var(--fkc-color-danger-text);
+    --_radius: var(--fkc-radius-md);
+
+    min-inline-size: 0;
+    color: var(--fkc-stepper-fg, var(--_fg));
+    font-size: var(--fkc-stepper-font-size, var(--_font-size));
+  }
+
+  .fkc-stepper[data-fkc-size="sm"] {
+    --_marker-size: var(--fkc-size-24);
+    --_font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-stepper[data-fkc-size="lg"] {
+    --_marker-size: var(--fkc-size-40);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  .fkc-stepper__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fkc-stepper-gap, var(--_gap));
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    list-style: none;
+  }
+
+  .fkc-stepper[data-fkc-orientation="vertical"] .fkc-stepper__list {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+
+  .fkc-stepper__item {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  .fkc-stepper[data-fkc-orientation="vertical"] .fkc-stepper__item {
+    flex: 0 0 auto;
+  }
+
+  .fkc-stepper__button {
+    appearance: none;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: var(--fkc-stepper-gap, var(--_gap));
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+  }
+
+  button.fkc-stepper__button {
+    cursor: pointer;
+  }
+
+  button.fkc-stepper__button:hover .fkc-stepper__label {
+    text-decoration: underline;
+  }
+
+  .fkc-stepper__button:focus-visible,
+  .fkc-stepper__item:focus-visible {
+    outline: none;
+    border-radius: var(--fkc-stepper-radius, var(--_radius));
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-stepper__marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-stepper-marker-size, var(--_marker-size));
+    block-size: var(--fkc-stepper-marker-size, var(--_marker-size));
+    background: var(--fkc-stepper-marker-bg, var(--_marker-bg));
+    color: var(--fkc-stepper-marker-fg, var(--_marker-fg));
+    border: var(--fkc-stepper-connector-width, var(--_connector-width)) solid
+      var(--fkc-stepper-marker-border, var(--_marker-border));
+    border-radius: var(--fkc-radius-full);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--fkc-leading-tight);
+  }
+
+  .fkc-stepper__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+    padding-block-start: var(--fkc-space-1);
+  }
+
+  .fkc-stepper__label {
+    color: var(--fkc-color-text);
+    font-weight: var(--fkc-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-stepper__description {
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-stepper__optional {
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-stepper__error {
+    color: var(--fkc-stepper-error-fg, var(--_error-fg));
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-stepper__item[data-fkc-state="complete"] .fkc-stepper__marker {
+    background: var(--fkc-stepper-accent, var(--_accent));
+    color: var(--fkc-stepper-on-accent, var(--_on-accent));
+    border-color: var(--fkc-stepper-accent, var(--_accent));
+  }
+
+  .fkc-stepper__item[data-fkc-state="current"] .fkc-stepper__marker {
+    background: var(--fkc-stepper-marker-bg, var(--_marker-bg));
+    color: var(--fkc-stepper-accent, var(--_accent));
+    border-color: var(--fkc-stepper-accent, var(--_accent));
+  }
+
+  .fkc-stepper__item[data-fkc-state="upcoming"] .fkc-stepper__label {
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-stepper__item[data-fkc-state="error"] .fkc-stepper__marker {
+    background: var(--fkc-stepper-error-bg, var(--_error-bg));
+    color: var(--fkc-stepper-error-fg, var(--_error-fg));
+    border-color: var(--fkc-stepper-error-fg, var(--_error-fg));
+  }
+
+  .fkc-stepper__connector {
+    display: none;
+  }
+
+  .fkc-stepper[data-fkc-orientation="vertical"] .fkc-stepper__connector {
+    display: block;
+    position: absolute;
+    inset-block-start: var(--fkc-stepper-marker-size, var(--_marker-size));
+    inset-block-end: calc(var(--fkc-stepper-gap, var(--_gap)) * -1);
+    inset-inline-start: calc(
+      var(--fkc-stepper-marker-size, var(--_marker-size)) / 2 -
+        var(--fkc-stepper-connector-width, var(--_connector-width)) / 2
+    );
+    inline-size: var(--fkc-stepper-connector-width, var(--_connector-width));
+    background: var(--fkc-stepper-marker-border, var(--_marker-border));
+  }
+
+  /* Visually hidden completion text, never display:none. */
+  .fkc-stepper__sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-stepper-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-stepper {
+   *   --fkc-stepper-gap: var(--fkc-space-2);
+   *   --fkc-stepper-marker-size: var(--fkc-size-32);
+   *   --fkc-stepper-font-size: var(--fkc-text-sm);
+   *   --fkc-stepper-connector-width: var(--fkc-stroke-2);
+   *   --fkc-stepper-marker-bg: var(--fkc-color-surface);
+   *   --fkc-stepper-marker-fg: var(--fkc-color-text-muted);
+   *   --fkc-stepper-marker-border: var(--fkc-color-border-strong);
+   *   --fkc-stepper-accent: var(--fkc-color-primary);
+   *   --fkc-stepper-on-accent: var(--fkc-color-on-primary);
+   *   --fkc-stepper-error-bg: var(--fkc-color-danger-subtle);
+   *   --fkc-stepper-error-fg: var(--fkc-color-danger-text);
+   *   --fkc-stepper-radius: var(--fkc-radius-md);
+   * }
+   */
+}

@@ -1,0 +1,345 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Shows a value as text that turns into an input when activated, so it can be edited in place.",
+    "behavior": [
+      "Display mode is a button showing the value (or the placeholder) with the accessible name `Edit <label>`; click, Enter or F2 enter edit mode and focus the input with the text selected.",
+      "In edit mode Enter (Ctrl+Enter when multiline) confirms: `validate` runs, a rejection keeps edit mode and shows the reason with the error convention; Escape cancels and restores the previous value and calls `onCancel`; blur confirms, or cancels when `saveOnBlur={false}`. A rejection on blur keeps the editor open and returns focus to the field when focus did not move to another control.",
+      "Mode changes are announced through a polite live region, using the `inplaceEdit.editing`, `inplaceEdit.saved` and `inplaceEdit.canceled` texts; focus returns to the display button after confirm or cancel.",
+      "IME composition must not confirm or cancel.",
+      "`disabled` prevents activation and marks the display button disabled; `error` and `errorMessage` expose `aria-invalid` and the message through `aria-describedby`.",
+      "An unchanged draft closes the editor without calling `onChange`; a blur toward another control does not pull focus back to the display button; borders use the stroke token and focus keeps an outline in forced-colors mode.",
+      "The editor is the library Input/Textarea and keeps the display's font, padding, stroke and minimum size, so switching modes does not shift the layout. A controlled `value` change while editing updates the draft."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/inplace-edit.css",
+    "classes": [
+      "fkc-inplace-edit",
+      "fkc-inplace-edit__display",
+      "fkc-inplace-edit__editor",
+      "fkc-inplace-edit__editor-root",
+      "fkc-inplace-edit__error",
+      "fkc-inplace-edit__field",
+      "fkc-inplace-edit__field--frameless",
+      "fkc-inplace-edit__status",
+      "fkc-inplace-edit__value",
+      "fkc-input__wrap"
+    ],
+    "tokens": [
+      "--fkc-inplace-edit-bg",
+      "--fkc-inplace-edit-border-color",
+      "--fkc-inplace-edit-border-color-invalid",
+      "--fkc-inplace-edit-display-hover-bg",
+      "--fkc-inplace-edit-error-fg",
+      "--fkc-inplace-edit-fg",
+      "--fkc-inplace-edit-font-size",
+      "--fkc-inplace-edit-min-h",
+      "--fkc-inplace-edit-muted-fg",
+      "--fkc-inplace-edit-padding-x",
+      "--fkc-inplace-edit-radius"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-editing",
+      "data-fkc-empty",
+      "data-fkc-invalid",
+      "data-fkc-multiline"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Project name",
+        "defaultValue": "Apollo rollout"
+      }
+    },
+    {
+      "name": "Placeholder",
+      "args": {
+        "label": "Project name",
+        "defaultValue": "",
+        "placeholder": "Set a project name"
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Project name",
+        "defaultValue": "Apollo rollout",
+        "value": "Apollo rollout"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Project name",
+        "defaultValue": "Apollo rollout",
+        "disabled": true
+      }
+    },
+    {
+      "name": "CancelOnBlur",
+      "args": {
+        "label": "Project name",
+        "defaultValue": "Apollo rollout",
+        "saveOnBlur": false
+      }
+    },
+    {
+      "name": "Multiline",
+      "args": {
+        "label": "Project name",
+        "defaultValue": "First line\nSecond line",
+        "multiline": true
+      }
+    },
+    {
+      "name": "Error",
+      "args": {
+        "label": "Project name",
+        "defaultValue": "",
+        "error": "A project name is required"
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Project name",
+        "defaultValue": "Apollo rollout",
+        "error": true
+      }
+    },
+    {
+      "name": "CustomTexts",
+      "args": {
+        "label": "Project name",
+        "defaultValue": "Apollo rollout",
+        "texts": {
+          "edit": "Rename",
+          "editing": "Renaming…",
+          "saved": "Renamed",
+          "canceled": "Cancelled"
+        }
+      }
+    },
+    {
+      "name": "WithTooltip",
+      "args": {
+        "label": "Project name",
+        "defaultValue": "Apollo rollout",
+        "disabled": true,
+        "tooltip": "Only the account owner can rename this project."
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Client name",
+        "defaultValue": "Acme Corporation",
+        "placeholder": "Enter the client name",
+        "texts": {
+          "edit": "Edit client",
+          "saved": "Client name saved",
+          "canceled": "Edit cancelled"
+        },
+        "tooltip": "This name appears on every deal for the account."
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Project name",
+            "defaultValue": "Apollo rollout",
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Controlled value shown in display mode."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial value when the component is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the confirmed value, not the event."
+    },
+    {
+      "name": "onCancel",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Called when Escape cancels the edit."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Accessible name of the field."
+    },
+    {
+      "name": "placeholder",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text shown in display mode when there is no value."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Prevents activating the display button or editing the value."
+    },
+    {
+      "name": "multiline",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Uses a textarea and confirms with Ctrl+Enter instead of Enter."
+    },
+    {
+      "name": "saveOnBlur",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Blur confirms the draft; with `false` it cancels and restores the value (default true)."
+    },
+    {
+      "name": "validate",
+      "kind": "prop",
+      "type": "InplaceEditValidate",
+      "required": false,
+      "default": null,
+      "description": "Validates on confirm; a string is the reason for rejection."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the value invalid; a string is also used as the reason."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ edit?: string; editing?: string; saved?: string; canceled?: string; invalid?: string; }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'defaultValue' | 'onChange'>, InplaceEditPartsProps"
+  ],
+  "contract": {
+    "tier": "B",
+    "element": "div",
+    "parts": [
+      "root",
+      "display",
+      "value",
+      "editor",
+      "field",
+      "error",
+      "status"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "editing",
+      "disabled",
+      "invalid",
+      "hover",
+      "focus-visible"
+    ],
+    "dataAttributes": [
+      "data-fkc-editing",
+      "data-fkc-multiline",
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-empty"
+    ],
+    "tokens": [
+      "--fkc-inplace-edit-fg",
+      "--fkc-inplace-edit-muted-fg",
+      "--fkc-inplace-edit-bg",
+      "--fkc-inplace-edit-border-color",
+      "--fkc-inplace-edit-border-color-invalid",
+      "--fkc-inplace-edit-radius",
+      "--fkc-inplace-edit-min-h",
+      "--fkc-inplace-edit-padding-x",
+      "--fkc-inplace-edit-font-size",
+      "--fkc-inplace-edit-error-fg",
+      "--fkc-inplace-edit-display-hover-bg"
+    ],
+    "texts": [
+      "inplaceEdit.edit",
+      "inplaceEdit.editing",
+      "inplaceEdit.saved",
+      "inplaceEdit.canceled",
+      "inplaceEdit.invalid"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/InplaceEdit.md"
+  }
+}

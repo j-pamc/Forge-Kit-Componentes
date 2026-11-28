@@ -1,0 +1,523 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A numeric field with step buttons, keyboard stepping and locale-aware formatting.",
+    "behavior": [
+      "The field is a text input with `inputMode=\"decimal\"` and `role=\"spinbutton\"` plus `aria-valuenow`, `aria-valuemin` and `aria-valuemax`; the increment and decrement buttons have accessible names from `texts` and `tabIndex={-1}` so the field stays one tab stop.",
+      "ArrowUp/ArrowDown change the value by `step`, PageUp/PageDown by ten steps, and Home/End jump to `min`/`max` when defined; the result is rounded to `precision` and clamped to `min` and `max`.",
+      "Typing is free text; on blur the text is parsed with the locale decimal separator and reformatted with `Intl.NumberFormat`; unparsable text becomes `null` and the field is invalid.",
+      "`onChange` receives a number or `null`, never a string; the displayed text uses `locale` and `format` (for example currency).",
+      "Text typed back into a formatted field keeps working: currency symbols and units around the number are ignored when it is parsed, while words (`12abc`) stay invalid."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/number-input.css",
+    "classes": [
+      "fkc-number-input",
+      "fkc-number-input__control",
+      "fkc-number-input__decrement",
+      "fkc-number-input__error",
+      "fkc-number-input__field",
+      "fkc-number-input__hint",
+      "fkc-number-input__increment",
+      "fkc-number-input__label"
+    ],
+    "tokens": [
+      "--fkc-number-input-bg",
+      "--fkc-number-input-border-color",
+      "--fkc-number-input-border-color-invalid",
+      "--fkc-number-input-button-bg",
+      "--fkc-number-input-button-fg",
+      "--fkc-number-input-button-hover-bg",
+      "--fkc-number-input-button-hover-fg",
+      "--fkc-number-input-button-size",
+      "--fkc-number-input-fg",
+      "--fkc-number-input-font-size",
+      "--fkc-number-input-gap",
+      "--fkc-number-input-min-h",
+      "--fkc-number-input-padding-x",
+      "--fkc-number-input-radius"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 1,
+        "min": 0,
+        "max": 99
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 12,
+        "min": 0,
+        "max": 99
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 1,
+        "min": 0,
+        "max": 99,
+        "disabled": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 1,
+        "min": 0,
+        "max": 99,
+        "readOnly": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 1,
+        "min": 0,
+        "max": 99,
+        "error": "Value out of range",
+        "errorMessage": "Enter a number between 0 and 99."
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 1,
+        "min": 0,
+        "max": 99,
+        "required": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 1,
+        "min": 0,
+        "max": 99,
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 1,
+        "min": 0,
+        "max": 99,
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 1,
+        "min": 0,
+        "max": 99,
+        "size": "lg"
+      }
+    },
+    {
+      "name": "WithoutButtons",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 1,
+        "min": 0,
+        "max": 99,
+        "showButtons": false
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Seats on this plan",
+        "defaultValue": 12,
+        "min": 1,
+        "max": 99,
+        "step": 1,
+        "precision": 0,
+        "hint": "Between 1 and 99 seats.",
+        "required": true,
+        "showButtons": true,
+        "size": "md"
+      }
+    },
+    {
+      "name": "WithHint",
+      "args": {
+        "label": "Quantity",
+        "defaultValue": 1,
+        "min": 0,
+        "max": 99,
+        "hint": "Between 0 and 99"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Quantity",
+            "defaultValue": 1,
+            "min": 0,
+            "max": 99,
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Quantity",
+            "defaultValue": 1,
+            "min": 0,
+            "max": 99,
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Quantity",
+            "defaultValue": 1,
+            "min": 0,
+            "max": 99,
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Quantity",
+            "defaultValue": 1,
+            "min": 0,
+            "max": 99,
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Quantity",
+            "defaultValue": 1,
+            "min": 0,
+            "max": 99,
+            "disabled": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Quantity",
+            "defaultValue": 1,
+            "min": 0,
+            "max": 99,
+            "readOnly": true
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Quantity",
+            "defaultValue": 1,
+            "min": 0,
+            "max": 99,
+            "required": true
+          }
+        },
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Quantity",
+            "defaultValue": 1,
+            "min": 0,
+            "max": 99,
+            "fullWidth": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "number | null",
+      "required": false,
+      "default": null,
+      "description": "Controlled numeric value."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "number | null",
+      "required": false,
+      "default": null,
+      "description": "Initial value when the component is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: number | null) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the number or null, never a string."
+    },
+    {
+      "name": "min",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Minimum accepted value."
+    },
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Maximum accepted value."
+    },
+    {
+      "name": "step",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "description": "Amount added or removed by the buttons and arrow keys (default 1)."
+    },
+    {
+      "name": "precision",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Maximum number of fraction digits kept after rounding."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible field label."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text shown below the field."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables the field and the buttons."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Prevents typing and stepping without disabling the field."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks the field as required."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name."
+    },
+    {
+      "name": "autoComplete",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Autocomplete hint forwarded to the native control."
+    },
+    {
+      "name": "locale",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Locale used for parsing and formatting (defaults to the provider locale)."
+    },
+    {
+      "name": "format",
+      "kind": "prop",
+      "type": "Intl.NumberFormatOptions",
+      "required": false,
+      "default": null,
+      "description": "Intl.NumberFormat options for the displayed value, such as currency."
+    },
+    {
+      "name": "showButtons",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Shows the increment and decrement buttons (default true)."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "NumberInputSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Control height token."
+    },
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Fill the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "NumberInputTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the button accessible names."
+    }
+  ],
+  "extends": [
+    "Omit< HTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'defaultValue' | 'size' >, NumberInputPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "input",
+    "parts": [
+      "root",
+      "label",
+      "control",
+      "field",
+      "increment",
+      "decrement",
+      "hint",
+      "error"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active",
+      "disabled",
+      "invalid"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-disabled"
+    ],
+    "tokens": [
+      "--fkc-number-input-bg",
+      "--fkc-number-input-fg",
+      "--fkc-number-input-border-color",
+      "--fkc-number-input-border-color-invalid",
+      "--fkc-number-input-radius",
+      "--fkc-number-input-min-h",
+      "--fkc-number-input-padding-x",
+      "--fkc-number-input-font-size",
+      "--fkc-number-input-gap",
+      "--fkc-number-input-button-size",
+      "--fkc-number-input-button-bg",
+      "--fkc-number-input-button-fg",
+      "--fkc-number-input-button-hover-bg",
+      "--fkc-number-input-button-hover-fg"
+    ],
+    "texts": [
+      "numberInput.increment",
+      "numberInput.decrement"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/NumberInput.md"
+  }
+}

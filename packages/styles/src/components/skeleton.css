@@ -1,0 +1,146 @@
+/* Skeleton — Tier 3 · spec: spec/components/Skeleton.md */
+
+@layer fkc.components {
+  .fkc-skeleton {
+    --_bg: var(--fkc-color-surface-sunken);
+    --_h: var(--fkc-size-16);
+    --_radius: var(--fkc-radius-sm);
+    --_shimmer: var(--fkc-color-surface-raised);
+    --_duration: 1.4s;
+    --_fg: var(--fkc-color-text);
+
+    display: block;
+    color: var(--fkc-skeleton-fg, var(--_fg));
+    background-color: var(--fkc-skeleton-bg, var(--_bg));
+    background-image: linear-gradient(90deg, transparent 0%, var(--fkc-skeleton-shimmer, var(--_shimmer)) 50%, transparent 100%);
+    background-repeat: no-repeat;
+    background-size: 200% 100%;
+    border-radius: var(--fkc-skeleton-radius, var(--_radius));
+    block-size: var(--fkc-skeleton-h, var(--_h));
+    animation: fkc-skeleton-shimmer var(--fkc-skeleton-duration, var(--_duration)) linear infinite;
+  }
+
+  .fkc-skeleton[data-fkc-variant="text"] {
+    block-size: var(--fkc-skeleton-h, var(--_h));
+    border-radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-skeleton[data-fkc-variant="rect"] {
+    block-size: calc(var(--fkc-skeleton-h, var(--_h)) * 4);
+    border-radius: var(--fkc-radius-md);
+  }
+
+  .fkc-skeleton[data-fkc-variant="circle"] {
+    border-radius: var(--fkc-radius-full);
+    aspect-ratio: 1;
+    inline-size: var(--fkc-skeleton-h, var(--_h));
+    max-inline-size: 100%;
+  }
+
+  .fkc-skeleton__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-2);
+    padding: var(--fkc-space-4);
+    background: var(--fkc-color-surface);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+  }
+
+  .fkc-skeleton.fkc-skeleton__media {
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    block-size: auto;
+    border-radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-skeleton__title {
+    block-size: var(--fkc-skeleton-h, var(--_h));
+  }
+
+  .fkc-skeleton__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+  }
+
+  .fkc-skeleton__row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-skeleton__lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-skeleton.fkc-skeleton__line {
+    block-size: var(--fkc-size-14);
+  }
+
+  .fkc-skeleton.fkc-skeleton__avatar {
+    inline-size: var(--fkc-size-32);
+    block-size: var(--fkc-size-32);
+    flex: none;
+  }
+
+  .fkc-skeleton.fkc-skeleton__cell {
+    block-size: var(--fkc-size-16);
+    border-radius: var(--fkc-radius-sm);
+  }
+
+  /* Preset hooks — the same primitive renders every one of these arrangements. */
+  [data-fkc-preset="card"] .fkc-skeleton__media {
+    aspect-ratio: 16 / 9;
+  }
+
+  [data-fkc-preset="list"] .fkc-skeleton__row + .fkc-skeleton__row {
+    margin-block-start: var(--fkc-space-1);
+  }
+
+  [data-fkc-preset="table-row"] td {
+    padding-block: var(--fkc-space-1);
+  }
+
+  .fkc-skeleton[data-fkc-static] {
+    animation: none;
+    background-image: none;
+  }
+
+  @keyframes fkc-skeleton-shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-skeleton {
+      animation: none;
+      background-image: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-skeleton-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-skeleton {
+   *   --fkc-skeleton-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-skeleton-h: var(--fkc-size-16);
+   *   --fkc-skeleton-radius: var(--fkc-radius-sm);
+   *   --fkc-skeleton-shimmer: var(--fkc-color-surface-raised);
+   *   --fkc-skeleton-duration: 1.4s;
+   * }
+   */
+}

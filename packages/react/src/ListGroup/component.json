@@ -1,0 +1,62 @@
+{
+  "name": "ListGroup",
+  "tier": "A",
+  "element": "ul",
+  "parts": [
+    "root",
+    "item",
+    "button",
+    "link",
+    "text",
+    "content",
+    "title",
+    "description",
+    "icon",
+    "trailing"
+  ],
+  "variants": ["plain", "bordered", "flush"],
+  "sizes": ["sm", "md"],
+  "states": ["hover", "focus-visible", "selected", "disabled"],
+  "dataAttributes": [
+    "data-fkc-variant",
+    "data-fkc-size",
+    "data-fkc-selected",
+    "data-fkc-disabled"
+  ],
+  "tokens": [
+    "--fkc-list-group-bg",
+    "--fkc-list-group-fg",
+    "--fkc-list-group-border-color",
+    "--fkc-list-group-radius",
+    "--fkc-list-group-divider-color",
+    "--fkc-list-group-item-bg-hover",
+    "--fkc-list-group-item-bg-selected",
+    "--fkc-list-group-item-fg-selected",
+    "--fkc-list-group-item-padding-x",
+    "--fkc-list-group-item-padding-y",
+    "--fkc-list-group-item-gap",
+    "--fkc-list-group-font-size",
+    "--fkc-list-group-title-font-weight",
+    "--fkc-list-group-description-fg",
+    "--fkc-list-group-description-font-size",
+    "--fkc-list-group-trailing-fg",
+    "--fkc-list-group-icon-size"
+  ],
+  "texts": ["listGroup.label"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.ListGroup",
+  "specSources": [
+    "WAI-ARIA: list and listitem semantics, aria-current and aria-disabled",
+    "WCAG 2.2: 1.3.1, 2.1.1, 4.1.2",
+    "WCAG 1.4.1: use of color"
+  ],
+  "spec": "spec/components/ListGroup.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"],
+    "assistedBy": null
+  }
+}

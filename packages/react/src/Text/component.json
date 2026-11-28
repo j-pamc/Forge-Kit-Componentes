@@ -1,0 +1,24 @@
+{
+  "name": "Text",
+  "tier": "A",
+  "element": "p",
+  "parts": ["root"],
+  "variants": [],
+  "sizes": ["xs", "sm", "md", "lg", "xl", "2xl"],
+  "states": ["truncate", "clamped"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-color", "data-fkc-truncate", "data-fkc-lines"],
+  "tokens": [],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Text",
+  "specSources": ["HTML: text-level semantics"],
+  "spec": "spec/components/Typography.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://html.spec.whatwg.org/multipage/text-level-semantics.html"],
+    "assistedBy": null
+  }
+}

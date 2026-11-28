@@ -1,0 +1,361 @@
+/* FileExplorer — Tier 3 · spec: spec/components/FileExplorer.md (tree + listbox) */
+
+@layer fkc.components {
+  .fkc-file-explorer {
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border: var(--fkc-color-border);
+    --_radius: var(--fkc-radius-md);
+    --_gap: var(--fkc-space-4);
+    --_pane-min: var(--fkc-size-192);
+    --_tree-bg: var(--fkc-color-surface-sunken);
+    --_row-h: var(--fkc-size-32);
+    --_row-hover: var(--fkc-color-surface-sunken);
+    --_row-selected: color-mix(in srgb, var(--fkc-color-primary) 12%, transparent);
+    --_header-fg: var(--fkc-color-text-muted);
+    --_header-font-size: var(--fkc-text-xs);
+    --_cell-padding: var(--fkc-space-3);
+    --_size-w: var(--fkc-size-64);
+    --_modified-w: var(--fkc-size-104);
+    --_kind-size: var(--fkc-size-16);
+    --_kind-bg: var(--fkc-color-secondary);
+    --_kind-fg: var(--fkc-color-on-secondary);
+    --_preview-bg: var(--fkc-color-surface-sunken);
+    --_preview-min-h: var(--fkc-size-104);
+    --_font-size: var(--fkc-text-sm);
+    --_toolbar-gap: var(--fkc-space-2);
+    --_button-size: var(--fkc-size-32);
+    --_card-w: var(--fkc-size-160);
+    --_drop-outline: var(--fkc-color-primary);
+
+    box-sizing: border-box;
+    container: fkc-file-explorer / inline-size;
+    inline-size: 100%;
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, var(--fkc-file-explorer-pane-min, var(--_pane-min))), 1fr)
+    );
+    gap: var(--fkc-file-explorer-gap, var(--_gap));
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    background: var(--fkc-file-explorer-bg, var(--_bg));
+    color: var(--fkc-file-explorer-fg, var(--_fg));
+    font-size: var(--fkc-file-explorer-font-size, var(--_font-size));
+  }
+
+  .fkc-file-explorer__tree {
+    min-inline-size: 0;
+    padding: var(--fkc-file-explorer-cell-padding, var(--_cell-padding));
+    background: var(--fkc-file-explorer-tree-bg, var(--_tree-bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-file-explorer-border, var(--_border));
+    border-radius: var(--fkc-file-explorer-radius, var(--_radius));
+  }
+
+  .fkc-file-explorer__main,
+  .fkc-file-explorer__body,
+  .fkc-file-explorer__contents {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-file-explorer__body {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, var(--fkc-file-explorer-pane-min, var(--_pane-min))), 1fr)
+    );
+    align-items: start;
+  }
+
+  .fkc-file-explorer__path {
+    min-inline-size: 0;
+  }
+
+  .fkc-file-explorer__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-file-explorer-toolbar-gap, var(--_toolbar-gap));
+    min-inline-size: 0;
+  }
+
+  .fkc-file-explorer__view-toggle {
+    display: inline-flex;
+    gap: var(--fkc-file-explorer-toolbar-gap, var(--_toolbar-gap));
+  }
+
+  .fkc-file-explorer__view-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-file-explorer-button-size, var(--_button-size));
+    block-size: var(--fkc-file-explorer-button-size, var(--_button-size));
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: var(--fkc-stroke-1) solid var(--fkc-file-explorer-border, var(--_border));
+    border-radius: var(--fkc-file-explorer-radius, var(--_radius));
+    cursor: pointer;
+  }
+
+  .fkc-file-explorer__view-button[aria-pressed="true"] {
+    background: var(--fkc-file-explorer-row-selected, var(--_row-selected));
+    border-color: var(--fkc-color-primary);
+  }
+
+  .fkc-file-explorer__view-button:focus-visible,
+  .fkc-file-explorer__header button:focus-visible,
+  .fkc-file-explorer__sort-select:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-file-explorer__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-file-explorer-toolbar-gap, var(--_toolbar-gap));
+    min-inline-size: 0;
+  }
+
+  .fkc-file-explorer__sort-label {
+    color: var(--fkc-file-explorer-header-fg, var(--_header-fg));
+    font-size: var(--fkc-file-explorer-header-font-size, var(--_header-font-size));
+  }
+
+  .fkc-file-explorer__sort-select {
+    max-inline-size: 100%;
+    padding: var(--fkc-space-1) var(--fkc-space-2);
+    color: inherit;
+    font: inherit;
+    background: var(--fkc-file-explorer-bg, var(--_bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-file-explorer-border, var(--_border));
+    border-radius: var(--fkc-file-explorer-radius, var(--_radius));
+  }
+
+  .fkc-file-explorer__header,
+  .fkc-file-explorer__row {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr)
+      var(--fkc-file-explorer-size-w, var(--_size-w))
+      var(--fkc-file-explorer-modified-w, var(--_modified-w));
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-file-explorer__header {
+    padding-inline: var(--fkc-file-explorer-cell-padding, var(--_cell-padding));
+    color: var(--fkc-file-explorer-header-fg, var(--_header-fg));
+    font-size: var(--fkc-file-explorer-header-font-size, var(--_header-font-size));
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-file-explorer__header button {
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .fkc-file-explorer__list {
+    min-inline-size: 0;
+    padding: var(--fkc-space-1);
+    background: var(--fkc-file-explorer-bg, var(--_bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-file-explorer-border, var(--_border));
+    border-radius: var(--fkc-file-explorer-radius, var(--_radius));
+  }
+
+  .fkc-file-explorer__listbox {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border-radius: var(--fkc-file-explorer-radius, var(--_radius));
+  }
+
+  .fkc-file-explorer__listbox:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-file-explorer__listbox[data-fkc-view="grid"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--fkc-file-explorer-card-w, var(--_card-w))), 1fr));
+  }
+
+  .fkc-file-explorer__listbox[data-fkc-view="grid"] .fkc-file-explorer__row {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    block-size: var(--fkc-file-explorer-preview-min-h, var(--_preview-min-h));
+    padding-block: var(--fkc-space-2);
+    border: var(--fkc-stroke-1) solid var(--fkc-file-explorer-border, var(--_border));
+  }
+
+  .fkc-file-explorer__listbox[data-fkc-view="grid"] .fkc-file-explorer__size,
+  .fkc-file-explorer__listbox[data-fkc-view="grid"] .fkc-file-explorer__modified {
+    padding-inline-start: calc(var(--fkc-file-explorer-kind-size, var(--_kind-size)) + var(--fkc-space-2));
+  }
+
+  .fkc-file-explorer__row {
+    min-block-size: var(--fkc-file-explorer-row-h, var(--_row-h));
+    padding-inline: var(--fkc-file-explorer-cell-padding, var(--_cell-padding));
+    border-radius: var(--fkc-file-explorer-radius, var(--_radius));
+    cursor: pointer;
+  }
+
+  .fkc-file-explorer__row:hover {
+    background: var(--fkc-file-explorer-row-hover, var(--_row-hover));
+  }
+
+  .fkc-file-explorer__row[data-fkc-selected] {
+    background: var(--fkc-file-explorer-row-selected, var(--_row-selected));
+  }
+
+  .fkc-file-explorer__row:focus-visible,
+  .fkc-file-explorer__row[data-fkc-item]:focus-visible,
+  .fkc-file-explorer__row[data-fkc-active]:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-file-explorer__row[data-fkc-drop] {
+    outline: var(--fkc-stroke-2) solid var(--fkc-file-explorer-drop-outline, var(--_drop-outline));
+    outline-offset: calc(var(--fkc-stroke-2) * -1);
+  }
+
+  .fkc-file-explorer__name {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-file-explorer__name .fkc-inplace-edit {
+    min-inline-size: 0;
+  }
+
+  .fkc-file-explorer__kind {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-file-explorer-kind-size, var(--_kind-size));
+    block-size: var(--fkc-file-explorer-kind-size, var(--_kind-size));
+    background: var(--fkc-file-explorer-kind-bg, var(--_kind-bg));
+    color: var(--fkc-file-explorer-kind-fg, var(--_kind-fg));
+    border-radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-file-explorer__kind svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .fkc-file-explorer__row[data-fkc-kind="file"] .fkc-file-explorer__kind {
+    background: var(--fkc-file-explorer-border, var(--_border));
+  }
+
+  .fkc-file-explorer__row[data-fkc-file-type="image"] .fkc-file-explorer__kind {
+    color: var(--fkc-color-success);
+  }
+
+  .fkc-file-explorer__row[data-fkc-file-type="code"] .fkc-file-explorer__kind {
+    color: var(--fkc-color-info);
+  }
+
+  .fkc-file-explorer__context {
+    min-inline-size: 0;
+  }
+
+  /* Narrow: the modified date gives way so names keep their words; Sort by still offers it. */
+  @container fkc-file-explorer (max-width: 26rem) {
+    .fkc-file-explorer__header,
+    .fkc-file-explorer__row {
+      grid-template-columns: minmax(0, 1fr) var(--fkc-file-explorer-size-w, var(--_size-w));
+    }
+
+    .fkc-file-explorer__header button:last-child,
+    .fkc-file-explorer__listbox:not([data-fkc-view="grid"]) .fkc-file-explorer__modified {
+      display: none;
+    }
+
+    .fkc-file-explorer__name {
+      overflow-wrap: break-word;
+    }
+  }
+
+  .fkc-file-explorer__size,
+  .fkc-file-explorer__modified {
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--fkc-file-explorer-header-fg, var(--_header-fg));
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-file-explorer__empty {
+    padding: var(--fkc-file-explorer-cell-padding, var(--_cell-padding));
+    color: var(--fkc-file-explorer-header-fg, var(--_header-fg));
+  }
+
+  .fkc-file-explorer__preview {
+    min-inline-size: 0;
+    min-block-size: var(--fkc-file-explorer-preview-min-h, var(--_preview-min-h));
+    padding: var(--fkc-file-explorer-cell-padding, var(--_cell-padding));
+    background: var(--fkc-file-explorer-preview-bg, var(--_preview-bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-file-explorer-border, var(--_border));
+    border-radius: var(--fkc-file-explorer-radius, var(--_radius));
+  }
+
+  /* High contrast: selection needs an outline, not a background mix. */
+  @media (forced-colors: active) {
+    .fkc-file-explorer__row[data-fkc-selected] {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: calc(var(--fkc-stroke-2) * -1);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-file-explorer-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-file-explorer {
+   *   --fkc-file-explorer-bg: var(--fkc-color-surface);
+   *   --fkc-file-explorer-fg: var(--fkc-color-text);
+   *   --fkc-file-explorer-border: var(--fkc-color-border);
+   *   --fkc-file-explorer-radius: var(--fkc-radius-md);
+   *   --fkc-file-explorer-gap: var(--fkc-space-4);
+   *   --fkc-file-explorer-pane-min: var(--fkc-size-192);
+   *   --fkc-file-explorer-tree-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-file-explorer-row-h: var(--fkc-size-32);
+   *   --fkc-file-explorer-row-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-file-explorer-row-selected: color-mix(in srgb, var(--fkc-color-primary) 12%, transparent);
+   *   --fkc-file-explorer-header-fg: var(--fkc-color-text-muted);
+   *   --fkc-file-explorer-header-font-size: var(--fkc-text-xs);
+   *   --fkc-file-explorer-cell-padding: var(--fkc-space-3);
+   *   --fkc-file-explorer-size-w: var(--fkc-size-64);
+   *   --fkc-file-explorer-modified-w: var(--fkc-size-104);
+   *   --fkc-file-explorer-kind-size: var(--fkc-size-16);
+   *   --fkc-file-explorer-kind-bg: var(--fkc-color-secondary);
+   *   --fkc-file-explorer-kind-fg: var(--fkc-color-on-secondary);
+   *   --fkc-file-explorer-preview-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-file-explorer-preview-min-h: var(--fkc-size-104);
+   *   --fkc-file-explorer-font-size: var(--fkc-text-sm);
+   *   --fkc-file-explorer-toolbar-gap: var(--fkc-space-2);
+   *   --fkc-file-explorer-button-size: var(--fkc-size-32);
+   *   --fkc-file-explorer-card-w: var(--fkc-size-160);
+   *   --fkc-file-explorer-drop-outline: var(--fkc-color-primary);
+   * }
+   * Legacy reads: var(--fkc-file-explorer-pane-min) var(--fkc-file-explorer-gap) var(--fkc-file-explorer-bg) var(--fkc-file-explorer-fg) var(--fkc-file-explorer-font-size) var(--fkc-file-explorer-cell-padding) var(--fkc-file-explorer-tree-bg) var(--fkc-file-explorer-border) var(--fkc-file-explorer-radius) var(--fkc-file-explorer-toolbar-gap) var(--fkc-file-explorer-button-size) var(--fkc-file-explorer-row-selected) var(--fkc-file-explorer-header-fg) var(--fkc-file-explorer-header-font-size) var(--fkc-file-explorer-size-w) var(--fkc-file-explorer-modified-w) var(--fkc-file-explorer-card-w) var(--fkc-file-explorer-preview-min-h) var(--fkc-file-explorer-kind-size) var(--fkc-file-explorer-row-h) var(--fkc-file-explorer-row-hover) var(--fkc-file-explorer-drop-outline) var(--fkc-file-explorer-kind-bg) var(--fkc-file-explorer-kind-fg) var(--fkc-file-explorer-preview-bg)
+   */
+}

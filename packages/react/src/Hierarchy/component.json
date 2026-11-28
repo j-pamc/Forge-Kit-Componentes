@@ -1,0 +1,56 @@
+{
+  "name": "Hierarchy",
+  "tier": "C",
+  "element": "figure",
+  "parts": [
+    "root"
+  ],
+  "variants": [
+    "org",
+    "mind"
+  ],
+  "sizes": [],
+  "states": [
+    "hover",
+    "focus-visible",
+    "collapsed"
+  ],
+  "dataAttributes": [
+    "data-fkc-layout",
+    "data-fkc-orientation"
+  ],
+  "tokens": [],
+  "texts": [
+    "orgChart.label",
+    "orgChart.expand",
+    "orgChart.collapse",
+    "mindMap.label",
+    "diagram.hiddenCount"
+  ],
+  "shortcuts": [
+    "Arrow keys move between nodes",
+    "Enter or Space activates a node",
+    "Enter or Space toggles a branch when collapsible is set"
+  ],
+  "primitives": [
+    "Diagram"
+  ],
+  "configKey": "components.defaults.Hierarchy",
+  "specSources": [
+    "WAI-ARIA: nested list structure and disclosure pattern",
+    "WCAG 1.3.1: info and relationships",
+    "WCAG 2.1.1: keyboard"
+  ],
+  "spec": "spec/components/Hierarchy.md",
+  "provenance": {
+    "authors": [
+      "j-pamc"
+    ],
+    "date": "2026-11-26",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/"
+    ],
+    "assistedBy": null
+  }
+}

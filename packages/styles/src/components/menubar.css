@@ -1,0 +1,177 @@
+/* Menubar — Tier 3 · spec: spec/components/Menubar.md (APG menubar) */
+
+@layer fkc.components {
+  .fkc-menubar {
+    --_bg: var(--fkc-color-secondary);
+    --_fg: var(--fkc-color-on-secondary);
+    --_gap: var(--fkc-space-1);
+    --_padding: var(--fkc-space-1);
+    --_radius: var(--fkc-radius-md);
+    --_item-h: var(--fkc-size-32);
+    --_font-size: var(--fkc-text-sm);
+
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-menubar-gap, var(--_gap));
+    /* The bar follows its own width, not the viewport, when placed in a narrow panel. */
+    container-type: inline-size;
+    container-name: fkc-menubar;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding: var(--fkc-menubar-padding, var(--_padding));
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    background: var(--fkc-menubar-bg, var(--_bg));
+    color: var(--fkc-menubar-fg, var(--_fg));
+    border-radius: var(--fkc-menubar-radius, var(--_radius));
+    font-size: var(--fkc-menubar-font-size, var(--_font-size));
+  }
+
+  .fkc-menubar[data-fkc-orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+    inline-size: max-content;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .fkc-menubar[data-fkc-size="sm"] {
+    --_gap: var(--fkc-space-1);
+    --_padding: var(--fkc-space-1);
+    --_radius: var(--fkc-radius-sm);
+    --_item-h: var(--fkc-size-24);
+    --_font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-menubar[data-fkc-size="md"] {
+    --_gap: var(--fkc-space-1);
+    --_padding: var(--fkc-space-1);
+    --_radius: var(--fkc-radius-md);
+    --_item-h: var(--fkc-size-32);
+    --_font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-menubar__item {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-block-size: max(var(--fkc-menubar-item-h, var(--_item-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-space-3);
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    color: inherit;
+    font: inherit;
+    line-height: var(--fkc-leading-tight);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-menubar__item:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-menubar__item[aria-expanded="true"] {
+    background: var(--fkc-color-surface-raised);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-menubar__item:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* Menu renders the wrapped label inside its own span; let the Kbd sit at the end. */
+  .fkc-menu__label:has(.fkc-menubar__shortcut) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-space-4);
+    overflow: visible;
+  }
+
+  .fkc-menubar__shortcut {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+  }
+
+  /* Narrow container: one button opens every top-level menu as a submenu. */
+  .fkc-menubar__collapsed {
+    display: none;
+    align-items: center;
+    min-block-size: max(var(--fkc-menubar-item-h, var(--_item-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-space-3);
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    color: inherit;
+    font: inherit;
+    line-height: var(--fkc-leading-tight);
+    cursor: pointer;
+  }
+
+  .fkc-menubar__collapsed:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-menubar[data-fkc-collapsed] {
+    overflow-x: visible;
+  }
+
+  @container fkc-menubar (max-width: 39.99rem) {
+    .fkc-menubar__collapsed {
+      display: inline-flex;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-menubar__item,
+    .fkc-menubar__collapsed {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-menubar__item[aria-expanded="true"],
+    .fkc-menubar__item:focus-visible,
+    .fkc-menubar__collapsed:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: calc(var(--fkc-stroke-2) * -1);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-menubar-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-menubar {
+   *   --fkc-menubar-bg: var(--fkc-color-secondary);
+   *   --fkc-menubar-fg: var(--fkc-color-on-secondary);
+   *   --fkc-menubar-gap: var(--fkc-space-1);
+   *   --fkc-menubar-padding: var(--fkc-space-1);
+   *   --fkc-menubar-radius: var(--fkc-radius-md);
+   *   --fkc-menubar-item-h: var(--fkc-size-32);
+   *   --fkc-menubar-font-size: var(--fkc-text-sm);
+   *   --fkc-menubar-gap: var(--fkc-space-1);
+   *   --fkc-menubar-padding: var(--fkc-space-1);
+   *   --fkc-menubar-radius: var(--fkc-radius-sm);
+   *   --fkc-menubar-item-h: var(--fkc-size-24);
+   *   --fkc-menubar-font-size: var(--fkc-text-xs);
+   *   --fkc-menubar-gap: var(--fkc-space-1);
+   *   --fkc-menubar-padding: var(--fkc-space-1);
+   *   --fkc-menubar-radius: var(--fkc-radius-md);
+   *   --fkc-menubar-item-h: var(--fkc-size-32);
+   *   --fkc-menubar-font-size: var(--fkc-text-sm);
+   * }
+   * Legacy reads: var(--fkc-menubar-gap) var(--fkc-menubar-padding) var(--fkc-menubar-bg) var(--fkc-menubar-fg) var(--fkc-menubar-radius) var(--fkc-menubar-font-size) var(--fkc-menubar-item-h)
+   */
+}

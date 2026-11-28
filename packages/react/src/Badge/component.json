@@ -1,0 +1,31 @@
+{
+  "name": "Badge",
+  "tier": "A",
+  "element": "span",
+  "parts": ["root", "dot", "label", "remove"],
+  "variants": ["neutral", "primary", "success", "warning", "danger", "info"],
+  "sizes": ["sm", "md"],
+  "states": ["hover", "focus-visible", "active"],
+  "dataAttributes": ["data-fkc-variant", "data-fkc-size", "data-fkc-clickable"],
+  "tokens": [
+    "--fkc-badge-bg",
+    "--fkc-badge-fg",
+    "--fkc-badge-radius",
+    "--fkc-badge-font-size",
+    "--fkc-badge-padding-x",
+    "--fkc-badge-min-h"
+  ],
+  "texts": ["badge.remove"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Badge",
+  "specSources": ["WAI-ARIA: status/label semantics", "WCAG 1.4.1: use of color"],
+  "spec": "spec/components/Badge.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"],
+    "assistedBy": null
+  }
+}

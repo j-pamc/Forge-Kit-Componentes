@@ -1,0 +1,457 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Triggers an immediate action. Does not navigate (navigation is `asChild` with the router's Link).",
+    "behavior": [
+      "**loading:** `aria-busy=\"true\"`, `spinner` part visible, clicks blocked, **focus stays on the button** (does not drop focus, does not use `disabled` — otherwise focus would be lost), width unchanged (spinner absolutely positioned inside the button).",
+      "**disabled:** `disabled` attribute + `data-fkc-disabled`; not focusable (native) unless `focusableWhenDisabled` (`aria-disabled` + click ignored, focus allowed).",
+      "**Keyboard:** Enter and Space trigger (native `button` behavior); visible focus with `--fkc-focus-ring`; Enter on `type=submit` submits the form (native).",
+      "**Events:** `onClick` does not fire when `loading` or `disabled`.",
+      "**Dev error:** `iconOnly` without `aria-label` → `console.error('[ForgeKC] <Button iconOnly> missing aria-label. Add aria-label.')` (development only).",
+      "**asChild:** merges classes and state attributes into the single child. The child's own `onClick` and `onKeyDown` still run; the Button handlers run after them unless the child called `preventDefault()`. A child that is not natively interactive gets `role=\"button\"`, `tabIndex` and Enter/Space activation. When disabled the child leaves the tab order and an `<a>` loses its `href`, unless `focusableWhenDisabled` is set. The loading `role=\"status\"` region is rendered in this mode too.",
+      "**Long labels:** the label is clipped with an ellipsis instead of escaping a narrow container (`max-inline-size: 100%` and `min-inline-size: 0` on the root; `overflow: hidden` and `text-overflow: ellipsis` on the label).",
+      "**High contrast and reduced motion:** with `forced-colors: active` the border stays visible (`ButtonText`), disabled buttons use `GrayText`, and the focus ring becomes a `Highlight` outline; with `prefers-reduced-motion: reduce` the spinner stops."
+    ],
+    "a11y": [
+      "Accessible name: label text, or `aria-label`/`aria-labelledby` on iconOnly",
+      "`bg`/`fg` pair contrast validated by tokens",
+      "Visible focus 3:1 against the surface; target ≥ 24px (44px on `pointer: coarse`)",
+      "`aria-busy` while loading; state announced via the app's live region (optional)",
+      "axe with no violations; NVDA/VoiceOver in one of the manual DoD tests"
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/button.css",
+    "classes": [
+      "fkc-button",
+      "fkc-button--full",
+      "fkc-button__icon",
+      "fkc-button__label",
+      "fkc-button__shortcut",
+      "fkc-button__spinner"
+    ],
+    "tokens": [
+      "--fkc-button-bg",
+      "--fkc-button-bg-active",
+      "--fkc-button-bg-hover",
+      "--fkc-button-border-color",
+      "--fkc-button-fg",
+      "--fkc-button-fg-active",
+      "--fkc-button-font-size",
+      "--fkc-button-lift",
+      "--fkc-button-min-h",
+      "--fkc-button-padding-x",
+      "--fkc-button-radius",
+      "--fkc-button-spinner-size",
+      "--fkc-button-transition"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-loading",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-variant=danger",
+      "data-fkc-variant=ghost",
+      "data-fkc-variant=link",
+      "data-fkc-variant=outline",
+      "data-fkc-variant=primary",
+      "data-fkc-variant=secondary"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Primary",
+      "args": {
+        "children": "Save changes"
+      }
+    },
+    {
+      "name": "Secondary",
+      "args": {
+        "children": "Cancel",
+        "variant": "secondary"
+      }
+    },
+    {
+      "name": "Outline",
+      "args": {
+        "children": "View details",
+        "variant": "outline"
+      }
+    },
+    {
+      "name": "Ghost",
+      "args": {
+        "children": "Add note",
+        "variant": "ghost"
+      }
+    },
+    {
+      "name": "Danger",
+      "args": {
+        "children": "Delete project",
+        "variant": "danger"
+      }
+    },
+    {
+      "name": "Link",
+      "args": {
+        "children": "Open project",
+        "variant": "link"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "children": "Save changes",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "children": "Save changes",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "children": "Save changes",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Loading",
+      "args": {
+        "children": "Saving…",
+        "loading": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "children": "Publish",
+        "disabled": true
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "children": "Approve request",
+        "variant": "primary",
+        "size": "md",
+        "icon": "✓",
+        "shortcut": "Mod+A"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "primary",
+          "args": {
+            "children": "Save changes",
+            "variant": "primary"
+          }
+        },
+        {
+          "label": "secondary",
+          "args": {
+            "children": "Save changes",
+            "variant": "secondary"
+          }
+        },
+        {
+          "label": "outline",
+          "args": {
+            "children": "Save changes",
+            "variant": "outline"
+          }
+        },
+        {
+          "label": "ghost",
+          "args": {
+            "children": "Save changes",
+            "variant": "ghost"
+          }
+        },
+        {
+          "label": "danger",
+          "args": {
+            "children": "Save changes",
+            "variant": "danger"
+          }
+        },
+        {
+          "label": "link",
+          "args": {
+            "children": "Save changes",
+            "variant": "link"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "children": "Save changes",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "children": "Save changes",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "children": "Save changes",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Loading",
+          "args": {
+            "children": "Save changes",
+            "loading": true
+          }
+        },
+        {
+          "label": "Icon only",
+          "args": {
+            "children": "Save changes",
+            "iconOnly": true
+          }
+        },
+        {
+          "label": "Full width",
+          "args": {
+            "children": "Save changes",
+            "fullWidth": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "ButtonVariant",
+      "required": false,
+      "default": "'primary'",
+      "description": "+ global variants via `components.variants`"
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "ButtonSize",
+      "required": false,
+      "default": "'md'",
+      "description": "md = `--fkc-control-h-md`, minimum `--fkc-hit-min`"
+    },
+    {
+      "name": "loading",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "focusableWhenDisabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "true = aria-disabled (focus is kept); false = native disabled."
+    },
+    {
+      "name": "icon",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "`icon` parts"
+    },
+    {
+      "name": "iconEnd",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "iconOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Requires aria-label — dev error if missing."
+    },
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "`inline-size: 100%` via class"
+    },
+    {
+      "name": "type",
+      "kind": "prop",
+      "type": "'button' | 'submit' | 'reset'",
+      "required": false,
+      "default": "'button'",
+      "description": "Native button type; `button` by default so it never submits a form by accident."
+    },
+    {
+      "name": "asChild",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Renders the single child with merged props."
+    },
+    {
+      "name": "shortcut",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Recorded shortcut, e.g. `Mod+K`: shown with Kbd and registered with the shortcut engine."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<ButtonPart | 'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names: root, icon, label and spinner."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<ButtonPart | 'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles: root, icon, label and spinner."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Drops the fkc-* classes (data-* and ARIA stay) so the button can be styled from zero."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ loading?: string }",
+      "required": false,
+      "default": null,
+      "description": "Per-instance text overrides; context texts and built-in defaults apply to the keys you omit."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [
+    "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'children'>, ButtonPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "button",
+    "parts": [
+      "root",
+      "icon",
+      "label",
+      "spinner"
+    ],
+    "variants": [
+      "primary",
+      "secondary",
+      "outline",
+      "ghost",
+      "danger",
+      "link"
+    ],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active",
+      "disabled",
+      "loading"
+    ],
+    "dataAttributes": [
+      "data-fkc-variant",
+      "data-fkc-size",
+      "data-fkc-loading",
+      "data-fkc-disabled"
+    ],
+    "tokens": [
+      "--fkc-button-bg",
+      "--fkc-button-bg-hover",
+      "--fkc-button-fg",
+      "--fkc-button-radius",
+      "--fkc-button-min-h",
+      "--fkc-button-padding-x",
+      "--fkc-button-font-size",
+      "--fkc-button-transition",
+      "--fkc-button-spinner-size"
+    ],
+    "texts": [
+      "button.loading"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "PressAndFocus"
+    ],
+    "spec": "spec/components/Button.md"
+  }
+}

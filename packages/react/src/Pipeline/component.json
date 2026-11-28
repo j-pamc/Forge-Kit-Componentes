@@ -1,0 +1,55 @@
+{
+  "name": "Pipeline",
+  "tier": "C",
+  "element": "figure",
+  "parts": [
+    "root"
+  ],
+  "variants": [
+    "pending",
+    "running",
+    "success",
+    "failed",
+    "skipped"
+  ],
+  "sizes": [],
+  "states": [
+    "hover",
+    "focus-visible"
+  ],
+  "dataAttributes": [],
+  "tokens": [],
+  "texts": [
+    "pipeline.label",
+    "pipeline.pending",
+    "pipeline.running",
+    "pipeline.success",
+    "pipeline.failed",
+    "pipeline.skipped"
+  ],
+  "shortcuts": [
+    "Arrow keys move between stages",
+    "Enter or Space activates a stage"
+  ],
+  "primitives": [
+    "Diagram"
+  ],
+  "configKey": "components.defaults.Pipeline",
+  "specSources": [
+    "WCAG 1.4.1: use of colour",
+    "WCAG 1.1.1: text alternative",
+    "WCAG 2.1.1: keyboard"
+  ],
+  "spec": "spec/components/Pipeline.md",
+  "provenance": {
+    "authors": [
+      "j-pamc"
+    ],
+    "date": "2026-11-17",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/"
+    ],
+    "assistedBy": null
+  }
+}

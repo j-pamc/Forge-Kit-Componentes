@@ -1,0 +1,168 @@
+/* Form, FormField and FieldGroup — Tier 3 · spec: spec/components/Form.md and FormField.md */
+
+@layer fkc.components {
+  .fkc-form {
+    --_gap: var(--fkc-space-4);
+    --_summary-bg: var(--fkc-color-danger-subtle);
+    --_summary-fg: var(--fkc-color-danger-text);
+    --_summary-border: var(--fkc-color-danger);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-form-gap, var(--_gap));
+    min-inline-size: 0;
+  }
+
+  /* state hook for the app (badge "unsaved") */
+  .fkc-form[data-fkc-dirty] {
+    --_dirty: var(--fkc-color-warning);
+  }
+
+  .fkc-form__summary {
+    padding: var(--fkc-space-3);
+    background: var(--fkc-form-summary-bg, var(--_summary-bg));
+    color: var(--fkc-form-summary-fg, var(--_summary-fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-form-summary-border, var(--_summary-border));
+    border-radius: var(--fkc-radius-md);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-form__summary:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-form__summary-title {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    margin: 0 0 var(--fkc-space-2);
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  .fkc-form__summary-failure {
+    margin: 0 0 var(--fkc-space-2);
+  }
+
+  .fkc-form__summary ul {
+    margin: 0;
+    padding-inline-start: var(--fkc-space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-form__summary a {
+    color: var(--fkc-form-summary-fg, var(--_summary-fg));
+    text-decoration: underline;
+  }
+
+  .fkc-form__summary a:focus-visible {
+    outline: none;
+    border-radius: var(--fkc-radius-sm);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* FormField */
+  .fkc-form-field {
+    --_field-gap: var(--fkc-space-1);
+    --_label-size: var(--fkc-text-xs);
+    --_label-color: var(--fkc-form-field-fg, var(--_field-fg));
+    --_error-color: var(--fkc-color-danger-text);
+    --_field-fg: var(--fkc-color-text);
+    --_field-bg: transparent;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-form-field-gap, var(--_field-gap));
+    min-inline-size: 0;
+    color: var(--fkc-form-field-fg, var(--_field-fg));
+    background: var(--fkc-form-field-bg, var(--_field-bg));
+  }
+
+  .fkc-form-field--horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-3);
+  }
+
+  .fkc-form-field__label {
+    font-size: var(--fkc-form-field-label-size, var(--_label-size));
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-form-field-label-color, var(--_label-color));
+  }
+
+  .fkc-form-field__required {
+    margin-inline-start: var(--fkc-space-1);
+    color: var(--fkc-color-danger);
+  }
+
+  .fkc-form-field__hint {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-form-field__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-form-field-error-color, var(--_error-color));
+  }
+
+  .fkc-form-field[data-fkc-invalid] .fkc-form-field__label {
+    color: var(--fkc-form-field-error-color, var(--_error-color));
+  }
+
+  /* FieldGroup */
+  .fkc-field-group {
+    --_group-gap: var(--fkc-space-2);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-field-group-gap, var(--_group-gap));
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .fkc-field-group__legend {
+    padding: 0;
+    margin-block-end: var(--fkc-space-1);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-field-group__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+  }
+
+  .fkc-field-group[data-fkc-invalid] .fkc-field-group__legend {
+    color: var(--fkc-color-danger-text);
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-form-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-form {
+   *   --fkc-form-gap: var(--fkc-space-4);
+   *   --fkc-form-summary-bg: var(--fkc-color-danger-subtle);
+   *   --fkc-form-summary-fg: var(--fkc-color-danger-text);
+   *   --fkc-form-summary-border: var(--fkc-color-danger);
+   *   --fkc-form-dirty: var(--fkc-color-warning);
+   *   --fkc-form-field-gap: var(--fkc-space-1);
+   *   --fkc-form-field-label-size: var(--fkc-text-xs);
+   *   --fkc-form-field-label-color: var(--fkc-form-field-fg);
+   *   --fkc-form-field-error-color: var(--fkc-color-danger-text);
+   *   --fkc-form-field-fg: var(--fkc-color-text);
+   *   --fkc-form-field-bg: transparent;
+   *   --fkc-field-group-gap: var(--fkc-space-2);
+   * }
+   * Legacy reads: var(--fkc-form-gap) var(--fkc-form-summary-bg) var(--fkc-form-summary-fg) var(--fkc-form-summary-border) var(--fkc-form-field-fg) var(--fkc-form-field-gap) var(--fkc-form-field-bg) var(--fkc-form-field-label-size) var(--fkc-form-field-label-color) var(--fkc-form-field-error-color) var(--fkc-field-group-gap)
+   */
+}

@@ -1,0 +1,34 @@
+{
+  "name": "ButtonGroup",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root"],
+  "variants": ["orientation"],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["attached", "detached"],
+  "dataAttributes": ["data-fkc-orientation", "data-fkc-size", "data-fkc-attached"],
+  "tokens": [
+    "--fkc-button-group-gap",
+    "--fkc-button-group-overlap",
+    "--fkc-button-group-radius",
+    "--fkc-button-group-radius-sm",
+    "--fkc-button-group-radius-md",
+    "--fkc-button-group-radius-lg"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.ButtonGroup",
+  "specSources": ["WAI-ARIA: group role", "W3C ARIA APG: Button pattern"],
+  "spec": "spec/components/ButtonGroup.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/TR/wai-aria-1.2/#group",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/button/"
+    ],
+    "assistedBy": null
+  }
+}

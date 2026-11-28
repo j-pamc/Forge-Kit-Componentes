@@ -1,0 +1,494 @@
+{
+  "entry": "@forgekc/react/diagrams",
+  "spec": {
+    "purpose": "A flowchart drawn from a model: start and end, steps, decisions, input and output, sub-processes and connectors, with a validation panel and the state of a run shown on the nodes. Read mode: the model is not edited here (editing is V4b, simulation V4c).",
+    "behavior": [
+      "Each kind has a shape, set on the Diagram node: start and end are pills, process a rounded box, decision a diamond, io a parallelogram, subprocess a box with inner bars, connector an ellipse. The text of the kind is part of the node name (`Approve, decision`) so the shape is never the only cue.",
+      "Layout is `layered`, direction `down` unless set, with arrowheads; edge labels come from `label`, else `condition`.",
+      "With issues, a panel (`role=\"region\"`, named by the registry) lists them as text, errors first, `id`-linked to the node; nodes with an issue get `data-fkc-issue` (`error` or `warning`) and the severity word in the badge (after the run state, when there is one); an item with a node is a button that moves the focus to it. The panel is absent when there are no issues, and a visually hidden status always says the summary (\"No problems found\" or the counts).",
+      "`execution` sets `data-fkc-state` on nodes and edges, writes the state as the badge text (`Active`, `Done`, `Failed`, `Pending`), and draws edges by state: done solid, active thick, failed dashed with a cross, pending dotted. Changing the state moves nothing.",
+      "A document that cannot be read shows its errors in an alert instead of the diagram.",
+      "`onIssues` is called with the list when it changes (not on every render).",
+      "Everything else (keyboard, pan, zoom, minimap, export, hidden list) is Diagram."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/flowchart.css",
+    "classes": [
+      "fkc-flowchart",
+      "fkc-flowchart__errors",
+      "fkc-flowchart__issue",
+      "fkc-flowchart__issues",
+      "fkc-flowchart__severity",
+      "fkc-flowchart__title"
+    ],
+    "tokens": [],
+    "attributes": [
+      "data-fkc-notation",
+      "data-fkc-severity=error"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "model": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Receipt received"
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt"
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?"
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send the payment"
+            },
+            {
+              "id": "reject",
+              "kind": "process",
+              "label": "Ask for a new receipt"
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "e2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "e3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "e4",
+              "from": "ok",
+              "to": "reject",
+              "label": "no"
+            },
+            {
+              "id": "e5",
+              "from": "pay",
+              "to": "end"
+            },
+            {
+              "id": "e6",
+              "from": "reject",
+              "to": "check"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "WithExecution",
+      "args": {
+        "model": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Receipt received"
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt"
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?"
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send the payment"
+            },
+            {
+              "id": "reject",
+              "kind": "process",
+              "label": "Ask for a new receipt"
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "e2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "e3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "e4",
+              "from": "ok",
+              "to": "reject",
+              "label": "no"
+            },
+            {
+              "id": "e5",
+              "from": "pay",
+              "to": "end"
+            },
+            {
+              "id": "e6",
+              "from": "reject",
+              "to": "check"
+            }
+          ]
+        },
+        "execution": {
+          "nodes": {
+            "start": "done",
+            "check": "done",
+            "ok": "active",
+            "pay": "pending",
+            "reject": "pending",
+            "end": "pending"
+          },
+          "edges": {
+            "e1": "done",
+            "e2": "done",
+            "e3": "pending",
+            "e4": "pending"
+          }
+        }
+      }
+    },
+    {
+      "name": "WithProblems",
+      "args": {
+        "model": {
+          "version": 1,
+          "notation": "flowchart",
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "process",
+              "label": "Collect the data"
+            },
+            {
+              "id": "d",
+              "kind": "decision",
+              "label": "Enough?"
+            },
+            {
+              "id": "lost",
+              "kind": "process",
+              "label": "Forgotten step"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "a",
+              "to": "d"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Horizontal",
+      "args": {
+        "model": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Receipt received"
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt"
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?"
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send the payment"
+            },
+            {
+              "id": "reject",
+              "kind": "process",
+              "label": "Ask for a new receipt"
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "e2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "e3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "e4",
+              "from": "ok",
+              "to": "reject",
+              "label": "no"
+            },
+            {
+              "id": "e5",
+              "from": "pay",
+              "to": "end"
+            },
+            {
+              "id": "e6",
+              "from": "reject",
+              "to": "check"
+            }
+          ]
+        },
+        "direction": "right"
+      }
+    },
+    {
+      "name": "WithMinimapAndExport",
+      "args": {
+        "model": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Receipt received"
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt"
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?"
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send the payment"
+            },
+            {
+              "id": "reject",
+              "kind": "process",
+              "label": "Ask for a new receipt"
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "e2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "e3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "e4",
+              "from": "ok",
+              "to": "reject",
+              "label": "no"
+            },
+            {
+              "id": "e5",
+              "from": "pay",
+              "to": "end"
+            },
+            {
+              "id": "e6",
+              "from": "reject",
+              "to": "check"
+            }
+          ]
+        },
+        "minimap": true,
+        "export": true
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "model",
+      "kind": "prop",
+      "type": "FlowModel",
+      "required": false,
+      "default": null,
+      "description": "The model to draw; wins over `json`."
+    },
+    {
+      "name": "json",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "A document in the JSON format of the Flowchart model."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the flowchart."
+    }
+  ],
+  "extends": [
+    "Omit<FlowViewProps, 'model' | 'errors' | 'warnings' | 'label'>"
+  ],
+  "contract": {
+    "tier": "C",
+    "element": "div",
+    "parts": [
+      "root",
+      "issues",
+      "issue",
+      "severity",
+      "title",
+      "errors"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible"
+    ],
+    "dataAttributes": [
+      "data-fkc-notation",
+      "data-fkc-severity"
+    ],
+    "tokens": [],
+    "texts": [
+      "flowchart.label",
+      "flowchart.pending",
+      "flowchart.active",
+      "flowchart.done",
+      "flowchart.failed",
+      "flowchart.issuesTitle",
+      "flowchart.issuesNone",
+      "flowchart.issuesSummary",
+      "flowchart.severityError",
+      "flowchart.severityWarning",
+      "flowchart.errorsTitle",
+      "flowchart.errorInvalidJson",
+      "flowchart.errorShape",
+      "flowchart.errorVersion",
+      "flowchart.errorXmlInvalid",
+      "flowchart.errorXmlRoot",
+      "flowchart.errorXmlNoProcess",
+      "flowchart.errorNoSource",
+      "flowchart.issueDuplicateId",
+      "flowchart.issueUnknownKind",
+      "flowchart.issueUnknownEndpoint",
+      "flowchart.issueNoStart",
+      "flowchart.issueNoEnd",
+      "flowchart.issueStartIncoming",
+      "flowchart.issueEndOutgoing",
+      "flowchart.issueDeadEnd",
+      "flowchart.issueOrphan",
+      "flowchart.issueUnreachable",
+      "flowchart.issueDecisionBranches",
+      "flowchart.issueBranchUnlabelled",
+      "flowchart.issueSelfLoop",
+      "flowchart.issueEmptyLabel",
+      "flowchart.issueUnsupported",
+      "flowchart.kindStart",
+      "flowchart.kindEnd",
+      "flowchart.kindProcess",
+      "flowchart.kindDecision",
+      "flowchart.kindIo",
+      "flowchart.kindSubprocess",
+      "flowchart.kindConnector"
+    ],
+    "shortcuts": [
+      "Arrow keys move to the nearest node",
+      "Enter or Space activates a node",
+      "Plus, minus and zero zoom and fit"
+    ],
+    "primitives": [
+      "Diagram"
+    ],
+    "spec": "spec/components/Flowchart.md"
+  }
+}

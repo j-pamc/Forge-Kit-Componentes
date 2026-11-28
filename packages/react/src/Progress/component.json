@@ -1,0 +1,30 @@
+{
+  "name": "Progress",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "track", "fill", "value", "circle"],
+  "variants": ["primary", "success", "danger"],
+  "sizes": [],
+  "states": ["indeterminate"],
+  "dataAttributes": ["data-fkc-shape", "data-fkc-variant", "data-fkc-state"],
+  "tokens": [
+    "--fkc-progress-h",
+    "--fkc-progress-bg",
+    "--fkc-progress-fg",
+    "--fkc-progress-radius",
+    "--fkc-progress-circle-size"
+  ],
+  "texts": ["progress.value"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Progress",
+  "specSources": ["WAI-ARIA: progressbar role"],
+  "spec": "spec/components/Progress.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/TR/wai-aria-1.2/#progressbar"],
+    "assistedBy": null
+  }
+}

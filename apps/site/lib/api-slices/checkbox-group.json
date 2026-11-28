@@ -1,0 +1,646 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A set of related checkboxes in a fieldset that reports the selected values as an array.",
+    "behavior": [
+      "Controlled when `value` is given, otherwise uncontrolled from `defaultValue`.",
+      "Toggling an option calls `onChange` with the full new array (not the event).",
+      "`disabled` disables the fieldset and every option; an option can also be disabled alone.",
+      "`error` sets `aria-invalid` and `data-fkc-invalid` and is referenced by `aria-describedby`.",
+      "The emitted array follows the order of `options`, not the order of clicks, and drops values that are no longer in `options`.",
+      "A repeated `option.value` renders once, keeping its first option.",
+      "A caller `aria-describedby` is merged with the hint and error ids; a caller `aria-invalid` is kept when the group is not invalid.",
+      "Without `label`, a visually hidden legend names the fieldset, unless the caller supplies `aria-label` or `aria-labelledby`.",
+      "`label` and each option `label` accept a `ReactNode`, like the Checkbox label."
+    ],
+    "a11y": [
+      "The legend names the group; without `label` the hidden legend from the messages registry does, so the fieldset always has an accessible name.",
+      "Each option is a native checkbox with its own label.",
+      "The hint and error lines use the shared `fkc-field-hint` and `fkc-field-error` classes; the group has no error part of its own.",
+      "The error text is tied to the fieldset, not only colored, and keeps a border in forced-colors mode."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/checkbox-group.css",
+    "classes": [
+      "fkc-checkbox",
+      "fkc-checkbox-group",
+      "fkc-checkbox-group__legend",
+      "fkc-checkbox__label",
+      "fkc-field-error",
+      "fkc-field-hint"
+    ],
+    "tokens": [
+      "--fkc-checkbox-group-bg",
+      "--fkc-checkbox-group-fg",
+      "--fkc-checkbox-group-gap"
+    ],
+    "attributes": [
+      "data-fkc-orientation=horizontal",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Notify me about",
+        "options": [
+          {
+            "value": "mentions",
+            "label": "Mentions"
+          },
+          {
+            "value": "reviews",
+            "label": "Review requests"
+          },
+          {
+            "value": "releases",
+            "label": "Releases",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Notify me about",
+        "options": [
+          {
+            "value": "mentions",
+            "label": "Mentions"
+          },
+          {
+            "value": "reviews",
+            "label": "Review requests"
+          },
+          {
+            "value": "releases",
+            "label": "Releases",
+            "disabled": true
+          }
+        ],
+        "defaultValue": [
+          "mentions",
+          "reviews"
+        ]
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Channels",
+        "options": [
+          {
+            "value": "mentions",
+            "label": "Mentions"
+          },
+          {
+            "value": "reviews",
+            "label": "Review requests"
+          },
+          {
+            "value": "releases",
+            "label": "Releases",
+            "disabled": true
+          }
+        ],
+        "error": "Choose at least one channel to continue"
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Notify me about",
+        "options": [
+          {
+            "value": "mentions",
+            "label": "Mentions"
+          },
+          {
+            "value": "reviews",
+            "label": "Review requests"
+          },
+          {
+            "value": "releases",
+            "label": "Releases",
+            "disabled": true
+          }
+        ],
+        "required": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Notify me about",
+        "options": [
+          {
+            "value": "mentions",
+            "label": "Mentions"
+          },
+          {
+            "value": "reviews",
+            "label": "Review requests"
+          },
+          {
+            "value": "releases",
+            "label": "Releases",
+            "disabled": true
+          }
+        ],
+        "disabled": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Notify me about",
+        "options": [
+          {
+            "value": "mentions",
+            "label": "Mentions"
+          },
+          {
+            "value": "reviews",
+            "label": "Review requests"
+          },
+          {
+            "value": "releases",
+            "label": "Releases",
+            "disabled": true
+          }
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Notify me about",
+        "options": [
+          {
+            "value": "mentions",
+            "label": "Mentions"
+          },
+          {
+            "value": "reviews",
+            "label": "Review requests"
+          },
+          {
+            "value": "releases",
+            "label": "Releases",
+            "disabled": true
+          }
+        ],
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Notify me about",
+        "options": [
+          {
+            "value": "mentions",
+            "label": "Mentions"
+          },
+          {
+            "value": "reviews",
+            "label": "Review requests"
+          },
+          {
+            "value": "releases",
+            "label": "Releases",
+            "disabled": true
+          }
+        ],
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Horizontal",
+      "args": {
+        "label": "Notify me about",
+        "options": [
+          {
+            "value": "mentions",
+            "label": "Mentions"
+          },
+          {
+            "value": "reviews",
+            "label": "Review requests"
+          },
+          {
+            "value": "releases",
+            "label": "Releases",
+            "disabled": true
+          }
+        ],
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Project updates",
+        "options": [
+          {
+            "value": "mentions",
+            "label": "Mentions"
+          },
+          {
+            "value": "reviews",
+            "label": "Review requests"
+          },
+          {
+            "value": "releases",
+            "label": "Releases",
+            "disabled": true
+          }
+        ],
+        "hint": "Choose the events that land in your inbox.",
+        "defaultValue": [
+          "mentions",
+          "releases"
+        ],
+        "required": true,
+        "size": "md"
+      }
+    },
+    {
+      "name": "With error",
+      "args": {
+        "label": "Channels",
+        "error": "Choose at least one channel.",
+        "options": [
+          {
+            "value": "email",
+            "label": "Email"
+          },
+          {
+            "value": "sms",
+            "label": "SMS"
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Notify me about",
+            "options": [
+              {
+                "value": "mentions",
+                "label": "Mentions"
+              },
+              {
+                "value": "reviews",
+                "label": "Review requests"
+              },
+              {
+                "value": "releases",
+                "label": "Releases",
+                "disabled": true
+              }
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Notify me about",
+            "options": [
+              {
+                "value": "mentions",
+                "label": "Mentions"
+              },
+              {
+                "value": "reviews",
+                "label": "Review requests"
+              },
+              {
+                "value": "releases",
+                "label": "Releases",
+                "disabled": true
+              }
+            ],
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Notify me about",
+            "options": [
+              {
+                "value": "mentions",
+                "label": "Mentions"
+              },
+              {
+                "value": "reviews",
+                "label": "Review requests"
+              },
+              {
+                "value": "releases",
+                "label": "Releases",
+                "disabled": true
+              }
+            ],
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Notify me about",
+            "options": [
+              {
+                "value": "mentions",
+                "label": "Mentions"
+              },
+              {
+                "value": "reviews",
+                "label": "Review requests"
+              },
+              {
+                "value": "releases",
+                "label": "Releases",
+                "disabled": true
+              }
+            ],
+            "orientation": "vertical"
+          }
+        },
+        {
+          "label": "horizontal",
+          "args": {
+            "label": "Notify me about",
+            "options": [
+              {
+                "value": "mentions",
+                "label": "Mentions"
+              },
+              {
+                "value": "reviews",
+                "label": "Review requests"
+              },
+              {
+                "value": "releases",
+                "label": "Releases",
+                "disabled": true
+              }
+            ],
+            "orientation": "horizontal"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Notify me about",
+            "options": [
+              {
+                "value": "mentions",
+                "label": "Mentions"
+              },
+              {
+                "value": "reviews",
+                "label": "Review requests"
+              },
+              {
+                "value": "releases",
+                "label": "Releases",
+                "disabled": true
+              }
+            ],
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Notify me about",
+            "options": [
+              {
+                "value": "mentions",
+                "label": "Mentions"
+              },
+              {
+                "value": "reviews",
+                "label": "Review requests"
+              },
+              {
+                "value": "releases",
+                "label": "Releases",
+                "disabled": true
+              }
+            ],
+            "required": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Notify me about",
+            "options": [
+              {
+                "value": "mentions",
+                "label": "Mentions"
+              },
+              {
+                "value": "reviews",
+                "label": "Review requests"
+              },
+              {
+                "value": "releases",
+                "label": "Releases",
+                "disabled": true
+              }
+            ],
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "options",
+      "kind": "prop",
+      "type": "CheckboxOption[]",
+      "required": true,
+      "default": null,
+      "description": "Choices: `{ value, label, disabled? }`."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Selected values (controlled)."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": "[]",
+      "description": "Initially selected values (uncontrolled)."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(values: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Emits the full array (value, not the event)."
+    },
+    {
+      "name": "label",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Legend of the fieldset; plain text or any node, like the Checkbox label."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Error state or message; a truthy value sets `aria-invalid` on the fieldset."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Explicit error message; overrides a string `error` and is linked by `aria-describedby`."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text linked by `aria-describedby`."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks the group as required (`aria-required`) and shows the shared required marker."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": "'md'",
+      "description": "Checkbox size, exposed as `data-fkc-size` on the root."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the component."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name shared by the checkboxes."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "'vertical' | 'horizontal'",
+      "required": false,
+      "default": "'vertical'",
+      "description": "Layout of the options: stacked (vertical, default) or a wrapping row (horizontal)."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLFieldSetElement>, 'onChange' | 'defaultValue'>, CheckboxGroupPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "fieldset",
+    "parts": [
+      "root",
+      "legend"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "invalid",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-checkbox-group-gap",
+      "--fkc-checkbox-group-fg",
+      "--fkc-checkbox-group-bg"
+    ],
+    "texts": [
+      "checkboxGroup.label"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Checkbox.md"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "name": "Diagram",
+  "tier": "C",
+  "element": "figure",
+  "parts": [
+    "root",
+    "plot",
+    "svg",
+    "view",
+    "edges",
+    "edge",
+    "edgelabel",
+    "arrow",
+    "node",
+    "box",
+    "label",
+    "description",
+    "badge",
+    "toggle",
+    "controls",
+    "control",
+    "minimap",
+    "mininode",
+    "miniview",
+    "toolbar",
+    "empty",
+    "box-inner",
+    "bars",
+    "glyph"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": [
+    "hover",
+    "focus-visible",
+    "selected",
+    "empty"
+  ],
+  "dataAttributes": [
+    "data-fkc-node",
+    "data-fkc-tone",
+    "data-fkc-selected",
+    "data-fkc-direction",
+    "data-fkc-empty",
+    "data-fkc-view",
+    "data-fkc-shape",
+    "data-fkc-outline",
+    "data-fkc-issue",
+    "data-fkc-state"
+  ],
+  "tokens": [
+    "--fkc-diagram-height",
+    "--fkc-diagram-node-bg",
+    "--fkc-diagram-node-fg",
+    "--fkc-diagram-node-border",
+    "--fkc-diagram-edge",
+    "--fkc-diagram-muted",
+    "--fkc-diagram-bg",
+    "--fkc-diagram-minimap-width",
+    "--fkc-diagram-minimap-height",
+    "--fkc-diagram-stroke-strong"
+  ],
+  "texts": [
+    "diagram.empty",
+    "diagram.zoomIn",
+    "diagram.zoomOut",
+    "diagram.fit",
+    "diagram.leadsTo",
+    "diagram.expand",
+    "diagram.collapse",
+    "diagram.instructions",
+    "diagram.export",
+    "diagram.exportSvg",
+    "diagram.exportPng",
+    "diagram.exportJson",
+    "diagram.controls",
+    "diagram.hiddenCount"
+  ],
+  "shortcuts": [
+    "Arrow keys move between nodes",
+    "+ and - zoom, 0 fits the view",
+    "Shift with an arrow pans",
+    "Enter or Space activates a node"
+  ],
+  "primitives": [
+    "GraphLayout",
+    "PanZoom"
+  ],
+  "configKey": "components.defaults.Diagram",
+  "specSources": [
+    "WAI-ARIA: group with named focusable children",
+    "WCAG 1.1.1: text alternative",
+    "WCAG 1.4.1: use of colour",
+    "WCAG 2.5.7: dragging movements"
+  ],
+  "spec": "spec/components/Diagram.md",
+  "provenance": {
+    "authors": [
+      "j-pamc"
+    ],
+    "date": "2026-11-17",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/"
+    ],
+    "assistedBy": null
+  }
+}

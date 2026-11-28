@@ -1,0 +1,91 @@
+{
+  "name": "FileUpload",
+  "tier": "B",
+  "element": "div",
+  "parts": [
+    "root",
+    "label",
+    "zone",
+    "input",
+    "browse",
+    "prompt",
+    "list",
+    "item",
+    "name",
+    "size",
+    "progress",
+    "fill",
+    "remove",
+    "rejections",
+    "rejection",
+    "hint",
+    "error",
+    "live"
+  ],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus-visible", "disabled", "invalid", "dragging"],
+  "dataAttributes": [
+    "data-fkc-size",
+    "data-fkc-invalid",
+    "data-fkc-disabled",
+    "data-fkc-dragging"
+  ],
+  "tokens": [
+    "--fkc-file-upload-bg",
+    "--fkc-file-upload-fg",
+    "--fkc-file-upload-border-color",
+    "--fkc-file-upload-border-color-invalid",
+    "--fkc-file-upload-radius",
+    "--fkc-file-upload-zone-bg",
+    "--fkc-file-upload-zone-bg-dragging",
+    "--fkc-file-upload-zone-border-dragging",
+    "--fkc-file-upload-padding",
+    "--fkc-file-upload-gap",
+    "--fkc-file-upload-font-size",
+    "--fkc-file-upload-min-h",
+    "--fkc-file-upload-item-bg",
+    "--fkc-file-upload-item-fg",
+    "--fkc-file-upload-item-radius",
+    "--fkc-file-upload-muted-fg",
+    "--fkc-file-upload-progress-h",
+    "--fkc-file-upload-progress-bg",
+    "--fkc-file-upload-progress-fg"
+  ],
+  "texts": [
+    "fileUpload.label",
+    "fileUpload.drop",
+    "fileUpload.browse",
+    "fileUpload.remove",
+    "fileUpload.added",
+    "fileUpload.removed",
+    "fileUpload.rejected",
+    "fileUpload.reasonType",
+    "fileUpload.reasonSize",
+    "fileUpload.reasonCount",
+    "fileUpload.size",
+    "fileUpload.unitB",
+    "fileUpload.unitKB",
+    "fileUpload.unitMB",
+    "fileUpload.unitGB"
+  ],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.FileUpload",
+  "specSources": [
+    "WAI-ARIA: group semantics",
+    "HTML: input type=file accept and multiple",
+    "WCAG 1.4.1: use of color"
+  ],
+  "spec": "spec/components/FileUpload.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file"
+    ],
+    "assistedBy": null
+  }
+}

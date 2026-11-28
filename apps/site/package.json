@@ -1,0 +1,29 @@
+{
+  "name": "@forgekc/site",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3200",
+    "build": "node ../../scripts/gen-component-api.mjs && node scripts/split-api.mjs && next build && node scripts/set-html-lang.mjs",
+    "start": "next start -p 3200",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@forgekc/cli": "workspace:*",
+    "@forgekc/core": "workspace:*",
+    "@forgekc/react": "workspace:*",
+    "@forgekc/styles": "workspace:*",
+    "@forgekc/tokens": "workspace:*",
+    "next": "16.4.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

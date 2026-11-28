@@ -1,0 +1,13 @@
+/* Field messages — shared hint and error lines used by every form control that has no chrome of its own */
+
+@layer fkc.components {
+  .fkc-field-hint {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-field-error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Renders children into `document.body` (or a given container), safely during SSR.",
+    "behavior": [
+      "On the server and on the first client pass it renders only a hidden anchor span; children mount after the first effect.",
+      "If the origin has a `dir` different from `<html>`, children are wrapped in `<div dir style=\"display: contents\">` so RTL survives the move to the end of `<body>`.",
+      "Inside a modal `<dialog>`, pass the dialog as `container`; elements outside it are inert.",
+      "A container that is not connected to the document is ignored: the content goes to `document.body` instead of vanishing."
+    ],
+    "a11y": [
+      "Portaled content keeps its own ARIA relationships by id; do not rely on DOM nesting for reading order."
+    ]
+  },
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [],
+  "extends": [],
+  "contract": null
+}

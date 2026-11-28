@@ -1,0 +1,276 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "**Divider:** separates content, optionally with a centred/start/end label. **Spacer:** empty flex room (`size` sm/md/lg) — the layout counterpart of Divider.",
+    "behavior": [
+      "`role=\"separator\"` with `aria-orientation` matching `orientation`; when a label exists the separator is `aria-hidden`-free but the label text provides context (no name required for separators).",
+      "Label rendering: `<span class=\"fkc-divider__label\">` only when `label` is set. The rule is drawn by the root's `::before` and `::after` line segments, so a label interrupts the line; without a label the second segment is omitted and the rule is continuous. `labelPosition` maps to the inline axis through `justify-content` on horizontal dividers (start/center/end); a vertical divider keeps its label centred so it never jumps to the block start.",
+      "Vertical divider keeps a minimum block size (`--fkc-divider-min-h`), draws its line with `border-inline-start` on the root and omits the horizontal segments; logical properties are used throughout.",
+      "`spacing` maps to block margins on horizontal dividers and to inline margins on vertical dividers via `--fkc-divider-space` (none = 0).",
+      "Spacer renders an empty element whose size comes from `data-fkc-size` tokens (`--fkc-spacer-*`); participates in flex as `flex-grow`.",
+      "A long label shrinks and wraps (`min-inline-size: 0` with `overflow-wrap: anywhere`) instead of widening the container.",
+      "The rule thickness comes from `--fkc-divider-thickness`, which defaults to `--fkc-stroke-1`; no literal size is used.",
+      "In forced-colors mode the rule keeps a visible system colour (`CanvasText`)."
+    ],
+    "a11y": [
+      "Separators are decorative: `role=\"separator\"` is enough (no focus, not focusable); labels are plain text.",
+      "Never conveys information by itself (it separates, it doesn't describe)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/divider.css",
+    "classes": [
+      "fkc-divider",
+      "fkc-divider--end",
+      "fkc-divider--start",
+      "fkc-divider__label"
+    ],
+    "tokens": [
+      "--fkc-divider-color",
+      "--fkc-divider-min-h",
+      "--fkc-divider-space",
+      "--fkc-divider-thickness"
+    ],
+    "attributes": [
+      "data-fkc-orientation=horizontal",
+      "data-fkc-orientation=vertical",
+      "data-fkc-spacing=md",
+      "data-fkc-spacing=none",
+      "data-fkc-spacing=sm",
+      "data-fkc-variant=dashed",
+      "data-fkc-variant=dotted"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Solid",
+      "args": {}
+    },
+    {
+      "name": "Dashed",
+      "args": {
+        "variant": "dashed"
+      }
+    },
+    {
+      "name": "Dotted",
+      "args": {
+        "variant": "dotted"
+      }
+    },
+    {
+      "name": "WithLabel",
+      "args": {
+        "label": "or"
+      }
+    },
+    {
+      "name": "LabelStart",
+      "args": {
+        "label": "Account details",
+        "labelPosition": "start"
+      }
+    },
+    {
+      "name": "LabelEnd",
+      "args": {
+        "label": "Billing",
+        "labelPosition": "end"
+      }
+    },
+    {
+      "name": "NoSpacing",
+      "args": {
+        "spacing": "none"
+      }
+    },
+    {
+      "name": "SmallSpacing",
+      "args": {
+        "spacing": "sm"
+      }
+    },
+    {
+      "name": "Vertical",
+      "args": {
+        "orientation": "vertical"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "variant": "dashed",
+        "label": "Contact details",
+        "labelPosition": "start",
+        "spacing": "sm"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "horizontal",
+          "args": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "solid",
+          "args": {
+            "variant": "solid"
+          }
+        },
+        {
+          "label": "dashed",
+          "args": {
+            "variant": "dashed"
+          }
+        },
+        {
+          "label": "dotted",
+          "args": {
+            "variant": "dotted"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Label position options",
+      "prop": "labelPosition",
+      "values": [
+        {
+          "label": "start",
+          "args": {
+            "labelPosition": "start"
+          }
+        },
+        {
+          "label": "center",
+          "args": {
+            "labelPosition": "center"
+          }
+        },
+        {
+          "label": "end",
+          "args": {
+            "labelPosition": "end"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Spacing options",
+      "prop": "spacing",
+      "values": [
+        {
+          "label": "none",
+          "args": {
+            "spacing": "none"
+          }
+        },
+        {
+          "label": "sm",
+          "args": {
+            "spacing": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "spacing": "md"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "'horizontal' | 'vertical'",
+      "required": false,
+      "default": "'horizontal'",
+      "description": "`horizontal` or `vertical`."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "'solid' | 'dashed' | 'dotted'",
+      "required": false,
+      "default": "'solid'",
+      "description": "Line style."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text shown in the line."
+    },
+    {
+      "name": "labelPosition",
+      "kind": "prop",
+      "type": "'start' | 'center' | 'end'",
+      "required": false,
+      "default": "'center'",
+      "description": "Where the label sits on the line."
+    },
+    {
+      "name": "spacing",
+      "kind": "prop",
+      "type": "'none' | 'sm' | 'md'",
+      "required": false,
+      "default": "'md'",
+      "description": "Space around the line."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, DividerPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "label"
+    ],
+    "variants": [
+      "solid",
+      "dashed",
+      "dotted"
+    ],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-variant",
+      "data-fkc-orientation",
+      "data-fkc-spacing"
+    ],
+    "tokens": [
+      "--fkc-divider-color",
+      "--fkc-divider-thickness",
+      "--fkc-divider-min-h",
+      "--fkc-divider-space"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Divider.md"
+  }
+}

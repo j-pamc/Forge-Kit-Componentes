@@ -1,0 +1,406 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A vertical list of events in order, each with a time, a title and an optional description.",
+    "behavior": [
+      "Root is an `ol` with `aria-label` from `label` (provider text → registry default); each event is an `li` with the title, a `time` element (`datetime` only when the time parses as a date) and the description.",
+      "`tone` sets `data-fkc-tone` on the item and colors a text-free, `aria-hidden` marker; the title always carries the meaning, never the tone alone.",
+      "`align=\"alternate\"` switches the sides on wide containers and falls back to one column in narrow ones; `reverse` renders the items in reverse order without changing their data.",
+      "A decorative connector line joins consecutive markers using logical properties, so it mirrors under `dir=\"rtl\"`.",
+      "A caller `aria-label` names the list in place of the default; `aria-labelledby` replaces the default name."
+    ],
+    "a11y": [
+      "`ol`/`li` keep the reading order and the event count; the accessible name identifies the list.",
+      "The marker and the connector are `aria-hidden`; icons inside the marker are decorative.",
+      "Tone is never the only information (WCAG 1.4.1) — the visible title states the event.",
+      "Logical CSS properties mirror the layout for RTL; times use the native `time` element when parseable."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/timeline.css",
+    "classes": [
+      "fkc-timeline",
+      "fkc-timeline__connector",
+      "fkc-timeline__content",
+      "fkc-timeline__description",
+      "fkc-timeline__item",
+      "fkc-timeline__marker",
+      "fkc-timeline__time",
+      "fkc-timeline__title"
+    ],
+    "tokens": [
+      "--fkc-timeline-connector-bg",
+      "--fkc-timeline-connector-width",
+      "--fkc-timeline-description-fg",
+      "--fkc-timeline-gap",
+      "--fkc-timeline-marker-bg",
+      "--fkc-timeline-marker-border",
+      "--fkc-timeline-marker-fg",
+      "--fkc-timeline-marker-size",
+      "--fkc-timeline-radius",
+      "--fkc-timeline-time-fg",
+      "--fkc-timeline-title-fg"
+    ],
+    "attributes": [
+      "data-fkc-align=alternate",
+      "data-fkc-reverse",
+      "data-fkc-tone=danger",
+      "data-fkc-tone=neutral",
+      "data-fkc-tone=success",
+      "data-fkc-tone=warning"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Start",
+      "args": {
+        "label": "Project history",
+        "items": [
+          {
+            "id": "a",
+            "title": "Apollo created",
+            "time": "2026-11-10",
+            "description": "Maya Chen set the deadline."
+          },
+          {
+            "id": "b",
+            "title": "Design approved",
+            "time": "2026-11-11"
+          },
+          {
+            "id": "c",
+            "title": "Build started",
+            "time": "2026-11-12",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Alternate",
+      "args": {
+        "label": "Project history",
+        "items": [
+          {
+            "id": "a",
+            "title": "Apollo created",
+            "time": "2026-11-10",
+            "description": "Maya Chen set the deadline."
+          },
+          {
+            "id": "b",
+            "title": "Design approved",
+            "time": "2026-11-11"
+          },
+          {
+            "id": "c",
+            "title": "Build started",
+            "time": "2026-11-12",
+            "tone": "success"
+          }
+        ],
+        "align": "alternate"
+      }
+    },
+    {
+      "name": "Reversed",
+      "args": {
+        "label": "Project history",
+        "items": [
+          {
+            "id": "a",
+            "title": "Apollo created",
+            "time": "2026-11-10",
+            "description": "Maya Chen set the deadline."
+          },
+          {
+            "id": "b",
+            "title": "Design approved",
+            "time": "2026-11-11"
+          },
+          {
+            "id": "c",
+            "title": "Build started",
+            "time": "2026-11-12",
+            "tone": "success"
+          }
+        ],
+        "reverse": true
+      }
+    },
+    {
+      "name": "Success",
+      "args": {
+        "label": "Project history",
+        "items": [
+          {
+            "id": "a",
+            "title": "Payment received",
+            "time": "2026-11-10",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Warning",
+      "args": {
+        "label": "Project history",
+        "items": [
+          {
+            "id": "a",
+            "title": "Delayed at customs",
+            "time": "2026-11-10",
+            "tone": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Danger",
+      "args": {
+        "label": "Project history",
+        "items": [
+          {
+            "id": "a",
+            "title": "Delivery failed",
+            "time": "2026-11-10",
+            "tone": "danger"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithIcon",
+      "args": {
+        "label": "Project history",
+        "items": [
+          {
+            "id": "a",
+            "title": "Order placed",
+            "time": "2026-11-10",
+            "icon": "check"
+          },
+          {
+            "id": "b",
+            "title": "Shipped",
+            "time": "2026-11-12",
+            "icon": "alert"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithoutTime",
+      "args": {
+        "label": "Project history",
+        "items": [
+          {
+            "id": "a",
+            "title": "Draft created",
+            "description": "No date recorded yet."
+          }
+        ]
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Apollo activity",
+        "items": [
+          {
+            "id": "created",
+            "title": "Project created",
+            "time": "2026-11-02",
+            "description": "Maya Chen, owner."
+          },
+          {
+            "id": "scope",
+            "title": "Scope agreed",
+            "time": "2026-11-06",
+            "icon": "check",
+            "tone": "success"
+          },
+          {
+            "id": "delay",
+            "title": "API delayed",
+            "time": "2026-11-16",
+            "tone": "warning",
+            "description": "Waiting on the vendor."
+          },
+          {
+            "id": "blocked",
+            "title": "Build blocked",
+            "time": "2026-11-20",
+            "tone": "danger"
+          },
+          {
+            "id": "resume",
+            "title": "Build resumed",
+            "time": "2026-11-24",
+            "icon": "check",
+            "tone": "success"
+          }
+        ],
+        "align": "start"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Alignment",
+      "prop": "align",
+      "values": [
+        {
+          "label": "start",
+          "args": {
+            "label": "Project history",
+            "items": [
+              {
+                "id": "a",
+                "title": "Apollo created",
+                "time": "2026-11-10",
+                "description": "Maya Chen set the deadline."
+              },
+              {
+                "id": "b",
+                "title": "Design approved",
+                "time": "2026-11-11"
+              },
+              {
+                "id": "c",
+                "title": "Build started",
+                "time": "2026-11-12",
+                "tone": "success"
+              }
+            ],
+            "align": "start"
+          }
+        },
+        {
+          "label": "alternate",
+          "args": {
+            "label": "Project history",
+            "items": [
+              {
+                "id": "a",
+                "title": "Apollo created",
+                "time": "2026-11-10",
+                "description": "Maya Chen set the deadline."
+              },
+              {
+                "id": "b",
+                "title": "Design approved",
+                "time": "2026-11-11"
+              },
+              {
+                "id": "c",
+                "title": "Build started",
+                "time": "2026-11-12",
+                "tone": "success"
+              }
+            ],
+            "align": "alternate"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "TimelineItem[]",
+      "required": true,
+      "default": null,
+      "description": "Ordered events of the timeline."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the list."
+    },
+    {
+      "name": "align",
+      "kind": "prop",
+      "type": "TimelineAlign",
+      "required": false,
+      "default": "'start'",
+      "description": "Places every marker on the start side or alternates the sides on wide containers."
+    },
+    {
+      "name": "reverse",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Renders the items newest first without changing the data."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ label?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the built-in texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLOListElement>, 'children'>, TimelinePartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "ol",
+    "parts": [
+      "root",
+      "item",
+      "marker",
+      "connector",
+      "content",
+      "time",
+      "title",
+      "description"
+    ],
+    "variants": [
+      "start",
+      "alternate"
+    ],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-align",
+      "data-fkc-tone",
+      "data-fkc-reverse"
+    ],
+    "tokens": [
+      "--fkc-timeline-gap",
+      "--fkc-timeline-marker-size",
+      "--fkc-timeline-connector-width",
+      "--fkc-timeline-marker-bg",
+      "--fkc-timeline-marker-fg",
+      "--fkc-timeline-marker-border",
+      "--fkc-timeline-connector-bg",
+      "--fkc-timeline-title-fg",
+      "--fkc-timeline-time-fg",
+      "--fkc-timeline-description-fg",
+      "--fkc-timeline-radius"
+    ],
+    "texts": [
+      "timeline.label"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Timeline.md"
+  }
+}

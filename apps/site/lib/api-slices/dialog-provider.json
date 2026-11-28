@@ -1,0 +1,20 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Hosts dialogs opened imperatively with `useDialog().open(...)`.",
+    "behavior": [
+      "Each call stacks a new `Dialog` on top and resolves when it closes: with the value passed to `close(result)`, or `undefined` when dismissed.",
+      "Closing any entry never affects the others.",
+      "Without a provider, `useDialog().open` logs an error outside production and resolves `undefined`."
+    ],
+    "a11y": [
+      "Each entry is a normal modal `Dialog`: native focus trap, Escape through the layer stack, focus returned to the opener."
+    ]
+  },
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [],
+  "extends": [],
+  "contract": null
+}

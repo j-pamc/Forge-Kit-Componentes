@@ -1,0 +1,38 @@
+{
+  "name": "ImageIcon",
+  "tier": "A",
+  "element": "span",
+  "parts": ["root"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": [],
+  "dataAttributes": ["data-fkc-size"],
+  "tokens": [
+    "--fkc-image-icon-color",
+    "--fkc-image-icon-sm",
+    "--fkc-image-icon-md",
+    "--fkc-image-icon-lg",
+    "--fkc-image-icon-size"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.ImageIcon",
+  "specSources": [
+    "WAI-ARIA: img role",
+    "WCAG 1.4.11: non-text contrast",
+    "CSS Masking Level 1: mask-image"
+  ],
+  "spec": "spec/components/ImageIcon.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/TR/wai-aria-1.2/#img",
+      "https://www.w3.org/TR/WCAG22/#non-text-contrast",
+      "https://drafts.fxtf.org/css-masking-1/#the-mask-image"
+    ],
+    "assistedBy": null
+  }
+}

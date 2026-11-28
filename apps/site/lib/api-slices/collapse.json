@@ -1,0 +1,202 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Shows and hides a block of content with a trigger, animated by block-size and respecting reduced motion.",
+    "behavior": [
+      "Renders a native button with `aria-expanded` and `aria-controls` pointing at the region; the region has `role=\"region\"`, is labelled by the button and carries the `hidden` attribute while closed. With `keepMounted={false}` the content is not rendered while closed from the first render; after an open state it stays mounted until the closing transition ends and then leaves the DOM (at once under reduced motion).",
+      "Enter and Space toggle through the native button; each activation calls `onOpenChange` with the next state. Controlled (`open`) and uncontrolled (`defaultOpen`) modes both work.",
+      "Opening and closing animate `block-size` with the component duration token (`--fkc-collapse-duration`, from `--fkc-duration-normal`); under `prefers-reduced-motion` the global tokens collapse, so there is no animation. Where `interpolate-size` is unsupported, the region animates its grid row instead, so the same duration still opens and closes it.",
+      "`disabled` disables the button, adds `data-fkc-disabled` and never reports a state change.",
+      "When the component closes while focus is inside the content, focus moves to the trigger before the content is removed.",
+      "A long unbroken trigger label wraps inside the button; the region clips overflow while it animates, falling back to `overflow: hidden` where `clip` is unsupported.",
+      "In forced colours the trigger keeps its border and focus ring; when printing, a closed region uses the user agent `display: none` again.",
+      "Caller props are spread after the state attributes, so a caller can override `data-fkc-open` or `data-fkc-disabled`."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/collapse.css",
+    "classes": [
+      "fkc-collapse",
+      "fkc-collapse__content",
+      "fkc-collapse__icon",
+      "fkc-collapse__label",
+      "fkc-collapse__region",
+      "fkc-collapse__trigger"
+    ],
+    "tokens": [
+      "--fkc-collapse-content-padding-y",
+      "--fkc-collapse-duration",
+      "--fkc-collapse-gap",
+      "--fkc-collapse-icon-size",
+      "--fkc-collapse-trigger-bg",
+      "--fkc-collapse-trigger-bg-hover",
+      "--fkc-collapse-trigger-border",
+      "--fkc-collapse-trigger-fg",
+      "--fkc-collapse-trigger-fg-disabled",
+      "--fkc-collapse-trigger-font-size",
+      "--fkc-collapse-trigger-font-weight",
+      "--fkc-collapse-trigger-padding-x",
+      "--fkc-collapse-trigger-padding-y",
+      "--fkc-collapse-trigger-radius"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-open"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Closed",
+      "args": {
+        "trigger": "More details",
+        "children": "Extra information appears here."
+      }
+    },
+    {
+      "name": "Open",
+      "args": {
+        "trigger": "More details",
+        "children": "Extra information appears here.",
+        "defaultOpen": true
+      }
+    },
+    {
+      "name": "KeepMountedFalse",
+      "args": {
+        "trigger": "More details",
+        "children": "Extra information appears here.",
+        "keepMounted": false
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "trigger": "More details",
+        "children": "Extra information appears here.",
+        "disabled": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Disabled",
+          "args": {
+            "trigger": "More details",
+            "children": "Extra information appears here.",
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "trigger",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": true,
+      "default": null,
+      "description": "Visible label of the toggle button."
+    },
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled open state; pair with `onOpenChange`."
+    },
+    {
+      "name": "defaultOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Initial open state when the component is uncontrolled."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next open state after the button is activated."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content revealed while the component is open."
+    },
+    {
+      "name": "keepMounted",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Keeps the content in the DOM while closed (default true)."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables the toggle button."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, CollapsePartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "trigger",
+      "label",
+      "icon",
+      "region",
+      "content"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "open",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-open",
+      "data-fkc-disabled"
+    ],
+    "tokens": [
+      "--fkc-collapse-gap",
+      "--fkc-collapse-trigger-bg",
+      "--fkc-collapse-trigger-bg-hover",
+      "--fkc-collapse-trigger-fg",
+      "--fkc-collapse-trigger-fg-disabled",
+      "--fkc-collapse-trigger-border",
+      "--fkc-collapse-trigger-radius",
+      "--fkc-collapse-trigger-padding-x",
+      "--fkc-collapse-trigger-padding-y",
+      "--fkc-collapse-trigger-font-size",
+      "--fkc-collapse-trigger-font-weight",
+      "--fkc-collapse-icon-size",
+      "--fkc-collapse-content-padding-y",
+      "--fkc-collapse-duration"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Collapse.md"
+  }
+}

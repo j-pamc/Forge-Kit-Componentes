@@ -1,0 +1,89 @@
+/* Pages built with the library: Breadcrumb, Scrollspy and Code blocks. */
+
+/* One right rail for "On this page" beside the content and the docs tree. */
+.site-docs-layout--toc {
+  grid-template-columns: 17rem minmax(0, 1fr) 14rem;
+}
+
+.site-docs-content > .site-docs-crumbs {
+  margin-block-end: var(--fkc-space-3);
+}
+
+.site-docs-crumbs {
+  min-inline-size: 0;
+}
+
+.site-on-this-page {
+  --fkc-scrollspy-sticky-top: 5rem;
+  align-self: start;
+  min-inline-size: 0;
+  padding: var(--fkc-space-3);
+  background: var(--fkc-color-surface);
+  border: 1px solid var(--fkc-color-border);
+  border-radius: var(--fkc-radius-md);
+}
+
+/* A 14rem rail is narrower than the library's 24rem container-query breakpoint:
+   on wide screens the heading and the full list are always wanted. */
+@media (min-width: 901px) {
+  .site-on-this-page .fkc-scrollspy__title {
+    display: block;
+  }
+
+  .site-on-this-page .fkc-scrollspy__toggle {
+    display: none;
+  }
+
+  /* The rail is a desktop layout: the list always shows there, whatever the narrow-mode toggle state. */
+  .site-on-this-page .fkc-scrollspy__list {
+    display: block;
+  }
+}
+
+.site-code-block {
+  margin-block-start: var(--fkc-space-2);
+}
+
+.site-code-block .fkc-code__pre {
+  font-size: var(--fkc-text-xs);
+  line-height: 1.6;
+}
+
+.site-built-with {
+  margin-block: var(--fkc-space-5) 0;
+  padding-block-start: var(--fkc-space-3);
+  border-block-start: 1px solid var(--fkc-color-border);
+  color: var(--fkc-color-text-muted);
+  font-size: var(--fkc-text-xs);
+}
+
+.site-built-with__label {
+  color: var(--fkc-color-text);
+  font-weight: var(--fkc-weight-medium);
+}
+
+.site-built-with a {
+  color: var(--fkc-color-link);
+  text-underline-offset: var(--fkc-stroke-2);
+}
+
+@media (max-width: 900px) {
+  .site-docs-layout--toc {
+    grid-template-columns: 1fr;
+  }
+
+  /* The docs tree stays in the header drawer, so the index comes before the article. */
+  .site-docs-layout--toc > .site-docs-sidebar {
+    order: 1;
+  }
+
+  .site-on-this-page {
+    order: 2;
+    position: static;
+    margin-block-end: var(--fkc-space-4);
+  }
+
+  .site-docs-layout--toc > .site-docs-content {
+    order: 3;
+  }
+}

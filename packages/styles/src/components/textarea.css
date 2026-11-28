@@ -1,0 +1,142 @@
+/* Textarea — @deprecated wrapper over Input (spec: spec/components/Textarea.md).
+   The wrapper renders `fkc-input__*` parts; the rules here keep the legacy contract tokens and
+   class names declared so older markup and the component contract remain valid. */
+
+@layer fkc.components {
+  .fkc-textarea {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+    --_border-color-invalid: var(--fkc-color-danger);
+    --_radius: var(--fkc-radius-md);
+    --_min-h: var(--fkc-size-80);
+    --_padding-x: var(--fkc-space-3);
+    --_padding-y: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-sm);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    max-inline-size: var(--fkc-field-max-w);
+    min-inline-size: 0;
+  }
+
+  .fkc-textarea[data-fkc-full] {
+    max-inline-size: none;
+  }
+
+  .fkc-textarea__label {
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-textarea__field:not(.fkc-input__field) {
+    min-block-size: var(--fkc-textarea-min-h, var(--_min-h));
+    padding-inline: var(--fkc-textarea-padding-x, var(--_padding-x));
+    padding-block: var(--fkc-textarea-padding-y, var(--_padding-y));
+    background: var(--fkc-textarea-bg, var(--_bg));
+    color: var(--fkc-textarea-fg, var(--_fg));
+    border: 1px solid var(--fkc-textarea-border-color, var(--_border-color));
+    border-radius: var(--fkc-textarea-radius, var(--_radius));
+    font-family: inherit;
+    font-size: var(--fkc-textarea-font-size, var(--_font-size));
+    line-height: var(--fkc-leading-normal);
+    outline: none;
+    resize: vertical;
+    transition:
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      box-shadow var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-textarea__field:not(.fkc-input__field)::placeholder {
+    color: var(--fkc-color-text-muted);
+    opacity: 1;
+  }
+
+  /* Hover edge, animated by the same colour transition as focus and invalid. */
+  .fkc-textarea__field:not(.fkc-input__field):hover {
+    border-color: var(--fkc-color-border-strong);
+  }
+
+  .fkc-textarea__field:not(.fkc-input__field):focus {
+    border-color: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-textarea[data-fkc-invalid] .fkc-textarea__field:not(.fkc-input__field) {
+    border-color: var(--fkc-textarea-border-color-invalid, var(--_border-color-invalid));
+  }
+
+  /* read-only keeps its text selectable but no longer looks editable */
+  .fkc-textarea[data-fkc-readonly] .fkc-textarea__field:not(.fkc-input__field) {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-textarea[data-fkc-disabled] .fkc-textarea__field:not(.fkc-input__field) {
+    background: var(--fkc-color-surface-sunken);
+    border-color: var(--fkc-color-border);
+    color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-textarea[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-size-64);
+    --_padding-x: var(--fkc-space-2);
+  }
+
+  .fkc-textarea[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-size-104);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  .fkc-textarea--no-resize {
+    resize: none;
+  }
+
+  .fkc-textarea--auto {
+    overflow-y: auto;
+    resize: none;
+  }
+
+  .fkc-textarea__count {
+    align-self: flex-end;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-textarea[data-fkc-state="warning"] .fkc-textarea__count {
+    color: var(--fkc-color-warning-text);
+  }
+
+  .fkc-textarea__hint {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-textarea__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-textarea-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-textarea {
+   *   --fkc-textarea-bg: var(--fkc-color-surface);
+   *   --fkc-textarea-fg: var(--fkc-color-text);
+   *   --fkc-textarea-border-color: var(--fkc-color-control-border);
+   *   --fkc-textarea-border-color-invalid: var(--fkc-color-danger);
+   *   --fkc-textarea-radius: var(--fkc-radius-md);
+   *   --fkc-textarea-min-h: var(--fkc-size-80);
+   *   --fkc-textarea-padding-x: var(--fkc-space-3);
+   *   --fkc-textarea-padding-y: var(--fkc-space-2);
+   *   --fkc-textarea-font-size: var(--fkc-text-sm);
+   *   border-color: var(--fkc-textarea-border-color-invalid);
+   * }
+   */
+}

@@ -1,0 +1,6 @@
+{
+  "id": "login",
+  "title": "Login",
+  "description": "Email and password form with validation, a remember option and a failure message.",
+  "components": ["Form", "FormField", "Input", "Checkbox", "Button", "Alert", "Card"]
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "notation": "flowchart",
+  "nodes": [
+    {
+      "id": "a",
+      "kind": "start",
+      "label": "Begin",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "b",
+      "kind": "end",
+      "label": "Finish",
+      "x": 0,
+      "y": 120
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "a",
+      "to": "b"
+    }
+  ]
+}

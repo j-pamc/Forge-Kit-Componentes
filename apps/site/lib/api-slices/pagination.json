@@ -1,0 +1,319 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Page navigation with a windowed list (`siblings`, `boundaries`), page-size options and a live announcement of the current page.",
+    "behavior": [
+      "**Window algorithm:** always `boundaries` pages at each end plus `siblings` around the current page; the gaps become `…` items (aria-hidden, not focusable); `page` is clamped to `1..pages` (`pages = max(1, ceil(total / pageSize))`).",
+      "**Disabled ends:** prev/next render `disabled` at the bounds (and never call `onChange`).",
+      "**Page buttons:** the current page carries `aria-current=\"page\"`; the accessible name of each page button is `pagination.page` + number + `pagination.of` + pages (\"Page 1 of 12\"); clicking calls `onChange`.",
+      "**Live region:** `.fkc-pagination__status` (`aria-live=\"polite\"`, visually hidden) repeats \"Page X of Y\" so the change is announced.",
+      "**`showTotal`** renders `pagination.total` + \": \" + total; **`pageSizeOptions`** renders a native `<select>` named by `pagination.pageSize` (an unnamed control fails axe `select-name`) calling `onPageSizeChange` (changing the size resets to page 1 — the caller decides, we just report the size).",
+      "**Compact:** the `compact` prop sets `data-fkc-compact`; the **automatic** `sm` collapse (hiding every page but the current one) is pure CSS via a media query — no JS viewport listeners (rule: the component mirrors the prop, CSS handles the container).",
+      "**No loose strings** beyond the five message keys.",
+      "**Unknown total (`hasNext`):** when `hasNext` is a boolean the total is unknown (cursor paging). Only Previous, the current page number and Next render; Next is disabled unless `hasNext` is true; the status reads `pagination.page` + the number without `pagination.of`; `showTotal` is ignored.",
+      "A `pageSize` of 0 or less is treated as 1 (no `Infinity` page), and the chevrons are directional (they mirror in right-to-left)."
+    ],
+    "a11y": [
+      "`nav` landmark with real buttons; current page announced via `aria-current` **and** the live region.",
+      "Ellipses are decorative (`aria-hidden`); disabled buttons are `disabled` (not focusable)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/pagination.css",
+    "classes": [
+      "fkc-pagination",
+      "fkc-pagination__ellipsis",
+      "fkc-pagination__item",
+      "fkc-pagination__list",
+      "fkc-pagination__next",
+      "fkc-pagination__page",
+      "fkc-pagination__prev",
+      "fkc-pagination__size",
+      "fkc-pagination__status",
+      "fkc-pagination__total"
+    ],
+    "tokens": [
+      "--fkc-pagination-gap",
+      "--fkc-pagination-page-size"
+    ],
+    "attributes": [
+      "data-fkc-compact"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Projects",
+        "total": 120,
+        "page": 3,
+        "pageSize": 10
+      }
+    },
+    {
+      "name": "FirstPage",
+      "args": {
+        "label": "Projects",
+        "total": 120,
+        "page": 1,
+        "pageSize": 10
+      }
+    },
+    {
+      "name": "WithTotal",
+      "args": {
+        "label": "Projects",
+        "total": 120,
+        "page": 3,
+        "pageSize": 10,
+        "showTotal": true
+      }
+    },
+    {
+      "name": "WithPageSize",
+      "args": {
+        "label": "Projects",
+        "total": 120,
+        "page": 3,
+        "pageSize": 10,
+        "pageSizeOptions": [
+          10,
+          25,
+          50
+        ]
+      }
+    },
+    {
+      "name": "Compact",
+      "args": {
+        "label": "Projects",
+        "total": 120,
+        "page": 3,
+        "pageSize": 10,
+        "compact": true
+      }
+    },
+    {
+      "name": "WideWindow",
+      "args": {
+        "label": "Projects",
+        "total": 120,
+        "page": 6,
+        "pageSize": 10,
+        "siblings": 2,
+        "boundaries": 2
+      }
+    },
+    {
+      "name": "CursorPaging",
+      "args": {
+        "label": "Next projects",
+        "total": 120,
+        "page": 4,
+        "pageSize": 10,
+        "hasNext": true
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Projects",
+        "total": 248,
+        "page": 3,
+        "pageSize": 10,
+        "pageSizeOptions": [
+          10,
+          25,
+          50
+        ],
+        "showTotal": true,
+        "siblings": 1,
+        "boundaries": 1
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Compact",
+          "args": {
+            "label": "Projects",
+            "total": 120,
+            "page": 3,
+            "pageSize": 10,
+            "compact": true
+          }
+        },
+        {
+          "label": "Show total",
+          "args": {
+            "label": "Projects",
+            "total": 120,
+            "page": 3,
+            "pageSize": 10,
+            "showTotal": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "total",
+      "kind": "prop",
+      "type": "number",
+      "required": true,
+      "default": null,
+      "description": "Total number of items."
+    },
+    {
+      "name": "page",
+      "kind": "prop",
+      "type": "number",
+      "required": true,
+      "default": null,
+      "description": "Current page, starting at 1."
+    },
+    {
+      "name": "pageSize",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "10",
+      "description": "Items per page."
+    },
+    {
+      "name": "pageSizeOptions",
+      "kind": "prop",
+      "type": "number[]",
+      "required": false,
+      "default": null,
+      "description": "Choices for the page-size select."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(page: number) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the new page."
+    },
+    {
+      "name": "onPageSizeChange",
+      "kind": "event",
+      "type": "(size: number) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the new page size."
+    },
+    {
+      "name": "siblings",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "description": "Pages shown around the current one."
+    },
+    {
+      "name": "boundaries",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "description": "Pages pinned at each end."
+    },
+    {
+      "name": "compact",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Compact layout with fewer controls (also applied automatically on small screens)."
+    },
+    {
+      "name": "showTotal",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows the total count."
+    },
+    {
+      "name": "hasNext",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "The total is unknown (cursor paging): only Previous, the current page and Next are shown, and Next is enabled when `hasNext` is true. `total` is then only used as a lower bound and is not displayed."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Nav landmark name (defaults to the pagination.nav text)."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'onChange'>, PaginationPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "nav",
+    "parts": [
+      "root",
+      "list",
+      "item",
+      "page",
+      "prev",
+      "next",
+      "ellipsis",
+      "size",
+      "total",
+      "status"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "compact"
+    ],
+    "dataAttributes": [
+      "data-fkc-compact"
+    ],
+    "tokens": [
+      "--fkc-pagination-gap",
+      "--fkc-pagination-page-size"
+    ],
+    "texts": [
+      "pagination.prev",
+      "pagination.next",
+      "pagination.page",
+      "pagination.of",
+      "pagination.total",
+      "pagination.pageSize"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Pagination.md"
+  }
+}

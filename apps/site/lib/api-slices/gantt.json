@@ -1,0 +1,3835 @@
+{
+  "entry": "@forgekc/react/planning",
+  "spec": {
+    "purpose": "A project timeline of tasks drawn as white cards on a date scale, with curved dependencies, a sticky compact header and an optional table that is the complete accessible alternative. It follows the Timeline view of a Notion database: the component sits flush, the canvas is white and the rows are quiet.",
+    "behavior": [
+      "The table is optional and off by default. When shown, it is a real `table` with one row per task, the chosen property columns and an always-present Depends on column listing predecessor names. The drawing renders a header of date ticks plus one bar per task; every decorative layer (shading, connectors, today line, labels, draft) is `aria-hidden`, while each focusable bar carries its name and dates as its accessible name, so the table remains the complete accessible alternative.",
+      "Bars sit at their start and end on the chosen scale using the `@forgekc/core` date helpers. Progress is drawn only with `showProgress`, as a subtle fill of the task colour at 12 %, and remains available as a percentage in the table. Dependencies are cubic bezier connectors from the end of each predecessor to the start of the task.",
+      "Keyboard: table rows use a roving tabindex with `ArrowUp`, `ArrowDown`, `Home` and `End`; `Enter` calls `onTaskOpen`, and the row keeps the `Alt+Arrow` move and `Alt+Shift+Arrow` resize shortcuts. A focused bar also uses `ArrowLeft`/`ArrowRight` to move, `Shift+ArrowLeft`/`Shift+ArrowRight` to move its end and `Alt+ArrowLeft`/`Alt+ArrowRight` to move its start, one day at a time and mirrored under `dir=\"rtl\"`. Every change calls `onTaskChange` with ISO dates and is announced politely.",
+      "Pointer: dragging a bar moves it by whole days and dragging either 6 px edge handle resizes it, with a tooltip of the new dates and duration above the bar that disappears on release. Hovering or focusing a bar reveals both resize handles. The round dot on the right edge is dragged onto another bar to add a dependency: a temporary curve follows the pointer, and the drop calls `onDependencyCreate({ from, to })` when given, otherwise `onTaskChange` with the new dependency ids. The keyboard path above is always equivalent. A task whose new end is before its start is rejected and announced.",
+      "The timeline scrolls horizontally inside its own container, the table and timeline stack on narrow containers, and the page never scrolls sideways. The table wrapper is itself focusable so keyboard users can scroll it even when it has no rows.",
+      "Bars are distinguished by their label and colour dot, never by color alone. Progress is text in the table; the critical state has text and an outline.",
+      "Moving or resizing with the keyboard or a drag announces only when `onTaskChange` exists to receive it; a cancelled pointer gesture drops the drag; the selected scale keeps its fill on hover; bars and handles show the focus ring and keep a border in forced-colors mode.",
+      "**Calendar.** With `calendar`, non-working days are shaded in the timeline on the day and week scales, and every duration below counts working days only. The shading is decoration: the table states the dates.",
+      "**Critical path.** With `showCritical`, `computeSchedule` (finish-to-start dependencies, working days) marks each task: the forward pass starts a task at the later of its planned start and the day after its predecessors finish, the backward pass runs from the project finish, and a task with zero slack is critical. A critical bar has `data-fkc-critical` and a thicker outline, and its table row shows a star icon after the name, labelled `Critical` for screen readers and with the same tooltip, so colour is never the only cue. The table gains a `Slack` column in working days.",
+      "**Conflicts and cycles.** A task whose planned start is not after a predecessor's planned end gets `data-fkc-conflict` and an alert icon after its name, labelled `Starts before a predecessor ends`. Dependencies that form a cycle show the `cycle` text in a polite status and mark nothing critical.",
+      "**Splitter.** With `showTable`, the table and the timeline sit in a `Resizable` (default 35 % for the table, 20 to 70 %), so the user can give either more room; on narrow containers the panes stack and the splitter is hidden, as Resizable does.",
+      "**DragSession.** Bar drags use `createDragSession`: a press becomes a drag after 3 px, the whole timeline is the one target, the horizontal distance becomes a number of days, and a pointer cancel drops the drag. Moving and resizing by pointer and by keyboard share the same `onTaskChange` path and announcements.",
+      "**Canvas and header.** The height is the toolbar (44 px), the header (32 px), the 40 px rows and one \"+ New\" row; it scrolls vertically only when taller than `maxHeight` (default 560 px). Horizontal scrolling is the norm and its thin scrollbar appears on hover. The header is sticky, holds the bold month name above the first day of each month and the muted day numbers, and marks today's number with a red filled circle. The red 1.5 px today line starts under that circle and crosses the rows.",
+      "**Bar anatomy.** A bar is 28 px high, radius 6 px, white (`--fkc-color-surface`), with a 1 px border and the small shadow; hover raises the shadow and darkens the border. It holds a 6 px task-colour dot and the medium task name, plus the assignee initials at the right when they fit. Without `showProgress` there is no progress element. When the bar is narrower than its text, the name is drawn to its right in the muted colour. Hovering or focusing the bar reveals two 6 px resize handles, and hover also reveals the round dependency dot.",
+      "**\"+ New\" row.** When `onTaskCreate` is given, a muted row with a plus icon closes the canvas and calls `onTaskCreate()`; dragging on empty canvas draws a draft bar and calls `onTaskCreate({ start, end })` with inclusive ISO dates. Without the prop the row is absent.",
+      "**Dependencies and grid.** Connectors are cubic beziers (`C`) in the muted colour at 60 % opacity and 1.5 px, with a small arrowhead; hovering a bar highlights its connectors. Grid lines are faint vertical lines at each day (day scale) or week start (week scale), weekends are a very light tint, and row separators use the border colour at 50 %. The table keeps the same 40 px rows and no heavy borders.",
+      "**One working component.** The toolbar owns Today, previous/next, the Day/Week/Month/Quarter/Year menu, the table toggle and an optional `filterBar` slot under it; a page shows one Gantt, never one copy per scale. Changing scale restores the date that was centred in the viewport; Today clears the previous/next offset and centres the real today date. The month range ends with the month of the last task, so a project spanning months is never clipped.",
+      "**Live manipulation.** A pointer drag or resize previews the new dates on both the bar and its connectors in the same render, commits through the same `onTaskChange` path on drop, and keeps the resize handles when a resize collapses the bar to one day. A dropped dependency adds the arrow without moving the bars; when an overlay (splitter, tooltip) covers the target bar, a geometric hit test on the bar rectangles finds it anyway.",
+      "**Labels and connectors.** An outside label is capped by the room it actually has and moves to the emptier side when outgoing connectors leave the short bar to the right, so it never covers an arrow or the next bar.",
+      "**Overdue.** A task whose inclusive end is before `today` and whose progress is below 100 gets `data-fkc-overdue`, a danger border, a clock icon labelled `Overdue` after the name in the table, and the localised `Overdue` text in the bar's accessible name; a completed task is never overdue.",
+      "**Shading and alignment.** Non-working days are shaded once: with a calendar the off-day layer covers weekends, so the weekend layer only shades weekends the calendar treats as working. The header and the table's name column stay sticky, table and timeline keep the same 40 px rows, and a spacer matching the \"+ New\" row lets both panes scroll through the same range. Below 48 rem the table stacks above the timeline and the splitter is hidden.",
+      "**Table columns.** Each column has a declared width that is also its minimum: Name 14 rem, Dates 9 rem, Assignee 8 rem, Progress 6 rem, Slack and After 5 rem. The table pane never opens narrower than Name and Dates together, and the table scrolls horizontally inside its own pane instead of squeezing the columns. Cells hold one line with an ellipsis and a `title` with the full value, except the task name, which wraps to two lines at most. Assignee shows initials and the name on one row."
+    ],
+    "a11y": [
+      "The table is the accessible representation: headers, one row per task, assignee and predecessor names as text.",
+      "The decorative layers of the drawing are `aria-hidden`, so assistive technology never depends on SVG or bar positions; the bars stay focusable with a text name, and the \"+ New\" row lives outside them and stays reachable.",
+      "All pointer operations have keyboard equivalents (WCAG 2.5.7) and every change is announced through a polite live region.",
+      "The table row keeps `Alt` plus arrows to avoid conflicting with scrolling and text navigation; the focused bar uses the direct arrows. Direction is mirrored under RTL.",
+      "Progress, criticality and dependencies are available as text, so color and lines are never the only information (WCAG 1.4.1)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/gantt.css",
+    "classes": [
+      "fkc-gantt",
+      "fkc-gantt__actions",
+      "fkc-gantt__avatar",
+      "fkc-gantt__bar",
+      "fkc-gantt__body",
+      "fkc-gantt__cell",
+      "fkc-gantt__connector",
+      "fkc-gantt__cycle",
+      "fkc-gantt__deps",
+      "fkc-gantt__diamond",
+      "fkc-gantt__dot",
+      "fkc-gantt__draft",
+      "fkc-gantt__empty",
+      "fkc-gantt__empty-hint",
+      "fkc-gantt__empty-title",
+      "fkc-gantt__fill",
+      "fkc-gantt__filter-bar",
+      "fkc-gantt__group",
+      "fkc-gantt__group-label",
+      "fkc-gantt__groups",
+      "fkc-gantt__handle",
+      "fkc-gantt__handle--end",
+      "fkc-gantt__handle--start",
+      "fkc-gantt__head",
+      "fkc-gantt__header",
+      "fkc-gantt__header-row",
+      "fkc-gantt__icon-button",
+      "fkc-gantt__label",
+      "fkc-gantt__label--halo",
+      "fkc-gantt__label--left",
+      "fkc-gantt__label--outside",
+      "fkc-gantt__layout",
+      "fkc-gantt__link",
+      "fkc-gantt__live",
+      "fkc-gantt__marker",
+      "fkc-gantt__milestone",
+      "fkc-gantt__name",
+      "fkc-gantt__nav",
+      "fkc-gantt__new",
+      "fkc-gantt__off",
+      "fkc-gantt__row",
+      "fkc-gantt__rows",
+      "fkc-gantt__scale",
+      "fkc-gantt__scales",
+      "fkc-gantt__scroll",
+      "fkc-gantt__split",
+      "fkc-gantt__table",
+      "fkc-gantt__table-spacer",
+      "fkc-gantt__table-toggle",
+      "fkc-gantt__tablewrap",
+      "fkc-gantt__task",
+      "fkc-gantt__tick",
+      "fkc-gantt__ticks",
+      "fkc-gantt__timeline",
+      "fkc-gantt__title",
+      "fkc-gantt__today",
+      "fkc-gantt__today-button",
+      "fkc-gantt__today-marker",
+      "fkc-gantt__tool",
+      "fkc-gantt__toolbar",
+      "fkc-gantt__tooltip",
+      "fkc-gantt__track",
+      "fkc-gantt__weekend",
+      "fkc-icon",
+      "fkc-resizable__end",
+      "fkc-resizable__handle",
+      "fkc-resizable__start"
+    ],
+    "tokens": [
+      "--fkc-gantt-bar-bg",
+      "--fkc-gantt-bar-fg",
+      "--fkc-gantt-bar-height",
+      "--fkc-gantt-bar-padding",
+      "--fkc-gantt-bar-radius",
+      "--fkc-gantt-bg",
+      "--fkc-gantt-border",
+      "--fkc-gantt-day-width",
+      "--fkc-gantt-dot-size",
+      "--fkc-gantt-fg",
+      "--fkc-gantt-font-size",
+      "--fkc-gantt-gap",
+      "--fkc-gantt-grid-step",
+      "--fkc-gantt-handle-inline-size",
+      "--fkc-gantt-header-h",
+      "--fkc-gantt-live-size",
+      "--fkc-gantt-max-height",
+      "--fkc-gantt-milestone-size",
+      "--fkc-gantt-muted",
+      "--fkc-gantt-padding",
+      "--fkc-gantt-radius",
+      "--fkc-gantt-row-h",
+      "--fkc-gantt-table-min-inline-size",
+      "--fkc-gantt-toolbar-h"
+    ],
+    "attributes": [
+      "data-fkc-active",
+      "data-fkc-column=after",
+      "data-fkc-column=assignee",
+      "data-fkc-column=dates",
+      "data-fkc-column=name",
+      "data-fkc-column=progress",
+      "data-fkc-column=slack",
+      "data-fkc-conflict",
+      "data-fkc-connector-focus",
+      "data-fkc-critical",
+      "data-fkc-draft",
+      "data-fkc-dragging",
+      "data-fkc-group",
+      "data-fkc-linking",
+      "data-fkc-milestone",
+      "data-fkc-overdue",
+      "data-fkc-scale=day",
+      "data-fkc-scale=month",
+      "data-fkc-scale=quarter",
+      "data-fkc-scale=week",
+      "data-fkc-scale=year",
+      "data-fkc-today",
+      "data-fkc-weekend"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Timeline",
+      "args": {
+        "label": "Apollo release plan",
+        "defaultScale": "week",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": [
+          {
+            "id": "research",
+            "name": "Customer research",
+            "group": "Discovery",
+            "start": "2026-11-02",
+            "end": "2026-11-06",
+            "progress": 100,
+            "color": 1,
+            "assignee": "Maya Chen"
+          },
+          {
+            "id": "interviews",
+            "name": "User interviews",
+            "group": "Discovery",
+            "start": "2026-11-09",
+            "end": "2026-11-20",
+            "progress": 90,
+            "color": 1,
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "research"
+            ]
+          },
+          {
+            "id": "journey",
+            "name": "Journey map",
+            "group": "Design",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 80,
+            "color": 2,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "visual",
+            "name": "Visual design",
+            "group": "Design",
+            "start": "2026-11-18",
+            "end": "2026-11-25",
+            "progress": 75,
+            "color": 3,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "prototype",
+            "name": "Interactive prototype",
+            "group": "Design",
+            "start": "2026-11-23",
+            "end": "2026-12-02",
+            "progress": 35,
+            "color": 4,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "visual"
+            ]
+          },
+          {
+            "id": "api",
+            "name": "API contract",
+            "group": "Delivery",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 40,
+            "color": 5,
+            "assignee": "Priya Nair",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "frontend",
+            "name": "Frontend build",
+            "group": "Delivery",
+            "start": "2026-11-24",
+            "end": "2026-12-08",
+            "progress": 15,
+            "color": 6,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "prototype",
+              "api"
+            ]
+          },
+          {
+            "id": "content",
+            "name": "Help centre content",
+            "group": "Delivery",
+            "start": "2026-11-23",
+            "end": "2026-12-04",
+            "progress": 20,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "docs",
+            "name": "Release notes",
+            "group": "Delivery",
+            "start": "2026-12-07",
+            "end": "2026-12-11",
+            "progress": 0,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "api",
+              "content"
+            ]
+          },
+          {
+            "id": "qa",
+            "name": "QA and accessibility",
+            "group": "Delivery",
+            "start": "2026-12-09",
+            "end": "2026-12-14",
+            "progress": 0,
+            "color": 7,
+            "assignee": "Rina Sato",
+            "dependsOn": [
+              "frontend",
+              "docs"
+            ]
+          },
+          {
+            "id": "launch",
+            "name": "Launch",
+            "group": "Release",
+            "start": "2026-12-16",
+            "end": "2026-12-16",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "qa"
+            ]
+          },
+          {
+            "id": "retro",
+            "name": "Retrospective",
+            "group": "Release",
+            "start": "2026-12-18",
+            "end": "2026-12-18",
+            "color": 2,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "launch"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "CriticalPath",
+      "args": {
+        "label": "Apollo release plan",
+        "defaultScale": "week",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": [
+          {
+            "id": "research",
+            "name": "Customer research",
+            "group": "Discovery",
+            "start": "2026-11-02",
+            "end": "2026-11-06",
+            "progress": 100,
+            "color": 1,
+            "assignee": "Maya Chen"
+          },
+          {
+            "id": "interviews",
+            "name": "User interviews",
+            "group": "Discovery",
+            "start": "2026-11-09",
+            "end": "2026-11-20",
+            "progress": 90,
+            "color": 1,
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "research"
+            ]
+          },
+          {
+            "id": "journey",
+            "name": "Journey map",
+            "group": "Design",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 80,
+            "color": 2,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "visual",
+            "name": "Visual design",
+            "group": "Design",
+            "start": "2026-11-18",
+            "end": "2026-11-25",
+            "progress": 75,
+            "color": 3,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "prototype",
+            "name": "Interactive prototype",
+            "group": "Design",
+            "start": "2026-11-23",
+            "end": "2026-12-02",
+            "progress": 35,
+            "color": 4,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "visual"
+            ]
+          },
+          {
+            "id": "api",
+            "name": "API contract",
+            "group": "Delivery",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 40,
+            "color": 5,
+            "assignee": "Priya Nair",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "frontend",
+            "name": "Frontend build",
+            "group": "Delivery",
+            "start": "2026-11-24",
+            "end": "2026-12-08",
+            "progress": 15,
+            "color": 6,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "prototype",
+              "api"
+            ]
+          },
+          {
+            "id": "content",
+            "name": "Help centre content",
+            "group": "Delivery",
+            "start": "2026-11-23",
+            "end": "2026-12-04",
+            "progress": 20,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "docs",
+            "name": "Release notes",
+            "group": "Delivery",
+            "start": "2026-12-07",
+            "end": "2026-12-11",
+            "progress": 0,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "api",
+              "content"
+            ]
+          },
+          {
+            "id": "qa",
+            "name": "QA and accessibility",
+            "group": "Delivery",
+            "start": "2026-12-09",
+            "end": "2026-12-14",
+            "progress": 0,
+            "color": 7,
+            "assignee": "Rina Sato",
+            "dependsOn": [
+              "frontend",
+              "docs"
+            ]
+          },
+          {
+            "id": "launch",
+            "name": "Launch",
+            "group": "Release",
+            "start": "2026-12-16",
+            "end": "2026-12-16",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "qa"
+            ]
+          },
+          {
+            "id": "retro",
+            "name": "Retrospective",
+            "group": "Release",
+            "start": "2026-12-18",
+            "end": "2026-12-18",
+            "color": 2,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "launch"
+            ]
+          }
+        ],
+        "showCritical": true,
+        "calendar": {
+          "workingDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "holidays": [
+            "2026-11-27"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Apollo release plan",
+        "defaultScale": "week",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": []
+      }
+    },
+    {
+      "name": "DayScale",
+      "args": {
+        "label": "Apollo release plan",
+        "defaultScale": "day",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": [
+          {
+            "id": "research",
+            "name": "Customer research",
+            "group": "Discovery",
+            "start": "2026-11-02",
+            "end": "2026-11-06",
+            "progress": 100,
+            "color": 1,
+            "assignee": "Maya Chen"
+          },
+          {
+            "id": "interviews",
+            "name": "User interviews",
+            "group": "Discovery",
+            "start": "2026-11-09",
+            "end": "2026-11-20",
+            "progress": 90,
+            "color": 1,
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "research"
+            ]
+          },
+          {
+            "id": "journey",
+            "name": "Journey map",
+            "group": "Design",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 80,
+            "color": 2,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "visual",
+            "name": "Visual design",
+            "group": "Design",
+            "start": "2026-11-18",
+            "end": "2026-11-25",
+            "progress": 75,
+            "color": 3,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "prototype",
+            "name": "Interactive prototype",
+            "group": "Design",
+            "start": "2026-11-23",
+            "end": "2026-12-02",
+            "progress": 35,
+            "color": 4,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "visual"
+            ]
+          },
+          {
+            "id": "api",
+            "name": "API contract",
+            "group": "Delivery",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 40,
+            "color": 5,
+            "assignee": "Priya Nair",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "frontend",
+            "name": "Frontend build",
+            "group": "Delivery",
+            "start": "2026-11-24",
+            "end": "2026-12-08",
+            "progress": 15,
+            "color": 6,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "prototype",
+              "api"
+            ]
+          },
+          {
+            "id": "content",
+            "name": "Help centre content",
+            "group": "Delivery",
+            "start": "2026-11-23",
+            "end": "2026-12-04",
+            "progress": 20,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "docs",
+            "name": "Release notes",
+            "group": "Delivery",
+            "start": "2026-12-07",
+            "end": "2026-12-11",
+            "progress": 0,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "api",
+              "content"
+            ]
+          },
+          {
+            "id": "qa",
+            "name": "QA and accessibility",
+            "group": "Delivery",
+            "start": "2026-12-09",
+            "end": "2026-12-14",
+            "progress": 0,
+            "color": 7,
+            "assignee": "Rina Sato",
+            "dependsOn": [
+              "frontend",
+              "docs"
+            ]
+          },
+          {
+            "id": "launch",
+            "name": "Launch",
+            "group": "Release",
+            "start": "2026-12-16",
+            "end": "2026-12-16",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "qa"
+            ]
+          },
+          {
+            "id": "retro",
+            "name": "Retrospective",
+            "group": "Release",
+            "start": "2026-12-18",
+            "end": "2026-12-18",
+            "color": 2,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "launch"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "WeekScale",
+      "args": {
+        "label": "Apollo release plan",
+        "defaultScale": "week",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": [
+          {
+            "id": "research",
+            "name": "Customer research",
+            "group": "Discovery",
+            "start": "2026-11-02",
+            "end": "2026-11-06",
+            "progress": 100,
+            "color": 1,
+            "assignee": "Maya Chen"
+          },
+          {
+            "id": "interviews",
+            "name": "User interviews",
+            "group": "Discovery",
+            "start": "2026-11-09",
+            "end": "2026-11-20",
+            "progress": 90,
+            "color": 1,
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "research"
+            ]
+          },
+          {
+            "id": "journey",
+            "name": "Journey map",
+            "group": "Design",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 80,
+            "color": 2,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "visual",
+            "name": "Visual design",
+            "group": "Design",
+            "start": "2026-11-18",
+            "end": "2026-11-25",
+            "progress": 75,
+            "color": 3,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "prototype",
+            "name": "Interactive prototype",
+            "group": "Design",
+            "start": "2026-11-23",
+            "end": "2026-12-02",
+            "progress": 35,
+            "color": 4,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "visual"
+            ]
+          },
+          {
+            "id": "api",
+            "name": "API contract",
+            "group": "Delivery",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 40,
+            "color": 5,
+            "assignee": "Priya Nair",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "frontend",
+            "name": "Frontend build",
+            "group": "Delivery",
+            "start": "2026-11-24",
+            "end": "2026-12-08",
+            "progress": 15,
+            "color": 6,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "prototype",
+              "api"
+            ]
+          },
+          {
+            "id": "content",
+            "name": "Help centre content",
+            "group": "Delivery",
+            "start": "2026-11-23",
+            "end": "2026-12-04",
+            "progress": 20,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "docs",
+            "name": "Release notes",
+            "group": "Delivery",
+            "start": "2026-12-07",
+            "end": "2026-12-11",
+            "progress": 0,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "api",
+              "content"
+            ]
+          },
+          {
+            "id": "qa",
+            "name": "QA and accessibility",
+            "group": "Delivery",
+            "start": "2026-12-09",
+            "end": "2026-12-14",
+            "progress": 0,
+            "color": 7,
+            "assignee": "Rina Sato",
+            "dependsOn": [
+              "frontend",
+              "docs"
+            ]
+          },
+          {
+            "id": "launch",
+            "name": "Launch",
+            "group": "Release",
+            "start": "2026-12-16",
+            "end": "2026-12-16",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "qa"
+            ]
+          },
+          {
+            "id": "retro",
+            "name": "Retrospective",
+            "group": "Release",
+            "start": "2026-12-18",
+            "end": "2026-12-18",
+            "color": 2,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "launch"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "MonthScale",
+      "args": {
+        "label": "Apollo release plan",
+        "defaultScale": "month",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": [
+          {
+            "id": "research",
+            "name": "Customer research",
+            "group": "Discovery",
+            "start": "2026-11-02",
+            "end": "2026-11-06",
+            "progress": 100,
+            "color": 1,
+            "assignee": "Maya Chen"
+          },
+          {
+            "id": "interviews",
+            "name": "User interviews",
+            "group": "Discovery",
+            "start": "2026-11-09",
+            "end": "2026-11-20",
+            "progress": 90,
+            "color": 1,
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "research"
+            ]
+          },
+          {
+            "id": "journey",
+            "name": "Journey map",
+            "group": "Design",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 80,
+            "color": 2,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "visual",
+            "name": "Visual design",
+            "group": "Design",
+            "start": "2026-11-18",
+            "end": "2026-11-25",
+            "progress": 75,
+            "color": 3,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "prototype",
+            "name": "Interactive prototype",
+            "group": "Design",
+            "start": "2026-11-23",
+            "end": "2026-12-02",
+            "progress": 35,
+            "color": 4,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "visual"
+            ]
+          },
+          {
+            "id": "api",
+            "name": "API contract",
+            "group": "Delivery",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 40,
+            "color": 5,
+            "assignee": "Priya Nair",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "frontend",
+            "name": "Frontend build",
+            "group": "Delivery",
+            "start": "2026-11-24",
+            "end": "2026-12-08",
+            "progress": 15,
+            "color": 6,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "prototype",
+              "api"
+            ]
+          },
+          {
+            "id": "content",
+            "name": "Help centre content",
+            "group": "Delivery",
+            "start": "2026-11-23",
+            "end": "2026-12-04",
+            "progress": 20,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "docs",
+            "name": "Release notes",
+            "group": "Delivery",
+            "start": "2026-12-07",
+            "end": "2026-12-11",
+            "progress": 0,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "api",
+              "content"
+            ]
+          },
+          {
+            "id": "qa",
+            "name": "QA and accessibility",
+            "group": "Delivery",
+            "start": "2026-12-09",
+            "end": "2026-12-14",
+            "progress": 0,
+            "color": 7,
+            "assignee": "Rina Sato",
+            "dependsOn": [
+              "frontend",
+              "docs"
+            ]
+          },
+          {
+            "id": "launch",
+            "name": "Launch",
+            "group": "Release",
+            "start": "2026-12-16",
+            "end": "2026-12-16",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "qa"
+            ]
+          },
+          {
+            "id": "retro",
+            "name": "Retrospective",
+            "group": "Release",
+            "start": "2026-12-18",
+            "end": "2026-12-18",
+            "color": 2,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "launch"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "QuarterScale",
+      "args": {
+        "label": "Apollo release plan",
+        "defaultScale": "quarter",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": [
+          {
+            "id": "research",
+            "name": "Customer research",
+            "group": "Discovery",
+            "start": "2026-11-02",
+            "end": "2026-11-06",
+            "progress": 100,
+            "color": 1,
+            "assignee": "Maya Chen"
+          },
+          {
+            "id": "interviews",
+            "name": "User interviews",
+            "group": "Discovery",
+            "start": "2026-11-09",
+            "end": "2026-11-20",
+            "progress": 90,
+            "color": 1,
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "research"
+            ]
+          },
+          {
+            "id": "journey",
+            "name": "Journey map",
+            "group": "Design",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 80,
+            "color": 2,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "visual",
+            "name": "Visual design",
+            "group": "Design",
+            "start": "2026-11-18",
+            "end": "2026-11-25",
+            "progress": 75,
+            "color": 3,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "prototype",
+            "name": "Interactive prototype",
+            "group": "Design",
+            "start": "2026-11-23",
+            "end": "2026-12-02",
+            "progress": 35,
+            "color": 4,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "visual"
+            ]
+          },
+          {
+            "id": "api",
+            "name": "API contract",
+            "group": "Delivery",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 40,
+            "color": 5,
+            "assignee": "Priya Nair",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "frontend",
+            "name": "Frontend build",
+            "group": "Delivery",
+            "start": "2026-11-24",
+            "end": "2026-12-08",
+            "progress": 15,
+            "color": 6,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "prototype",
+              "api"
+            ]
+          },
+          {
+            "id": "content",
+            "name": "Help centre content",
+            "group": "Delivery",
+            "start": "2026-11-23",
+            "end": "2026-12-04",
+            "progress": 20,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "docs",
+            "name": "Release notes",
+            "group": "Delivery",
+            "start": "2026-12-07",
+            "end": "2026-12-11",
+            "progress": 0,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "api",
+              "content"
+            ]
+          },
+          {
+            "id": "qa",
+            "name": "QA and accessibility",
+            "group": "Delivery",
+            "start": "2026-12-09",
+            "end": "2026-12-14",
+            "progress": 0,
+            "color": 7,
+            "assignee": "Rina Sato",
+            "dependsOn": [
+              "frontend",
+              "docs"
+            ]
+          },
+          {
+            "id": "launch",
+            "name": "Launch",
+            "group": "Release",
+            "start": "2026-12-16",
+            "end": "2026-12-16",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "qa"
+            ]
+          },
+          {
+            "id": "retro",
+            "name": "Retrospective",
+            "group": "Release",
+            "start": "2026-12-18",
+            "end": "2026-12-18",
+            "color": 2,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "launch"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "YearScale",
+      "args": {
+        "label": "Apollo release plan",
+        "defaultScale": "year",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": [
+          {
+            "id": "research",
+            "name": "Customer research",
+            "group": "Discovery",
+            "start": "2026-11-02",
+            "end": "2026-11-06",
+            "progress": 100,
+            "color": 1,
+            "assignee": "Maya Chen"
+          },
+          {
+            "id": "interviews",
+            "name": "User interviews",
+            "group": "Discovery",
+            "start": "2026-11-09",
+            "end": "2026-11-20",
+            "progress": 90,
+            "color": 1,
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "research"
+            ]
+          },
+          {
+            "id": "journey",
+            "name": "Journey map",
+            "group": "Design",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 80,
+            "color": 2,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "visual",
+            "name": "Visual design",
+            "group": "Design",
+            "start": "2026-11-18",
+            "end": "2026-11-25",
+            "progress": 75,
+            "color": 3,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "prototype",
+            "name": "Interactive prototype",
+            "group": "Design",
+            "start": "2026-11-23",
+            "end": "2026-12-02",
+            "progress": 35,
+            "color": 4,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "visual"
+            ]
+          },
+          {
+            "id": "api",
+            "name": "API contract",
+            "group": "Delivery",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 40,
+            "color": 5,
+            "assignee": "Priya Nair",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "frontend",
+            "name": "Frontend build",
+            "group": "Delivery",
+            "start": "2026-11-24",
+            "end": "2026-12-08",
+            "progress": 15,
+            "color": 6,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "prototype",
+              "api"
+            ]
+          },
+          {
+            "id": "content",
+            "name": "Help centre content",
+            "group": "Delivery",
+            "start": "2026-11-23",
+            "end": "2026-12-04",
+            "progress": 20,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "docs",
+            "name": "Release notes",
+            "group": "Delivery",
+            "start": "2026-12-07",
+            "end": "2026-12-11",
+            "progress": 0,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "api",
+              "content"
+            ]
+          },
+          {
+            "id": "qa",
+            "name": "QA and accessibility",
+            "group": "Delivery",
+            "start": "2026-12-09",
+            "end": "2026-12-14",
+            "progress": 0,
+            "color": 7,
+            "assignee": "Rina Sato",
+            "dependsOn": [
+              "frontend",
+              "docs"
+            ]
+          },
+          {
+            "id": "launch",
+            "name": "Launch",
+            "group": "Release",
+            "start": "2026-12-16",
+            "end": "2026-12-16",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "qa"
+            ]
+          },
+          {
+            "id": "retro",
+            "name": "Retrospective",
+            "group": "Release",
+            "start": "2026-12-18",
+            "end": "2026-12-18",
+            "color": 2,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "launch"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Dependencies",
+      "args": {
+        "label": "Dependencies",
+        "defaultScale": "week",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": [
+          {
+            "id": "research",
+            "name": "Customer research",
+            "group": "Discovery",
+            "start": "2026-11-02",
+            "end": "2026-11-06",
+            "progress": 100,
+            "color": 1,
+            "assignee": "Maya Chen"
+          },
+          {
+            "id": "interviews",
+            "name": "User interviews",
+            "group": "Discovery",
+            "start": "2026-11-09",
+            "end": "2026-11-20",
+            "progress": 90,
+            "color": 1,
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "research"
+            ]
+          },
+          {
+            "id": "journey",
+            "name": "Journey map",
+            "group": "Design",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 80,
+            "color": 2,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "visual",
+            "name": "Visual design",
+            "group": "Design",
+            "start": "2026-11-18",
+            "end": "2026-11-25",
+            "progress": 75,
+            "color": 3,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "prototype",
+            "name": "Interactive prototype",
+            "group": "Design",
+            "start": "2026-11-23",
+            "end": "2026-12-02",
+            "progress": 35,
+            "color": 4,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "visual"
+            ]
+          },
+          {
+            "id": "api",
+            "name": "API contract",
+            "group": "Delivery",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 40,
+            "color": 5,
+            "assignee": "Priya Nair",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "frontend",
+            "name": "Frontend build",
+            "group": "Delivery",
+            "start": "2026-11-24",
+            "end": "2026-12-08",
+            "progress": 15,
+            "color": 6,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "prototype",
+              "api"
+            ]
+          },
+          {
+            "id": "content",
+            "name": "Help centre content",
+            "group": "Delivery",
+            "start": "2026-11-23",
+            "end": "2026-12-04",
+            "progress": 20,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "docs",
+            "name": "Release notes",
+            "group": "Delivery",
+            "start": "2026-12-07",
+            "end": "2026-12-11",
+            "progress": 0,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "api",
+              "content"
+            ]
+          },
+          {
+            "id": "qa",
+            "name": "QA and accessibility",
+            "group": "Delivery",
+            "start": "2026-12-09",
+            "end": "2026-12-14",
+            "progress": 0,
+            "color": 7,
+            "assignee": "Rina Sato",
+            "dependsOn": [
+              "frontend",
+              "docs"
+            ]
+          },
+          {
+            "id": "launch",
+            "name": "Launch",
+            "group": "Release",
+            "start": "2026-12-16",
+            "end": "2026-12-16",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "qa"
+            ]
+          },
+          {
+            "id": "retro",
+            "name": "Retrospective",
+            "group": "Release",
+            "start": "2026-12-18",
+            "end": "2026-12-18",
+            "color": 2,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "launch"
+            ]
+          }
+        ],
+        "showCritical": false
+      }
+    },
+    {
+      "name": "Milestones",
+      "args": {
+        "label": "Release milestones",
+        "defaultScale": "month",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": [
+          {
+            "id": "kickoff",
+            "name": "Kickoff",
+            "group": "Release",
+            "start": "2026-11-02",
+            "end": "2026-11-02",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen"
+          },
+          {
+            "id": "design-freeze",
+            "name": "Design freeze",
+            "group": "Release",
+            "start": "2026-11-20",
+            "end": "2026-11-20",
+            "milestone": true,
+            "color": 2,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "kickoff"
+            ]
+          },
+          {
+            "id": "private-beta",
+            "name": "Private beta opens",
+            "group": "Release",
+            "start": "2026-12-04",
+            "end": "2026-12-04",
+            "milestone": true,
+            "color": 4,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "design-freeze"
+            ]
+          },
+          {
+            "id": "public-launch",
+            "name": "Public launch",
+            "group": "Release",
+            "start": "2026-12-16",
+            "end": "2026-12-16",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "private-beta"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Release plan (read-only)",
+        "defaultScale": "week",
+        "showTable": true,
+        "showProgress": true,
+        "maxHeight": 440,
+        "today": "2026-11-27",
+        "tasks": [
+          {
+            "id": "research",
+            "name": "Customer research",
+            "group": "Discovery",
+            "start": "2026-11-02",
+            "end": "2026-11-06",
+            "progress": 100,
+            "color": 1,
+            "assignee": "Maya Chen"
+          },
+          {
+            "id": "interviews",
+            "name": "User interviews",
+            "group": "Discovery",
+            "start": "2026-11-09",
+            "end": "2026-11-20",
+            "progress": 90,
+            "color": 1,
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "research"
+            ]
+          },
+          {
+            "id": "journey",
+            "name": "Journey map",
+            "group": "Design",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 80,
+            "color": 2,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "visual",
+            "name": "Visual design",
+            "group": "Design",
+            "start": "2026-11-18",
+            "end": "2026-11-25",
+            "progress": 75,
+            "color": 3,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "prototype",
+            "name": "Interactive prototype",
+            "group": "Design",
+            "start": "2026-11-23",
+            "end": "2026-12-02",
+            "progress": 35,
+            "color": 4,
+            "assignee": "Leo Martins",
+            "dependsOn": [
+              "visual"
+            ]
+          },
+          {
+            "id": "api",
+            "name": "API contract",
+            "group": "Delivery",
+            "start": "2026-11-16",
+            "end": "2026-11-20",
+            "progress": 40,
+            "color": 5,
+            "assignee": "Priya Nair",
+            "dependsOn": [
+              "journey"
+            ]
+          },
+          {
+            "id": "frontend",
+            "name": "Frontend build",
+            "group": "Delivery",
+            "start": "2026-11-24",
+            "end": "2026-12-08",
+            "progress": 15,
+            "color": 6,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "prototype",
+              "api"
+            ]
+          },
+          {
+            "id": "content",
+            "name": "Help centre content",
+            "group": "Delivery",
+            "start": "2026-11-23",
+            "end": "2026-12-04",
+            "progress": 20,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "interviews"
+            ]
+          },
+          {
+            "id": "docs",
+            "name": "Release notes",
+            "group": "Delivery",
+            "start": "2026-12-07",
+            "end": "2026-12-11",
+            "progress": 0,
+            "color": 8,
+            "assignee": "Noah Kim",
+            "dependsOn": [
+              "api",
+              "content"
+            ]
+          },
+          {
+            "id": "qa",
+            "name": "QA and accessibility",
+            "group": "Delivery",
+            "start": "2026-12-09",
+            "end": "2026-12-14",
+            "progress": 0,
+            "color": 7,
+            "assignee": "Rina Sato",
+            "dependsOn": [
+              "frontend",
+              "docs"
+            ]
+          },
+          {
+            "id": "launch",
+            "name": "Launch",
+            "group": "Release",
+            "start": "2026-12-16",
+            "end": "2026-12-16",
+            "milestone": true,
+            "color": "success",
+            "assignee": "Maya Chen",
+            "dependsOn": [
+              "qa"
+            ]
+          },
+          {
+            "id": "retro",
+            "name": "Retrospective",
+            "group": "Release",
+            "start": "2026-12-18",
+            "end": "2026-12-18",
+            "color": 2,
+            "assignee": "Sam Okafor",
+            "dependsOn": [
+              "launch"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Scale options",
+      "prop": "scale",
+      "values": [
+        {
+          "label": "day",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "week",
+            "showTable": true,
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ],
+            "scale": "day"
+          }
+        },
+        {
+          "label": "week",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "week",
+            "showTable": true,
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ],
+            "scale": "week"
+          }
+        },
+        {
+          "label": "month",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "week",
+            "showTable": true,
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ],
+            "scale": "month"
+          }
+        },
+        {
+          "label": "quarter",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "week",
+            "showTable": true,
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ],
+            "scale": "quarter"
+          }
+        },
+        {
+          "label": "year",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "week",
+            "showTable": true,
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ],
+            "scale": "year"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Default scale options",
+      "prop": "defaultScale",
+      "values": [
+        {
+          "label": "day",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "day",
+            "showTable": true,
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "label": "week",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "week",
+            "showTable": true,
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "label": "month",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "month",
+            "showTable": true,
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "label": "quarter",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "quarter",
+            "showTable": true,
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "label": "year",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "year",
+            "showTable": true,
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "tasks",
+      "kind": "prop",
+      "type": "GanttTask[]",
+      "required": true,
+      "default": null,
+      "description": "Tasks of the timeline, in table order."
+    },
+    {
+      "name": "scale",
+      "kind": "prop",
+      "type": "GanttScale",
+      "required": false,
+      "default": null,
+      "description": "Visible date scale of the timeline, weekly by default."
+    },
+    {
+      "name": "defaultScale",
+      "kind": "prop",
+      "type": "GanttScale",
+      "required": false,
+      "default": "'week'",
+      "description": "Initial date scale when the component is uncontrolled, weekly by default."
+    },
+    {
+      "name": "onScaleChange",
+      "kind": "event",
+      "type": "(scale: GanttScale) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the chosen scale when the scale control changes."
+    },
+    {
+      "name": "filterBar",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "A `<FilterBar fields={…} />` element rendered under the toolbar; the caller filters `tasks`."
+    },
+    {
+      "name": "onTaskChange",
+      "kind": "event",
+      "type": "(id: string, start: string, end: string, dependencies?: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the new inclusive ISO dates when a task is moved or resized; dependencies are passed on a link drop."
+    },
+    {
+      "name": "onDependencyCreate",
+      "kind": "event",
+      "type": "(link: { from: string; to: string }) => void",
+      "required": false,
+      "default": null,
+      "description": "Called when the dependency dot is dropped on another bar, with the source and target task ids."
+    },
+    {
+      "name": "onTaskOpen",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the task id when its table row is activated."
+    },
+    {
+      "name": "onTaskCreate",
+      "kind": "event",
+      "type": "(draft?: { start: string; end: string }) => void",
+      "required": false,
+      "default": null,
+      "description": "Called by the \"+ New\" row and by a drag on empty canvas; a draft carries the inclusive ISO dates."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the component, the table and the timeline region."
+    },
+    {
+      "name": "showTable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows the accessible side table, false by default (the timeline alone, like Notion)."
+    },
+    {
+      "name": "onShowTableChange",
+      "kind": "event",
+      "type": "(show: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next visibility when the table toggle is used."
+    },
+    {
+      "name": "columns",
+      "kind": "prop",
+      "type": "GanttColumn[]",
+      "required": false,
+      "default": "ALL_COLUMNS",
+      "description": "Table columns shown before the always-present Depends on column."
+    },
+    {
+      "name": "locale",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "BCP-47 tag for the Intl date labels."
+    },
+    {
+      "name": "calendar",
+      "kind": "prop",
+      "type": "ScheduleCalendar",
+      "required": false,
+      "default": null,
+      "description": "Working weekdays (0 to 6) and ISO holidays; non-working days are shaded and left out of durations."
+    },
+    {
+      "name": "showCritical",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Computes the critical path and marks critical tasks, conflicts and slack (default false)."
+    },
+    {
+      "name": "showProgress",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Draws the progress fill inside each bar (default false, like Notion)."
+    },
+    {
+      "name": "today",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "ISO date of the \"today\" marker; defaults to the current local date."
+    },
+    {
+      "name": "maxHeight",
+      "kind": "prop",
+      "type": "number | string",
+      "required": false,
+      "default": "DEFAULT_MAX_HEIGHT",
+      "description": "Tallest canvas before it scrolls vertically, in pixels or any CSS length (default 560)."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-gantt-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-gantt-bg`."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<GanttPart | 'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names: root, toolbar, row and bar."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<GanttPart | 'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ label?: string; scale?: string; day?: string; week?: string; month?: string; quarter?: string; year?: string; name?: string; start?: string; end?: string; dates?: string; assignee?: string; progress?: string; dependsOn?: string; none?: string; percent?: string; duration?: string; moved?: string; resized?: string; linked?: string; rejected?: string; empty?: string; critical?: string; slack?: string; conflict?: string; overdue?: string; cycle?: string; splitter?: string; today?: string; previous?: string; next?: string; showTable?: string; hideTable?: string; emptyHint?: string; newTask?: string; }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the built-in texts."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLDivElement>, GanttPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "toolbar",
+      "title",
+      "actions",
+      "nav",
+      "tool",
+      "icon-button",
+      "today-button",
+      "scales",
+      "scale",
+      "table-toggle",
+      "layout",
+      "split",
+      "tablewrap",
+      "table",
+      "head",
+      "cell",
+      "task",
+      "timeline",
+      "scroll",
+      "track",
+      "header",
+      "header-row",
+      "groups",
+      "group",
+      "ticks",
+      "tick",
+      "today-marker",
+      "body",
+      "rows",
+      "row",
+      "bar",
+      "fill",
+      "dot",
+      "label",
+      "label--outside",
+      "avatar",
+      "handle",
+      "handle--start",
+      "handle--end",
+      "link",
+      "tooltip",
+      "milestone",
+      "diamond",
+      "deps",
+      "connector",
+      "marker",
+      "today",
+      "new",
+      "draft",
+      "off",
+      "weekend",
+      "empty",
+      "empty-title",
+      "empty-hint",
+      "live",
+      "cycle"
+    ],
+    "variants": [
+      "day",
+      "week",
+      "month"
+    ],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "pressed",
+      "dragging"
+    ],
+    "dataAttributes": [
+      "data-fkc-scale",
+      "data-fkc-dragging",
+      "data-fkc-critical",
+      "data-fkc-conflict",
+      "data-fkc-milestone",
+      "data-fkc-weekend",
+      "data-fkc-active",
+      "data-fkc-column",
+      "data-fkc-linking",
+      "data-fkc-draft"
+    ],
+    "tokens": [
+      "--fkc-gantt-gap",
+      "--fkc-gantt-bg",
+      "--fkc-gantt-fg",
+      "--fkc-gantt-muted",
+      "--fkc-gantt-border",
+      "--fkc-gantt-radius",
+      "--fkc-gantt-padding",
+      "--fkc-gantt-font-size",
+      "--fkc-gantt-bar-bg",
+      "--fkc-gantt-bar-fg",
+      "--fkc-gantt-bar-radius",
+      "--fkc-gantt-bar-height",
+      "--fkc-gantt-bar-padding",
+      "--fkc-gantt-row-h",
+      "--fkc-gantt-header-h",
+      "--fkc-gantt-toolbar-h",
+      "--fkc-gantt-day-width",
+      "--fkc-gantt-grid-step",
+      "--fkc-gantt-max-height",
+      "--fkc-gantt-table-min-inline-size",
+      "--fkc-gantt-handle-inline-size",
+      "--fkc-gantt-live-size",
+      "--fkc-gantt-milestone-size",
+      "--fkc-gantt-dot-size"
+    ],
+    "texts": [
+      "gantt.label",
+      "gantt.scale",
+      "gantt.day",
+      "gantt.week",
+      "gantt.month",
+      "gantt.quarter",
+      "gantt.year",
+      "gantt.name",
+      "gantt.start",
+      "gantt.end",
+      "gantt.dates",
+      "gantt.assignee",
+      "gantt.progress",
+      "gantt.dependsOn",
+      "gantt.none",
+      "gantt.percent",
+      "gantt.duration",
+      "gantt.moved",
+      "gantt.resized",
+      "gantt.linked",
+      "gantt.rejected",
+      "gantt.empty",
+      "gantt.emptyHint",
+      "gantt.critical",
+      "gantt.slack",
+      "gantt.conflict",
+      "gantt.cycle",
+      "gantt.splitter",
+      "gantt.today",
+      "gantt.previous",
+      "gantt.next",
+      "gantt.showTable",
+      "gantt.hideTable",
+      "gantt.newTask"
+    ],
+    "shortcuts": [
+      "ArrowUp",
+      "ArrowDown",
+      "Home",
+      "End",
+      "Enter",
+      "ArrowLeft",
+      "ArrowRight",
+      "Shift+ArrowLeft",
+      "Shift+ArrowRight",
+      "Alt+ArrowLeft",
+      "Alt+ArrowRight",
+      "Alt+Shift+ArrowLeft",
+      "Alt+Shift+ArrowRight"
+    ],
+    "primitives": [
+      "DragSession",
+      "Resizable"
+    ],
+    "spec": "spec/components/Gantt.md"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Heading",
+  "tier": "A",
+  "element": "h1",
+  "parts": ["root"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg", "xl"],
+  "states": [],
+  "dataAttributes": ["data-fkc-size"],
+  "tokens": [],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Heading",
+  "specSources": ["HTML: sectioning / headings", "WCAG 1.3.1: info structure"],
+  "spec": "spec/components/Typography.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://html.spec.whatwg.org/multipage/sections.html"],
+    "assistedBy": null
+  }
+}

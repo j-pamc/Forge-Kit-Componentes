@@ -1,0 +1,24 @@
+{
+  "name": "SkipLink",
+  "tier": "A",
+  "element": "a",
+  "parts": ["root"],
+  "variants": [],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": [],
+  "tokens": [],
+  "texts": ["appShell.skipToContent"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.SkipLink",
+  "specSources": ["WCAG 2.4.1 Bypass Blocks", "WHATWG: anchor element"],
+  "spec": "spec/components/AccessibilityUtilities.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-11",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html"],
+    "assistedBy": null
+  }
+}

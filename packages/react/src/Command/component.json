@@ -1,0 +1,38 @@
+{
+  "name": "Command",
+  "tier": "A",
+  "element": "dialog",
+  "parts": ["root", "search", "list", "group", "option", "shortcut", "empty"],
+  "variants": [],
+  "sizes": [],
+  "states": ["open", "active", "disabled"],
+  "dataAttributes": [],
+  "tokens": [
+    "--fkc-command-bg",
+    "--fkc-command-fg",
+    "--fkc-command-radius",
+    "--fkc-command-max-h",
+    "--fkc-command-option-h",
+    "--fkc-command-padding",
+    "--fkc-command-highlight-bg"
+  ],
+  "texts": ["command.label", "command.group", "command.placeholder", "command.empty"],
+  "shortcuts": ["Mod+K"],
+  "primitives": ["Dialog", "Kbd", "LiveRegion", "ShortcutEngine"],
+  "configKey": "components.defaults.Command",
+  "specSources": [
+    "WAI-ARIA APG: combobox with a listbox popup",
+    "WAI-ARIA 1.2: listbox, group and option roles"
+  ],
+  "spec": "spec/components/Command.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+      "https://www.w3.org/TR/wai-aria-1.2/#listbox"
+    ],
+    "assistedBy": null
+  }
+}

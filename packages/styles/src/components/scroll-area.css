@@ -1,0 +1,110 @@
+/* ScrollArea — Tier 3 · spec: spec/components/ScrollArea.md (native scrolling, contained layout) */
+
+@layer fkc.components {
+  .fkc-scroll-area {
+    --_thumb: var(--fkc-color-border-strong);
+    --_track: var(--fkc-color-surface-sunken);
+    --_shadow: var(--fkc-color-border-strong);
+    --_shadow-size: var(--fkc-space-4);
+    --_block-start: none;
+    --_block-end: none;
+    --_inline-start: none;
+    --_inline-end: none;
+
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--fkc-scroll-area-thumb, var(--_thumb)) var(--fkc-scroll-area-track, var(--_track));
+    background-image:
+      var(--fkc-scroll-area-block-start, var(--_block-start)),
+      var(--fkc-scroll-area-block-end, var(--_block-end)),
+      var(--fkc-scroll-area-inline-start, var(--_inline-start)),
+      var(--fkc-scroll-area-inline-end, var(--_inline-end));
+    background-size:
+      100% var(--fkc-scroll-area-shadow-size, var(--_shadow-size)),
+      100% var(--fkc-scroll-area-shadow-size, var(--_shadow-size)),
+      var(--fkc-scroll-area-shadow-size, var(--_shadow-size)) 100%,
+      var(--fkc-scroll-area-shadow-size, var(--_shadow-size)) 100%;
+    background-position: 0 0, 0 100%, 0 0, 100% 0;
+    background-repeat: no-repeat;
+  }
+
+  .fkc-scroll-area:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* Overflow follows the chosen axis and never widens the page. */
+  .fkc-scroll-area[data-fkc-orientation="vertical"] {
+    overflow-block: auto;
+    overflow-inline: hidden;
+  }
+
+  .fkc-scroll-area[data-fkc-orientation="horizontal"] {
+    overflow-block: hidden;
+    overflow-inline: auto;
+  }
+
+  .fkc-scroll-area[data-fkc-orientation="both"] {
+    overflow: auto;
+  }
+
+  /* Edge indicators appear only on the side that still has hidden content. */
+  .fkc-scroll-area[data-fkc-orientation="vertical"][data-fkc-more-start],
+  .fkc-scroll-area[data-fkc-orientation="both"][data-fkc-more-start] {
+    --_block-start: linear-gradient(
+      to bottom,
+      var(--fkc-scroll-area-shadow, var(--_shadow)),
+      transparent
+    );
+  }
+
+  .fkc-scroll-area[data-fkc-orientation="vertical"][data-fkc-more-end],
+  .fkc-scroll-area[data-fkc-orientation="both"][data-fkc-more-end] {
+    --_block-end: linear-gradient(
+      to top,
+      var(--fkc-scroll-area-shadow, var(--_shadow)),
+      transparent
+    );
+  }
+
+  .fkc-scroll-area[data-fkc-orientation="horizontal"][data-fkc-more-start],
+  .fkc-scroll-area[data-fkc-orientation="both"][data-fkc-more-start] {
+    --_inline-start: linear-gradient(
+      to right,
+      var(--fkc-scroll-area-shadow, var(--_shadow)),
+      transparent
+    );
+  }
+
+  .fkc-scroll-area[data-fkc-orientation="horizontal"][data-fkc-more-end],
+  .fkc-scroll-area[data-fkc-orientation="both"][data-fkc-more-end] {
+    --_inline-end: linear-gradient(
+      to left,
+      var(--fkc-scroll-area-shadow, var(--_shadow)),
+      transparent
+    );
+  }
+
+  @media (forced-colors: active) {
+    .fkc-scroll-area:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-scroll-area-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-scroll-area {
+   *   --fkc-scroll-area-thumb: var(--fkc-color-border-strong);
+   *   --fkc-scroll-area-track: var(--fkc-color-surface-sunken);
+   *   --fkc-scroll-area-shadow: var(--fkc-color-border-strong);
+   *   --fkc-scroll-area-shadow-size: var(--fkc-space-4);
+   * }
+   */
+}

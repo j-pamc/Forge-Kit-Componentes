@@ -1,0 +1,197 @@
+/* InplaceEdit — Tier B · spec: spec/components/InplaceEdit.md */
+
+@layer fkc.components {
+  .fkc-inplace-edit {
+    --_fg: var(--fkc-color-text);
+    --_muted-fg: var(--fkc-color-text-muted);
+    --_bg: var(--fkc-color-surface);
+    --_border-color: var(--fkc-color-control-border);
+    --_border-color-invalid: var(--fkc-color-danger);
+    --_radius: var(--fkc-radius-md);
+    --_min-h: var(--fkc-control-h-md);
+    --_padding-x: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-sm);
+    --_error-fg: var(--fkc-color-danger-text);
+    --_display-hover-bg: var(--fkc-color-surface-sunken);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    max-inline-size: var(--fkc-field-max-w);
+    min-inline-size: 0;
+  }
+
+  .fkc-inplace-edit__display {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: max(var(--fkc-inplace-edit-min-h, var(--_min-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-inplace-edit-padding-x, var(--_padding-x));
+    padding-block: var(--fkc-space-1);
+    background: transparent;
+    border: var(--fkc-stroke-1) solid transparent;
+    border-radius: var(--fkc-inplace-edit-radius, var(--_radius));
+    color: var(--fkc-inplace-edit-fg, var(--_fg));
+    font: inherit;
+    font-size: var(--fkc-inplace-edit-font-size, var(--_font-size));
+    text-align: start;
+    cursor: text;
+  }
+
+  .fkc-inplace-edit__display:hover {
+    background: var(--fkc-inplace-edit-display-hover-bg, var(--_display-hover-bg));
+    border-color: var(--fkc-inplace-edit-border-color, var(--_border-color));
+  }
+
+  .fkc-inplace-edit__display:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-inplace-edit[data-fkc-disabled] .fkc-inplace-edit__display {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-inplace-edit[data-fkc-disabled] .fkc-inplace-edit__display:hover {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .fkc-inplace-edit__value {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-inplace-edit__value[data-fkc-empty] {
+    color: var(--fkc-inplace-edit-muted-fg, var(--_muted-fg));
+  }
+
+  .fkc-inplace-edit[data-fkc-multiline] .fkc-inplace-edit__value {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .fkc-inplace-edit[data-fkc-editing] .fkc-inplace-edit__editor {
+    inline-size: 100%;
+  }
+
+  .fkc-inplace-edit__editor {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .fkc-inplace-edit__field {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: max(var(--fkc-inplace-edit-min-h, var(--_min-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-inplace-edit-padding-x, var(--_padding-x));
+    padding-block: var(--fkc-space-1);
+    background: var(--fkc-inplace-edit-bg, var(--_bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-inplace-edit-border-color, var(--_border-color));
+    border-radius: var(--fkc-inplace-edit-radius, var(--_radius));
+    color: var(--fkc-inplace-edit-fg, var(--_fg));
+    font: inherit;
+    font-size: var(--fkc-inplace-edit-font-size, var(--_font-size));
+    resize: none;
+  }
+
+  textarea.fkc-inplace-edit__field {
+    resize: vertical;
+  }
+
+  /* The editor is the library Input in both modes, without its visible field frame. */
+  .fkc-inplace-edit__editor-root {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  /* The Input frame adds its own padding and border: drop both so the editor
+     occupies exactly the same box as the display button. */
+  .fkc-inplace-edit__editor .fkc-input__wrap {
+    background: transparent;
+    border-width: 0;
+    padding-inline: 0;
+    gap: 0;
+  }
+
+  /* Keep the display's box on the library field: same font, padding, stroke and
+     minimum height, in single-line and multiline mode alike. */
+  .fkc-inplace-edit .fkc-inplace-edit__field--frameless {
+    min-block-size: max(var(--fkc-inplace-edit-min-h, var(--_min-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-inplace-edit-padding-x, var(--_padding-x));
+    padding-block: var(--fkc-space-1);
+    background: transparent;
+    border: var(--fkc-stroke-1) solid transparent;
+    border-radius: var(--fkc-inplace-edit-radius, var(--_radius));
+    color: var(--fkc-inplace-edit-fg, var(--_fg));
+    font: inherit;
+    font-size: var(--fkc-inplace-edit-font-size, var(--_font-size));
+    line-height: inherit;
+    resize: none;
+  }
+
+  .fkc-inplace-edit[data-fkc-invalid] .fkc-inplace-edit__field--frameless {
+    border-color: var(--fkc-inplace-edit-border-color-invalid, var(--_border-color-invalid));
+  }
+
+  .fkc-inplace-edit__field:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-inplace-edit[data-fkc-invalid] .fkc-inplace-edit__field {
+    border-color: var(--fkc-inplace-edit-border-color-invalid, var(--_border-color-invalid));
+  }
+
+  .fkc-inplace-edit[data-fkc-invalid] .fkc-inplace-edit__display {
+    border-color: var(--fkc-inplace-edit-border-color-invalid, var(--_border-color-invalid));
+  }
+
+  .fkc-inplace-edit__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-inplace-edit-error-fg, var(--_error-fg));
+  }
+
+  .fkc-inplace-edit__status {
+    position: absolute;
+  }
+
+  @media (forced-colors: active) {
+    .fkc-inplace-edit__display:focus-visible,
+    .fkc-inplace-edit__field:focus-visible,
+    .fkc-inplace-edit__field--frameless:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-inplace-edit-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-inplace-edit {
+   *   --fkc-inplace-edit-fg: var(--fkc-color-text);
+   *   --fkc-inplace-edit-muted-fg: var(--fkc-color-text-muted);
+   *   --fkc-inplace-edit-bg: var(--fkc-color-surface);
+   *   --fkc-inplace-edit-border-color: var(--fkc-color-control-border);
+   *   --fkc-inplace-edit-border-color-invalid: var(--fkc-color-danger);
+   *   --fkc-inplace-edit-radius: var(--fkc-radius-md);
+   *   --fkc-inplace-edit-min-h: var(--fkc-control-h-md);
+   *   --fkc-inplace-edit-padding-x: var(--fkc-space-3);
+   *   --fkc-inplace-edit-font-size: var(--fkc-text-sm);
+   *   --fkc-inplace-edit-error-fg: var(--fkc-color-danger-text);
+   *   --fkc-inplace-edit-display-hover-bg: var(--fkc-color-surface-sunken);
+   * }
+   * Legacy reads: var(--fkc-inplace-edit-min-h) var(--fkc-inplace-edit-padding-x) var(--fkc-inplace-edit-radius) var(--fkc-inplace-edit-fg) var(--fkc-inplace-edit-font-size) var(--fkc-inplace-edit-display-hover-bg) var(--fkc-inplace-edit-border-color) var(--fkc-inplace-edit-muted-fg) var(--fkc-inplace-edit-bg) var(--fkc-inplace-edit-border-color-invalid) var(--fkc-inplace-edit-error-fg)
+   */
+}

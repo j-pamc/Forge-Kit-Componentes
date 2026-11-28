@@ -1,0 +1,831 @@
+{
+  "$comment": "Hand-written examples for components whose stories cannot be used literally. Same shape as the story-derived ones: { name, args } with plain data only. Merged into apps/site/lib/api.generated.json by pnpm api:site; a story-derived example with the same name wins.",
+  "Accordion": [
+    {
+      "name": "Single",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "title": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "security",
+            "title": "Security",
+            "content": "Two-factor authentication and sessions."
+          },
+          {
+            "id": "billing",
+            "title": "Billing",
+            "content": "Plan and invoices.",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Multiple",
+      "args": {
+        "type": "multiple",
+        "defaultValue": [
+          "general",
+          "security"
+        ],
+        "items": [
+          {
+            "id": "general",
+            "title": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "security",
+            "title": "Security",
+            "content": "Two-factor authentication and sessions."
+          }
+        ]
+      }
+    },
+    {
+      "name": "Collapsible",
+      "args": {
+        "collapsible": true,
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "title": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "security",
+            "title": "Security",
+            "content": "Two-factor authentication and sessions."
+          }
+        ]
+      }
+    }
+  ],
+  "Tabs": [
+    {
+      "name": "Line",
+      "args": {
+        "items": [
+          {
+            "id": "overview",
+            "label": "Overview",
+            "content": "Summary of the project."
+          },
+          {
+            "id": "activity",
+            "label": "Activity",
+            "content": "Recent changes.",
+            "badge": "3"
+          },
+          {
+            "id": "settings",
+            "label": "Settings",
+            "content": "Project settings."
+          },
+          {
+            "id": "archive",
+            "label": "Archive",
+            "content": "Archived items.",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pill",
+      "args": {
+        "variant": "pill",
+        "items": [
+          {
+            "id": "overview",
+            "label": "Overview",
+            "content": "Summary of the project."
+          },
+          {
+            "id": "activity",
+            "label": "Activity",
+            "content": "Recent changes."
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vertical",
+      "args": {
+        "orientation": "vertical",
+        "items": [
+          {
+            "id": "overview",
+            "label": "Overview",
+            "content": "Summary of the project."
+          },
+          {
+            "id": "activity",
+            "label": "Activity",
+            "content": "Recent changes."
+          }
+        ]
+      }
+    }
+  ],
+  "Breadcrumb": [
+    {
+      "name": "Default",
+      "args": {
+        "items": [
+          {
+            "label": "Home",
+            "href": "/"
+          },
+          {
+            "label": "Projects",
+            "href": "/projects"
+          },
+          {
+            "label": "Apollo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Collapsed",
+      "args": {
+        "maxItems": 3,
+        "items": [
+          {
+            "label": "Home",
+            "href": "/"
+          },
+          {
+            "label": "Projects",
+            "href": "/projects"
+          },
+          {
+            "label": "Apollo",
+            "href": "/projects/apollo"
+          },
+          {
+            "label": "Tasks",
+            "href": "/projects/apollo/tasks"
+          },
+          {
+            "label": "T-101"
+          }
+        ]
+      }
+    }
+  ],
+  "AutoBreadcrumb": [
+    {
+      "name": "From the path",
+      "args": {
+        "pathname": "/workspace/tasks",
+        "routes": [
+          {
+            "path": "/workspace",
+            "label": "Workspace"
+          },
+          {
+            "path": "/workspace/tasks",
+            "label": "Tasks"
+          }
+        ]
+      }
+    }
+  ],
+  "CheckboxGroup": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Channels",
+        "defaultValue": [
+          "email"
+        ],
+        "options": [
+          {
+            "value": "email",
+            "label": "Email"
+          },
+          {
+            "value": "sms",
+            "label": "SMS"
+          },
+          {
+            "value": "push",
+            "label": "Push",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "With error",
+      "args": {
+        "label": "Channels",
+        "error": "Choose at least one channel.",
+        "options": [
+          {
+            "value": "email",
+            "label": "Email"
+          },
+          {
+            "value": "sms",
+            "label": "SMS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Channels",
+        "disabled": true,
+        "defaultValue": [
+          "email"
+        ],
+        "options": [
+          {
+            "value": "email",
+            "label": "Email"
+          },
+          {
+            "value": "sms",
+            "label": "SMS"
+          }
+        ]
+      }
+    }
+  ],
+  "Combobox": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Assignee",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ]
+      }
+    },
+    {
+      "name": "With hint",
+      "args": {
+        "label": "Assignee",
+        "hint": "Type to filter people",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "With error",
+      "args": {
+        "label": "Assignee",
+        "error": "Choose a person.",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Assignee",
+        "disabled": true,
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          }
+        ]
+      }
+    }
+  ],
+  "Calendar": [
+    {
+      "name": "Base",
+      "args": {
+        "today": "2026-11-20",
+        "defaultMonth": "2026-11-01",
+        "value": "2026-11-18",
+        "label": "Pick a date"
+      }
+    }
+  ],
+  "Link": [
+    {
+      "name": "Base",
+      "args": {
+        "href": "#",
+        "children": "View documentation"
+      }
+    }
+  ],
+  "Resizable": [
+    {
+      "name": "Base",
+      "args": {
+        "start": "Project files",
+        "end": "Preview"
+      }
+    }
+  ],
+  "Navbar": [
+    {
+      "name": "Base",
+      "args": {
+        "brand": "ForgeKit",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "product",
+            "label": "Product",
+            "href": "/product"
+          },
+          {
+            "id": "docs",
+            "label": "Docs",
+            "href": "/docs"
+          },
+          {
+            "id": "resources",
+            "label": "Resources",
+            "children": [
+              {
+                "id": "guides",
+                "label": "Guides",
+                "href": "/guides"
+              },
+              {
+                "id": "api",
+                "label": "API reference",
+                "href": "/api"
+              },
+              {
+                "id": "changelog",
+                "label": "Changelog",
+                "href": "/changelog"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Transparent",
+      "args": {
+        "brand": "ForgeKit",
+        "variant": "transparent",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "product",
+            "label": "Product",
+            "href": "/product"
+          },
+          {
+            "id": "docs",
+            "label": "Docs",
+            "href": "/docs"
+          },
+          {
+            "id": "resources",
+            "label": "Resources",
+            "children": [
+              {
+                "id": "guides",
+                "label": "Guides",
+                "href": "/guides"
+              },
+              {
+                "id": "api",
+                "label": "API reference",
+                "href": "/api"
+              },
+              {
+                "id": "changelog",
+                "label": "Changelog",
+                "href": "/changelog"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Floating",
+      "args": {
+        "brand": "ForgeKit",
+        "variant": "floating",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "product",
+            "label": "Product",
+            "href": "/product"
+          },
+          {
+            "id": "docs",
+            "label": "Docs",
+            "href": "/docs"
+          },
+          {
+            "id": "resources",
+            "label": "Resources",
+            "children": [
+              {
+                "id": "guides",
+                "label": "Guides",
+                "href": "/guides"
+              },
+              {
+                "id": "api",
+                "label": "API reference",
+                "href": "/api"
+              },
+              {
+                "id": "changelog",
+                "label": "Changelog",
+                "href": "/changelog"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sticky",
+      "args": {
+        "brand": "ForgeKit",
+        "sticky": true,
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "current": true
+          },
+          {
+            "id": "product",
+            "label": "Product",
+            "href": "/product"
+          },
+          {
+            "id": "docs",
+            "label": "Docs",
+            "href": "/docs"
+          },
+          {
+            "id": "resources",
+            "label": "Resources",
+            "children": [
+              {
+                "id": "guides",
+                "label": "Guides",
+                "href": "/guides"
+              },
+              {
+                "id": "api",
+                "label": "API reference",
+                "href": "/api"
+              },
+              {
+                "id": "changelog",
+                "label": "Changelog",
+                "href": "/changelog"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "Sidebar": [
+    {
+      "name": "Base",
+      "args": {
+        "title": "ForgeKit",
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "overview",
+                "label": "Overview",
+                "href": "/workspace"
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "/workspace/projects",
+                "current": true
+              },
+              {
+                "id": "tasks",
+                "label": "Tasks",
+                "href": "/workspace/tasks"
+              }
+            ]
+          },
+          {
+            "id": "account",
+            "label": "Account",
+            "items": [
+              {
+                "id": "settings",
+                "label": "Settings",
+                "href": "/settings"
+              },
+              {
+                "id": "billing",
+                "label": "Billing",
+                "href": "/billing"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ada@forgekit.dev"
+      }
+    },
+    {
+      "name": "Overlay",
+      "args": {
+        "title": "ForgeKit",
+        "variant": "overlay",
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "overview",
+                "label": "Overview",
+                "href": "/workspace"
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "/workspace/projects",
+                "current": true
+              },
+              {
+                "id": "tasks",
+                "label": "Tasks",
+                "href": "/workspace/tasks"
+              }
+            ]
+          },
+          {
+            "id": "account",
+            "label": "Account",
+            "items": [
+              {
+                "id": "settings",
+                "label": "Settings",
+                "href": "/settings"
+              },
+              {
+                "id": "billing",
+                "label": "Billing",
+                "href": "/billing"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ada@forgekit.dev"
+      }
+    },
+    {
+      "name": "Collapsed",
+      "args": {
+        "title": "ForgeKit",
+        "defaultCollapsed": true,
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "overview",
+                "label": "Overview",
+                "href": "/workspace",
+                "icon": "⌂"
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "/workspace/projects",
+                "current": true,
+                "icon": "▤"
+              },
+              {
+                "id": "tasks",
+                "label": "Tasks",
+                "href": "/workspace/tasks",
+                "icon": "✓"
+              }
+            ]
+          },
+          {
+            "id": "account",
+            "label": "Account",
+            "items": [
+              {
+                "id": "settings",
+                "label": "Settings",
+                "href": "/settings",
+                "icon": "⚙"
+              },
+              {
+                "id": "billing",
+                "label": "Billing",
+                "href": "/billing",
+                "icon": "◫"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ada@forgekit.dev"
+      }
+    }
+  ],
+  "Container": [
+    {
+      "name": "Base",
+      "args": {
+        "size": "lg",
+        "padding": "md",
+        "children": "Page content"
+      }
+    },
+    {
+      "name": "Narrow",
+      "args": {
+        "size": "sm",
+        "padding": "sm",
+        "children": "Sign-in form"
+      }
+    },
+    {
+      "name": "Full width",
+      "args": {
+        "size": "full",
+        "padding": "lg",
+        "children": "Dashboard content"
+      }
+    },
+    {
+      "name": "Landmark",
+      "args": {
+        "as": "main",
+        "size": "xl",
+        "padding": "md",
+        "children": "Main page content"
+      }
+    }
+  ],
+  "Stack": [
+    {
+      "name": "Base",
+      "args": {
+        "direction": "column",
+        "gap": "md",
+        "children": "Stack content"
+      }
+    },
+    {
+      "name": "Row between",
+      "args": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center",
+        "justify": "between",
+        "wrap": true,
+        "children": "Stack content"
+      }
+    }
+  ],
+  "Grid": [
+    {
+      "name": "Base",
+      "args": {
+        "columns": 12,
+        "gap": "md",
+        "children": "Grid content"
+      }
+    },
+    {
+      "name": "Compact",
+      "args": {
+        "columns": 4,
+        "gap": "sm",
+        "children": "Grid content"
+      }
+    },
+    {
+      "name": "Wide gap",
+      "args": {
+        "columns": 6,
+        "gap": "lg",
+        "children": "Grid content"
+      }
+    }
+  ],
+  "GridItem": [
+    {
+      "name": "Base",
+      "args": {
+        "span": 4,
+        "children": "Item"
+      }
+    },
+    {
+      "name": "Half width",
+      "args": {
+        "span": 6,
+        "children": "Item"
+      }
+    },
+    {
+      "name": "Responsive span",
+      "args": {
+        "span": 4,
+        "spanSm": 12,
+        "spanMd": 6,
+        "spanLg": 3,
+        "children": "Item"
+      }
+    }
+  ],
+  "Dialog": [
+    {
+      "name": "Base",
+      "args": {
+        "title": "Edit project",
+        "children": "Dialog content goes here."
+      }
+    }
+  ],
+  "AlertDialog": [
+    {
+      "name": "Base",
+      "args": {
+        "title": "Delete project?",
+        "message": "This cannot be undone.",
+        "confirmLabel": "Delete",
+        "tone": "danger"
+      }
+    }
+  ],
+  "Drawer": [
+    {
+      "name": "Base",
+      "args": {
+        "title": "Filters",
+        "children": "Drawer content goes here."
+      }
+    }
+  ]
+}

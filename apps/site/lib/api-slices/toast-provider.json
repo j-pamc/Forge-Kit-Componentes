@@ -1,0 +1,166 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Hosts the toast region and the timing rules behind `useToast()`.",
+    "behavior": [
+      "Toasts render in a `role=\"region\"` labelled by `regionLabel`; an error toast uses `role=\"alert\"`, the others `role=\"status\"`.",
+      "Auto-close after 5 s, or 12 s when the toast has an action.",
+      "Escape inside the region dismisses toasts.",
+      "Outside a provider, `useToast()` returns an inert API (no errors, no toasts).",
+      "Texts (Close, Retry, Undo) come from context texts with built-in defaults.",
+      "A promise that settles after the provider unmounted shows no toast."
+    ],
+    "a11y": [
+      "Never the only way to learn an outcome that needs action: persist important errors in the page.",
+      "Timers pause while the toast is focused or hovered."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "position": "bottom-right",
+        "maxVisible": 3,
+        "regionLabel": "Notifications"
+      }
+    },
+    {
+      "name": "TopRight",
+      "args": {
+        "position": "top-right",
+        "maxVisible": 3,
+        "regionLabel": "Notifications"
+      }
+    },
+    {
+      "name": "TopCenter",
+      "args": {
+        "position": "top-center",
+        "maxVisible": 3,
+        "regionLabel": "Notifications"
+      }
+    },
+    {
+      "name": "BottomLeft",
+      "args": {
+        "position": "bottom-left",
+        "maxVisible": 3,
+        "regionLabel": "Notifications"
+      }
+    },
+    {
+      "name": "MaxVisible",
+      "args": {
+        "position": "bottom-right",
+        "maxVisible": 2,
+        "regionLabel": "Notifications"
+      }
+    },
+    {
+      "name": "WithGap",
+      "args": {
+        "position": "bottom-right",
+        "maxVisible": 3,
+        "regionLabel": "Notifications",
+        "gap": 12
+      }
+    },
+    {
+      "name": "RegionLabel",
+      "args": {
+        "position": "bottom-right",
+        "maxVisible": 3,
+        "regionLabel": "Save confirmations"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "position": "top-right",
+        "maxVisible": 3,
+        "regionLabel": "Project notifications",
+        "gap": 8
+      }
+    },
+    {
+      "name": "Playground",
+      "args": {
+        "position": "bottom-right",
+        "maxVisible": 3,
+        "regionLabel": "Notifications"
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "position",
+      "kind": "prop",
+      "type": "ToastPosition",
+      "required": false,
+      "default": "'bottom-right'",
+      "description": "Where the region sits on screen."
+    },
+    {
+      "name": "maxVisible",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "3",
+      "description": "Toasts shown at once."
+    },
+    {
+      "name": "gap",
+      "kind": "prop",
+      "type": "number | string",
+      "required": false,
+      "default": "8",
+      "description": "px when number."
+    },
+    {
+      "name": "regionLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the region (context `toast.region`)."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "shortcuts",
+      "kind": "prop",
+      "type": "ComponentShortcutsProp",
+      "required": false,
+      "default": null,
+      "description": "Per-instance shortcut keys; `focus` (default F8) moves focus to the region, `false` disables it."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [
+    "PartsProps<ToastPart>"
+  ],
+  "contract": null
+}

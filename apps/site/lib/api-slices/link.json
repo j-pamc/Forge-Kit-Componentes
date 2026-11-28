@@ -1,0 +1,150 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A styled anchor with safe external behavior and a router-friendly `asChild` mode.",
+    "behavior": [
+      "`external` adds `target=\"_blank\"`, `rel=\"noopener noreferrer\"` and `data-fkc-external`.",
+      "`asChild` clones its single child element and merges `href`, `fkc-link` and the child class; the external attributes apply too.",
+      "`asChild` without exactly one element child renders nothing and logs an error outside production.",
+      "`asChild` merges the wrapper `className` with the child's; a child that is not a single element degrades to a plain anchor instead of rendering nothing; long URLs wrap."
+    ],
+    "a11y": [
+      "Native link semantics and keyboard behavior; the link text must describe the destination.",
+      "Links that open a new tab are marked with `data-fkc-external` so CSS can show an indicator; mention it in the text for screen readers."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Internal",
+      "args": {
+        "href": "/docs",
+        "children": "Read the docs"
+      }
+    },
+    {
+      "name": "External",
+      "args": {
+        "href": "https://example.com",
+        "children": "Example site",
+        "external": true
+      }
+    },
+    {
+      "name": "WithColor",
+      "args": {
+        "href": "/docs",
+        "children": "Open the account",
+        "color": "#2f6fed"
+      }
+    },
+    {
+      "name": "WithTooltip",
+      "args": {
+        "href": "/reports",
+        "children": "Quarterly report",
+        "tooltip": "Opens the saved report view"
+      }
+    },
+    {
+      "name": "Mailto",
+      "args": {
+        "href": "mailto:ada@example.com",
+        "children": "Email Ada"
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "href": "/docs",
+        "children": ""
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "href": "/accounts/acme/opportunities/q4-renewal",
+        "children": "Open the Q4 renewal opportunity"
+      }
+    },
+    {
+      "name": "Base",
+      "args": {
+        "href": "#",
+        "children": "View documentation"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "External",
+          "args": {
+            "href": "/docs",
+            "children": "Read the docs",
+            "external": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "href",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Destination. The child's own `href` wins when `asChild` is set."
+    },
+    {
+      "name": "external",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Opens in a new tab with secured rel and shows the external-link Icon."
+    },
+    {
+      "name": "asChild",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Render the single child with href/classes merged (router-aware)."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLAnchorElement>, 'href'>, LinkPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "a",
+    "parts": [
+      "root",
+      "external"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-external"
+    ],
+    "tokens": [],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Typography.md"
+  }
+}

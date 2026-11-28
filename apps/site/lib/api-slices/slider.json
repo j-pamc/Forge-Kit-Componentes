@@ -1,0 +1,527 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Chooses a number (or a range of two numbers) by dragging a thumb or using the keyboard.",
+    "behavior": [
+      "Each thumb is a focusable element with `role=\"slider\"`, `aria-valuenow`, `aria-valuemin`,",
+      "`ArrowRight`/`ArrowUp` increase and `ArrowLeft`/`ArrowDown` decrease by `step`",
+      "Pointer: `pointerdown` on the track moves the nearest thumb there and starts a drag with",
+      "A hidden input with `name` carries the value(s) for forms; `showValue` shows the number with",
+      "A disabled slider submits nothing (its hidden inputs are disabled); steps written in exponent form (`1e-7`) keep their decimals instead of rounding to whole numbers.",
+      "Every mark is a button on the track. Clicking it sets the value to the mark (a range moves the",
+      "With `values`, the thumb only ever holds one of those values: pointerdown/pointermove, arrows",
+      "`input` renders a `role=\"spinbutton\"` field beside the track: `true` shows two for a range,",
+      "Marks, the allowed-values list and the numeric fields never bypass `disabled` or the range"
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/slider.css",
+    "classes": [
+      "fkc-field-error",
+      "fkc-field-hint",
+      "fkc-slider",
+      "fkc-slider__fill",
+      "fkc-slider__input",
+      "fkc-slider__inputs",
+      "fkc-slider__label",
+      "fkc-slider__mark",
+      "fkc-slider__mark-label",
+      "fkc-slider__marks",
+      "fkc-slider__thumb",
+      "fkc-slider__tick",
+      "fkc-slider__tooltip",
+      "fkc-slider__track",
+      "fkc-slider__value"
+    ],
+    "tokens": [
+      "--fkc-slider-bg",
+      "--fkc-slider-fg",
+      "--fkc-slider-fill-bg",
+      "--fkc-slider-length",
+      "--fkc-slider-mark-bg",
+      "--fkc-slider-radius",
+      "--fkc-slider-thumb-bg",
+      "--fkc-slider-thumb-border",
+      "--fkc-slider-thumb-size",
+      "--fkc-slider-track-bg",
+      "--fkc-slider-track-size",
+      "--fkc-slider-value-font-size"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-full",
+      "data-fkc-input",
+      "data-fkc-orientation=horizontal",
+      "data-fkc-orientation=vertical",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Volume",
+        "defaultValue": 40
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Volume",
+        "defaultValue": 65
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Volume",
+        "defaultValue": 40,
+        "disabled": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Volume",
+        "defaultValue": 40,
+        "error": "Choose a value between 0 and 100",
+        "errorMessage": "The value is outside the allowed range."
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Volume",
+        "defaultValue": 40,
+        "size": "sm",
+        "showValue": true
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Volume",
+        "defaultValue": 40,
+        "size": "md",
+        "showValue": true
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Volume",
+        "defaultValue": 40,
+        "size": "lg",
+        "showValue": true
+      }
+    },
+    {
+      "name": "ShowValue",
+      "args": {
+        "label": "Volume",
+        "defaultValue": 40,
+        "showValue": true
+      }
+    },
+    {
+      "name": "Range",
+      "args": {
+        "label": "Volume",
+        "defaultValue": [
+          20,
+          80
+        ],
+        "showValue": true
+      }
+    },
+    {
+      "name": "Marks",
+      "args": {
+        "label": "Volume",
+        "defaultValue": 50,
+        "showValue": true,
+        "marks": [
+          {
+            "value": 0,
+            "label": "0"
+          },
+          {
+            "value": 50,
+            "label": "50"
+          },
+          {
+            "value": 100,
+            "label": "100"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Sprint progress",
+        "defaultValue": 65,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "showValue": true,
+        "input": true,
+        "hint": "Drag the thumb or type a percentage.",
+        "size": "md",
+        "marks": [
+          {
+            "value": 0,
+            "label": "0%"
+          },
+          {
+            "value": 50,
+            "label": "50%"
+          },
+          {
+            "value": 100,
+            "label": "100%"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Values",
+      "args": {
+        "label": "Volume",
+        "defaultValue": 50,
+        "showValue": true,
+        "values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ],
+        "marks": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "horizontal",
+          "args": {
+            "label": "Volume",
+            "defaultValue": 40,
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Volume",
+            "defaultValue": 40,
+            "orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Volume",
+            "defaultValue": 40,
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Volume",
+            "defaultValue": 40,
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Volume",
+            "defaultValue": 40,
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Volume",
+            "defaultValue": 40,
+            "disabled": true
+          }
+        },
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Volume",
+            "defaultValue": 40,
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Volume",
+            "defaultValue": 40,
+            "fullWidth": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "SliderValue",
+      "required": false,
+      "default": null,
+      "description": "Controlled value, a number or a [start, end] pair."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "SliderValue",
+      "required": false,
+      "default": null,
+      "description": "Initial value when the slider is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: SliderValue) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the value, never the event."
+    },
+    {
+      "name": "min",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "0",
+      "description": "Lowest selectable value."
+    },
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "100",
+      "description": "Highest selectable value."
+    },
+    {
+      "name": "step",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "description": "Increment used by the keyboard and by pointer snapping."
+    },
+    {
+      "name": "values",
+      "kind": "prop",
+      "type": "number[]",
+      "required": false,
+      "default": null,
+      "description": "When present, the thumb only snaps to these values and arrows move between them."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the single thumb."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables every thumb and the pointer interaction."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "SliderOrientation",
+      "required": false,
+      "default": "'horizontal'",
+      "description": "Direction of the scale."
+    },
+    {
+      "name": "showValue",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows the current value next to the track and in a tooltip while dragging."
+    },
+    {
+      "name": "marks",
+      "kind": "prop",
+      "type": "SliderMarkInput[]",
+      "required": false,
+      "default": null,
+      "description": "Ticks drawn along the track; a numeric mark is a value without a caption."
+    },
+    {
+      "name": "input",
+      "kind": "prop",
+      "type": "SliderInput",
+      "required": false,
+      "default": null,
+      "description": "Shows one numeric field beside the slider; a range shows two unless `start`/`end` limits them."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "SliderSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Thumb, track and value size token."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name carried by the hidden input."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text linked to the thumbs by `aria-describedby`."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the visible message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Fill the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, SliderPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "label",
+      "track",
+      "fill",
+      "marks",
+      "mark",
+      "mark-label",
+      "thumb",
+      "value",
+      "inputs",
+      "input",
+      "tooltip"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "disabled",
+      "dragging"
+    ],
+    "dataAttributes": [
+      "data-fkc-orientation",
+      "data-fkc-size",
+      "data-fkc-disabled",
+      "data-fkc-full",
+      "data-fkc-input"
+    ],
+    "tokens": [
+      "--fkc-slider-track-size",
+      "--fkc-slider-thumb-size",
+      "--fkc-slider-length",
+      "--fkc-slider-track-bg",
+      "--fkc-slider-fill-bg",
+      "--fkc-slider-thumb-bg",
+      "--fkc-slider-thumb-border",
+      "--fkc-slider-mark-bg",
+      "--fkc-slider-radius",
+      "--fkc-slider-value-font-size",
+      "--fkc-slider-fg",
+      "--fkc-slider-bg"
+    ],
+    "texts": [
+      "slider.minimum",
+      "slider.maximum"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Slider.md"
+  }
+}

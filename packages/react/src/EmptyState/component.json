@@ -1,0 +1,24 @@
+{
+  "name": "EmptyState",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "illustration", "content", "title", "description", "actions", "action", "secondary"],
+  "variants": ["no-data", "no-results", "error", "offline", "custom"],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": ["data-fkc-variant"],
+  "tokens": ["--fkc-empty-state-icon-size", "--fkc-empty-state-gap"],
+  "texts": ["empty.noData", "empty.noResults", "empty.error", "empty.offline"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.EmptyState",
+  "specSources": ["File 05 A32", "WCAG 2.2: status messages"],
+  "spec": "spec/components/EmptyState.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the A32 contract",
+    "referencesConsulted": ["https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"],
+    "assistedBy": null
+  }
+}

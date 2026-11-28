@@ -1,0 +1,304 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A button that toggles between two states, like bold or mute (a toggle button).",
+    "behavior": [
+      "Renders `<button type=\"button\">` with `aria-pressed` reflecting the state; Enter and Space toggle;",
+      "The pressed state is never shown by colour alone: an inset shape (and `aria-pressed`) marks it.",
+      "Controlled and uncontrolled both work; `disabled` disables the button; the hit target respects",
+      "A held key toggles once (auto-repeat is ignored) and a passed `aria-label` names the button; the pressed state keeps an outline in forced-colors mode."
+    ],
+    "a11y": [
+      "`aria-pressed` exposes the state to assistive technology; the inset shape and background are visual",
+      "`label` supplies the accessible name when the children are purely an icon.",
+      "Keyboard activation uses the native button behaviour (Enter and Space).",
+      "Disabled uses the native `disabled` attribute."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/toggler.css",
+    "classes": [
+      "fkc-toggler",
+      "fkc-toggler__label"
+    ],
+    "tokens": [
+      "--fkc-toggler-bg",
+      "--fkc-toggler-bg-hover",
+      "--fkc-toggler-bg-pressed",
+      "--fkc-toggler-border",
+      "--fkc-toggler-border-strong",
+      "--fkc-toggler-fg",
+      "--fkc-toggler-font-size",
+      "--fkc-toggler-gap",
+      "--fkc-toggler-min-h",
+      "--fkc-toggler-padding-x",
+      "--fkc-toggler-radius"
+    ],
+    "attributes": [
+      "data-fkc-pressed=true",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-variant=filled",
+      "data-fkc-variant=ghost",
+      "data-fkc-variant=outline"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Outline",
+      "args": {
+        "children": "Bold"
+      }
+    },
+    {
+      "name": "Ghost",
+      "args": {
+        "children": "Bold",
+        "variant": "ghost"
+      }
+    },
+    {
+      "name": "Filled",
+      "args": {
+        "children": "Bold",
+        "variant": "filled"
+      }
+    },
+    {
+      "name": "Pressed",
+      "args": {
+        "children": "Bold",
+        "defaultPressed": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "children": "Bold",
+        "disabled": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "children": "Bold",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "children": "Bold",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "children": "Bold",
+        "size": "lg"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "outline",
+          "args": {
+            "children": "Bold",
+            "variant": "outline"
+          }
+        },
+        {
+          "label": "ghost",
+          "args": {
+            "children": "Bold",
+            "variant": "ghost"
+          }
+        },
+        {
+          "label": "filled",
+          "args": {
+            "children": "Bold",
+            "variant": "filled"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "children": "Bold",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "children": "Bold",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "children": "Bold",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Disabled",
+          "args": {
+            "children": "Bold",
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "pressed",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled pressed state."
+    },
+    {
+      "name": "defaultPressed",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Initial pressed state when the component is uncontrolled."
+    },
+    {
+      "name": "onPressedChange",
+      "kind": "event",
+      "type": "(pressed: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next pressed state."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Visible label or icon inside the button."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name when the children are only an icon."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "TogglerVariant",
+      "required": false,
+      "default": "'outline'",
+      "description": "Visual treatment of the button."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "TogglerSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Control height, padding and text token."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables the button and blocks toggling."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'aria-pressed'>, TogglerPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "button",
+    "parts": [
+      "root",
+      "label"
+    ],
+    "variants": [
+      "outline",
+      "ghost",
+      "filled"
+    ],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active",
+      "pressed",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-pressed",
+      "data-fkc-variant",
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-toggler-bg",
+      "--fkc-toggler-bg-hover",
+      "--fkc-toggler-bg-pressed",
+      "--fkc-toggler-fg",
+      "--fkc-toggler-border",
+      "--fkc-toggler-border-strong",
+      "--fkc-toggler-radius",
+      "--fkc-toggler-padding-x",
+      "--fkc-toggler-gap",
+      "--fkc-toggler-font-size",
+      "--fkc-toggler-min-h"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Toggler.md"
+  }
+}

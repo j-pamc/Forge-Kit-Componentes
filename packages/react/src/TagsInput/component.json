@@ -1,0 +1,75 @@
+{
+  "name": "TagsInput",
+  "tier": "A",
+  "element": "div",
+  "parts": [
+    "root",
+    "label",
+    "control",
+    "list",
+    "chip",
+    "remove",
+    "input",
+    "suggestions",
+    "option",
+    "hint",
+    "error"
+  ],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus-visible", "active", "disabled", "invalid"],
+  "dataAttributes": [
+    "data-fkc-size",
+    "data-fkc-full",
+    "data-fkc-invalid",
+    "data-fkc-disabled",
+    "data-fkc-readonly",
+    "data-fkc-active"
+  ],
+  "tokens": [
+    "--fkc-tags-input-bg",
+    "--fkc-tags-input-fg",
+    "--fkc-tags-input-border-color",
+    "--fkc-tags-input-border-color-invalid",
+    "--fkc-tags-input-radius",
+    "--fkc-tags-input-min-h",
+    "--fkc-tags-input-padding-x",
+    "--fkc-tags-input-padding-y",
+    "--fkc-tags-input-font-size",
+    "--fkc-tags-input-placeholder-fg",
+    "--fkc-tags-input-gap",
+    "--fkc-tags-input-chip-bg",
+    "--fkc-tags-input-chip-fg",
+    "--fkc-tags-input-chip-radius",
+    "--fkc-tags-input-chip-font-size",
+    "--fkc-tags-input-chip-padding-x",
+    "--fkc-tags-input-chip-min-h",
+    "--fkc-tags-input-readonly-bg",
+    "--fkc-tags-input-suggestions-bg",
+    "--fkc-tags-input-suggestions-border-color",
+    "--fkc-tags-input-suggestions-radius",
+    "--fkc-tags-input-option-padding-x",
+    "--fkc-tags-input-option-padding-y",
+    "--fkc-tags-input-option-active-bg"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.TagsInput",
+  "specSources": [
+    "WAI-ARIA: combobox with a listbox popup",
+    "WCAG 2.2: 1.3.1, 2.1.1, 4.1.2",
+    "WAI-ARIA: status live region"
+  ],
+  "spec": "spec/components/TagsInput.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+      "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"
+    ],
+    "assistedBy": null
+  }
+}

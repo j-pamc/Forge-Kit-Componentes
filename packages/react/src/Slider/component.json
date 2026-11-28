@@ -1,0 +1,37 @@
+{
+  "name": "Slider",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "label", "track", "fill", "marks", "mark", "mark-label", "thumb", "value", "inputs", "input", "tooltip"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus-visible", "disabled", "dragging"],
+  "dataAttributes": ["data-fkc-orientation", "data-fkc-size", "data-fkc-disabled", "data-fkc-full", "data-fkc-input"],
+  "tokens": [
+    "--fkc-slider-track-size",
+    "--fkc-slider-thumb-size",
+    "--fkc-slider-length",
+    "--fkc-slider-track-bg",
+    "--fkc-slider-fill-bg",
+    "--fkc-slider-thumb-bg",
+    "--fkc-slider-thumb-border",
+    "--fkc-slider-mark-bg",
+    "--fkc-slider-radius",
+    "--fkc-slider-value-font-size",
+    "--fkc-slider-fg",
+    "--fkc-slider-bg"
+  ],
+  "texts": ["slider.minimum", "slider.maximum"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Slider",
+  "specSources": ["WAI-ARIA: slider pattern", "WCAG 2.1.1: keyboard"],
+  "spec": "spec/components/Slider.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/slider/"],
+    "assistedBy": null
+  }
+}

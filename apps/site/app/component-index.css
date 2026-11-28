@@ -1,0 +1,122 @@
+/* Live previews on /docs/components. Kept out of globals.css so only this page ships them. */
+
+.site-docs-content .site-component-list {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--fkc-space-3);
+}
+
+.site-docs-content .site-component-list > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--fkc-color-border);
+  border-radius: var(--fkc-radius-md);
+  background: var(--fkc-color-surface);
+  transition: border-color var(--fkc-duration-fast) var(--fkc-ease-standard);
+}
+
+.site-docs-content .site-component-list > li:hover,
+.site-docs-content .site-component-list > li:focus-within {
+  border-color: var(--fkc-color-primary);
+}
+
+.site-docs-content .site-component-list > li > a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fkc-space-1);
+  padding: var(--fkc-space-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fkc-color-text);
+  text-decoration: none;
+}
+
+/* One link stays in the card; its overlay makes the whole card clickable. */
+.site-docs-content .site-component-list > li > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.site-docs-content .site-component-list > li > a:focus-visible {
+  outline: none;
+}
+
+.site-docs-content .site-component-list > li > a:focus-visible::after {
+  outline: 2px solid var(--fkc-color-primary);
+  outline-offset: -2px;
+  border-radius: var(--fkc-radius-md);
+}
+
+.site-component-thumb {
+  --thumb-scale: .75;
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 150px;
+  min-inline-size: 0;
+  overflow: hidden;
+  background: var(--fkc-color-surface-sunken);
+  border-block-end: 1px solid var(--fkc-color-border);
+  border-start-start-radius: var(--fkc-radius-md);
+  border-start-end-radius: var(--fkc-radius-md);
+  pointer-events: none;
+}
+
+.site-component-thumb__placeholder,
+.site-component-thumb__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+/* The example lays out in a box 1/scale times the thumbnail and is scaled back down, so a wide
+   component (a table, a board, a shell) keeps its real layout instead of being squeezed. */
+.site-component-thumb__preview {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: calc(100% / var(--thumb-scale));
+  block-size: calc(100% / var(--thumb-scale));
+  translate: -50% -50%;
+  transform: scale(var(--thumb-scale));
+  transform-origin: center;
+}
+
+.site-component-thumb[data-wide] {
+  --thumb-scale: .42;
+}
+
+/* The examples are drawn in the docs preview shell; strip its chrome here. */
+.site-component-thumb .site-preview {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.site-component-thumb .site-preview__surface {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fkc-space-2);
+  min-inline-size: 0;
+}
+
+.site-component-thumb .site-preview__header,
+.site-component-thumb .site-preview__toolbar,
+.site-component-thumb .site-preview__code {
+  display: none;
+}

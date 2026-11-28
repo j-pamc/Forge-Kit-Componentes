@@ -1,0 +1,539 @@
+/* Dialog — Tier 3 · spec: spec/components/Dialog.md
+   Single surface for Dialog, AlertDialog (`role="alertdialog"`) and Drawer (side placements), T1016.
+   The old `.fkc-alert-dialog*` and `.fkc-drawer*` classes stay as alias selectors for one major version. */
+
+@layer fkc.components {
+  .fkc-dialog {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_max-w: var(--fkc-size-640);
+    --_min-h: var(--fkc-size-192);
+    --_backdrop-bg: var(--fkc-color-scrim);
+    --_padding: var(--fkc-space-4);
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface-raised);
+
+    opacity: 0;
+    translate: 0 var(--fkc-space-1);
+    transition:
+      opacity var(--fkc-duration-normal) var(--fkc-ease-out),
+      translate var(--fkc-duration-normal) var(--fkc-ease-out),
+      display var(--fkc-duration-normal) var(--fkc-ease-out),
+      overlay var(--fkc-duration-normal) var(--fkc-ease-out);
+    /* native <dialog>: keep display/overlay until the exit transition ends (animates out) */
+    transition-behavior: allow-discrete;
+  }
+
+  /* AlertDialog compatibility alias: the same element also carries `.fkc-dialog`. */
+  .fkc-alert-dialog {
+    /* The alias carries the same private defaults so legacy markup still paints. */
+    --_max-w: var(--fkc-size-640);
+    --_min-h: var(--fkc-size-192);
+    --_backdrop-bg: var(--fkc-color-scrim);
+    --_padding: var(--fkc-space-4);
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface-raised);
+  }
+
+  /* author display only while open — the UA hides dialog:not([open]) */
+  .fkc-dialog[open],
+  .fkc-alert-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    inline-size: min(var(--fkc-dialog-max-w, var(--_max-w)), calc(100% - var(--fkc-space-8)));
+    max-inline-size: var(--fkc-dialog-max-w, var(--_max-w));
+    min-block-size: min(var(--fkc-dialog-min-h, var(--_min-h)), 100%);
+    max-block-size: calc(100dvh - var(--fkc-space-8));
+    padding: 0;
+    margin: auto;
+    background: var(--fkc-dialog-bg, var(--_bg));
+    color: var(--fkc-dialog-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-lg);
+    box-shadow: var(--fkc-shadow-xl);
+    font-size: var(--fkc-text-sm);
+    /* Above ordinary page content when the browser falls back to the open attribute;
+       inside the top layer the order is decided by showModal() anyway. */
+    z-index: var(--fkc-z-overlay);
+    opacity: 1;
+    translate: none; /* none (not 0 0): any translate value makes a fixed-position popup inside the dialog use the dialog as containing block */
+  }
+
+  /* AlertDialog keeps its own public fg/bg tokens; the Dialog values remain the
+     private fallback so an ancestor value still inherits. */
+  .fkc-alert-dialog[open] {
+    background: var(--fkc-alert-dialog-bg, var(--fkc-dialog-bg, var(--_bg)));
+    color: var(--fkc-alert-dialog-fg, var(--fkc-dialog-fg, var(--_fg)));
+  }
+
+  @starting-style {
+    .fkc-dialog[open],
+    .fkc-alert-dialog[open] {
+      opacity: 0;
+      translate: 0 var(--fkc-space-1);
+    }
+  }
+
+  .fkc-dialog::backdrop,
+  .fkc-alert-dialog::backdrop,
+  .fkc-drawer::backdrop {
+    /* All three surfaces expose the same private backdrop default. */
+    background: var(--fkc-dialog-backdrop-bg, var(--_backdrop-bg));
+    opacity: 0;
+    transition:
+      opacity var(--fkc-duration-normal) var(--fkc-ease-out),
+      display var(--fkc-duration-normal) var(--fkc-ease-out),
+      overlay var(--fkc-duration-normal) var(--fkc-ease-out);
+    /* the backdrop fades out with the dialog instead of vanishing with the top layer */
+    transition-behavior: allow-discrete;
+  }
+
+  .fkc-dialog[open]::backdrop,
+  .fkc-alert-dialog[open]::backdrop,
+  .fkc-drawer[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .fkc-dialog[open]::backdrop,
+    .fkc-alert-dialog[open]::backdrop,
+    .fkc-drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .fkc-dialog[data-fkc-size="xs"],
+  .fkc-alert-dialog[data-fkc-size="xs"] { --_max-w: var(--fkc-size-384); }
+  .fkc-dialog[data-fkc-size="sm"],
+  .fkc-alert-dialog[data-fkc-size="sm"] { --_max-w: var(--fkc-size-480); }
+  .fkc-dialog[data-fkc-size="md"],
+  .fkc-alert-dialog[data-fkc-size="md"] { --_max-w: var(--fkc-size-640); }
+  .fkc-dialog[data-fkc-size="lg"],
+  .fkc-alert-dialog[data-fkc-size="lg"] { --_max-w: var(--fkc-size-896); }
+  .fkc-dialog[data-fkc-size="xl"],
+  .fkc-alert-dialog[data-fkc-size="xl"] { --_max-w: var(--fkc-size-1152); }
+
+  .fkc-dialog[data-fkc-size="fullscreen"][open],
+  .fkc-alert-dialog[data-fkc-size="fullscreen"][open] {
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-inline-size: 100%;
+    max-block-size: 100dvh;
+    border-radius: 0;
+  }
+
+  /* every center size collapses to fullscreen in an sm container (A12); drawers keep their edge */
+  @media (max-width: 40rem) {
+    .fkc-dialog[open]:not(.fkc-drawer) {
+      inline-size: 100%;
+      block-size: 100dvh;
+      max-inline-size: 100%;
+      max-block-size: 100dvh;
+      border-radius: 0;
+    }
+  }
+
+  .fkc-dialog__header,
+  .fkc-alert-dialog__header,
+  .fkc-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-space-3);
+    padding: var(--fkc-dialog-padding, var(--_padding));
+    padding-block-end: var(--fkc-space-2);
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    background: var(--fkc-dialog-bg, var(--_bg));
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+
+  .fkc-alert-dialog__header {
+    padding: var(--fkc-dialog-padding, var(--_padding));
+    padding-block-end: var(--fkc-space-1);
+    border-block-end: 0;
+  }
+
+  .fkc-dialog__title,
+  .fkc-alert-dialog__title,
+  .fkc-drawer__title {
+    margin: 0;
+    font-size: var(--fkc-text-md);
+    font-weight: var(--fkc-weight-semibold);
+    color: var(--fkc-dialog-fg, var(--_fg));
+  }
+
+  .fkc-alert-dialog[data-fkc-tone="danger"] .fkc-alert-dialog__title {
+    color: var(--fkc-color-danger-text);
+  }
+
+  .fkc-dialog__close,
+  .fkc-drawer__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    background: transparent;
+    color: var(--fkc-color-text-muted);
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .fkc-dialog__close:hover,
+  .fkc-drawer__close:hover {
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-dialog__close:focus-visible,
+  .fkc-drawer__close:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-dialog__body {
+    flex: 1 1 auto;
+    padding: var(--fkc-dialog-padding, var(--_padding));
+    overflow-y: auto; /* scroll inside: header/footer stay fixed (spec rule 8) */
+    overscroll-behavior: contain;
+  }
+
+  .fkc-alert-dialog__body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    padding: 0 var(--fkc-dialog-padding, var(--_padding)) var(--fkc-space-3);
+    color: var(--fkc-color-text-muted);
+    line-height: var(--fkc-leading-normal);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-drawer__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+    padding: var(--fkc-drawer-padding, var(--_drawer-padding));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .fkc-dialog[data-fkc-scroll="outside"] .fkc-dialog__body {
+    overflow-y: visible;
+  }
+
+  .fkc-dialog__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--fkc-space-2);
+    padding: var(--fkc-dialog-padding, var(--_padding));
+    padding-block-start: var(--fkc-space-2);
+    border-block-start: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    background: var(--fkc-dialog-bg, var(--_bg));
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+
+  .fkc-alert-dialog__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--fkc-space-2);
+    padding: var(--fkc-dialog-padding, var(--_padding));
+    padding-block-start: var(--fkc-space-3);
+    border-block-start: 0;
+    background: transparent;
+  }
+
+  .fkc-alert-dialog__action {
+    flex: 0 0 auto;
+  }
+
+  /* normalized alias: Dialog renders the action with both part classes */
+  .fkc-dialog__action {
+    flex: 0 0 auto;
+  }
+
+  /* the safe choice keeps its own slot (APG: focus starts here) */
+  .fkc-alert-dialog__action[data-fkc-action="cancel"],
+  .fkc-alert-dialog__action[data-fkc-action="confirm"] {
+    min-inline-size: 0;
+  }
+
+  .fkc-alert-dialog__error {
+    margin: var(--fkc-space-2) 0 0;
+    color: var(--fkc-color-danger-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  /* normalized alias: Dialog renders the error with both part classes */
+  .fkc-dialog__error {
+    margin: var(--fkc-space-2) 0 0;
+    color: var(--fkc-color-danger-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  /* dirty prompt is up: the surface behind it is dimmed (spec rule 4) */
+  .fkc-dialog[data-fkc-state="confirming"] .fkc-dialog__body,
+  .fkc-dialog[data-fkc-state="confirming"] .fkc-dialog__header,
+  .fkc-dialog[data-fkc-state="confirming"] .fkc-dialog__footer {
+    opacity: 0.6;
+  }
+
+  /* --- Drawer placement (T1016) --- */
+
+  .fkc-drawer {
+    /* Same public reads as Dialog: the private defaults live on the drawer itself. */
+    --_drawer-size: var(--fkc-size-320);
+    --_backdrop-bg: var(--fkc-color-scrim);
+    --_drawer-padding: var(--fkc-space-4);
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface-raised);
+
+    opacity: 0;
+    translate: none;
+  }
+
+  /* Closing slides the panel back out to the edge it docks to (not just the 1rem entry nudge). */
+  .fkc-drawer:not([open])[data-fkc-side="start"] {
+    translate: -100% 0;
+  }
+
+  .fkc-drawer:not([open])[data-fkc-side="end"] {
+    translate: 100% 0;
+  }
+
+  .fkc-drawer:not([open])[data-fkc-side="top"] {
+    translate: 0 -100%;
+  }
+
+  .fkc-drawer:not([open])[data-fkc-side="bottom"] {
+    translate: 0 100%;
+  }
+
+  .fkc-drawer:dir(rtl):not([open])[data-fkc-side="start"] {
+    translate: 100% 0;
+  }
+
+  .fkc-drawer:dir(rtl):not([open])[data-fkc-side="end"] {
+    translate: -100% 0;
+  }
+
+  /* Geometry does not depend on [open]: the exit transition runs after `open` is removed, and the
+     panel must keep docking to its edge instead of falling back to the centred dialog box. */
+  .fkc-drawer[data-fkc-side] {
+    position: fixed;
+    flex-direction: column;
+    max-inline-size: 100%;
+    max-block-size: 100dvh;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--fkc-dialog-bg, var(--_bg));
+    color: var(--fkc-dialog-fg, var(--_fg));
+    box-shadow: var(--fkc-shadow-xl);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-drawer[open] {
+    display: flex;
+    opacity: 1;
+    translate: none;
+  }
+
+  /* The entrance slides in from the edge it docks to, the same path the exit takes back. */
+  @starting-style {
+    .fkc-drawer[open][data-fkc-side="start"] {
+      opacity: 0;
+      translate: -100% 0;
+    }
+    .fkc-drawer[open][data-fkc-side="end"] {
+      opacity: 0;
+      translate: 100% 0;
+    }
+    .fkc-drawer[open][data-fkc-side="top"] {
+      opacity: 0;
+      translate: 0 -100%;
+    }
+    .fkc-drawer[open][data-fkc-side="bottom"] {
+      opacity: 0;
+      translate: 0 100%;
+    }
+  }
+
+  /* the entrance comes from the edge it docks to: flip it for right-to-left */
+  @starting-style {
+    .fkc-drawer:dir(rtl)[open][data-fkc-side="start"] {
+      translate: 100% 0;
+    }
+    .fkc-drawer:dir(rtl)[open][data-fkc-side="end"] {
+      translate: -100% 0;
+    }
+  }
+
+  .fkc-drawer::backdrop {
+    background: var(--fkc-drawer-backdrop-bg, var(--fkc-dialog-backdrop-bg, var(--_backdrop-bg)));
+  }
+
+  .fkc-drawer[data-fkc-size="sm"] { --_drawer-size: var(--fkc-size-320); }
+  .fkc-drawer[data-fkc-size="md"] { --_drawer-size: var(--fkc-size-480); }
+  .fkc-drawer[data-fkc-size="lg"] { --_drawer-size: var(--fkc-size-640); }
+  .fkc-drawer[data-fkc-size="xl"] { --_drawer-size: var(--fkc-size-896); }
+
+  /* logical sides: start/end mirror automatically under [dir="rtl"] (rule 2) */
+  .fkc-drawer[data-fkc-side="start"] {
+    inset-inline-end: auto;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--fkc-drawer-size, var(--_drawer-size));
+    block-size: 100dvh;
+    border-inline-end: var(--fkc-stroke-1) solid var(--fkc-color-border);
+  }
+
+  .fkc-drawer[data-fkc-side="end"] {
+    inset-inline-start: auto;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--fkc-drawer-size, var(--_drawer-size));
+    block-size: 100dvh;
+    border-inline-start: var(--fkc-stroke-1) solid var(--fkc-color-border);
+  }
+
+  .fkc-drawer[data-fkc-side="top"] {
+    inset-block-end: auto;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: var(--fkc-drawer-size, var(--_drawer-size));
+    inline-size: 100%;
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-color-border);
+  }
+
+  .fkc-drawer[data-fkc-side="bottom"] {
+    inset-block-start: auto;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--fkc-drawer-size, var(--_drawer-size));
+    inline-size: 100%;
+    border-block-start: var(--fkc-stroke-1) solid var(--fkc-color-border);
+  }
+
+  .fkc-drawer__header {
+    flex-shrink: 0;
+  }
+
+  /* APG window splitter: an edge hit area (rule 4) */
+  .fkc-drawer__separator {
+    position: absolute;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  /* normalized alias: Dialog renders the handle with both part classes */
+  .fkc-dialog__separator {
+    position: absolute;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .fkc-drawer__separator:focus-visible {
+    outline: none;
+    background: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-drawer[data-fkc-side="start"] .fkc-drawer__separator {
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--fkc-hit-min);
+  }
+
+  .fkc-drawer[data-fkc-side="end"] .fkc-drawer__separator {
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--fkc-hit-min);
+  }
+
+  .fkc-drawer[data-fkc-side="top"] .fkc-drawer__separator {
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--fkc-hit-min);
+    cursor: row-resize;
+  }
+
+  .fkc-drawer[data-fkc-side="bottom"] .fkc-drawer__separator {
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: var(--fkc-hit-min);
+    cursor: row-resize;
+  }
+
+  .fkc-drawer[data-fkc-state="dragging"] {
+    user-select: none;
+    cursor: grabbing;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-dialog,
+    .fkc-alert-dialog,
+    .fkc-drawer,
+    .fkc-dialog::backdrop,
+    .fkc-alert-dialog::backdrop,
+    .fkc-drawer::backdrop {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-dialog[open],
+    .fkc-alert-dialog[open] {
+      border-color: CanvasText;
+    }
+
+    .fkc-dialog__close:focus-visible,
+    .fkc-drawer__close:focus-visible,
+    .fkc-drawer__separator:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+
+    .fkc-drawer[open] {
+      border: var(--fkc-stroke-1) solid CanvasText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-dialog-…, var(--_*)); never declared on the component.
+   * Dialog, AlertDialog and Drawer share these reads (including ::backdrop).
+   *
+   * .fkc-dialog {
+   *   --fkc-dialog-max-w: var(--fkc-size-640);
+   *   --fkc-dialog-min-h: var(--fkc-size-192);
+   *   --fkc-dialog-backdrop-bg: var(--fkc-color-scrim);
+   *   --fkc-dialog-padding: var(--fkc-space-4);
+   *   --fkc-dialog-fg: var(--fkc-color-text);
+   *   --fkc-dialog-bg: var(--fkc-color-surface-raised);
+   *   max-inline-size: var(--fkc-dialog-max-w);
+   *   background: var(--fkc-dialog-bg);
+   *   color: var(--fkc-dialog-fg);
+   * }
+   * .fkc-drawer {
+   *   --fkc-drawer-size: var(--fkc-size-320);
+   *   --fkc-drawer-backdrop-bg: var(--fkc-color-scrim);
+   *   --fkc-drawer-padding: var(--fkc-space-4);
+   *   inline-size: var(--fkc-drawer-size);
+   * }
+   */
+}

@@ -1,0 +1,608 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Chooses a colour with a saturation × brightness plane, hue and alpha strips, a value field and preset swatches, and optionally shows its contrast against a reference colour.",
+    "behavior": [
+      "The default trigger is a button showing a swatch and the value; clicking it opens the panel in a `Popover` (library entry/exit motion). `variant=\"inline\"` shows the panel without a popover or trigger.",
+      "The 240px panel contains a 160px saturation × brightness plane with two named `role=\"slider\"` controls. Dragging (with pointer capture) or arrow keys changes saturation (horizontal) and brightness (vertical); arrow keys move 1%, Shift 10%. `aria-valuetext` is `Saturation N%, brightness N%`.",
+      "Hue (0–360) and alpha (0–100) are horizontal keyboard sliders with round thumbs; alpha below 100% commits an 8-digit hex.",
+      "The row offers an eyedropper only when `window.EyeDropper` exists, a split preview circle (previous vs current) and a format toggle cycling HEX → RGB → HSL. Below the row the value fields of the active format are shown, built from library `NumberInput` (size `sm`, no spin buttons) or `Input` (size `sm`):",
+      "HEX: one field with a fixed `#` prefix, 3, 6 or 8 digits, shown in upper case.",
+      "RGB: `R`, `G`, `B` (0–255 integers) and `A%` (0–100).",
+      "HSL: `H°` (0–360), `S%`, `L%` (0–100, one decimal) and `A%` (0–100).",
+      "Swatches are 20px circles with a selected ring; duplicate entries each render their own button. The last six committed colours are kept in `sessionStorage` and shown in a recent-colours row.",
+      "With `contrastWith`, the badge shows the WCAG 2.x ratio and a Pass AA / Fails AA chip; without a supported reference it shows `colorPicker.contrastUnavailable`. The badge is not a live region, so dragging never announces every ratio change.",
+      "A hidden input with `name` carries the committed value; controlled values are shown and submitted as given, including unsupported ones. `disabled` blocks the trigger and every panel control; `readOnly` exposes the state and prevents changes.",
+      "Thumbs animate over 60ms, except while a pointer drag is active (`data-fkc-dragging`)."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/color-picker.css",
+    "classes": [
+      "fkc-color-picker",
+      "fkc-color-picker__area",
+      "fkc-color-picker__area-hit",
+      "fkc-color-picker__chip",
+      "fkc-color-picker__contrast",
+      "fkc-color-picker__eyedropper",
+      "fkc-color-picker__fields",
+      "fkc-color-picker__format",
+      "fkc-color-picker__hidden",
+      "fkc-color-picker__label",
+      "fkc-color-picker__panel",
+      "fkc-color-picker__preview",
+      "fkc-color-picker__recent",
+      "fkc-color-picker__recent-label",
+      "fkc-color-picker__row",
+      "fkc-color-picker__strip",
+      "fkc-color-picker__strip--alpha",
+      "fkc-color-picker__strip--hue",
+      "fkc-color-picker__swatch",
+      "fkc-color-picker__swatch--unknown",
+      "fkc-color-picker__swatches",
+      "fkc-color-picker__thumb",
+      "fkc-color-picker__trigger",
+      "fkc-color-picker__trigger-value",
+      "fkc-color-picker__unknown",
+      "fkc-color-picker__value",
+      "fkc-input",
+      "fkc-number-input"
+    ],
+    "tokens": [
+      "--fkc-color-picker-alpha-gradient",
+      "--fkc-color-picker-area-shade",
+      "--fkc-color-picker-area-tint",
+      "--fkc-color-picker-checker",
+      "--fkc-color-picker-current",
+      "--fkc-color-picker-focus",
+      "--fkc-color-picker-font-size",
+      "--fkc-color-picker-gap",
+      "--fkc-color-picker-hue",
+      "--fkc-color-picker-hue-gradient",
+      "--fkc-color-picker-previous",
+      "--fkc-color-picker-radius",
+      "--fkc-color-picker-swatch-size",
+      "--fkc-color-picker-thumb-ring",
+      "--fkc-color-picker-unknown-checker"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-dragging",
+      "data-fkc-format=hex",
+      "data-fkc-invalid",
+      "data-fkc-readonly",
+      "data-fkc-result=fail",
+      "data-fkc-result=pass",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-unknown",
+      "data-fkc-variant=inline"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5"
+      }
+    },
+    {
+      "name": "Inline",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline"
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline",
+        "value": "#0ea5e9"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline",
+        "disabled": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline",
+        "error": "Enter a valid hex color",
+        "errorMessage": "Use #rrggbb, for example #4f46e5."
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline",
+        "required": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Project accent color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline",
+        "format": "hex",
+        "size": "md",
+        "required": true,
+        "hint": "Used on cards, task badges and links.",
+        "swatches": [
+          "#4f46e5",
+          "#0ea5e9",
+          "#16a34a",
+          "#dc2626"
+        ],
+        "contrastWith": "#ffffff"
+      }
+    },
+    {
+      "name": "Swatches",
+      "args": {
+        "label": "Brand color",
+        "defaultValue": "#4f46e5",
+        "variant": "inline",
+        "swatches": [
+          "#4f46e5",
+          "#0ea5e9",
+          "#16a34a",
+          "#dc2626"
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Value format options",
+      "prop": "valueFormat",
+      "values": [
+        {
+          "label": "hex",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "valueFormat": "hex"
+          }
+        },
+        {
+          "label": "active",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "valueFormat": "active"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "popover",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "variant": "popover"
+          }
+        },
+        {
+          "label": "inline",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "variant": "inline"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Format options",
+      "prop": "format",
+      "values": [
+        {
+          "label": "hex",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "format": "hex"
+          }
+        },
+        {
+          "label": "rgb",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "format": "rgb"
+          }
+        },
+        {
+          "label": "hsl",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "format": "hsl"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "required": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "disabled": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "readOnly": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Controlled colour value: hex, rgb() or hsl()."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial colour value when uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: string, details: ColorPickerDetails) => void",
+      "required": false,
+      "default": null,
+      "description": "Called when the colour changes. `value` is a lowercase #rrggbb (or #rrggbbaa) string by default; with `valueFormat=\"active\"` it is the string of the active format, as shown. `details` carries the colour in HEX, RGB and HSL."
+    },
+    {
+      "name": "valueFormat",
+      "kind": "prop",
+      "type": "'hex' | 'active'",
+      "required": false,
+      "default": "'hex'",
+      "description": "`hex` (default) passes the hex string to `onChange`; `active` passes the active format's string."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "'popover' | 'inline'",
+      "required": false,
+      "default": "'popover'",
+      "description": "`popover` (default) opens the panel from a field-like trigger; `inline` shows it directly."
+    },
+    {
+      "name": "format",
+      "kind": "prop",
+      "type": "ColorFormat",
+      "required": false,
+      "default": null,
+      "description": "Initial format of the fields; the toggle cycles HEX → RGB → HSL."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible label for the whole group."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text linked by `aria-describedby`."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks the value field as required (`aria-required`) and shows the shared required marker."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": "'md'",
+      "description": "Control size, exposed as `data-fkc-size` on the root."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables the trigger, the panel controls and the swatches."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows the value but prevents changes."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Name of the hidden input submitted with the form; it always carries the hex value."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the value fields invalid; a string is also used as the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "swatches",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Preset colours shown as swatches; defaults to the chart tokens plus black and white."
+    },
+    {
+      "name": "contrastWith",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Reference colour for the optional contrast badge."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "Partial<Record<TextKey, string>>",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible texts."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, ColorPickerPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "label",
+      "trigger",
+      "panel",
+      "area",
+      "thumb",
+      "strip",
+      "eyedropper",
+      "preview",
+      "value",
+      "format",
+      "swatches",
+      "swatch",
+      "recent",
+      "contrast",
+      "chip",
+      "hidden"
+    ],
+    "variants": [
+      "popover",
+      "inline"
+    ],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "dragging",
+      "disabled",
+      "readonly",
+      "invalid"
+    ],
+    "dataAttributes": [
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-readonly",
+      "data-fkc-size",
+      "data-fkc-variant",
+      "data-fkc-dragging"
+    ],
+    "tokens": [
+      "--fkc-color-picker-gap",
+      "--fkc-color-picker-radius",
+      "--fkc-color-picker-font-size",
+      "--fkc-color-picker-swatch-size",
+      "--fkc-color-picker-focus",
+      "--fkc-color-picker-thumb-ring",
+      "--fkc-color-picker-hue",
+      "--fkc-color-picker-area-shade",
+      "--fkc-color-picker-area-tint",
+      "--fkc-color-picker-hue-gradient",
+      "--fkc-color-picker-alpha-gradient",
+      "--fkc-color-picker-checker",
+      "--fkc-color-picker-previous",
+      "--fkc-color-picker-current"
+    ],
+    "texts": [
+      "colorPicker.hex",
+      "colorPicker.hue",
+      "colorPicker.saturation",
+      "colorPicker.lightness",
+      "colorPicker.brightness",
+      "colorPicker.alpha",
+      "colorPicker.value",
+      "colorPicker.eyedropper",
+      "colorPicker.format",
+      "colorPicker.formatHex",
+      "colorPicker.formatRgb",
+      "colorPicker.formatHsl",
+      "colorPicker.recent",
+      "colorPicker.recentColour",
+      "colorPicker.choose",
+      "colorPicker.panel",
+      "colorPicker.contrast",
+      "colorPicker.passAA",
+      "colorPicker.failsAA",
+      "colorPicker.contrastUnavailable",
+      "colorPicker.invalidHex"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "Input",
+      "Popover"
+    ],
+    "spec": "spec/components/ColorPicker.md"
+  }
+}

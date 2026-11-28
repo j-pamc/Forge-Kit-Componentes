@@ -1,0 +1,6 @@
+{
+  "id": "crud-list",
+  "title": "List with create and delete",
+  "description": "A sortable, filterable table with a create dialog and a confirmed delete.",
+  "components": ["DataTable", "Dialog", "FormField", "Input", "Badge", "Button", "useConfirm", "useToast"]
+}

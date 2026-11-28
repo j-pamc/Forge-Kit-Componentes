@@ -1,0 +1,301 @@
+{
+  "entry": "@forgekc/react/diagrams",
+  "spec": {
+    "purpose": "A central idea with branches growing to both sides, collapsible and pannable.",
+    "behavior": [
+      "The root sits in the middle; its children are split in order between the right side (first half, rounded up) and the left side, each side laid out with `layoutTree` in the `right` direction and the left side mirrored, so a branch never crosses the root.",
+      "Every node with children is expandable: the toggle collapses its branch and the layout is recomputed without the hidden nodes; the root cannot be collapsed. `defaultCollapsed` lists the branch ids collapsed at the start.",
+      "Edges have no arrowheads; the accessible name and hidden list come from Diagram, with the `leadsTo` text naming each node's children.",
+      "A collapsed branch shows the number of hidden descendants in the badge of its node.",
+      "Everything else (keyboard, pan, zoom, minimap, export) is Diagram."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/mind-map.css",
+    "classes": [
+      "fkc-mind-map"
+    ],
+    "tokens": [],
+    "attributes": []
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Launch plan",
+        "root": {
+          "id": "idea",
+          "label": "Launch",
+          "children": [
+            {
+              "id": "product",
+              "label": "Product",
+              "children": [
+                {
+                  "id": "scope",
+                  "label": "Scope"
+                },
+                {
+                  "id": "design",
+                  "label": "Design"
+                }
+              ]
+            },
+            {
+              "id": "market",
+              "label": "Market"
+            },
+            {
+              "id": "people",
+              "label": "People"
+            },
+            {
+              "id": "budget",
+              "label": "Budget"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "CollapsedBranch",
+      "args": {
+        "label": "Launch plan",
+        "root": {
+          "id": "idea",
+          "label": "Launch",
+          "children": [
+            {
+              "id": "product",
+              "label": "Product",
+              "children": [
+                {
+                  "id": "scope",
+                  "label": "Scope"
+                },
+                {
+                  "id": "design",
+                  "label": "Design"
+                }
+              ]
+            },
+            {
+              "id": "market",
+              "label": "Market"
+            },
+            {
+              "id": "people",
+              "label": "People"
+            },
+            {
+              "id": "budget",
+              "label": "Budget"
+            }
+          ]
+        },
+        "defaultCollapsed": [
+          "product"
+        ]
+      }
+    },
+    {
+      "name": "NotCollapsible",
+      "args": {
+        "label": "Launch plan",
+        "root": {
+          "id": "idea",
+          "label": "Launch",
+          "children": [
+            {
+              "id": "product",
+              "label": "Product",
+              "children": [
+                {
+                  "id": "scope",
+                  "label": "Scope"
+                },
+                {
+                  "id": "design",
+                  "label": "Design"
+                }
+              ]
+            },
+            {
+              "id": "market",
+              "label": "Market"
+            },
+            {
+              "id": "people",
+              "label": "People"
+            },
+            {
+              "id": "budget",
+              "label": "Budget"
+            }
+          ]
+        },
+        "collapsible": false
+      }
+    },
+    {
+      "name": "WithMinimap",
+      "args": {
+        "label": "Launch plan",
+        "root": {
+          "id": "idea",
+          "label": "Launch",
+          "children": [
+            {
+              "id": "product",
+              "label": "Product",
+              "children": [
+                {
+                  "id": "scope",
+                  "label": "Scope"
+                },
+                {
+                  "id": "design",
+                  "label": "Design"
+                }
+              ]
+            },
+            {
+              "id": "market",
+              "label": "Market"
+            },
+            {
+              "id": "people",
+              "label": "People"
+            },
+            {
+              "id": "budget",
+              "label": "Budget"
+            }
+          ]
+        },
+        "minimap": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Collapsible",
+          "args": {
+            "label": "Launch plan",
+            "root": {
+              "id": "idea",
+              "label": "Launch",
+              "children": [
+                {
+                  "id": "product",
+                  "label": "Product",
+                  "children": [
+                    {
+                      "id": "scope",
+                      "label": "Scope"
+                    },
+                    {
+                      "id": "design",
+                      "label": "Design"
+                    }
+                  ]
+                },
+                {
+                  "id": "market",
+                  "label": "Market"
+                },
+                {
+                  "id": "people",
+                  "label": "People"
+                },
+                {
+                  "id": "budget",
+                  "label": "Budget"
+                }
+              ]
+            },
+            "collapsible": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "root",
+      "kind": "prop",
+      "type": "MindNode",
+      "required": true,
+      "default": null,
+      "description": "The central idea."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the map."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the node id when a node is activated."
+    },
+    {
+      "name": "collapsible",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Lets every branch except the root be collapsed (default true)."
+    },
+    {
+      "name": "defaultCollapsed",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Ids of the branches collapsed at the start."
+    }
+  ],
+  "extends": [
+    "Omit<DiagramProps, 'nodes' | 'edges' | 'label' | 'layout' | 'direction' | 'arrows' | 'selected' | 'onNodeToggle' | 'alternative'>"
+  ],
+  "contract": {
+    "tier": "C",
+    "element": "figure",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "collapsed"
+    ],
+    "dataAttributes": [],
+    "tokens": [],
+    "texts": [
+      "mindMap.label",
+      "diagram.hiddenCount"
+    ],
+    "shortcuts": [
+      "Arrow keys move between nodes",
+      "Enter or Space activates a node"
+    ],
+    "primitives": [
+      "Diagram"
+    ],
+    "spec": "spec/components/MindMap.md"
+  }
+}

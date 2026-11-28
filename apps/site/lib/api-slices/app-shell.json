@@ -1,0 +1,392 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "The page frame: one full-viewport grid with the header, an optional sidebar and footer, and a `<main>` landmark. It owns the skip links so keyboard users can jump straight to the content, and it never traps or hides focus.",
+    "behavior": [
+      "**Frame:** the root is a `100dvh` grid with `grid-template-rows: auto 1fr auto`; the body is the only flexible row.",
+      "**Landmarks:** header/sidebar/aside/footer render their native landmark elements only when a node is provided; a `navbar` supplies the banner and is never nested in another `<header>`, while a `header` without a navbar renders inside one; `<main>` always renders with `id={mainId}`.",
+      "**Skip links:** rendered first in DOM order; the default label comes from `appShell.skipToContent` and targets `#main`; custom links replace the default and an empty array hides them.",
+      "**Focus not hidden:** the skip links are off-screen until focused, then become a fixed, high-contrast control above the frame; the shell never applies `overflow: hidden` to the main area, so the focused target keeps a visible focus ring. `stickyHeader` only pins the header row and never covers the skip link.",
+      "**Sidebar:** with a sidebar the body uses a two-column grid at ≥48rem (token width `--fkc-app-shell-sidebar-w`) and stacks sidebar above main below it; without one it is a single column.",
+      "**No extra semantics:** the shell adds no roles beyond the native landmarks and does not reorder the DOM.",
+      "**Aside:** with an aside the body adds a column at ≥64rem (token width `--fkc-app-shell-aside-w`) and stacks it below main below that breakpoint.",
+      "**Named complementary regions:** each sidebar and aside `<aside>` takes its accessible name from `appShell.sidebarLabel` and `appShell.asideLabel`, so the two complementary landmarks are announced distinctly.",
+      "**Root attributes:** native HTML attributes (`dir`, `lang`, `id`, `data-*`, `aria-*`) are forwarded to the root, and `className` composes with `fkc-app-shell`.",
+      "**Mobile (<48rem):** the top bar hosts a toggle with `aria-expanded` and `aria-controls`; the",
+      "**Tablet (48–64rem):** the sidebar is an icon rail (`--fkc-size-64`) that grows to its full token",
+      "**Desktop (64–90rem):** the full sidebar sits in its own grid column beside main; the aside gets",
+      "**Wide (>90rem / 1440px):** main is capped at `--fkc-app-shell-content-max` and centred, with the",
+      "The header stays sticky in the default/scroll layout; main keeps document scrolling. The saved"
+    ],
+    "a11y": [
+      "One `<main>`, one `<header>`, one `<footer>`, and one named complementary `<aside>` per sidebar or aside slot when used.",
+      "The first tab stop is the skip link; activating it moves focus into `<main>` (or the element with the custom href), which keeps a visible focus ring.",
+      "The focused skip link is never clipped: `position: fixed` with a visible focus ring and high z-index. Reduced motion removes any transition. Forced colours keep the panel borders and the focus rings visible.",
+      "Sidebar/main order follows the DOM in both LTR and RTL; only logical properties are used."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/app-shell.css",
+    "classes": [
+      "fkc-app-shell",
+      "fkc-app-shell__aside",
+      "fkc-app-shell__banner",
+      "fkc-app-shell__body",
+      "fkc-app-shell__drawer-host",
+      "fkc-app-shell__footer",
+      "fkc-app-shell__header",
+      "fkc-app-shell__main",
+      "fkc-app-shell__sidebar",
+      "fkc-app-shell__skip",
+      "fkc-app-shell__toggle",
+      "fkc-app-shell__toggle-icon",
+      "fkc-sidebar"
+    ],
+    "tokens": [
+      "--fkc-app-shell-aside-w",
+      "--fkc-app-shell-bg",
+      "--fkc-app-shell-border",
+      "--fkc-app-shell-content-max",
+      "--fkc-app-shell-panel-bg",
+      "--fkc-app-shell-sidebar-w"
+    ],
+    "attributes": [
+      "data-fkc-aside",
+      "data-fkc-collapsed",
+      "data-fkc-drawer",
+      "data-fkc-layout=fixed",
+      "data-fkc-sidebar",
+      "data-fkc-sticky"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "header": "Apollo CRM",
+        "sidebar": "Overview · Accounts · Deals · Tasks",
+        "children": "Welcome back, Ada. You have 4 tasks due today.",
+        "footer": "Internal workspace · Last synced 2 minutes ago"
+      }
+    },
+    {
+      "name": "NoSidebar",
+      "args": {
+        "header": "Apollo CRM",
+        "children": "Account details for Acme Corporation."
+      }
+    },
+    {
+      "name": "WithAside",
+      "args": {
+        "header": "Apollo CRM",
+        "sidebar": "Overview · Accounts · Deals",
+        "aside": "Recent activity: 3 notes, 2 calls.",
+        "children": "Pipeline for November."
+      }
+    },
+    {
+      "name": "StickyHeader",
+      "args": {
+        "header": "Apollo CRM",
+        "sidebar": "Overview · Accounts",
+        "stickyHeader": true,
+        "children": "Scroll the main area; the header stays in place."
+      }
+    },
+    {
+      "name": "FixedLayout",
+      "args": {
+        "header": "Apollo CRM",
+        "sidebar": "Overview · Accounts · Deals",
+        "layout": "fixed",
+        "children": "A framed application that fills the viewport."
+      }
+    },
+    {
+      "name": "ScrollLayout",
+      "args": {
+        "header": "Apollo CRM",
+        "layout": "scroll",
+        "children": "The page scrolls with the document."
+      }
+    },
+    {
+      "name": "CustomSkipLinks",
+      "args": {
+        "mainId": "workspace-main",
+        "skipLinks": [
+          {
+            "href": "#workspace-main",
+            "label": "Skip to content"
+          },
+          {
+            "href": "#workspace-footer",
+            "label": "Skip to footer"
+          }
+        ],
+        "header": "Apollo CRM",
+        "children": "Press Tab on load to reveal the skip links."
+      }
+    },
+    {
+      "name": "Unstyled",
+      "args": {
+        "header": "Apollo CRM",
+        "sidebar": "Overview · Accounts",
+        "unstyled": true,
+        "children": "The same landmarks without the fkc-* classes."
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "header": "Apollo CRM"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "mainId": "apollo-main",
+        "skipLinks": [
+          {
+            "href": "#apollo-main",
+            "label": "Skip to workspace content"
+          }
+        ],
+        "header": "Apollo CRM · Acme Corporation",
+        "sidebar": "Overview · Accounts · Deals · Tasks · Reports",
+        "aside": "Account owner: Ada Lovelace · Renewal on 15 December",
+        "footer": "© 2026 Apollo CRM · Privacy · Accessibility",
+        "stickyHeader": true,
+        "layout": "fixed",
+        "children": "Q4 pipeline: 24 open deals, 6 closing this month."
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Layout options",
+      "prop": "layout",
+      "values": [
+        {
+          "label": "scroll",
+          "args": {
+            "header": "Apollo CRM",
+            "sidebar": "Overview · Accounts · Deals · Tasks",
+            "children": "Welcome back, Ada. You have 4 tasks due today.",
+            "footer": "Internal workspace · Last synced 2 minutes ago",
+            "layout": "scroll"
+          }
+        },
+        {
+          "label": "default",
+          "args": {
+            "header": "Apollo CRM",
+            "sidebar": "Overview · Accounts · Deals · Tasks",
+            "children": "Welcome back, Ada. You have 4 tasks due today.",
+            "footer": "Internal workspace · Last synced 2 minutes ago",
+            "layout": "default"
+          }
+        },
+        {
+          "label": "fixed",
+          "args": {
+            "header": "Apollo CRM",
+            "sidebar": "Overview · Accounts · Deals · Tasks",
+            "children": "Welcome back, Ada. You have 4 tasks due today.",
+            "footer": "Internal workspace · Last synced 2 minutes ago",
+            "layout": "fixed"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Sticky header",
+          "args": {
+            "header": "Apollo CRM",
+            "sidebar": "Overview · Accounts · Deals · Tasks",
+            "children": "Welcome back, Ada. You have 4 tasks due today.",
+            "footer": "Internal workspace · Last synced 2 minutes ago",
+            "stickyHeader": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "navbar",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Top navigation (a Navbar). It supplies the banner landmark, so the shell never nests it in a header."
+    },
+    {
+      "name": "header",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Header content after the navbar, or its own `<header>` landmark when there is no navbar."
+    },
+    {
+      "name": "sidebar",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "rendered in an `<aside>`; the body becomes two columns at ≥48rem"
+    },
+    {
+      "name": "aside",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Complementary column after the main content (below it on narrow screens)."
+    },
+    {
+      "name": "footer",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "rendered in a `<footer>`"
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "the main content"
+    },
+    {
+      "name": "mainId",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": "'main'",
+      "description": "id of `<main>`; skip links target it"
+    },
+    {
+      "name": "skipLinks",
+      "kind": "prop",
+      "type": "AppShellSkipLink[]",
+      "required": false,
+      "default": null,
+      "description": "empty array hides them"
+    },
+    {
+      "name": "stickyHeader",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "the header row sticks to the top while the page scrolls"
+    },
+    {
+      "name": "layout",
+      "kind": "prop",
+      "type": "AppShellLayout",
+      "required": false,
+      "default": "'scroll'",
+      "description": "`scroll` (default) keeps normal document scrolling; `fixed` is the framed, 100dvh shell."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-app-shell-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-app-shell-bg`."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<AppShellPart | 'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names: root, skip, header, body, sidebar, main, aside, footer, toggle and drawer."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<AppShellPart | 'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>, AppShellPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "skip",
+      "header",
+      "body",
+      "sidebar",
+      "main",
+      "aside",
+      "footer",
+      "toggle",
+      "drawer"
+    ],
+    "variants": [
+      "sidebar"
+    ],
+    "sizes": [],
+    "states": [
+      "skip-focus"
+    ],
+    "dataAttributes": [
+      "data-fkc-sidebar",
+      "data-fkc-aside",
+      "data-fkc-sticky",
+      "data-fkc-drawer"
+    ],
+    "tokens": [
+      "--fkc-app-shell-sidebar-w",
+      "--fkc-app-shell-aside-w",
+      "--fkc-app-shell-bg",
+      "--fkc-app-shell-panel-bg",
+      "--fkc-app-shell-border",
+      "--fkc-app-shell-content-max"
+    ],
+    "texts": [
+      "appShell.skipToContent",
+      "appShell.sidebarLabel",
+      "appShell.asideLabel",
+      "appShell.toggleSidebar"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/AppShell.md"
+  }
+}

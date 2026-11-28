@@ -1,0 +1,196 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A column grid that owns the container-query context for its items.",
+    "behavior": [
+      "Sets `--fkc-grid-columns` (clamped to at least 1) and `data-fkc-gap`.",
+      "Items respond to the grid container width, not the viewport (see GridItem).",
+      "`columns` is a whole number from 1 to 12 (fractions are rounded) and the `gap` prop wins over a passed `data-fkc-gap`; a focused grid or cell shows the focus ring and long words wrap inside a cell."
+    ],
+    "a11y": [
+      "Layout only; DOM order must match the reading order because the grid does not reorder."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/grid.css",
+    "classes": [
+      "fkc-grid",
+      "fkc-grid-item"
+    ],
+    "tokens": [
+      "--fkc-grid-columns",
+      "--fkc-grid-span",
+      "--fkc-grid-span-lg",
+      "--fkc-grid-span-md",
+      "--fkc-grid-span-sm"
+    ],
+    "attributes": [
+      "data-fkc-gap=lg",
+      "data-fkc-gap=md",
+      "data-fkc-gap=none",
+      "data-fkc-gap=sm",
+      "data-fkc-gap=xl",
+      "data-fkc-gap=xs",
+      "data-fkc-responsive"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "children": "12 columns · medium gap"
+      }
+    },
+    {
+      "name": "TwoColumns",
+      "args": {
+        "columns": 2,
+        "children": "Left · Right"
+      }
+    },
+    {
+      "name": "FourColumns",
+      "args": {
+        "columns": 4,
+        "children": "One · Two · Three · Four"
+      }
+    },
+    {
+      "name": "NoGap",
+      "args": {
+        "gap": "none",
+        "children": "Flush columns"
+      }
+    },
+    {
+      "name": "CompactGap",
+      "args": {
+        "gap": "sm",
+        "children": "Compact columns"
+      }
+    },
+    {
+      "name": "WideGap",
+      "args": {
+        "gap": "xl",
+        "children": "Roomy columns"
+      }
+    },
+    {
+      "name": "ResponsiveColumns",
+      "args": {
+        "columns": {
+          "base": 1,
+          "sm": 2,
+          "md": 4,
+          "lg": 6
+        },
+        "children": "1 → 2 → 4 → 6 columns"
+      }
+    },
+    {
+      "name": "ResponsiveGap",
+      "args": {
+        "gap": {
+          "base": "sm",
+          "md": "lg"
+        },
+        "children": "Small gap grows to large"
+      }
+    },
+    {
+      "name": "AsSection",
+      "args": {
+        "as": "section",
+        "columns": 3,
+        "children": "A section element laid out as a grid"
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "children": ""
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "columns": {
+          "base": 1,
+          "md": 2,
+          "lg": 3
+        },
+        "gap": "md",
+        "children": "Overview · Accounts · Deals"
+      }
+    },
+    {
+      "name": "Base",
+      "args": {
+        "columns": 12,
+        "gap": "md",
+        "children": "Grid content"
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "as",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "Element to render."
+    },
+    {
+      "name": "columns",
+      "kind": "prop",
+      "type": "Responsive<number>",
+      "required": false,
+      "default": "12",
+      "description": "Number of columns (minimum 1); accepts `{ base, sm, md, lg }` overrides."
+    },
+    {
+      "name": "gap",
+      "kind": "prop",
+      "type": "Responsive<StackGap>",
+      "required": false,
+      "default": "'md'",
+      "description": "Gap token; accepts `{ base, sm, md, lg }` overrides."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLElement>, GridPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-gap"
+    ],
+    "tokens": [
+      "--fkc-space-0",
+      "--fkc-space-1",
+      "--fkc-space-2",
+      "--fkc-space-3",
+      "--fkc-space-4",
+      "--fkc-space-6",
+      "--fkc-grid-columns",
+      "--fkc-grid-span",
+      "--fkc-grid-span-sm",
+      "--fkc-grid-span-md",
+      "--fkc-grid-span-lg"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Grid.md"
+  }
+}

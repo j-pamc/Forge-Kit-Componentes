@@ -1,0 +1,191 @@
+/* CookieBanner — Tier 3 · spec: spec/components/CookieBanner.md */
+
+@layer fkc.components {
+  .fkc-cookie-banner {
+    /* Public tokens are read with a private fallback: the
+       defaults below are all private, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-surface-raised);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-border);
+    --_radius: var(--fkc-radius-lg);
+    --_padding: var(--fkc-space-4);
+    --_gap: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-sm);
+    --_max-w: var(--fkc-size-640);
+    --_shadow: var(--fkc-shadow-md);
+    --_z: var(--fkc-z-sticky);
+
+    position: fixed;
+    inset-inline: 0;
+    inline-size: calc(100% - var(--fkc-space-4) * 2);
+    max-block-size: calc(100dvh - var(--fkc-space-4) * 2);
+    overflow-y: auto;
+    z-index: var(--fkc-cookie-banner-z, var(--_z));
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-cookie-banner-gap, var(--_gap));
+    max-inline-size: var(--fkc-cookie-banner-max-w, var(--_max-w));
+    margin-inline: auto;
+    padding: var(--fkc-cookie-banner-padding, var(--_padding));
+    background: var(--fkc-cookie-banner-bg, var(--_bg));
+    color: var(--fkc-cookie-banner-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-cookie-banner-border-color, var(--_border-color));
+    border-radius: var(--fkc-cookie-banner-radius, var(--_radius));
+    box-shadow: var(--fkc-cookie-banner-shadow, var(--_shadow));
+    font-size: var(--fkc-cookie-banner-font-size, var(--_font-size));
+    line-height: var(--fkc-leading-normal);
+  }
+
+  .fkc-cookie-banner[data-fkc-position="bottom"] {
+    inset-block-end: var(--fkc-space-4);
+  }
+
+  .fkc-cookie-banner[data-fkc-position="top"] {
+    inset-block-start: var(--fkc-space-4);
+    inset-block-end: auto;
+  }
+
+  /* parts */
+  .fkc-cookie-banner__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  .fkc-cookie-banner__title {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--fkc-text-md);
+    font-weight: var(--fkc-weight-semibold);
+    line-height: var(--fkc-leading-tight);
+  }
+
+  .fkc-cookie-banner__description {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-cookie-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-cookie-banner__action {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    min-block-size: var(--fkc-control-h-md);
+    padding-inline: var(--fkc-space-4);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-control-border);
+    border-radius: var(--fkc-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    font-weight: var(--fkc-weight-medium);
+    line-height: var(--fkc-leading-tight);
+    cursor: pointer;
+  }
+
+  .fkc-cookie-banner__action:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-cookie-banner__action:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-cookie-banner__categories {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .fkc-cookie-banner__legend {
+    padding: 0;
+    margin-block-end: var(--fkc-space-1);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-cookie-banner__category {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--fkc-space-2);
+    min-block-size: var(--fkc-hit-min);
+    cursor: pointer;
+  }
+
+  .fkc-cookie-banner__field {
+    flex: 0 0 auto;
+    inline-size: var(--fkc-size-16);
+    block-size: var(--fkc-size-16);
+    margin-block-start: var(--fkc-space-1);
+    accent-color: var(--fkc-color-primary);
+    cursor: pointer;
+  }
+
+  .fkc-cookie-banner__field:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-cookie-banner__field:disabled {
+    cursor: not-allowed;
+  }
+
+  .fkc-cookie-banner__label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-0);
+    min-inline-size: 0;
+  }
+
+  .fkc-cookie-banner__text {
+    font-size: var(--fkc-text-sm);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  @media (forced-colors: active) {
+    .fkc-cookie-banner {
+      border-color: CanvasText;
+    }
+
+    .fkc-cookie-banner__action {
+      border-color: ButtonText;
+    }
+
+    .fkc-cookie-banner__action:focus-visible,
+    .fkc-cookie-banner__field:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-cookie-banner-…, var(--_*)); never declared on the
+   * component.
+   *
+   * .fkc-cookie-banner {
+   *   --fkc-cookie-banner-bg: var(--fkc-color-surface-raised);
+   *   --fkc-cookie-banner-fg: var(--fkc-color-text);
+   *   --fkc-cookie-banner-border-color: var(--fkc-color-border);
+   *   --fkc-cookie-banner-radius: var(--fkc-radius-lg);
+   *   --fkc-cookie-banner-padding: var(--fkc-space-4);
+   *   --fkc-cookie-banner-gap: var(--fkc-space-3);
+   *   --fkc-cookie-banner-font-size: var(--fkc-text-sm);
+   *   --fkc-cookie-banner-max-w: var(--fkc-size-640);
+   *   --fkc-cookie-banner-shadow: var(--fkc-shadow-md);
+   *   --fkc-cookie-banner-z: var(--fkc-z-sticky);
+   * }
+   */
+}

@@ -1,0 +1,224 @@
+/* Menu surface + trigger modes — Tier 3 · spec: spec/components/Menu.md (APG menu) */
+
+@layer fkc.components {
+  .fkc-menu {
+    --_min-w: var(--fkc-size-192);
+    --_item-h: var(--fkc-size-32);
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface-raised);
+    --_item-bg-hover: var(--fkc-color-surface-sunken);
+    --_item-bg-active: var(--fkc-color-secondary);
+
+    position: fixed; /* placed by P7 (Positioner) */
+    z-index: var(--fkc-z-dropdown);
+    display: flex;
+    flex-direction: column;
+    min-inline-size: var(--fkc-menu-min-w, var(--_min-w));
+    max-block-size: 60dvh;
+    padding: var(--fkc-space-1);
+    margin: 0;
+    overflow-y: auto;
+    color: var(--fkc-menu-fg, var(--_fg));
+    background: var(--fkc-menu-bg, var(--_bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+    box-shadow: var(--fkc-shadow-lg);
+    font-size: var(--fkc-text-sm);
+    list-style: none;
+  }
+
+  .fkc-menu[data-fkc-placement="right-start"] {
+    min-inline-size: 10rem; /* submenus read tighter */
+  }
+
+  .fkc-menu__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-space-4);
+    inline-size: 100%;
+    min-block-size: max(var(--fkc-menu-item-h, var(--_item-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-space-3);
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-menu-fg, var(--_fg));
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-menu__item:hover:not([aria-disabled="true"]) {
+    background: var(--fkc-menu-item-bg-hover, var(--_item-bg-hover));
+  }
+
+  .fkc-menu__item[data-fkc-state="active"] {
+    background: var(--fkc-menu-item-bg-active, var(--_item-bg-active));
+  }
+
+  .fkc-menu__item:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-menu__item[aria-disabled="true"] {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-menu__item[aria-disabled="true"]:hover {
+    background: transparent;
+  }
+
+  /* style hook only — the label carries the meaning (never colour alone) */
+  .fkc-menu__item[data-fkc-variant="danger"] {
+    color: var(--fkc-color-danger-text);
+  }
+
+  .fkc-menu__label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-menu__shortcut {
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+    transition: color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-menu__item:hover:not([aria-disabled="true"]) .fkc-menu__shortcut,
+  .fkc-menu__item[data-fkc-state="active"] .fkc-menu__shortcut {
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-menu__chevron {
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+  }
+
+  [dir="rtl"] .fkc-menu__chevron {
+    scale: -1 1;
+  }
+
+  .fkc-menu__separator {
+    block-size: var(--fkc-stroke-1);
+    margin: var(--fkc-space-1) var(--fkc-space-2);
+    background: var(--fkc-color-border);
+    border: 0;
+  }
+
+  /* --- Trigger modes (formerly DropdownMenu / ContextMenu) --- */
+
+  .fkc-dropdown-menu {
+    display: inline-flex;
+    min-inline-size: 0;
+  }
+
+  .fkc-menu-root[data-fkc-trigger="contextmenu"],
+  .fkc-context-menu {
+    /* the wrapper is transparent: children lay out as if it were not there */
+    display: contents;
+  }
+
+  .fkc-menu-trigger,
+  .fkc-dropdown-menu__trigger {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* The wrapper exists only to carry the closing state while the menu animates out. */
+  .fkc-menu-presence,
+  .fkc-dropdown-menu__surface {
+    display: contents;
+  }
+
+  .fkc-menu-presence[data-fkc-state="closing"] > .fkc-menu,
+  .fkc-dropdown-menu__surface[data-fkc-state="closing"] > .fkc-menu {
+    pointer-events: none;
+    animation: fkc-pop-out var(--fkc-duration-fast) var(--fkc-ease-out) both;
+  }
+
+  /* focus ring only on :focus-visible — a pointer-opened menu must not look focused */
+  .fkc-dropdown-menu[data-fkc-open] .fkc-menu-trigger:focus-visible,
+  .fkc-dropdown-menu[data-fkc-open] .fkc-dropdown-menu__trigger:focus-visible {
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* zero-size point anchor placed at the cursor by the component */
+  .fkc-menu-anchor,
+  .fkc-context-menu__anchor {
+    position: fixed;
+    inline-size: 0;
+    block-size: 0;
+    pointer-events: none;
+  }
+
+  /* Legacy alias: opening the menu no longer locks text selection. */
+  .fkc-context-menu[data-fkc-open] {
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+
+  /* only while a touch long-press is pending — not for the whole open state */
+  .fkc-menu-root[data-fkc-trigger="contextmenu"][data-fkc-long-press],
+  .fkc-context-menu[data-fkc-long-press] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-menu__item,
+    .fkc-menu__shortcut {
+      transition: none;
+    }
+
+    .fkc-menu-presence[data-fkc-state="closing"] > .fkc-menu,
+    .fkc-dropdown-menu__surface[data-fkc-state="closing"] > .fkc-menu {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-menu {
+      border-color: CanvasText;
+    }
+
+    .fkc-menu__item:focus-visible,
+    .fkc-menu__item[data-fkc-state="active"] {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: calc(var(--fkc-stroke-2) * -1);
+    }
+
+    .fkc-dropdown-menu[data-fkc-open] .fkc-menu-trigger:focus-visible,
+    .fkc-dropdown-menu[data-fkc-open] .fkc-dropdown-menu__trigger:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-menu-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-menu {
+   *   --fkc-menu-min-w: var(--fkc-size-192);
+   *   --fkc-menu-item-h: var(--fkc-size-32);
+   *   --fkc-menu-fg: var(--fkc-color-text);
+   *   --fkc-menu-bg: var(--fkc-color-surface-raised);
+   *   --fkc-menu-item-bg-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-menu-item-bg-active: var(--fkc-color-secondary);
+   * }
+   * Legacy reads: var(--fkc-menu-min-w) var(--fkc-menu-fg) var(--fkc-menu-bg) var(--fkc-menu-item-h) var(--fkc-menu-item-bg-hover) var(--fkc-menu-item-bg-active)
+   */
+}

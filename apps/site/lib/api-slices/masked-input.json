@@ -1,0 +1,209 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A text field that formats what the user types with a mask such as a phone number or a date. `MaskedInput` is now a thin `@deprecated` wrapper around `<Input mask=\"…\" />`: it forwards native attributes and the ref to the same `<input>`, keeps the `fkc-masked-input` class on the root for styling compatibility, and uses the `fkc-input__*` part classes. New code should use `Input` directly.",
+    "behavior": [
+      "Typing inserts only characters allowed by the mask at the next free position and adds the literal characters automatically; the displayed text is always a prefix of the mask pattern.",
+      "Pasting filters the pasted text through the mask; Backspace removes the previous allowed character and any literal before it; the caret stays after the last typed character.",
+      "`onChange` gets the masked text and the raw characters; the field is invalid when `required` and incomplete.",
+      "IME composition is not interrupted (the draft stays visible until `compositionend`) and the mask does not break autofill (the native input event is formatted, never blocked).",
+      "A disabled field does not submit its raw value and is not marked invalid for being required and empty."
+    ],
+    "a11y": [
+      "Accessible name comes from the associated `<label>`; `hint` and `error` ids are linked with `aria-describedby`.",
+      "`aria-invalid` plus `data-fkc-invalid` when `error` is set or the required mask is incomplete.",
+      "The hidden form input is not focusable and does not replace the visible field's name for assistive technology."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/masked-input.css",
+    "classes": [
+      "fkc-masked-input",
+      "fkc-masked-input__error",
+      "fkc-masked-input__field",
+      "fkc-masked-input__hidden",
+      "fkc-masked-input__hint",
+      "fkc-masked-input__label",
+      "fkc-masked-input__wrap"
+    ],
+    "tokens": [
+      "--fkc-masked-input-bg",
+      "--fkc-masked-input-border-color",
+      "--fkc-masked-input-border-color-invalid",
+      "--fkc-masked-input-fg",
+      "--fkc-masked-input-font-size",
+      "--fkc-masked-input-min-h",
+      "--fkc-masked-input-padding-x",
+      "--fkc-masked-input-placeholder-fg",
+      "--fkc-masked-input-radius",
+      "--fkc-masked-input-readonly-bg"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-readonly",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Phone",
+        "mask": "(999) 999-9999"
+      }
+    },
+    {
+      "name": "WithHint",
+      "args": {
+        "label": "Phone",
+        "mask": "(999) 999-9999",
+        "hint": "Include the area code"
+      }
+    },
+    {
+      "name": "WithError",
+      "args": {
+        "label": "Phone",
+        "mask": "(999) 999-9999",
+        "error": "Phone number is incomplete"
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Phone",
+        "mask": "(999) 999-9999",
+        "required": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Phone",
+        "mask": "(999) 999-9999",
+        "disabled": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Phone",
+        "mask": "(999) 999-9999",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Phone",
+        "mask": "(999) 999-9999",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Phone",
+        "mask": "(999) 999-9999",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "DateMask",
+      "args": {
+        "label": "Date",
+        "mask": "99/99/9999"
+      }
+    },
+    {
+      "name": "RawFormValue",
+      "args": {
+        "label": "Phone",
+        "mask": "(999) 999-9999",
+        "name": "phone",
+        "unmask": true
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "mask",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Format pattern: `9` digit, `a` letter, `*` letter or digit, every other character literal."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(masked: string, raw: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the masked text and the raw characters, never the event."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "MaskedInputSize",
+      "required": false,
+      "default": null,
+      "description": "Control height token."
+    }
+  ],
+  "extends": [
+    "Omit<InputProps, 'type' | 'onChange' | 'size' | 'multiline'>"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "input",
+    "parts": [
+      "root",
+      "label",
+      "wrap",
+      "field",
+      "hidden",
+      "hint",
+      "error"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus",
+      "invalid",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-readonly"
+    ],
+    "tokens": [
+      "--fkc-masked-input-bg",
+      "--fkc-masked-input-fg",
+      "--fkc-masked-input-border-color",
+      "--fkc-masked-input-border-color-invalid",
+      "--fkc-masked-input-radius",
+      "--fkc-masked-input-min-h",
+      "--fkc-masked-input-padding-x",
+      "--fkc-masked-input-font-size",
+      "--fkc-masked-input-placeholder-fg",
+      "--fkc-masked-input-readonly-bg"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/MaskedInput.md"
+  }
+}

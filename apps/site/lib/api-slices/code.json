@@ -1,0 +1,447 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "`Code` has two modes: 1. **Inline** — the existing `code.fkc-code` sample, used inside prose. 2. **Block** — the docs-site code block: a `figure` with an optional header (file title or language label plus Copy), a `<pre><code>` body, optional non-copied line numbers, highlighted lines, an optional wrap mode and an optional desktop-style window frame. A `tabs` list renders several snippets (for example TSX and CSS) with the library `Tabs` look.",
+    "behavior": [
+      "Renders `code.fkc-code` inline with the monospace token; block props do not change inline markup.",
+      "Forwards native inline attributes (`id`, `title`, `lang`, `dir`, `aria-*`) to the `code` element.",
+      "In block mode renders `figure.fkc-code.fkc-code--block[data-fkc-block]` with `pre > code` inside.",
+      "The optional header shows `title`, else the language label, and a Copy button when `copy` is set;",
+      "Line numbers come from CSS generated content, so they are never part of the copied text or the",
+      "`highlight` adds `data-fkc-highlight` to the listed 1-based lines and a background token.",
+      "`wrap` switches the body from horizontal scroll to `white-space: pre-wrap`.",
+      "Syntax colouring is a small local tokenizer (TSX/TS/JS/JSX, CSS, HTML, JSON, bash) mapping",
+      "`tabs` renders the snippets through `Tabs`; switching tabs shows only the selected snippet.",
+      "Colour tokens are colour-role pairs, so syntax stays legible in light, dark and high-contrast",
+      "`frame=\"window\"` gives a block a top bar: three decorative round dots on the left, the title or"
+    ],
+    "a11y": [
+      "Inline `code` keeps its native semantics. Block mode uses native `figure`, `pre` and `code`.",
+      "Copy is a native button with a visible label; the Copied confirmation is announced through a",
+      "The window-frame dots are decorative (`aria-hidden`) and add no text to the accessible name.",
+      "The line-number gutter is decorative and excluded from selection and copying.",
+      "`Tabs` provides the APG tablist keyboard model and roving tabindex."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/code.css",
+    "classes": [
+      "fkc-code--block",
+      "fkc-code__body",
+      "fkc-code__code",
+      "fkc-code__copy",
+      "fkc-code__frame-dot",
+      "fkc-code__frame-dots",
+      "fkc-code__header",
+      "fkc-code__header--window",
+      "fkc-code__line",
+      "fkc-code__pre",
+      "fkc-code__title",
+      "fkc-code__token",
+      "fkc-code__token--attr",
+      "fkc-code__token--command",
+      "fkc-code__token--comment",
+      "fkc-code__token--flag",
+      "fkc-code__token--fn",
+      "fkc-code__token--keyword",
+      "fkc-code__token--number",
+      "fkc-code__token--prop",
+      "fkc-code__token--punct",
+      "fkc-code__token--string",
+      "fkc-code__token--tag"
+    ],
+    "tokens": [
+      "--fkc-code-attr",
+      "--fkc-code-bg",
+      "--fkc-code-border",
+      "--fkc-code-command",
+      "--fkc-code-comment",
+      "--fkc-code-copy-bg-hover",
+      "--fkc-code-copy-fg",
+      "--fkc-code-fg",
+      "--fkc-code-flag",
+      "--fkc-code-fn",
+      "--fkc-code-frame-bg",
+      "--fkc-code-frame-dot",
+      "--fkc-code-highlight-bg",
+      "--fkc-code-keyword",
+      "--fkc-code-line-number-fg",
+      "--fkc-code-line-number-width",
+      "--fkc-code-number",
+      "--fkc-code-prop",
+      "--fkc-code-punct",
+      "--fkc-code-string",
+      "--fkc-code-tag",
+      "--fkc-code-title-fg"
+    ],
+    "attributes": [
+      "data-fkc-block",
+      "data-fkc-highlight",
+      "data-fkc-line-numbers",
+      "data-fkc-wrap"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Block",
+      "args": {
+        "children": "import { Button } from '@forgekc/react';\n\nexport function Save({ onSave }: { onSave: () => void }) {\n  return (\n    <Button variant=\"primary\" onClick={onSave}>\n      Save\n    </Button>\n  );\n}",
+        "block": true,
+        "language": "tsx",
+        "copy": true
+      }
+    },
+    {
+      "name": "Inline",
+      "args": {
+        "children": "npm install"
+      }
+    },
+    {
+      "name": "WithFileName",
+      "args": {
+        "children": "import { ForgeKCProvider } from '@forgekc/react';\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return <ForgeKCProvider locale=\"en\">{children}</ForgeKCProvider>;\n}",
+        "block": true,
+        "language": "tsx",
+        "title": "app/layout.tsx",
+        "copy": true
+      }
+    },
+    {
+      "name": "WithCopy",
+      "args": {
+        "children": "npm run build",
+        "block": true,
+        "language": "bash",
+        "title": "Terminal",
+        "copy": true
+      }
+    },
+    {
+      "name": "WindowFrame",
+      "args": {
+        "children": "import { Button } from '@forgekc/react';\n\nexport function Counter() {\n  return <Button>Count</Button>;\n}",
+        "block": true,
+        "language": "tsx",
+        "title": "Counter.tsx",
+        "copy": true,
+        "frame": "window"
+      }
+    },
+    {
+      "name": "Scrollable",
+      "args": {
+        "children": "pnpm --filter @forgekc/react exec vitest run --reporter verbose --testNamePattern \"Code block variant\"",
+        "block": true,
+        "language": "bash",
+        "title": "Terminal",
+        "copy": true
+      }
+    },
+    {
+      "name": "Wrapped",
+      "args": {
+        "children": ".fkc-card {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--fkc-card-gap);\n}",
+        "block": true,
+        "language": "css",
+        "title": "card.css",
+        "copy": true,
+        "lineNumbers": true,
+        "wrap": true
+      }
+    },
+    {
+      "name": "Tabs",
+      "args": {
+        "children": "npm run build",
+        "block": true,
+        "copy": true,
+        "tabs": [
+          {
+            "label": "npm",
+            "language": "bash",
+            "code": "npm install @forgekc/react @forgekc/styles"
+          },
+          {
+            "label": "pnpm",
+            "language": "bash",
+            "code": "pnpm add @forgekc/react @forgekc/styles"
+          },
+          {
+            "label": "yarn",
+            "language": "bash",
+            "code": "yarn add @forgekc/react @forgekc/styles"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TabsWithFiles",
+      "args": {
+        "children": "npm run build",
+        "block": true,
+        "copy": true,
+        "frame": "window",
+        "tabs": [
+          {
+            "label": "TSX",
+            "language": "tsx",
+            "title": "App.tsx",
+            "code": "import { Card } from '@forgekc/react';\n\nexport function App() {\n  return <Card>Hello</Card>;\n}"
+          },
+          {
+            "label": "CSS",
+            "language": "css",
+            "title": "app.css",
+            "code": ".app {\n  display: grid;\n  gap: var(--fkc-space-4);\n}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CustomTexts",
+      "args": {
+        "children": "npm run build",
+        "block": true,
+        "language": "json",
+        "title": "package.json",
+        "copy": true,
+        "texts": {
+          "copy": "Copy snippet",
+          "copied": "Copied!"
+        }
+      }
+    },
+    {
+      "name": "UnknownLanguage",
+      "args": {
+        "children": "[workspace]\nname=Apollo",
+        "block": true,
+        "language": "ini",
+        "title": "settings.ini"
+      }
+    },
+    {
+      "name": "LineNumbersAndHighlight",
+      "args": {
+        "children": "import { Button } from '@forgekc/react';\n\nexport function App() {\n  return <Button variant=\"primary\">Save</Button>;\n}",
+        "block": true,
+        "language": "tsx",
+        "title": "App.tsx",
+        "copy": true,
+        "lineNumbers": true,
+        "highlight": [
+          2,
+          4
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Frame options",
+      "prop": "frame",
+      "values": [
+        {
+          "label": "none",
+          "args": {
+            "children": "import { Button } from '@forgekc/react';\n\nexport function Save({ onSave }: { onSave: () => void }) {\n  return (\n    <Button variant=\"primary\" onClick={onSave}>\n      Save\n    </Button>\n  );\n}",
+            "block": true,
+            "language": "tsx",
+            "copy": true,
+            "frame": "none"
+          }
+        },
+        {
+          "label": "window",
+          "args": {
+            "children": "import { Button } from '@forgekc/react';\n\nexport function Save({ onSave }: { onSave: () => void }) {\n  return (\n    <Button variant=\"primary\" onClick={onSave}>\n      Save\n    </Button>\n  );\n}",
+            "block": true,
+            "language": "tsx",
+            "copy": true,
+            "frame": "window"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Wrap",
+          "args": {
+            "children": "import { Button } from '@forgekc/react';\n\nexport function Save({ onSave }: { onSave: () => void }) {\n  return (\n    <Button variant=\"primary\" onClick={onSave}>\n      Save\n    </Button>\n  );\n}",
+            "block": true,
+            "language": "tsx",
+            "copy": true,
+            "wrap": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "block",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Renders a full code block (`figure` + `pre`) instead of inline `code`."
+    },
+    {
+      "name": "language",
+      "kind": "prop",
+      "type": "CodeLanguage | (string & {})",
+      "required": false,
+      "default": null,
+      "description": "`tsx`/`ts`/`js`/`jsx`, `css`, `html`, `json` or `bash`; unknown values render plain."
+    },
+    {
+      "name": "title",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "File name shown in the block header. Takes precedence over the language label."
+    },
+    {
+      "name": "copy",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows the Copy button."
+    },
+    {
+      "name": "lineNumbers",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Adds a non-copied gutter with line numbers."
+    },
+    {
+      "name": "highlight",
+      "kind": "prop",
+      "type": "number[]",
+      "required": false,
+      "default": null,
+      "description": "1-based lines to highlight, for example `[2, 4]`."
+    },
+    {
+      "name": "wrap",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Wraps long lines instead of scrolling horizontally."
+    },
+    {
+      "name": "frame",
+      "kind": "prop",
+      "type": "'none' | 'window'",
+      "required": false,
+      "default": "'none'",
+      "description": "Desktop-style window bar for a block: dots, title or language, and Copy."
+    },
+    {
+      "name": "tabs",
+      "kind": "prop",
+      "type": "CodeTab[]",
+      "required": false,
+      "default": null,
+      "description": "Several snippets switched with the library Tabs look. Implies `block`."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "CodeTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the Copy and Copied texts."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>, CodePartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "code",
+    "parts": [
+      "root",
+      "header",
+      "title",
+      "copy",
+      "body",
+      "line"
+    ],
+    "variants": [
+      "block"
+    ],
+    "sizes": [],
+    "states": [
+      "copied"
+    ],
+    "dataAttributes": [
+      "data-fkc-block",
+      "data-fkc-line-numbers",
+      "data-fkc-wrap",
+      "data-fkc-highlight"
+    ],
+    "tokens": [
+      "--fkc-code-bg",
+      "--fkc-code-fg",
+      "--fkc-code-border",
+      "--fkc-code-title-fg",
+      "--fkc-code-copy-fg",
+      "--fkc-code-copy-bg-hover",
+      "--fkc-code-keyword",
+      "--fkc-code-string",
+      "--fkc-code-number",
+      "--fkc-code-comment",
+      "--fkc-code-tag",
+      "--fkc-code-attr",
+      "--fkc-code-punct",
+      "--fkc-code-fn",
+      "--fkc-code-prop",
+      "--fkc-code-command",
+      "--fkc-code-flag",
+      "--fkc-code-line-number-fg",
+      "--fkc-code-line-number-width",
+      "--fkc-code-highlight-bg"
+    ],
+    "texts": [
+      "code.copy",
+      "code.copied"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Code.md"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "MindMap",
+  "tier": "C",
+  "element": "figure",
+  "parts": [
+    "root"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": [
+    "hover",
+    "focus-visible",
+    "collapsed"
+  ],
+  "dataAttributes": [],
+  "tokens": [],
+  "texts": [
+    "mindMap.label",
+    "diagram.hiddenCount"
+  ],
+  "shortcuts": [
+    "Arrow keys move between nodes",
+    "Enter or Space activates a node"
+  ],
+  "primitives": [
+    "Diagram"
+  ],
+  "configKey": "components.defaults.MindMap",
+  "specSources": [
+    "WAI-ARIA: group with named focusable children",
+    "WCAG 1.1.1: text alternative",
+    "WCAG 2.5.7: dragging movements"
+  ],
+  "spec": "spec/components/MindMap.md",
+  "provenance": {
+    "authors": [
+      "j-pamc"
+    ],
+    "date": "2026-11-17",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/"
+    ],
+    "assistedBy": null
+  }
+}

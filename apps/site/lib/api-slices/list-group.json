@@ -1,0 +1,661 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A vertical list of related items, optionally selectable or navigable, with title, description and trailing content.",
+    "behavior": [
+      "Renders a `ul` with `aria-label`; items with `href` are links, items with `onSelect` are buttons inside the `li`, and plain items are text.",
+      "With selection support the selected item has `aria-current=\"true\"` and `data-fkc-selected`; Enter and Space activate a button, and ArrowDown/ArrowUp move focus between enabled actionable items.",
+      "Disabled items are not focusable and carry `aria-disabled=\"true\"`; a disabled button is also `disabled` and a disabled link leaves the tab order.",
+      "`variant` sets `data-fkc-variant`; long titles and descriptions wrap with `overflow-wrap: anywhere` and never overflow the list.",
+      "A key press that the browser also turns into a click selects once (the click that follows is swallowed until the key is up); selection and focus keep an outline in forced-colors mode.",
+      "With `reorderable`, Alt+ArrowUp and Alt+ArrowDown move the focused item one position, Alt+Home and Alt+End move it to the top or bottom, and focus stays on the moved item. Dragging the grip moves an item to the row under the pointer and shows a drop line.",
+      "A move never passes a disabled item and a disabled item cannot be moved; every move is announced in a polite live region as \"{label} moved to position {position} of {total}\"."
+    ],
+    "a11y": [
+      "`ul`/`li` keep the list semantics and the item count; the accessible name identifies the list.",
+      "Selection is expressed with `aria-current`, never colour alone (WCAG 1.4.1); the highlight is a visual companion.",
+      "Disabled items expose `aria-disabled` and are removed from the tab order; focus stays on enabled items only.",
+      "Keyboard focus moves with ArrowDown/ArrowUp and activation works with Enter and Space; the focus ring uses the shared token.",
+      "Logical CSS properties mirror the layout under `dir=\"rtl\"`.",
+      "The number and the grip are decorative (`aria-hidden`); the ordered list keeps the item count and order for assistive technology.",
+      "The drop line uses a token colour and gains an outline in forced-colors mode; no animation runs, so reduced motion needs no change."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/list-group.css",
+    "classes": [
+      "fkc-list-group",
+      "fkc-list-group__arrows",
+      "fkc-list-group__button",
+      "fkc-list-group__content",
+      "fkc-list-group__controls",
+      "fkc-list-group__description",
+      "fkc-list-group__grip",
+      "fkc-list-group__icon",
+      "fkc-list-group__item",
+      "fkc-list-group__link",
+      "fkc-list-group__number",
+      "fkc-list-group__text",
+      "fkc-list-group__title",
+      "fkc-list-group__trailing"
+    ],
+    "tokens": [
+      "--fkc-list-group-bg",
+      "--fkc-list-group-border-color",
+      "--fkc-list-group-description-fg",
+      "--fkc-list-group-description-font-size",
+      "--fkc-list-group-divider-color",
+      "--fkc-list-group-fg",
+      "--fkc-list-group-font-size",
+      "--fkc-list-group-icon-size",
+      "--fkc-list-group-item-bg-hover",
+      "--fkc-list-group-item-bg-selected",
+      "--fkc-list-group-item-fg-selected",
+      "--fkc-list-group-item-gap",
+      "--fkc-list-group-item-padding-x",
+      "--fkc-list-group-item-padding-y",
+      "--fkc-list-group-radius",
+      "--fkc-list-group-title-font-weight",
+      "--fkc-list-group-trailing-fg"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-drop",
+      "data-fkc-drop=after",
+      "data-fkc-drop=before",
+      "data-fkc-selected",
+      "data-fkc-size=sm",
+      "data-fkc-variant=bordered",
+      "data-fkc-variant=flush",
+      "data-fkc-variant=plain"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Bordered",
+      "args": {
+        "label": "Projects",
+        "items": [
+          {
+            "id": "apollo",
+            "title": "Apollo",
+            "description": "3 open tasks"
+          },
+          {
+            "id": "borealis",
+            "title": "Borealis",
+            "description": "On hold"
+          },
+          {
+            "id": "cetus",
+            "title": "Cetus",
+            "description": "Shipped last week"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Plain",
+      "args": {
+        "label": "Projects",
+        "items": [
+          {
+            "id": "apollo",
+            "title": "Apollo",
+            "description": "3 open tasks"
+          },
+          {
+            "id": "borealis",
+            "title": "Borealis",
+            "description": "On hold"
+          },
+          {
+            "id": "cetus",
+            "title": "Cetus",
+            "description": "Shipped last week"
+          }
+        ],
+        "variant": "plain"
+      }
+    },
+    {
+      "name": "Flush",
+      "args": {
+        "label": "Projects",
+        "items": [
+          {
+            "id": "apollo",
+            "title": "Apollo",
+            "description": "3 open tasks"
+          },
+          {
+            "id": "borealis",
+            "title": "Borealis",
+            "description": "On hold"
+          },
+          {
+            "id": "cetus",
+            "title": "Cetus",
+            "description": "Shipped last week"
+          }
+        ],
+        "variant": "flush"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Projects",
+        "items": [
+          {
+            "id": "apollo",
+            "title": "Apollo",
+            "description": "3 open tasks"
+          },
+          {
+            "id": "borealis",
+            "title": "Borealis",
+            "description": "On hold"
+          },
+          {
+            "id": "cetus",
+            "title": "Cetus",
+            "description": "Shipped last week"
+          }
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Selected",
+      "args": {
+        "label": "Projects",
+        "items": [
+          {
+            "id": "apollo",
+            "title": "Apollo",
+            "description": "3 open tasks"
+          },
+          {
+            "id": "borealis",
+            "title": "Borealis",
+            "description": "On hold"
+          },
+          {
+            "id": "cetus",
+            "title": "Cetus",
+            "description": "Shipped last week"
+          }
+        ],
+        "defaultSelected": "borealis"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Projects",
+        "items": [
+          {
+            "id": "apollo",
+            "title": "Apollo",
+            "description": "3 open tasks"
+          },
+          {
+            "id": "borealis",
+            "title": "Borealis",
+            "description": "On hold",
+            "disabled": true
+          },
+          {
+            "id": "cetus",
+            "title": "Cetus",
+            "description": "Shipped last week"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithLinks",
+      "args": {
+        "label": "Shortcuts",
+        "items": [
+          {
+            "id": "tasks",
+            "title": "My tasks",
+            "description": "Assigned to you",
+            "href": "/tasks"
+          },
+          {
+            "id": "reports",
+            "title": "Reports",
+            "description": "Weekly export",
+            "href": "/reports"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Workspace projects",
+        "items": [
+          {
+            "id": "apollo",
+            "title": "Apollo",
+            "description": "Maya Chen · 3 open tasks"
+          },
+          {
+            "id": "borealis",
+            "title": "Borealis",
+            "description": "On hold · owner unknown",
+            "disabled": true
+          },
+          {
+            "id": "cetus",
+            "title": "Cetus",
+            "description": "Shipped 20 November · 12 tasks"
+          }
+        ],
+        "variant": "bordered",
+        "size": "md",
+        "defaultSelected": "apollo"
+      }
+    },
+    {
+      "name": "Ordered",
+      "args": {
+        "label": "Steps",
+        "items": [
+          {
+            "id": "plan",
+            "title": "Plan",
+            "description": "Agree the scope"
+          },
+          {
+            "id": "build",
+            "title": "Build",
+            "description": "Ship the first version"
+          },
+          {
+            "id": "review",
+            "title": "Review",
+            "description": "Check with the team"
+          }
+        ],
+        "ordered": true
+      }
+    },
+    {
+      "name": "Reorderable",
+      "args": {
+        "label": "Team",
+        "items": [
+          {
+            "id": "ada",
+            "title": "Ada",
+            "description": "Engineering"
+          },
+          {
+            "id": "grace",
+            "title": "Grace",
+            "description": "Operations"
+          },
+          {
+            "id": "linus",
+            "title": "Linus",
+            "description": "Platform",
+            "disabled": true
+          }
+        ],
+        "reorderable": true
+      }
+    },
+    {
+      "name": "ReorderableWithControls",
+      "args": {
+        "label": "Queue",
+        "items": [
+          {
+            "id": "ada",
+            "title": "Ada",
+            "description": "First in line"
+          },
+          {
+            "id": "grace",
+            "title": "Grace",
+            "description": "Selected"
+          },
+          {
+            "id": "linus",
+            "title": "Linus",
+            "description": "Last in line"
+          }
+        ],
+        "reorderable": true,
+        "reorderControls": true,
+        "defaultSelected": "grace"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "plain",
+          "args": {
+            "label": "Projects",
+            "items": [
+              {
+                "id": "apollo",
+                "title": "Apollo",
+                "description": "3 open tasks"
+              },
+              {
+                "id": "borealis",
+                "title": "Borealis",
+                "description": "On hold"
+              },
+              {
+                "id": "cetus",
+                "title": "Cetus",
+                "description": "Shipped last week"
+              }
+            ],
+            "variant": "plain"
+          }
+        },
+        {
+          "label": "bordered",
+          "args": {
+            "label": "Projects",
+            "items": [
+              {
+                "id": "apollo",
+                "title": "Apollo",
+                "description": "3 open tasks"
+              },
+              {
+                "id": "borealis",
+                "title": "Borealis",
+                "description": "On hold"
+              },
+              {
+                "id": "cetus",
+                "title": "Cetus",
+                "description": "Shipped last week"
+              }
+            ],
+            "variant": "bordered"
+          }
+        },
+        {
+          "label": "flush",
+          "args": {
+            "label": "Projects",
+            "items": [
+              {
+                "id": "apollo",
+                "title": "Apollo",
+                "description": "3 open tasks"
+              },
+              {
+                "id": "borealis",
+                "title": "Borealis",
+                "description": "On hold"
+              },
+              {
+                "id": "cetus",
+                "title": "Cetus",
+                "description": "Shipped last week"
+              }
+            ],
+            "variant": "flush"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Projects",
+            "items": [
+              {
+                "id": "apollo",
+                "title": "Apollo",
+                "description": "3 open tasks"
+              },
+              {
+                "id": "borealis",
+                "title": "Borealis",
+                "description": "On hold"
+              },
+              {
+                "id": "cetus",
+                "title": "Cetus",
+                "description": "Shipped last week"
+              }
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Projects",
+            "items": [
+              {
+                "id": "apollo",
+                "title": "Apollo",
+                "description": "3 open tasks"
+              },
+              {
+                "id": "borealis",
+                "title": "Borealis",
+                "description": "On hold"
+              },
+              {
+                "id": "cetus",
+                "title": "Cetus",
+                "description": "Shipped last week"
+              }
+            ],
+            "size": "md"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "ListGroupItem[]",
+      "required": true,
+      "default": null,
+      "description": "Items shown in the list."
+    },
+    {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Controlled id of the selected item."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial selected id when the component is uncontrolled."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the item id when an item is activated."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "ListGroupVariant",
+      "required": false,
+      "default": "'bordered'",
+      "description": "Visual treatment of the list."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the list."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "ListGroupSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Text and spacing size token."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "ordered",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Numbers the items 1., 2., … and renders the list as an ordered list."
+    },
+    {
+      "name": "reorderable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Lets the user reorder items by the grip, or Alt with ArrowUp, ArrowDown, Home and End."
+    },
+    {
+      "name": "order",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Controlled ids in display order; items missing from it keep their place at the end."
+    },
+    {
+      "name": "defaultOrder",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Initial id order when the order is uncontrolled."
+    },
+    {
+      "name": "onReorder",
+      "kind": "event",
+      "type": "(ids: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the full id order after every move."
+    },
+    {
+      "name": "reorderControls",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows move buttons that act on the selected item. Needs `reorderable`."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLUListElement>, 'children' | 'onSelect'>, ListGroupPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "ul",
+    "parts": [
+      "root",
+      "item",
+      "button",
+      "link",
+      "text",
+      "content",
+      "title",
+      "description",
+      "icon",
+      "trailing"
+    ],
+    "variants": [
+      "plain",
+      "bordered",
+      "flush"
+    ],
+    "sizes": [
+      "sm",
+      "md"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "selected",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-variant",
+      "data-fkc-size",
+      "data-fkc-selected",
+      "data-fkc-disabled"
+    ],
+    "tokens": [
+      "--fkc-list-group-bg",
+      "--fkc-list-group-fg",
+      "--fkc-list-group-border-color",
+      "--fkc-list-group-radius",
+      "--fkc-list-group-divider-color",
+      "--fkc-list-group-item-bg-hover",
+      "--fkc-list-group-item-bg-selected",
+      "--fkc-list-group-item-fg-selected",
+      "--fkc-list-group-item-padding-x",
+      "--fkc-list-group-item-padding-y",
+      "--fkc-list-group-item-gap",
+      "--fkc-list-group-font-size",
+      "--fkc-list-group-title-font-weight",
+      "--fkc-list-group-description-fg",
+      "--fkc-list-group-description-font-size",
+      "--fkc-list-group-trailing-fg",
+      "--fkc-list-group-icon-size"
+    ],
+    "texts": [
+      "listGroup.label"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/ListGroup.md"
+  }
+}

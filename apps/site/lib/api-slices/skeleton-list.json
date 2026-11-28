@@ -1,0 +1,49 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A stack of text skeleton lines.",
+    "behavior": [
+      "Renders `lines` text skeletons as a fragment.",
+      "`lines` is bounded (0 to 50): negative or non-finite counts render nothing."
+    ],
+    "a11y": [
+      "Decorative and `aria-hidden`."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "lines": 4
+      }
+    },
+    {
+      "name": "LongList",
+      "args": {
+        "lines": 8
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "lines",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Number of text lines (one per row)."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Extra class on the root element."
+    }
+  ],
+  "extends": [],
+  "contract": null
+}

@@ -1,0 +1,417 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A side or bottom panel for navigation, filters and contextual editing. A Drawer docks to a viewport edge and leaves the page visible; use a centered Dialog when the task must take over the page or confirm an irreversible action. Modal drawers use the native focus trap; non-modal drawers stay interactive with the page.",
+    "behavior": [
+      "**Native frame:** modal → `showModal()` + `aria-modal=\"true\"` + Escape through the layer stack; non-modal → plain `open` attribute, no `aria-modal`, page stays interactive (Escape does not close it — the stack is not joined).",
+      "**Entrance:** the panel slides in from the edge it docks to with a soft spring (`--fkc-ease-spring`, about 280ms) and `@starting-style`; the backdrop only fades. `start`/`end` mirror under `[dir=\"rtl\"]` through logical CSS.",
+      "**Exit:** the panel gets `data-state=\"closing\"` and slides back to its edge faster (about 180ms with the ease-in curve). It stays mounted and open until `transitionend`/`animationend` on the panel, with a timeout fallback. Only then does `data-state` become `closed`, the native dialog close and the panel unmount, leaving an inert closed frame for hosts that mount their drawer before it is first opened. A new open during `closing` cancels the exit.",
+      "**Reduced motion:** both directions fade only — no slide. The JS exit still waits for the fade (or its shorter timeout fallback).",
+      "**Scroll lock:** while the state is `open` or `closing`, the page cannot scroll and `scrollbar-gutter: stable` reserves the scrollbar space; engines without support get an inline padding fallback measured before the lock. The value is removed when the drawer closes.",
+      "**Look:** header with title, optional description and an always available close button; the body is the only scrolling region; the footer is sticky below it for actions. `sm|md|lg|full` size the docked axis. Only the inner corners are rounded, and the panel uses the shadow token.",
+      "**Resizable:** with `resizable`, a `role=\"separator\"` renders with `aria-valuenow` (px), `aria-orientation` (vertical for side drawers, horizontal for top/bottom) and `tabindex=\"0\"`; Arrow keys resize by 16px steps (Left/Right for side — swapped in RTL —, Up/Down for top/bottom), clamped to 160px…800px; `Home`/`End` jump to the min/max.",
+      "**persist:** the resized size is stored under `fkc-drawer-size` in `localStorage` and restored on mount (per drawer `title`, so two drawers don't fight); missing/corrupt data is ignored (never throws).",
+      "**swipeToClose:** pointer drag from the drawer past 40px towards its closing edge closes it (`data-fkc-state=\"dragging\"` while the threshold is being approached); works for all four sides with the RTL flip.",
+      "**No loose strings:** the only built-in copy is `dialog.close`; titles, descriptions and action labels come from the consumer.",
+      "A resizable drawer sizes the axis it docks on and re-seeds when `size`, `side` or `title` change; the saved size is applied after mount so server and client markup match. A press inside a field or a button never starts a swipe, and dragging back under the minimum drops the dragging state."
+    ],
+    "a11y": [
+      "Modal = native trap + inert backdrop + `aria-labelledby` (title) and `aria-describedby` (description); non-modal = no `aria-modal`, no forced focus.",
+      "The close button always has an accessible name; footer actions are real buttons in DOM order.",
+      "The separator is a real `role=\"separator\"` with a numeric value (APG window splitter) — keyboard resizable without a mouse.",
+      "Reduced-motion users get a fade with no slide; scroll locking never shifts the page sideways."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/drawer.css",
+    "classes": [
+      "fkc-drawer",
+      "fkc-drawer__body",
+      "fkc-drawer__description",
+      "fkc-drawer__footer",
+      "fkc-drawer__header",
+      "fkc-drawer__heading",
+      "fkc-drawer__title"
+    ],
+    "tokens": [],
+    "attributes": [
+      "data-fkc-side",
+      "data-fkc-side=bottom",
+      "data-fkc-side=end",
+      "data-fkc-side=start",
+      "data-fkc-side=top",
+      "data-fkc-size=full",
+      "data-fkc-size=lg",
+      "data-fkc-size=md",
+      "data-fkc-size=sm",
+      "data-fkc-size=xl",
+      "data-fkc-state=dragging"
+    ]
+  },
+  "examples": [
+    {
+      "name": "RightSideWithForm",
+      "args": {
+        "title": "Edit project",
+        "description": "Change the details, then save your changes.",
+        "side": "end",
+        "size": "md",
+        "children": "Project name, priority and owner fields, with a priority select.",
+        "footerActions": [
+          {
+            "label": "Cancel",
+            "variant": "secondary"
+          },
+          {
+            "label": "Save",
+            "variant": "primary"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LeftNavigation",
+      "args": {
+        "title": "Sections",
+        "side": "start",
+        "size": "sm",
+        "children": "Overview, Tasks and Team links stay in reach without leaving the page."
+      }
+    },
+    {
+      "name": "BottomSheetOnMobile",
+      "args": {
+        "title": "Filters",
+        "description": "Swipe down to close.",
+        "side": "bottom",
+        "size": "md",
+        "children": "Filter controls",
+        "footerActions": [
+          {
+            "label": "Apply",
+            "variant": "primary"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sizes",
+      "args": {
+        "title": "A large drawer",
+        "description": "Small, medium, large and full are the four panel sizes.",
+        "side": "end",
+        "size": "lg",
+        "children": "The body scrolls while the header and the action footer stay in place."
+      }
+    },
+    {
+      "name": "Base",
+      "args": {
+        "title": "Filters",
+        "children": "Drawer content goes here."
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "title": "Edit project",
+            "description": "Change the details, then save your changes.",
+            "side": "end",
+            "size": "sm",
+            "children": "Project name, priority and owner fields, with a priority select.",
+            "footerActions": [
+              {
+                "label": "Cancel",
+                "variant": "secondary"
+              },
+              {
+                "label": "Save",
+                "variant": "primary"
+              }
+            ]
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "title": "Edit project",
+            "description": "Change the details, then save your changes.",
+            "side": "end",
+            "size": "md",
+            "children": "Project name, priority and owner fields, with a priority select.",
+            "footerActions": [
+              {
+                "label": "Cancel",
+                "variant": "secondary"
+              },
+              {
+                "label": "Save",
+                "variant": "primary"
+              }
+            ]
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "title": "Edit project",
+            "description": "Change the details, then save your changes.",
+            "side": "end",
+            "size": "lg",
+            "children": "Project name, priority and owner fields, with a priority select.",
+            "footerActions": [
+              {
+                "label": "Cancel",
+                "variant": "secondary"
+              },
+              {
+                "label": "Save",
+                "variant": "primary"
+              }
+            ]
+          }
+        },
+        {
+          "label": "xl",
+          "args": {
+            "title": "Edit project",
+            "description": "Change the details, then save your changes.",
+            "side": "end",
+            "size": "xl",
+            "children": "Project name, priority and owner fields, with a priority select.",
+            "footerActions": [
+              {
+                "label": "Cancel",
+                "variant": "secondary"
+              },
+              {
+                "label": "Save",
+                "variant": "primary"
+              }
+            ]
+          }
+        },
+        {
+          "label": "full",
+          "args": {
+            "title": "Edit project",
+            "description": "Change the details, then save your changes.",
+            "side": "end",
+            "size": "full",
+            "children": "Project name, priority and owner fields, with a priority select.",
+            "footerActions": [
+              {
+                "label": "Cancel",
+                "variant": "secondary"
+              },
+              {
+                "label": "Save",
+                "variant": "primary"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Controlled open state; pair with onOpenChange."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next open state."
+    },
+    {
+      "name": "title",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Heading; also the accessible name."
+    },
+    {
+      "name": "description",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Short secondary line under the title, linked with aria-describedby."
+    },
+    {
+      "name": "side",
+      "kind": "prop",
+      "type": "DrawerSide",
+      "required": false,
+      "default": "'start'",
+      "description": "start/end flip automatically in RTL via logical CSS."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "DrawerSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Panel width for the side drawers (height for top/bottom); `full` fills the viewport."
+    },
+    {
+      "name": "modal",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Modal (inert page behind) when true."
+    },
+    {
+      "name": "swipeToClose",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Closes with a swipe gesture on touch screens."
+    },
+    {
+      "name": "resizable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Lets the user drag the panel edge to resize it."
+    },
+    {
+      "name": "persist",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Persist the resized size per title in localStorage."
+    },
+    {
+      "name": "initialFocus",
+      "kind": "prop",
+      "type": "RefObject<HTMLElement | null>",
+      "required": false,
+      "default": null,
+      "description": "Element focused when the drawer opens."
+    },
+    {
+      "name": "returnFocus",
+      "kind": "prop",
+      "type": "RefObject<HTMLElement | null>",
+      "required": false,
+      "default": null,
+      "description": "Element focused on close (default: the opener)."
+    },
+    {
+      "name": "footer",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Sticky actions area, pinned below the scrolling body."
+    },
+    {
+      "name": "footerActions",
+      "kind": "prop",
+      "type": "DrawerAction[]",
+      "required": false,
+      "default": null,
+      "description": "Literal footer actions, for example Cancel and Save; each one requests close."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text colour, token name (`--my-token`) or CSS colour; feeds `--fkc-drawer-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface colour, token name or CSS colour; feeds `--fkc-drawer-bg`."
+    },
+    {
+      "name": "aria-label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name when there is no visible label."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [
+    "PartsProps<DrawerPart>"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "dialog",
+    "parts": [
+      "root",
+      "header",
+      "heading",
+      "title",
+      "description",
+      "close",
+      "body",
+      "footer",
+      "separator"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg",
+      "full"
+    ],
+    "states": [
+      "open",
+      "closing",
+      "closed",
+      "dragging"
+    ],
+    "dataAttributes": [
+      "data-fkc-side",
+      "data-fkc-size",
+      "data-fkc-state"
+    ],
+    "tokens": [
+      "--fkc-drawer-size",
+      "--fkc-drawer-backdrop-bg"
+    ],
+    "texts": [
+      "dialog.close"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "P2 LayerStack"
+    ],
+    "spec": "spec/components/Drawer.md"
+  }
+}

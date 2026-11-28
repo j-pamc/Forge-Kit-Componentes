@@ -1,0 +1,236 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Document tabs like an editor: open, close, reorder and switch between several views. **Deprecated:** `WorkspaceTabs` is now a thin wrapper that maps its props to `<Tabs variant=\"document\" …>`; the behaviour below is implemented and tested by Tabs. It will be removed in the next major version.",
+    "behavior": [
+      "`role=\"tablist\"` with an accessible name and `role=\"tab\"` buttons with `aria-selected` and a roving",
+      "`ArrowLeft`/`ArrowRight` (mirrored under `dir=rtl`) move focus, `Home`/`End` go to the first and last",
+      "`Alt+ArrowLeft`/`Alt+ArrowRight` move the focused tab and call `onReorder` with the new order; tabs",
+      "A dirty tab shows the `Unsaved` text marker (from `texts`), visually and for assistive technology,",
+      "The tablist name and the reorder announcement come from the provider texts (`workspaceTabs.label`, `workspaceTabs.reordered`) before the English defaults."
+    ],
+    "a11y": [
+      "Roving tabindex keeps a single tab stop in the tab list; focus moves before activation.",
+      "Reordering is keyboard reachable; pointer drag is never the only path.",
+      "The dirty state is text, so it survives color-blind and high-contrast modes.",
+      "Close controls are named with their tab (`Close app.tsx`) and the live region is polite."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/workspace-tabs.css",
+    "classes": [
+      "fkc-workspace-tabs",
+      "fkc-workspace-tabs__add",
+      "fkc-workspace-tabs__close",
+      "fkc-workspace-tabs__dirty",
+      "fkc-workspace-tabs__item",
+      "fkc-workspace-tabs__label",
+      "fkc-workspace-tabs__strip",
+      "fkc-workspace-tabs__tab"
+    ],
+    "tokens": [
+      "--fkc-workspace-tabs-active-fg",
+      "--fkc-workspace-tabs-bg",
+      "--fkc-workspace-tabs-border",
+      "--fkc-workspace-tabs-dirty-bg",
+      "--fkc-workspace-tabs-dirty-fg",
+      "--fkc-workspace-tabs-fg",
+      "--fkc-workspace-tabs-font-size",
+      "--fkc-workspace-tabs-gap",
+      "--fkc-workspace-tabs-min-h",
+      "--fkc-workspace-tabs-padding-x",
+      "--fkc-workspace-tabs-radius"
+    ],
+    "attributes": [
+      "data-fkc-dirty",
+      "data-fkc-state=active"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Open files",
+        "tabs": [
+          {
+            "id": "a",
+            "label": "app.tsx"
+          },
+          {
+            "id": "b",
+            "label": "index.ts"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Active",
+      "args": {
+        "label": "Open files",
+        "tabs": [
+          {
+            "id": "a",
+            "label": "app.tsx"
+          },
+          {
+            "id": "b",
+            "label": "index.ts"
+          }
+        ],
+        "defaultActive": "b"
+      }
+    },
+    {
+      "name": "Dirty",
+      "args": {
+        "label": "Open files",
+        "tabs": [
+          {
+            "id": "a",
+            "label": "app.tsx"
+          },
+          {
+            "id": "b",
+            "label": "index.ts",
+            "dirty": true
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "tabs",
+      "kind": "prop",
+      "type": "WorkspaceTab[]",
+      "required": true,
+      "default": null,
+      "description": "Tabs shown in the strip, in order."
+    },
+    {
+      "name": "active",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Controlled id of the active tab."
+    },
+    {
+      "name": "defaultActive",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial active tab id when the component is uncontrolled."
+    },
+    {
+      "name": "onActiveChange",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the tab id when the active tab changes."
+    },
+    {
+      "name": "onClose",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the tab id when the user closes a closable tab."
+    },
+    {
+      "name": "onReorder",
+      "kind": "event",
+      "type": "(ids: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the ordered ids after a keyboard reorder."
+    },
+    {
+      "name": "onAdd",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Shows an add control and is called when it is pressed."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the tab list."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "TabsTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the close, add, move and unsaved texts."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "strip",
+      "item",
+      "tab",
+      "label",
+      "dirty",
+      "close",
+      "add"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active",
+      "dirty",
+      "closed"
+    ],
+    "dataAttributes": [
+      "data-fkc-state",
+      "data-fkc-dirty"
+    ],
+    "tokens": [
+      "--fkc-workspace-tabs-bg",
+      "--fkc-workspace-tabs-fg",
+      "--fkc-workspace-tabs-active-fg",
+      "--fkc-workspace-tabs-border",
+      "--fkc-workspace-tabs-gap",
+      "--fkc-workspace-tabs-font-size",
+      "--fkc-workspace-tabs-radius",
+      "--fkc-workspace-tabs-padding-x",
+      "--fkc-workspace-tabs-min-h",
+      "--fkc-workspace-tabs-dirty-fg",
+      "--fkc-workspace-tabs-dirty-bg"
+    ],
+    "texts": [
+      "workspaceTabs.label",
+      "workspaceTabs.close",
+      "workspaceTabs.add",
+      "workspaceTabs.moveLeft",
+      "workspaceTabs.moveRight",
+      "workspaceTabs.unsaved",
+      "workspaceTabs.reordered"
+    ],
+    "shortcuts": [
+      "Delete",
+      "Ctrl+W",
+      "Alt+ArrowLeft",
+      "Alt+ArrowRight"
+    ],
+    "primitives": [],
+    "spec": "spec/components/WorkspaceTabs.md"
+  }
+}

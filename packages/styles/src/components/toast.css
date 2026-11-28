@@ -1,0 +1,276 @@
+/* Toast — Tier 3 · spec: spec/components/Toast.md (A18) */
+
+@layer fkc.components {
+  .fkc-toast-region {
+    position: fixed;
+    z-index: var(--fkc-z-toast);
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(100dvh - 2rem);
+    max-inline-size: min(24rem, calc(100vw - var(--fkc-space-4)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: none; /* the page stays interactive around the toasts */
+    /* lets the exit collapse animate an auto height down to 0 */
+    interpolate-size: allow-keywords;
+  }
+
+  .fkc-toast-region:focus-visible {
+    outline: none;
+  }
+
+  .fkc-toast-region[data-fkc-position="top-left"] {
+    inset-block-start: var(--fkc-space-4);
+    inset-inline-start: var(--fkc-space-4);
+  }
+
+  .fkc-toast-region[data-fkc-position="top-center"] {
+    inset-block-start: var(--fkc-space-4);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+  }
+
+  .fkc-toast-region[data-fkc-position="top-right"] {
+    inset-block-start: var(--fkc-space-4);
+    inset-inline-end: var(--fkc-space-4);
+  }
+
+  .fkc-toast-region[data-fkc-position="bottom-left"] {
+    inset-block-end: var(--fkc-space-4);
+    inset-inline-start: var(--fkc-space-4);
+    flex-direction: column-reverse;
+  }
+
+  .fkc-toast-region[data-fkc-position="bottom-center"] {
+    inset-block-end: var(--fkc-space-4);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    flex-direction: column-reverse;
+  }
+
+  .fkc-toast-region[data-fkc-position="bottom-right"] {
+    inset-block-end: var(--fkc-space-4);
+    inset-inline-end: var(--fkc-space-4);
+    flex-direction: column-reverse;
+  }
+
+  .fkc-toast {
+    /* Public tokens are read with a private fallback: defaults
+       and variants set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-surface-raised);
+    --_fg: var(--fkc-color-text);
+    --_radius: var(--fkc-radius-md);
+    --_max-w: var(--fkc-size-384);
+    /* the entry comes in from the edge of the region (overridden per position below) */
+    --_from-x: 0;
+    --_from-y: calc(-1 * var(--fkc-space-2));
+
+    block-size: auto;
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--fkc-space-3);
+    inline-size: 100%;
+    max-inline-size: var(--fkc-toast-max-w, var(--_max-w));
+    padding: var(--fkc-space-3);
+    background: var(--fkc-toast-bg, var(--_bg));
+    color: var(--fkc-toast-fg, var(--_fg));
+    border: 1px solid var(--fkc-color-border);
+    border-radius: var(--fkc-toast-radius, var(--_radius));
+    box-shadow: var(--fkc-shadow-lg);
+    font-size: var(--fkc-text-sm);
+    animation: fkc-toast-in var(--fkc-duration-normal) var(--fkc-ease-spring) both;
+  }
+
+  .fkc-toast__more {
+    pointer-events: auto;
+    align-self: center;
+    padding: var(--fkc-space-1) var(--fkc-space-2);
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text-muted);
+    border-radius: var(--fkc-radius-full);
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* the entry slides in from the nearest region edge; horizontal edges win over vertical */
+  .fkc-toast-region[data-fkc-position^="top"] .fkc-toast {
+    --_from-y: calc(-1 * var(--fkc-space-2));
+  }
+
+  .fkc-toast-region[data-fkc-position^="bottom"] .fkc-toast {
+    --_from-y: var(--fkc-space-2);
+  }
+
+  .fkc-toast-region[data-fkc-position$="left"] .fkc-toast {
+    --_from-x: calc(-1 * var(--fkc-space-2));
+    --_from-y: 0;
+  }
+
+  .fkc-toast-region[data-fkc-position$="right"] .fkc-toast {
+    --_from-x: var(--fkc-space-2);
+    --_from-y: 0;
+  }
+
+  .fkc-toast[data-fkc-variant="success"] {
+    border-color: var(--fkc-color-success);
+  }
+
+  .fkc-toast[data-fkc-variant="error"] {
+    border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-toast[data-fkc-variant="warning"] {
+    border-color: var(--fkc-color-warning);
+  }
+
+  .fkc-toast[data-fkc-variant="info"] {
+    border-color: var(--fkc-color-info);
+  }
+
+  .fkc-toast[data-fkc-variant="loading"] {
+    border-color: var(--fkc-color-primary);
+  }
+
+  .fkc-toast__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-block-start: 1px;
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-toast[data-fkc-variant="success"] .fkc-toast__icon {
+    color: var(--fkc-color-success);
+  }
+
+  .fkc-toast[data-fkc-variant="error"] .fkc-toast__icon {
+    color: var(--fkc-color-danger);
+  }
+
+  .fkc-toast[data-fkc-variant="warning"] .fkc-toast__icon {
+    color: var(--fkc-color-warning);
+  }
+
+  .fkc-toast[data-fkc-variant="info"] .fkc-toast__icon {
+    color: var(--fkc-color-info);
+  }
+
+  .fkc-toast[data-fkc-variant="loading"] .fkc-toast__icon {
+    color: var(--fkc-color-primary-text);
+  }
+
+  @keyframes fkc-toast-in {
+    from {
+      opacity: 0;
+      translate: var(--fkc-toast-from-x, var(--_from-x)) var(--fkc-toast-from-y, var(--_from-y));
+    }
+  }
+
+  /* Exit fades and collapses the height so the stack closes the gap smoothly. */
+  @keyframes fkc-toast-out {
+    to {
+      opacity: 0;
+      translate: var(--fkc-toast-from-x, var(--_from-x)) 0;
+      block-size: 0;
+      padding-block: 0;
+      border-block-width: 0;
+      margin-block-end: calc(-1 * var(--fkc-space-2));
+      overflow: hidden;
+    }
+  }
+
+  .fkc-toast[data-fkc-state="closing"] {
+    overflow: hidden;
+    pointer-events: none;
+    animation: fkc-toast-out var(--fkc-duration-fast) var(--fkc-ease-out) both;
+  }
+
+  .fkc-toast__content {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-toast__title {
+    font-weight: var(--fkc-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-toast__description {
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-toast__action {
+    appearance: none;
+    align-self: flex-start;
+    padding: 0;
+    margin-block-start: var(--fkc-space-1);
+    background: none;
+    border: 0;
+    color: var(--fkc-color-link);
+    font: inherit;
+    font-weight: var(--fkc-weight-medium);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  .fkc-toast__action:focus-visible {
+    outline: none;
+    border-radius: var(--fkc-radius-sm);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-toast__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    background: transparent;
+    color: var(--fkc-color-text-muted);
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .fkc-toast__close:hover {
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-toast__close:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-toast,
+    .fkc-toast[data-fkc-state="closing"] {
+      animation: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-toast-bg, var(--_bg)) / var(--fkc-toast-fg, var(--_fg));
+   * the values below are recorded for the contract tooling only.
+   *
+   * .fkc-toast {
+   *   --fkc-toast-bg: var(--fkc-color-surface-raised);
+   *   --fkc-toast-fg: var(--fkc-color-text);
+   *   --fkc-toast-radius: var(--fkc-radius-md);
+   *   --fkc-toast-max-w: var(--fkc-size-384);
+   *   --fkc-toast-from-x: 0;
+   *   --fkc-toast-from-y: calc(-1 * var(--fkc-space-2));
+   * }
+   */
+}

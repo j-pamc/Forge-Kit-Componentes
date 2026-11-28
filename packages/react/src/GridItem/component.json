@@ -1,0 +1,32 @@
+{
+  "name": "GridItem",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root"],
+  "variants": [],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": [],
+  "tokens": [
+    "--fkc-grid-span",
+    "--fkc-grid-span-sm",
+    "--fkc-grid-span-md",
+    "--fkc-grid-span-lg"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.GridItem",
+  "specSources": ["File 05 A35", "CSS Grid Layout", "CSS Containment"],
+  "spec": "spec/components/GridItem.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-10",
+    "declaration": "No third-party source code consulted or copied; implemented from the CSS Grid and Containment specifications and the project's own inventory.",
+    "referencesConsulted": [
+      "https://www.w3.org/TR/css-grid-1/",
+      "https://www.w3.org/TR/css-contain-3/"
+    ],
+    "assistedBy": null
+  }
+}

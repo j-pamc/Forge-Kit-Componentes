@@ -1,0 +1,1288 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Grouped navigation for a shell sidebar that is also configurable enough to **be** the docs site's side navigation: nested item trees with counts, section headings and separators, a filter, an active item revealed inside its own scroll box, an explicit drawer breakpoint, keyboard navigation and a composition API. The component is a `<nav>` so the AppShell owns the complementary `<aside>` landmark.",
+    "behavior": [
+      "**Navigation:** one named `<nav>` with entries in order; item `href` uses `linkComponent`, `onSelect` renders a button; `current`, `active`, `activeHref` and `isActive` get `aria-current=\"page\"`.",
+      "**Groups and nesting:** a labelled group is a `<details>` disclosure with a chevron and `aria-expanded`; items with `items`/`children` are nested disclosures. A count shows beside the title when `showCount` is true (explicit `group.count` wins; otherwise leaf items are counted). `defaultGroupOpen` and per-branch `defaultOpen` choose the initial state.",
+      "**Sections:** `{ type: 'section' }` renders a section label between groups; `{ type: 'separator' }` renders an `<hr>`; both work in data and in the composition API.",
+      "**Filter:** with `filter`, a labelled search box appears above the nav. It filters recursively without flattening groups, highlights every matching substring with `<mark>`, force-opens branches while querying and renders `role=\"status\"` \"No results\" when nothing matches. Escape clears the query.",
+      "**Active:** the active item gets `aria-current=\"page\"`; its group and nested ancestors auto-expand; it is scrolled into view inside the sidebar on mount and whenever the active target changes. Filtering does not fight the reveal.",
+      "**Collapse:** icon mode is available only when every item has an icon. The toggle flips `collapsed`, sets `data-fkc-collapsed` and `aria-expanded`, and every link keeps its accessible name. `collapsed` wins over `defaultCollapsed`; `onCollapsedChange` reports each request.",
+      "**Sticky/drawer:** by default the root is `position: sticky` with its own vertical scroll. Below 48rem (or below `drawerBelow`, or in the overlay variant on small screens) the inline nav is hidden behind the Navigation menu toggle, which opens the same tree in a Drawer; selecting an item closes it. `data-fkc-sticky` / `data-fkc-drawer` expose the state.",
+      "**Keyboard:** ArrowDown/ArrowUp move through visible links, buttons and disclosures; Home/End jump to the first/last; ArrowRight expands a collapsed branch or enters its first child; ArrowLeft collapses a branch or focuses its parent summary; printable characters type-ahead to the next matching label. Disabled items are skipped.",
+      "**Persistence:** `persist` stores the collapsed rail as `fkc-sidebar:<key>` (a plain `\"true\"`/`\"false\"` string) and open branches as `fkc-sidebar:<key>:open`, and open branches plus scroll position as JSON in sessionStorage under `fkc-sidebar:<key>:session`. The scroll position is restored once the restored branches have rendered. Changing `activeHref`, `isActive` or `items` keeps the same node, open groups and scroll; the active item is scrolled into the sidebar only when it is outside its visible part. An active item's ancestors are re-opened even if a saved state had them closed.",
+      "**Shortcut:** Mod+\\ toggles collapse from anywhere while `shortcut` is true; it never fires in a text field.",
+      "Composition: `<Sidebar.Group>`, `<Sidebar.Item>`, `<Sidebar.Section>` and `<Sidebar.Separator>` produce the same entries as `groups`; data and composition can be mixed. The collapse chevron is directional and mirrors in right-to-left."
+    ],
+    "a11y": [
+      "A single named `<nav>` per rendered tree; the AppShell provides the complementary landmark.",
+      "Disclosures expose `aria-expanded`; group lists keep their accessible name via `aria-labelledby`.",
+      "Filter matches are marked with `<mark>` but the full label remains the accessible name; \"No results\" is a live `role=\"status\"`.",
+      "Collapsed labels stay in the accessibility tree (visually hidden, never `display:none`); `title` gives a pointer tooltip fallback.",
+      "Disabled items use `aria-disabled` and are skipped by keyboard navigation. The Drawer is a native dialog and returns focus to the mobile toggle."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/sidebar.css",
+    "classes": [
+      "fkc-sidebar",
+      "fkc-sidebar__badge",
+      "fkc-sidebar__chevron",
+      "fkc-sidebar__count",
+      "fkc-sidebar__disclosure",
+      "fkc-sidebar__empty",
+      "fkc-sidebar__filter",
+      "fkc-sidebar__filter-icon",
+      "fkc-sidebar__filter-wrap",
+      "fkc-sidebar__footer",
+      "fkc-sidebar__group",
+      "fkc-sidebar__group-disclosure",
+      "fkc-sidebar__group-label",
+      "fkc-sidebar__group-summary",
+      "fkc-sidebar__header",
+      "fkc-sidebar__icon",
+      "fkc-sidebar__initial",
+      "fkc-sidebar__label",
+      "fkc-sidebar__link",
+      "fkc-sidebar__list",
+      "fkc-sidebar__mobile-toggle",
+      "fkc-sidebar__nav",
+      "fkc-sidebar__section",
+      "fkc-sidebar__section-label",
+      "fkc-sidebar__separator",
+      "fkc-sidebar__sublist",
+      "fkc-sidebar__summary",
+      "fkc-sidebar__title",
+      "fkc-sidebar__toggle"
+    ],
+    "tokens": [
+      "--fkc-sidebar-bg",
+      "--fkc-sidebar-border",
+      "--fkc-sidebar-link-h"
+    ],
+    "attributes": [
+      "data-fkc-collapsed",
+      "data-fkc-drawer",
+      "data-fkc-sticky",
+      "data-fkc-variant=overlay"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "title": "Workspace",
+        "navLabel": "Workspace navigation",
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "home",
+                "label": "Overview",
+                "href": "#overview",
+                "current": true,
+                "icon": "⌂"
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "#projects",
+                "icon": "▦",
+                "badge": 12
+              },
+              {
+                "id": "activity",
+                "label": "Activity",
+                "href": "#activity",
+                "icon": "◷"
+              }
+            ]
+          },
+          {
+            "id": "account",
+            "label": "Account",
+            "items": [
+              {
+                "id": "settings",
+                "label": "Settings",
+                "href": "#settings",
+                "icon": "⚙"
+              },
+              {
+                "id": "team",
+                "label": "Team",
+                "href": "#team",
+                "icon": "☰"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ana@forgekc.dev"
+      }
+    },
+    {
+      "name": "Collapsed",
+      "args": {
+        "title": "Workspace",
+        "navLabel": "Workspace navigation",
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "home",
+                "label": "Overview",
+                "href": "#overview",
+                "current": true,
+                "icon": "⌂"
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "#projects",
+                "icon": "▦",
+                "badge": 12
+              },
+              {
+                "id": "activity",
+                "label": "Activity",
+                "href": "#activity",
+                "icon": "◷"
+              }
+            ]
+          },
+          {
+            "id": "account",
+            "label": "Account",
+            "items": [
+              {
+                "id": "settings",
+                "label": "Settings",
+                "href": "#settings",
+                "icon": "⚙"
+              },
+              {
+                "id": "team",
+                "label": "Team",
+                "href": "#team",
+                "icon": "☰"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ana@forgekc.dev",
+        "defaultCollapsed": true
+      }
+    },
+    {
+      "name": "Overlay",
+      "args": {
+        "title": "Workspace",
+        "navLabel": "Workspace navigation",
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "home",
+                "label": "Overview",
+                "href": "#overview",
+                "current": true,
+                "icon": "⌂"
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "#projects",
+                "icon": "▦",
+                "badge": 12
+              },
+              {
+                "id": "activity",
+                "label": "Activity",
+                "href": "#activity",
+                "icon": "◷"
+              }
+            ]
+          },
+          {
+            "id": "account",
+            "label": "Account",
+            "items": [
+              {
+                "id": "settings",
+                "label": "Settings",
+                "href": "#settings",
+                "icon": "⚙"
+              },
+              {
+                "id": "team",
+                "label": "Team",
+                "href": "#team",
+                "icon": "☰"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ana@forgekc.dev",
+        "variant": "overlay"
+      }
+    },
+    {
+      "name": "Filtered",
+      "args": {
+        "title": "Workspace",
+        "navLabel": "Workspace navigation",
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "home",
+                "label": "Overview",
+                "href": "#overview",
+                "current": true,
+                "icon": "⌂"
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "#projects",
+                "icon": "▦",
+                "badge": 12
+              },
+              {
+                "id": "activity",
+                "label": "Activity",
+                "href": "#activity",
+                "icon": "◷"
+              }
+            ]
+          },
+          {
+            "id": "account",
+            "label": "Account",
+            "items": [
+              {
+                "id": "settings",
+                "label": "Settings",
+                "href": "#settings",
+                "icon": "⚙"
+              },
+              {
+                "id": "team",
+                "label": "Team",
+                "href": "#team",
+                "icon": "☰"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ana@forgekc.dev",
+        "filter": true,
+        "filterPlaceholder": "Find a page",
+        "noResultsLabel": "No pages match"
+      }
+    },
+    {
+      "name": "FilteredWithValue",
+      "args": {
+        "title": "Workspace",
+        "navLabel": "Workspace navigation",
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "home",
+                "label": "Overview",
+                "href": "#overview",
+                "current": true,
+                "icon": "⌂"
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "#projects",
+                "icon": "▦",
+                "badge": 12
+              },
+              {
+                "id": "activity",
+                "label": "Activity",
+                "href": "#activity",
+                "icon": "◷"
+              }
+            ]
+          },
+          {
+            "id": "account",
+            "label": "Account",
+            "items": [
+              {
+                "id": "settings",
+                "label": "Settings",
+                "href": "#settings",
+                "icon": "⚙"
+              },
+              {
+                "id": "team",
+                "label": "Team",
+                "href": "#team",
+                "icon": "☰"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ana@forgekc.dev",
+        "filter": "project",
+        "showCount": true
+      }
+    },
+    {
+      "name": "WithCounts",
+      "args": {
+        "title": "Workspace",
+        "navLabel": "Workspace navigation",
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "home",
+                "label": "Overview",
+                "href": "#overview",
+                "current": true,
+                "icon": "⌂"
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "#projects",
+                "icon": "▦",
+                "badge": 12
+              },
+              {
+                "id": "activity",
+                "label": "Activity",
+                "href": "#activity",
+                "icon": "◷"
+              }
+            ]
+          },
+          {
+            "id": "account",
+            "label": "Account",
+            "items": [
+              {
+                "id": "settings",
+                "label": "Settings",
+                "href": "#settings",
+                "icon": "⚙"
+              },
+              {
+                "id": "team",
+                "label": "Team",
+                "href": "#team",
+                "icon": "☰"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ana@forgekc.dev",
+        "showCount": true,
+        "collapsibleGroups": true
+      }
+    },
+    {
+      "name": "Nested",
+      "args": {
+        "title": "Workspace",
+        "navLabel": "Workspace navigation",
+        "groups": [
+          {
+            "id": "sales",
+            "label": "Sales",
+            "showCount": true,
+            "items": [
+              {
+                "id": "deals",
+                "label": "Deals",
+                "defaultOpen": true,
+                "items": [
+                  {
+                    "id": "pipeline",
+                    "label": "Pipeline",
+                    "href": "#pipeline",
+                    "current": true
+                  },
+                  {
+                    "id": "closed",
+                    "label": "Closed won",
+                    "href": "#closed"
+                  }
+                ]
+              },
+              {
+                "id": "contacts",
+                "label": "Contacts",
+                "href": "#contacts",
+                "badge": 34
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ana@forgekc.dev",
+        "defaultGroupOpen": true
+      }
+    },
+    {
+      "name": "DisabledItem",
+      "args": {
+        "title": "Workspace",
+        "navLabel": "Workspace navigation",
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "home",
+                "label": "Overview",
+                "href": "#overview",
+                "current": true
+              },
+              {
+                "id": "reports",
+                "label": "Reports",
+                "href": "#reports",
+                "disabled": true
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "#projects"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ana@forgekc.dev"
+      }
+    },
+    {
+      "name": "DocsNavigation",
+      "args": {
+        "title": "Documentation",
+        "navLabel": "Workspace navigation",
+        "groups": [
+          {
+            "type": "section",
+            "label": "Helpers"
+          },
+          {
+            "id": "helpers",
+            "label": "Helpers",
+            "items": [
+              {
+                "id": "colors",
+                "label": "Colors",
+                "href": "/docs/helpers/colors"
+              },
+              {
+                "id": "icons",
+                "label": "Icons",
+                "href": "/docs/helpers/icons",
+                "badge": 42
+              },
+              {
+                "id": "spacing",
+                "label": "Spacing",
+                "href": "/docs/helpers/spacing"
+              }
+            ]
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "type": "section",
+            "label": "Reference"
+          },
+          {
+            "id": "components",
+            "label": "Components",
+            "items": [
+              {
+                "id": "buttons",
+                "label": "Buttons",
+                "items": [
+                  {
+                    "id": "button",
+                    "label": "Button",
+                    "href": "/docs/reference/button"
+                  },
+                  {
+                    "id": "split-button",
+                    "label": "Split Button",
+                    "href": "/docs/reference/split-button"
+                  },
+                  {
+                    "id": "toggle",
+                    "label": "Toggler",
+                    "href": "/docs/reference/toggler",
+                    "disabled": true
+                  }
+                ]
+              },
+              {
+                "id": "forms",
+                "label": "Forms",
+                "items": [
+                  {
+                    "id": "input",
+                    "label": "Input",
+                    "href": "/docs/reference/input"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "footer": "React stable · 42 components",
+        "filter": true,
+        "showCount": true,
+        "defaultGroupOpen": false,
+        "activeHref": "/docs/reference/button"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "title": "ForgeCRM",
+        "navLabel": "CRM navigation",
+        "groups": [
+          {
+            "id": "sales",
+            "label": "Sales",
+            "count": 18,
+            "showCount": true,
+            "items": [
+              {
+                "id": "deals",
+                "label": "Deals",
+                "defaultOpen": true,
+                "items": [
+                  {
+                    "id": "pipeline",
+                    "label": "Pipeline",
+                    "href": "/deals/pipeline",
+                    "current": true
+                  },
+                  {
+                    "id": "forecast",
+                    "label": "Forecast",
+                    "href": "/deals/forecast"
+                  },
+                  {
+                    "id": "closed",
+                    "label": "Closed won",
+                    "href": "/deals/closed"
+                  }
+                ]
+              },
+              {
+                "id": "quotes",
+                "label": "Quotes",
+                "href": "/quotes",
+                "badge": 5
+              },
+              {
+                "id": "tasks",
+                "label": "Tasks",
+                "href": "/tasks",
+                "badge": 9
+              }
+            ]
+          },
+          {
+            "id": "customers",
+            "label": "Customers",
+            "items": [
+              {
+                "id": "accounts",
+                "label": "Accounts",
+                "href": "/accounts"
+              },
+              {
+                "id": "contacts",
+                "label": "Contacts",
+                "href": "/contacts",
+                "badge": 34
+              },
+              {
+                "id": "activity",
+                "label": "Activity",
+                "href": "/activity"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "label": "Insights"
+          },
+          {
+            "id": "reports",
+            "label": "Reports",
+            "items": [
+              {
+                "id": "sales",
+                "label": "Sales performance",
+                "href": "/reports/sales"
+              },
+              {
+                "id": "export",
+                "label": "Exports",
+                "href": "/reports/exports",
+                "disabled": true
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as Ana Silva",
+        "filter": true,
+        "showCount": true,
+        "activeHref": "/deals/pipeline",
+        "defaultGroupOpen": true
+      }
+    },
+    {
+      "name": "Base",
+      "args": {
+        "title": "ForgeKit",
+        "groups": [
+          {
+            "id": "workspace",
+            "label": "Workspace",
+            "items": [
+              {
+                "id": "overview",
+                "label": "Overview",
+                "href": "/workspace"
+              },
+              {
+                "id": "projects",
+                "label": "Projects",
+                "href": "/workspace/projects",
+                "current": true
+              },
+              {
+                "id": "tasks",
+                "label": "Tasks",
+                "href": "/workspace/tasks"
+              }
+            ]
+          },
+          {
+            "id": "account",
+            "label": "Account",
+            "items": [
+              {
+                "id": "settings",
+                "label": "Settings",
+                "href": "/settings"
+              },
+              {
+                "id": "billing",
+                "label": "Billing",
+                "href": "/billing"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed in as ada@forgekit.dev"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "push",
+          "args": {
+            "title": "Workspace",
+            "navLabel": "Workspace navigation",
+            "groups": [
+              {
+                "id": "workspace",
+                "label": "Workspace",
+                "items": [
+                  {
+                    "id": "home",
+                    "label": "Overview",
+                    "href": "#overview",
+                    "current": true,
+                    "icon": "⌂"
+                  },
+                  {
+                    "id": "projects",
+                    "label": "Projects",
+                    "href": "#projects",
+                    "icon": "▦",
+                    "badge": 12
+                  },
+                  {
+                    "id": "activity",
+                    "label": "Activity",
+                    "href": "#activity",
+                    "icon": "◷"
+                  }
+                ]
+              },
+              {
+                "id": "account",
+                "label": "Account",
+                "items": [
+                  {
+                    "id": "settings",
+                    "label": "Settings",
+                    "href": "#settings",
+                    "icon": "⚙"
+                  },
+                  {
+                    "id": "team",
+                    "label": "Team",
+                    "href": "#team",
+                    "icon": "☰"
+                  }
+                ]
+              }
+            ],
+            "footer": "Signed in as ana@forgekc.dev",
+            "variant": "push"
+          }
+        },
+        {
+          "label": "overlay",
+          "args": {
+            "title": "Workspace",
+            "navLabel": "Workspace navigation",
+            "groups": [
+              {
+                "id": "workspace",
+                "label": "Workspace",
+                "items": [
+                  {
+                    "id": "home",
+                    "label": "Overview",
+                    "href": "#overview",
+                    "current": true,
+                    "icon": "⌂"
+                  },
+                  {
+                    "id": "projects",
+                    "label": "Projects",
+                    "href": "#projects",
+                    "icon": "▦",
+                    "badge": 12
+                  },
+                  {
+                    "id": "activity",
+                    "label": "Activity",
+                    "href": "#activity",
+                    "icon": "◷"
+                  }
+                ]
+              },
+              {
+                "id": "account",
+                "label": "Account",
+                "items": [
+                  {
+                    "id": "settings",
+                    "label": "Settings",
+                    "href": "#settings",
+                    "icon": "⚙"
+                  },
+                  {
+                    "id": "team",
+                    "label": "Team",
+                    "href": "#team",
+                    "icon": "☰"
+                  }
+                ]
+              }
+            ],
+            "footer": "Signed in as ana@forgekc.dev",
+            "variant": "overlay"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Collapsed",
+          "args": {
+            "title": "Workspace",
+            "navLabel": "Workspace navigation",
+            "groups": [
+              {
+                "id": "workspace",
+                "label": "Workspace",
+                "items": [
+                  {
+                    "id": "home",
+                    "label": "Overview",
+                    "href": "#overview",
+                    "current": true,
+                    "icon": "⌂"
+                  },
+                  {
+                    "id": "projects",
+                    "label": "Projects",
+                    "href": "#projects",
+                    "icon": "▦",
+                    "badge": 12
+                  },
+                  {
+                    "id": "activity",
+                    "label": "Activity",
+                    "href": "#activity",
+                    "icon": "◷"
+                  }
+                ]
+              },
+              {
+                "id": "account",
+                "label": "Account",
+                "items": [
+                  {
+                    "id": "settings",
+                    "label": "Settings",
+                    "href": "#settings",
+                    "icon": "⚙"
+                  },
+                  {
+                    "id": "team",
+                    "label": "Team",
+                    "href": "#team",
+                    "icon": "☰"
+                  }
+                ]
+              }
+            ],
+            "footer": "Signed in as ana@forgekc.dev",
+            "collapsed": true
+          }
+        },
+        {
+          "label": "Default collapsed",
+          "args": {
+            "title": "Workspace",
+            "navLabel": "Workspace navigation",
+            "groups": [
+              {
+                "id": "workspace",
+                "label": "Workspace",
+                "items": [
+                  {
+                    "id": "home",
+                    "label": "Overview",
+                    "href": "#overview",
+                    "current": true,
+                    "icon": "⌂"
+                  },
+                  {
+                    "id": "projects",
+                    "label": "Projects",
+                    "href": "#projects",
+                    "icon": "▦",
+                    "badge": 12
+                  },
+                  {
+                    "id": "activity",
+                    "label": "Activity",
+                    "href": "#activity",
+                    "icon": "◷"
+                  }
+                ]
+              },
+              {
+                "id": "account",
+                "label": "Account",
+                "items": [
+                  {
+                    "id": "settings",
+                    "label": "Settings",
+                    "href": "#settings",
+                    "icon": "⚙"
+                  },
+                  {
+                    "id": "team",
+                    "label": "Team",
+                    "href": "#team",
+                    "icon": "☰"
+                  }
+                ]
+              }
+            ],
+            "footer": "Signed in as ana@forgekc.dev",
+            "defaultCollapsed": true
+          }
+        },
+        {
+          "label": "Sticky",
+          "args": {
+            "title": "Workspace",
+            "navLabel": "Workspace navigation",
+            "groups": [
+              {
+                "id": "workspace",
+                "label": "Workspace",
+                "items": [
+                  {
+                    "id": "home",
+                    "label": "Overview",
+                    "href": "#overview",
+                    "current": true,
+                    "icon": "⌂"
+                  },
+                  {
+                    "id": "projects",
+                    "label": "Projects",
+                    "href": "#projects",
+                    "icon": "▦",
+                    "badge": 12
+                  },
+                  {
+                    "id": "activity",
+                    "label": "Activity",
+                    "href": "#activity",
+                    "icon": "◷"
+                  }
+                ]
+              },
+              {
+                "id": "account",
+                "label": "Account",
+                "items": [
+                  {
+                    "id": "settings",
+                    "label": "Settings",
+                    "href": "#settings",
+                    "icon": "⚙"
+                  },
+                  {
+                    "id": "team",
+                    "label": "Team",
+                    "href": "#team",
+                    "icon": "☰"
+                  }
+                ]
+              }
+            ],
+            "footer": "Signed in as ana@forgekc.dev",
+            "sticky": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "title",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "header label"
+    },
+    {
+      "name": "groups",
+      "kind": "prop",
+      "type": "SidebarEntry[]",
+      "required": false,
+      "default": null,
+      "description": "Groups, section headings and separators in document order."
+    },
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "SidebarItem[]",
+      "required": false,
+      "default": null,
+      "description": "convenience ungrouped list, appended last"
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Composition API (`<Sidebar.Group>`, `<Sidebar.Item>`, …) alongside `groups`/`items`."
+    },
+    {
+      "name": "footer",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "pinned after the nav"
+    },
+    {
+      "name": "collapsed",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "defaultCollapsed",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "onCollapsedChange",
+      "kind": "event",
+      "type": "(collapsed: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "toggleLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "collapse button"
+    },
+    {
+      "name": "navLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "`<nav>` name"
+    },
+    {
+      "name": "linkComponent",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "host router link"
+    },
+    {
+      "name": "shortcut",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Mod+\\ toggles collapse"
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "'push' | 'overlay'",
+      "required": false,
+      "default": "'push'",
+      "description": "push (default): the expanded sidebar takes layout space. overlay: it floats over the content on wide screens."
+    },
+    {
+      "name": "persist",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Remember the collapsed state (and the open branches) in localStorage under this key (uncontrolled use only)."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "root"
+    },
+    {
+      "name": "filter",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Render a search box above the tree. A string seeds the query."
+    },
+    {
+      "name": "onFilterChange",
+      "kind": "event",
+      "type": "(value: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the raw search text on every keystroke."
+    },
+    {
+      "name": "filterLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "filterPlaceholder",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "noResultsLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "activeHref",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Mark the matching item as current and reveal it inside the sidebar."
+    },
+    {
+      "name": "isActive",
+      "kind": "prop",
+      "type": "(item: SidebarItem) => boolean",
+      "required": false,
+      "default": null,
+      "description": "Custom active check; wins together with `activeHref` over `item.current`."
+    },
+    {
+      "name": "showCount",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Show a count of items next to collapsible group titles."
+    },
+    {
+      "name": "collapsibleGroups",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Groups are disclosures by default; set false for plain group labels."
+    },
+    {
+      "name": "defaultGroupOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Open groups on first render (auto-expanded ancestors of the active item always open)."
+    },
+    {
+      "name": "drawerBelow",
+      "kind": "prop",
+      "type": "number | string",
+      "required": false,
+      "default": null,
+      "description": "Width in px (or a CSS length / media query) below which the tree becomes a drawer."
+    },
+    {
+      "name": "sticky",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Stick to the top of the scrolling container and scroll the tree itself."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'>"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "nav",
+    "parts": [
+      "root",
+      "header",
+      "title",
+      "toggle",
+      "nav",
+      "group",
+      "group-label",
+      "list",
+      "link",
+      "icon",
+      "label",
+      "footer",
+      "mobile-toggle",
+      "filter",
+      "filter-wrap",
+      "filter-icon",
+      "group-summary",
+      "count",
+      "section",
+      "section-label",
+      "separator",
+      "empty"
+    ],
+    "variants": [
+      "collapsed"
+    ],
+    "sizes": [],
+    "states": [
+      "collapsed",
+      "mobile",
+      "filtered",
+      "expanded"
+    ],
+    "dataAttributes": [
+      "data-fkc-collapsed",
+      "data-fkc-sticky",
+      "data-fkc-drawer"
+    ],
+    "tokens": [
+      "--fkc-sidebar-bg",
+      "--fkc-sidebar-border",
+      "--fkc-sidebar-link-h"
+    ],
+    "texts": [
+      "sidebar.toggle",
+      "sidebar.label",
+      "sidebar.menu",
+      "sidebar.filter",
+      "sidebar.noResults",
+      "sidebar.count"
+    ],
+    "shortcuts": [
+      "Mod+\\"
+    ],
+    "primitives": [
+      "LayerStack"
+    ],
+    "spec": "spec/components/Sidebar.md"
+  }
+}

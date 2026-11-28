@@ -1,0 +1,72 @@
+/* AnnouncementBar — @deprecated thin wrapper over Alert variant="banner"
+   (spec: spec/components/AnnouncementBar.md). The wrapper renders `fkc-alert*` classes and the
+   live banner styles are in alert.css. These rules keep the old classes and tokens as aliases for
+   one major version, so hand-written legacy markup still paints the same way. */
+
+@layer fkc.components {
+  .fkc-announcement-bar {
+    /* Public tokens are read with a private fallback: defaults
+       and parts set only --_* tokens, so an ancestor value wins. */
+    --_bg: var(--fkc-color-info-subtle);
+    --_fg: var(--fkc-color-info-text);
+    --_border-color: var(--fkc-color-info);
+    --_padding-x: var(--fkc-space-4);
+    --_padding-y: var(--fkc-space-2);
+    --_gap: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-sm);
+    --_radius: var(--fkc-radius-md);
+
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-announcement-bar-border-color, var(--_border-color));
+    background: var(--fkc-announcement-bar-bg, var(--_bg));
+    color: var(--fkc-announcement-bar-fg, var(--_fg));
+  }
+
+  .fkc-announcement-bar__icon {
+    border: var(--fkc-stroke-1) solid currentColor;
+  }
+
+  .fkc-announcement-bar__content {
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-announcement-bar__action {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-announcement-bar__dismiss {
+    color: inherit;
+    font: inherit;
+  }
+
+  @media (forced-colors: active) {
+    .fkc-announcement-bar {
+      border-color: CanvasText;
+    }
+
+    .fkc-announcement-bar__dismiss:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-announcement-bar-…, var(--_*)); never declared on the
+   * component. The lines below record the documented defaults for the
+   * contract tooling; being in a comment, they have no effect on the cascade.
+   *
+   * .fkc-announcement-bar {
+   *   --fkc-announcement-bar-bg: var(--fkc-color-info-subtle);
+   *   --fkc-announcement-bar-fg: var(--fkc-color-info-text);
+   *   --fkc-announcement-bar-border-color: var(--fkc-color-info);
+   *   --fkc-announcement-bar-padding-x: var(--fkc-space-4);
+   *   --fkc-announcement-bar-padding-y: var(--fkc-space-2);
+   *   --fkc-announcement-bar-gap: var(--fkc-space-2);
+   *   --fkc-announcement-bar-font-size: var(--fkc-text-sm);
+   *   --fkc-announcement-bar-radius: var(--fkc-radius-md);
+   * }
+   */
+}

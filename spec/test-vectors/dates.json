@@ -1,0 +1,335 @@
+{
+  "$comment": "Gregorian civil-date test vectors (ADR-0003). Generated from V8 Date in UTC as an independent reference; consumed by packages/core/test/dates.test.ts (Vitest) and the future xUnit suite (T8).",
+  "leapYears": [
+    {
+      "year": 1900,
+      "leap": false
+    },
+    {
+      "year": 1999,
+      "leap": false
+    },
+    {
+      "year": 2000,
+      "leap": true
+    },
+    {
+      "year": 2023,
+      "leap": false
+    },
+    {
+      "year": 2024,
+      "leap": true
+    },
+    {
+      "year": 2026,
+      "leap": false
+    },
+    {
+      "year": 2100,
+      "leap": false
+    },
+    {
+      "year": 2400,
+      "leap": true
+    }
+  ],
+  "daysInMonth": [
+    {
+      "year": 2023,
+      "month": 2,
+      "days": 28
+    },
+    {
+      "year": 2024,
+      "month": 2,
+      "days": 29
+    },
+    {
+      "year": 2026,
+      "month": 2,
+      "days": 28
+    },
+    {
+      "year": 2026,
+      "month": 1,
+      "days": 31
+    },
+    {
+      "year": 2026,
+      "month": 4,
+      "days": 30
+    },
+    {
+      "year": 2026,
+      "month": 9,
+      "days": 30
+    },
+    {
+      "year": 2026,
+      "month": 11,
+      "days": 30
+    },
+    {
+      "year": 1900,
+      "month": 2,
+      "days": 28
+    }
+  ],
+  "parse": [
+    {
+      "input": "2024-02-29",
+      "valid": true,
+      "iso": "2024-02-29"
+    },
+    {
+      "input": "2023-02-29",
+      "valid": false
+    },
+    {
+      "input": "1900-02-29",
+      "valid": false
+    },
+    {
+      "input": "2000-02-29",
+      "valid": true,
+      "iso": "2000-02-29"
+    },
+    {
+      "input": "2026-04-31",
+      "valid": false
+    },
+    {
+      "input": "2026-13-01",
+      "valid": false
+    },
+    {
+      "input": "2026-00-10",
+      "valid": false
+    },
+    {
+      "input": "2026-01-00",
+      "valid": false
+    },
+    {
+      "input": "2026-1-5",
+      "valid": false
+    },
+    {
+      "input": "20260105",
+      "valid": false
+    },
+    {
+      "input": "2026-01-05",
+      "valid": true,
+      "iso": "2026-01-05"
+    },
+    {
+      "input": "2026-01-05T00:00:00Z",
+      "valid": false
+    },
+    {
+      "input": "not-a-date",
+      "valid": false
+    },
+    {
+      "input": "",
+      "valid": false
+    }
+  ],
+  "addDays": [
+    {
+      "from": "2024-02-28",
+      "amount": 1,
+      "to": "2024-02-29"
+    },
+    {
+      "from": "2024-02-28",
+      "amount": 2,
+      "to": "2024-03-01"
+    },
+    {
+      "from": "2024-03-01",
+      "amount": -1,
+      "to": "2024-02-29"
+    },
+    {
+      "from": "2026-12-31",
+      "amount": 1,
+      "to": "2027-01-01"
+    },
+    {
+      "from": "2026-01-01",
+      "amount": -1,
+      "to": "2025-12-31"
+    },
+    {
+      "from": "2024-03-01",
+      "amount": 365,
+      "to": "2025-03-01"
+    },
+    {
+      "from": "2024-01-01",
+      "amount": -1,
+      "to": "2023-12-31"
+    }
+  ],
+  "addMonths": [
+    {
+      "from": "2024-01-31",
+      "amount": 1,
+      "to": "2024-02-29"
+    },
+    {
+      "from": "2024-03-31",
+      "amount": -1,
+      "to": "2024-02-29"
+    },
+    {
+      "from": "2024-02-29",
+      "amount": 12,
+      "to": "2025-02-28"
+    },
+    {
+      "from": "2026-11-30",
+      "amount": 2,
+      "to": "2027-01-30"
+    },
+    {
+      "from": "2026-05-15",
+      "amount": -6,
+      "to": "2025-11-15"
+    },
+    {
+      "from": "2026-12-15",
+      "amount": 1,
+      "to": "2027-01-15"
+    },
+    {
+      "from": "2026-01-15",
+      "amount": -1,
+      "to": "2025-12-15"
+    }
+  ],
+  "monthGrid": [
+    {
+      "year": 2026,
+      "month": 11,
+      "firstDayOfWeek": 1,
+      "length": 42,
+      "firstCell": "2026-10-26",
+      "lastCell": "2026-12-06",
+      "cells": [
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01"
+      ]
+    },
+    {
+      "year": 2026,
+      "month": 11,
+      "firstDayOfWeek": 0,
+      "length": 42,
+      "firstCell": "2026-11-01",
+      "lastCell": "2026-12-12",
+      "cells": [
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07"
+      ]
+    },
+    {
+      "year": 2024,
+      "month": 2,
+      "firstDayOfWeek": 1,
+      "length": 42,
+      "firstCell": "2024-01-29",
+      "lastCell": "2024-03-10",
+      "cells": [
+        "2024-01-29",
+        "2024-01-30",
+        "2024-01-31",
+        "2024-02-01",
+        "2024-02-02",
+        "2024-02-03",
+        "2024-02-04"
+      ]
+    },
+    {
+      "year": 2026,
+      "month": 1,
+      "firstDayOfWeek": 1,
+      "length": 42,
+      "firstCell": "2025-12-29",
+      "lastCell": "2026-02-08",
+      "cells": [
+        "2025-12-29",
+        "2025-12-30",
+        "2025-12-31",
+        "2026-01-01",
+        "2026-01-02",
+        "2026-01-03",
+        "2026-01-04"
+      ]
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "firstDayOfWeek": 1,
+      "length": 42,
+      "firstCell": "2026-11-30",
+      "lastCell": "2027-01-10",
+      "cells": [
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06"
+      ]
+    }
+  ],
+  "isoWeek": [
+    {
+      "date": "2026-01-01",
+      "week": 1
+    },
+    {
+      "date": "2026-01-04",
+      "week": 1
+    },
+    {
+      "date": "2026-01-05",
+      "week": 2
+    },
+    {
+      "date": "2025-12-29",
+      "week": 1
+    },
+    {
+      "date": "2024-12-30",
+      "week": 1
+    },
+    {
+      "date": "2024-01-01",
+      "week": 1
+    },
+    {
+      "date": "2023-01-01",
+      "week": 52
+    },
+    {
+      "date": "2026-11-08",
+      "week": 45
+    }
+  ]
+}

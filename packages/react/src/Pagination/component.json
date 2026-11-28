@@ -1,0 +1,24 @@
+{
+  "name": "Pagination",
+  "tier": "A",
+  "element": "nav",
+  "parts": ["root", "list", "item", "page", "prev", "next", "ellipsis", "size", "total", "status"],
+  "variants": [],
+  "sizes": [],
+  "states": ["compact"],
+  "dataAttributes": ["data-fkc-compact"],
+  "tokens": ["--fkc-pagination-gap", "--fkc-pagination-page-size"],
+  "texts": ["pagination.prev", "pagination.next", "pagination.page", "pagination.of", "pagination.total", "pagination.pageSize"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Pagination",
+  "specSources": ["File 05 A23", "WAI-ARIA: nav and live regions"],
+  "spec": "spec/components/Pagination.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the A23 contract and WAI-ARIA nav practices",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/"],
+    "assistedBy": null
+  }
+}

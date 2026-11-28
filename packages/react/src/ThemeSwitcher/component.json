@@ -1,0 +1,47 @@
+{
+  "name": "ThemeSwitcher",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "option", "toggle"],
+  "variants": ["segmented", "toggle"],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus-visible", "selected"],
+  "dataAttributes": ["data-fkc-variant", "data-fkc-size"],
+  "tokens": [
+    "--fkc-theme-switcher-bg",
+    "--fkc-theme-switcher-fg",
+    "--fkc-theme-switcher-border-color",
+    "--fkc-theme-switcher-selected-bg",
+    "--fkc-theme-switcher-selected-fg",
+    "--fkc-theme-switcher-radius",
+    "--fkc-theme-switcher-min-h",
+    "--fkc-theme-switcher-padding-x",
+    "--fkc-theme-switcher-font-size"
+  ],
+  "texts": [
+    "themeSwitcher.label",
+    "themeSwitcher.light",
+    "themeSwitcher.dark",
+    "themeSwitcher.system",
+    "themeSwitcher.next"
+  ],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.ThemeSwitcher",
+  "specSources": [
+    "WAI-ARIA: radiogroup/radio pattern",
+    "WCAG 2.2: 1.4.1, 4.1.2",
+    "CSS Media Queries: prefers-color-scheme"
+  ],
+  "spec": "spec/components/ThemeSwitcher.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
+      "https://www.w3.org/TR/wai-aria-1.2/#radiogroup"
+    ],
+    "assistedBy": null
+  }
+}

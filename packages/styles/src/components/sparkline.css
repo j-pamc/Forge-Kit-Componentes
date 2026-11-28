@@ -1,0 +1,73 @@
+/* Sparkline — the compact mode of Charts · spec: spec/components/Charts.md (WCAG 1.1.1, 1.4.1)
+   Kept under the Sparkline name so existing consumer selectors keep working for one major version. */
+
+@layer fkc.components {
+  .fkc-sparkline {
+    /* Public tokens are read with a private fallback: only --_*
+       tokens hold the defaults, so an ancestor value is inherited. */
+    --_width: var(--fkc-size-104);
+    --_height: var(--fkc-size-32);
+    --_color: var(--fkc-sparkline-fg, var(--fkc-chart-series-1, var(--fkc-color-primary)));
+
+    display: inline-block;
+    inline-size: var(--fkc-sparkline-width, var(--_width));
+    block-size: var(--fkc-sparkline-height, var(--_height));
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+
+  .fkc-sparkline__line {
+    fill: none;
+    stroke: var(--fkc-sparkline-color, var(--_color));
+    stroke-width: var(--fkc-stroke-2);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .fkc-sparkline__area {
+    fill: var(--fkc-sparkline-color, var(--_color));
+    fill-opacity: 0.18;
+    stroke: none;
+  }
+
+  .fkc-sparkline__bar {
+    fill: var(--fkc-sparkline-color, var(--_color));
+  }
+
+  .fkc-sparkline__zero {
+    stroke: var(--fkc-color-border-strong);
+    stroke-width: var(--fkc-stroke-1);
+  }
+
+  .fkc-sparkline__end {
+    fill: var(--fkc-sparkline-color, var(--_color));
+  }
+
+  .fkc-sparkline__empty {
+    color: var(--fkc-color-text-muted);
+  }
+
+  @media (forced-colors: active) {
+    .fkc-sparkline__line,
+    .fkc-sparkline__zero {
+      stroke: CanvasText;
+    }
+
+    .fkc-sparkline__area,
+    .fkc-sparkline__bar,
+    .fkc-sparkline__end {
+      fill: CanvasText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-sparkline-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-sparkline {
+   *   --fkc-sparkline-width: var(--fkc-size-104);
+   *   --fkc-sparkline-height: var(--fkc-size-32);
+   *   --fkc-sparkline-color: var(--fkc-sparkline-fg, var(--fkc-chart-series-1));
+   * }
+   */
+}

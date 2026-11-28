@@ -1,0 +1,209 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A semantic heading whose visual size is independent of its level.",
+    "behavior": [
+      "Renders `h1`…`h6` according to `level`; the level is never derived from `size`.",
+      "`size` maps to `data-fkc-size`; without it the CSS default for that element applies.",
+      "Pure presentational: no state, no handlers.",
+      "`level` outside 1-6 (an untyped caller) is clamped to the nearest real heading level, and wrapped lines are balanced (`text-wrap: balance`)."
+    ],
+    "a11y": [
+      "Pick `level` from the document outline, not from the look; skipping levels is reported by Lighthouse (heading-order).",
+      "One `h1` per page."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Level2",
+      "args": {
+        "level": 2,
+        "children": "Project settings"
+      }
+    },
+    {
+      "name": "Level1",
+      "args": {
+        "level": 1,
+        "children": "Apollo CRM"
+      }
+    },
+    {
+      "name": "Level3",
+      "args": {
+        "level": 3,
+        "children": "Notification settings"
+      }
+    },
+    {
+      "name": "Level4",
+      "args": {
+        "level": 4,
+        "children": "Email digests"
+      }
+    },
+    {
+      "name": "Level5",
+      "args": {
+        "level": 5,
+        "children": "Weekly summary"
+      }
+    },
+    {
+      "name": "Level6",
+      "args": {
+        "level": 6,
+        "children": "Advanced rules"
+      }
+    },
+    {
+      "name": "VisualSizeIndependent",
+      "args": {
+        "level": 2,
+        "children": "Small visual, big semantics",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "SizeMedium",
+      "args": {
+        "level": 2,
+        "children": "Medium heading",
+        "size": "md"
+      }
+    },
+    {
+      "name": "SizeLarge",
+      "args": {
+        "level": 2,
+        "children": "Large heading",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "SizeXLarge",
+      "args": {
+        "level": 2,
+        "children": "Extra large heading",
+        "size": "xl"
+      }
+    },
+    {
+      "name": "WithColor",
+      "args": {
+        "level": 2,
+        "children": "Coloured heading",
+        "color": "#1f2937"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "level": 1,
+        "children": "Acme Corporation · Account overview",
+        "size": "xl"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "level": 2,
+            "children": "Project settings",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "level": 2,
+            "children": "Project settings",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "level": 2,
+            "children": "Project settings",
+            "size": "lg"
+          }
+        },
+        {
+          "label": "xl",
+          "args": {
+            "level": 2,
+            "children": "Project settings",
+            "size": "xl"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "level",
+      "kind": "prop",
+      "type": "1 | 2 | 3 | 4 | 5 | 6",
+      "required": true,
+      "default": null,
+      "description": "Semantic level 1–6 (independent of `size`)."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg' | 'xl'",
+      "required": false,
+      "default": null,
+      "description": "Visual size, independent of the semantic level."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLHeadingElement>, HeadingPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "h1",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg",
+      "xl"
+    ],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-size"
+    ],
+    "tokens": [],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Typography.md"
+  }
+}

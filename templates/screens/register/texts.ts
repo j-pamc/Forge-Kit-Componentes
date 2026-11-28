@@ -1,0 +1,40 @@
+export const texts = {
+  en: {
+    title: 'Create your account',
+    intro: 'It takes a minute. You can change everything later.',
+    name: 'Full name',
+    nameError: 'Enter your name',
+    email: 'Email',
+    emailError: 'Enter a valid email',
+    password: 'Password',
+    passwordHint: 'At least 8 characters',
+    passwordError: 'Use at least 8 characters',
+    confirm: 'Repeat the password',
+    confirmError: 'The passwords do not match',
+    terms: 'I accept the terms of use',
+    termsError: 'You need to accept the terms to continue',
+    submit: 'Create account',
+    haveAccount: 'I already have an account',
+    failedTitle: 'Could not create the account',
+    failed: 'Try again in a moment.'
+  },
+  pt: {
+    title: 'Crie a sua conta',
+    intro: 'Demora um minuto. Pode alterar tudo mais tarde.',
+    name: 'Nome completo',
+    nameError: 'Introduza o seu nome',
+    email: 'Email',
+    emailError: 'Introduza um email válido',
+    password: 'Palavra-passe',
+    passwordHint: 'Pelo menos 8 caracteres',
+    passwordError: 'Use pelo menos 8 caracteres',
+    confirm: 'Repita a palavra-passe',
+    confirmError: 'As palavras-passe não coincidem',
+    terms: 'Aceito os termos de utilização',
+    termsError: 'Tem de aceitar os termos para continuar',
+    submit: 'Criar conta',
+    haveAccount: 'Já tenho conta',
+    failedTitle: 'Não foi possível criar a conta',
+    failed: 'Tente de novo dentro de momentos.'
+  }
+} as const;

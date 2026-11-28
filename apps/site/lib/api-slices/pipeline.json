@@ -1,0 +1,675 @@
+{
+  "entry": "@forgekc/react/diagrams",
+  "spec": {
+    "purpose": "Stages of a build, deployment or workflow with the state of each and the order they depend on, left to right.",
+    "behavior": [
+      "Stages are laid out left to right with `layoutLayered` over `dependsOn` and drawn with arrowheads; unknown dependencies are ignored and a dependency cycle drops the edge that would close it (GraphLayout rule).",
+      "Each stage shows its status as the badge text from the registry (`Pending`, `Running`, `Succeeded`, `Failed`, `Skipped`) and as `data-fkc-tone` (`default`, `info`, `success`, `danger`, `default`); the text is always present, so colour is never the only cue.",
+      "A `failed` stage is announced by the hidden list with its badge; no extra live region is added (the consumer announces changes).",
+      "Changing a status re-renders the badge and tone without moving the nodes (the layout depends only on the structure).",
+      "Everything else (keyboard, pan, zoom, minimap, export) is Diagram.",
+      "Each status has an icon next to the badge text: pending → clock, running → animated ring (Progress",
+      "Optional `duration` and `description` per stage, shown under the label.",
+      "`value` / `defaultValue` / `onChange` replace `stages` (kept as alias). `editable`: add a stage after the",
+      "Parallel stages share a column (a lane) and are joined by a fork/merge connector with arrowheads. `group` marks",
+      "`startedAt` and `endedAt` (ISO strings, timestamps or `Date`) are shown as `HH:MM` and `elapsed` in milliseconds as",
+      "`onStageClick` fires with `onSelect`; activating a stage opens a small menu with `onRetry` and `onOpenLog` (using",
+      "A legend lists the five statuses by text and a coloured dot, so status is never colour alone. Status, time and",
+      "Keyboard navigation (arrows, Home/End, +/-/0) is unchanged; the toggle of a collapsed group is a focusable button."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/pipeline.css",
+    "classes": [
+      "fkc-diagram__description",
+      "fkc-diagram__icon--leading",
+      "fkc-diagram__node",
+      "fkc-diagram__status-ring",
+      "fkc-pipeline",
+      "fkc-pipeline__legend",
+      "fkc-pipeline__menu",
+      "fkc-pipeline__progress-fill",
+      "fkc-pipeline__progress-track"
+    ],
+    "tokens": [],
+    "attributes": [
+      "data-fkc-tone=danger",
+      "data-fkc-tone=info",
+      "data-fkc-tone=success",
+      "data-fkc-tone=warning"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Continuous integration",
+        "stages": [
+          {
+            "id": "build",
+            "label": "Build",
+            "status": "success",
+            "description": "Bundle and typecheck",
+            "startedAt": "2026-11-27T09:00:00Z",
+            "endedAt": "2026-11-27T09:01:12Z",
+            "duration": "1m 12s",
+            "group": "ci"
+          },
+          {
+            "id": "unit",
+            "label": "Unit tests",
+            "status": "success",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "Vitest suites",
+            "startedAt": "2026-11-27T09:01:12Z",
+            "endedAt": "2026-11-27T09:02:00Z",
+            "group": "test"
+          },
+          {
+            "id": "e2e",
+            "label": "E2E tests",
+            "status": "running",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "Playwright on Chromium",
+            "elapsed": 48000,
+            "progress": 0.4,
+            "group": "test"
+          },
+          {
+            "id": "deploy",
+            "label": "Deploy",
+            "status": "pending",
+            "dependsOn": [
+              "unit",
+              "e2e"
+            ],
+            "description": "Waiting for tests",
+            "group": "release"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Compact",
+      "args": {
+        "label": "Continuous integration",
+        "stages": [
+          {
+            "id": "build",
+            "label": "Build",
+            "status": "success",
+            "description": "Bundle and typecheck",
+            "startedAt": "2026-11-27T09:00:00Z",
+            "endedAt": "2026-11-27T09:01:12Z",
+            "duration": "1m 12s",
+            "group": "ci"
+          },
+          {
+            "id": "unit",
+            "label": "Unit tests",
+            "status": "success",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "Vitest suites",
+            "startedAt": "2026-11-27T09:01:12Z",
+            "endedAt": "2026-11-27T09:02:00Z",
+            "group": "test"
+          },
+          {
+            "id": "e2e",
+            "label": "E2E tests",
+            "status": "running",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "Playwright on Chromium",
+            "elapsed": 48000,
+            "progress": 0.4,
+            "group": "test"
+          },
+          {
+            "id": "deploy",
+            "label": "Deploy",
+            "status": "pending",
+            "dependsOn": [
+              "unit",
+              "e2e"
+            ],
+            "description": "Waiting for tests",
+            "group": "release"
+          }
+        ],
+        "density": "compact"
+      }
+    },
+    {
+      "name": "Detailed",
+      "args": {
+        "label": "Continuous integration",
+        "stages": [
+          {
+            "id": "build",
+            "label": "Build",
+            "status": "success",
+            "description": "Bundle and typecheck",
+            "startedAt": "2026-11-27T09:00:00Z",
+            "endedAt": "2026-11-27T09:01:12Z",
+            "duration": "1m 12s",
+            "group": "ci"
+          },
+          {
+            "id": "unit",
+            "label": "Unit tests",
+            "status": "success",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "Vitest suites",
+            "startedAt": "2026-11-27T09:01:12Z",
+            "endedAt": "2026-11-27T09:02:00Z",
+            "group": "test"
+          },
+          {
+            "id": "e2e",
+            "label": "E2E tests",
+            "status": "running",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "Playwright on Chromium",
+            "elapsed": 48000,
+            "progress": 0.4,
+            "group": "test"
+          },
+          {
+            "id": "deploy",
+            "label": "Deploy",
+            "status": "pending",
+            "dependsOn": [
+              "unit",
+              "e2e"
+            ],
+            "description": "Waiting for tests",
+            "group": "release"
+          }
+        ],
+        "density": "detailed"
+      }
+    },
+    {
+      "name": "Failed",
+      "args": {
+        "label": "Continuous integration",
+        "stages": [
+          {
+            "id": "build",
+            "label": "Build",
+            "status": "success"
+          },
+          {
+            "id": "unit",
+            "label": "Unit tests",
+            "status": "failed",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "2 tests failed"
+          },
+          {
+            "id": "deploy",
+            "label": "Deploy",
+            "status": "pending",
+            "dependsOn": [
+              "unit"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithSkipped",
+      "args": {
+        "label": "Continuous integration",
+        "stages": [
+          {
+            "id": "build",
+            "label": "Build",
+            "status": "success"
+          },
+          {
+            "id": "e2e",
+            "label": "End to end",
+            "status": "skipped",
+            "dependsOn": [
+              "build"
+            ]
+          },
+          {
+            "id": "ship",
+            "label": "Ship",
+            "status": "running",
+            "dependsOn": [
+              "e2e"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "CollapsedTests",
+      "args": {
+        "label": "Continuous integration",
+        "stages": [
+          {
+            "id": "build",
+            "label": "Build",
+            "status": "success",
+            "description": "Bundle and typecheck",
+            "startedAt": "2026-11-27T09:00:00Z",
+            "endedAt": "2026-11-27T09:01:12Z",
+            "duration": "1m 12s",
+            "group": "ci"
+          },
+          {
+            "id": "unit",
+            "label": "Unit tests",
+            "status": "success",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "Vitest suites",
+            "startedAt": "2026-11-27T09:01:12Z",
+            "endedAt": "2026-11-27T09:02:00Z",
+            "group": "test"
+          },
+          {
+            "id": "e2e",
+            "label": "E2E tests",
+            "status": "running",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "Playwright on Chromium",
+            "elapsed": 48000,
+            "progress": 0.4,
+            "group": "test"
+          },
+          {
+            "id": "deploy",
+            "label": "Deploy",
+            "status": "pending",
+            "dependsOn": [
+              "unit",
+              "e2e"
+            ],
+            "description": "Waiting for tests",
+            "group": "release"
+          }
+        ],
+        "defaultCollapsed": [
+          "test"
+        ]
+      }
+    },
+    {
+      "name": "WithExport",
+      "args": {
+        "label": "Continuous integration",
+        "stages": [
+          {
+            "id": "build",
+            "label": "Build",
+            "status": "success",
+            "description": "Bundle and typecheck",
+            "startedAt": "2026-11-27T09:00:00Z",
+            "endedAt": "2026-11-27T09:01:12Z",
+            "duration": "1m 12s",
+            "group": "ci"
+          },
+          {
+            "id": "unit",
+            "label": "Unit tests",
+            "status": "success",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "Vitest suites",
+            "startedAt": "2026-11-27T09:01:12Z",
+            "endedAt": "2026-11-27T09:02:00Z",
+            "group": "test"
+          },
+          {
+            "id": "e2e",
+            "label": "E2E tests",
+            "status": "running",
+            "dependsOn": [
+              "build"
+            ],
+            "description": "Playwright on Chromium",
+            "elapsed": 48000,
+            "progress": 0.4,
+            "group": "test"
+          },
+          {
+            "id": "deploy",
+            "label": "Deploy",
+            "status": "pending",
+            "dependsOn": [
+              "unit",
+              "e2e"
+            ],
+            "description": "Waiting for tests",
+            "group": "release"
+          }
+        ],
+        "export": true,
+        "minimap": true
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Customer data sync",
+        "stages": [
+          {
+            "id": "extract",
+            "label": "Extract contacts",
+            "status": "success",
+            "description": "12,400 records",
+            "duration": "38s",
+            "group": "ingest"
+          },
+          {
+            "id": "validate",
+            "label": "Validate emails",
+            "status": "running",
+            "dependsOn": [
+              "extract"
+            ],
+            "description": "Deduplication in progress",
+            "progress": 0.65,
+            "group": "ingest"
+          },
+          {
+            "id": "enrich",
+            "label": "Enrich accounts",
+            "status": "pending",
+            "dependsOn": [
+              "validate"
+            ],
+            "description": "Waiting on validation",
+            "group": "enrich"
+          },
+          {
+            "id": "legacy",
+            "label": "Legacy import",
+            "status": "skipped",
+            "dependsOn": [
+              "extract"
+            ],
+            "description": "No legacy source configured",
+            "group": "cleanup"
+          },
+          {
+            "id": "publish",
+            "label": "Publish to CRM",
+            "status": "failed",
+            "dependsOn": [
+              "enrich"
+            ],
+            "description": "Rate limit reached",
+            "group": "release"
+          }
+        ],
+        "density": "detailed",
+        "defaultCollapsed": [
+          "cleanup"
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Density options",
+      "prop": "density",
+      "values": [
+        {
+          "label": "compact",
+          "args": {
+            "label": "Continuous integration",
+            "stages": [
+              {
+                "id": "build",
+                "label": "Build",
+                "status": "success",
+                "description": "Bundle and typecheck",
+                "startedAt": "2026-11-27T09:00:00Z",
+                "endedAt": "2026-11-27T09:01:12Z",
+                "duration": "1m 12s",
+                "group": "ci"
+              },
+              {
+                "id": "unit",
+                "label": "Unit tests",
+                "status": "success",
+                "dependsOn": [
+                  "build"
+                ],
+                "description": "Vitest suites",
+                "startedAt": "2026-11-27T09:01:12Z",
+                "endedAt": "2026-11-27T09:02:00Z",
+                "group": "test"
+              },
+              {
+                "id": "e2e",
+                "label": "E2E tests",
+                "status": "running",
+                "dependsOn": [
+                  "build"
+                ],
+                "description": "Playwright on Chromium",
+                "elapsed": 48000,
+                "progress": 0.4,
+                "group": "test"
+              },
+              {
+                "id": "deploy",
+                "label": "Deploy",
+                "status": "pending",
+                "dependsOn": [
+                  "unit",
+                  "e2e"
+                ],
+                "description": "Waiting for tests",
+                "group": "release"
+              }
+            ],
+            "density": "compact"
+          }
+        },
+        {
+          "label": "detailed",
+          "args": {
+            "label": "Continuous integration",
+            "stages": [
+              {
+                "id": "build",
+                "label": "Build",
+                "status": "success",
+                "description": "Bundle and typecheck",
+                "startedAt": "2026-11-27T09:00:00Z",
+                "endedAt": "2026-11-27T09:01:12Z",
+                "duration": "1m 12s",
+                "group": "ci"
+              },
+              {
+                "id": "unit",
+                "label": "Unit tests",
+                "status": "success",
+                "dependsOn": [
+                  "build"
+                ],
+                "description": "Vitest suites",
+                "startedAt": "2026-11-27T09:01:12Z",
+                "endedAt": "2026-11-27T09:02:00Z",
+                "group": "test"
+              },
+              {
+                "id": "e2e",
+                "label": "E2E tests",
+                "status": "running",
+                "dependsOn": [
+                  "build"
+                ],
+                "description": "Playwright on Chromium",
+                "elapsed": 48000,
+                "progress": 0.4,
+                "group": "test"
+              },
+              {
+                "id": "deploy",
+                "label": "Deploy",
+                "status": "pending",
+                "dependsOn": [
+                  "unit",
+                  "e2e"
+                ],
+                "description": "Waiting for tests",
+                "group": "release"
+              }
+            ],
+            "density": "detailed"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "stages",
+      "kind": "prop",
+      "type": "PipelineStage[]",
+      "required": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onStageClick",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the stage id when a stage is clicked (also fires `onSelect`)."
+    },
+    {
+      "name": "density",
+      "kind": "prop",
+      "type": "PipelineDensity",
+      "required": false,
+      "default": "'detailed'",
+      "description": "Compact shows only the status; detailed also shows start and elapsed time (default detailed)."
+    },
+    {
+      "name": "defaultCollapsed",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onRetry",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenLog",
+      "kind": "event",
+      "type": "(id: string, logUrl?: string) => void",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit< DiagramProps, 'nodes' | 'edges' | 'label' | 'layout' | 'direction' | 'arrows' | 'selected' | 'onNodeToggle' | 'alternative' | 'onNodeMove' >, PipelinePartsProps"
+  ],
+  "contract": {
+    "tier": "C",
+    "element": "figure",
+    "parts": [
+      "root"
+    ],
+    "variants": [
+      "pending",
+      "running",
+      "success",
+      "failed",
+      "skipped"
+    ],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible"
+    ],
+    "dataAttributes": [],
+    "tokens": [],
+    "texts": [
+      "pipeline.label",
+      "pipeline.pending",
+      "pipeline.running",
+      "pipeline.success",
+      "pipeline.failed",
+      "pipeline.skipped"
+    ],
+    "shortcuts": [
+      "Arrow keys move between stages",
+      "Enter or Space activates a stage"
+    ],
+    "primitives": [
+      "Diagram"
+    ],
+    "spec": "spec/components/Pipeline.md"
+  }
+}

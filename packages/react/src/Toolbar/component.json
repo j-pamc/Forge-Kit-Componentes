@@ -1,0 +1,43 @@
+{
+  "name": "Toolbar",
+  "tier": "A",
+  "element": "div",
+  "parts": [
+    "root",
+    "items",
+    "item",
+    "more",
+    "more-icon",
+    "overflow",
+    "overflowitem"
+  ],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["focus-visible"],
+  "dataAttributes": ["data-fkc-orientation", "data-fkc-size"],
+  "tokens": [
+    "--fkc-toolbar-gap",
+    "--fkc-toolbar-padding",
+    "--fkc-toolbar-radius",
+    "--fkc-toolbar-bg"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": ["P5 RovingFocus"],
+  "configKey": "components.defaults.Toolbar",
+  "specSources": [
+    "W3C ARIA APG: toolbar pattern",
+    "WAI-ARIA: aria-orientation"
+  ],
+  "spec": "spec/components/Toolbar.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/",
+      "https://www.w3.org/TR/wai-aria-1.2/#toolbar"
+    ],
+    "assistedBy": null
+  }
+}

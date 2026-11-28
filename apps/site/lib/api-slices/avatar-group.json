@@ -1,0 +1,50 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A row of overlapping avatars that collapses the rest into a \"+N\" chip.",
+    "behavior": [
+      "Shows the first `max` children and, when there are more, a chip \"+N\" with `role=\"img\"` and an accessible name from the `more` text with `{count}` replaced by the hidden amount.",
+      "`max` is clamped before slicing: a negative or non-finite value counts as 0 and a fractional value is truncated; `max={0}` shows no avatar and the chip reports the whole count.",
+      "If the `more` text has no `{count}` placeholder, the hidden amount is appended in parentheses, so the number is never lost.",
+      "The group overlaps its children: each child except the last carries a negative logical inline-end margin, mirrored in RTL, and the row wraps instead of overflowing a narrow parent.",
+      "The chip takes its box and font from the group's `--fkc-avatar-size` and `--fkc-avatar-font-size`, so an app can align it with `sm` or `lg` avatars by setting those variables on the group."
+    ],
+    "a11y": [
+      "The chip is announced as \"N more\"; each Avatar keeps its own name (`alt` or `name`).",
+      "The chip shows a focus ring with `.fkc-avatar-group__overflow:focus-visible` and keeps a `CanvasText` border in forced colors, because its dashed outline carries the \"hidden members\" meaning."
+    ]
+  },
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Maximum number of visible avatars; the rest become a +N chip."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ more?: string }",
+      "required": false,
+      "default": null,
+      "description": "Per-instance text overrides; context texts and built-in defaults apply to the keys you omit."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLSpanElement>"
+  ],
+  "contract": null
+}

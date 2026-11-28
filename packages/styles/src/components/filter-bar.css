@@ -1,0 +1,414 @@
+/* FilterBar — Tier 3 — spec: spec/components/FilterBar.md */
+
+@layer fkc.components {
+  .fkc-filter-bar {
+    --_gap: var(--fkc-space-2);
+    --_border: var(--fkc-color-border);
+    --_radius: var(--fkc-radius-md);
+    --_padding: var(--fkc-space-2);
+    --_chip-bg: var(--fkc-color-secondary);
+    --_chip-border: var(--fkc-color-border-strong);
+    --_count-fg: var(--fkc-color-text-muted);
+    --_search-min-w: var(--fkc-size-192);
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface);
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--fkc-filter-bar-gap, var(--_gap));
+    padding: var(--fkc-filter-bar-padding, var(--_padding));
+    background: var(--fkc-filter-bar-bg, var(--_bg));
+    color: var(--fkc-filter-bar-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-filter-bar-border, var(--_border));
+    border-radius: var(--fkc-filter-bar-radius, var(--_radius));
+  }
+
+  .fkc-filter-bar[data-fkc-active] {
+    --_border: var(--fkc-color-border-strong);
+  }
+
+  /* One bar row: search, quick filters, then the actions; the active row sits below it. */
+  .fkc-filter-bar__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--_gap);
+    min-inline-size: 0;
+  }
+
+  .fkc-filter-bar__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--_gap);
+    margin-inline-start: auto;
+  }
+
+  .fkc-filter-bar__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--fkc-space-5);
+    padding-inline: var(--fkc-space-1);
+    background: var(--fkc-color-primary);
+    color: var(--fkc-color-on-primary);
+    border-radius: var(--fkc-radius-full);
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--fkc-leading-tight);
+  }
+
+  .fkc-filter-bar__search {
+    flex: 1 1 var(--fkc-filter-bar-search-min-w, var(--_search-min-w));
+    min-inline-size: 0;
+    max-inline-size: var(--fkc-size-384);
+  }
+
+  /* Panel variant — the same state in a responsive, form-like grid. */
+  .fkc-filter-bar--panel,
+  .fkc-filter-bar[data-fkc-variant="panel"] {
+    display: block;
+  }
+
+  .fkc-filter-bar--panel .fkc-filter-bar__search {
+    max-inline-size: none;
+  }
+
+  .fkc-filter-bar__panel-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+  }
+
+  .fkc-filter-bar__panel-head,
+  .fkc-filter-bar__panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-filter-bar__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-block-size: var(--fkc-hit-min);
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--fkc-color-text);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    font-weight: var(--fkc-weight-medium);
+    cursor: pointer;
+  }
+
+  .fkc-filter-bar__toggle:focus-visible {
+    outline: none;
+    border-radius: var(--fkc-radius-sm);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-filter-bar__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+  }
+
+  .fkc-filter-bar__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fkc-space-3);
+  }
+
+  .fkc-filter-bar__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-filter-bar__field > input,
+  .fkc-filter-bar__field > select {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--fkc-control-h-sm);
+    padding-inline: var(--fkc-space-2);
+    background: var(--fkc-color-surface);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-color-text);
+    font: inherit;
+  }
+
+  .fkc-filter-bar__field > input:focus-visible,
+  .fkc-filter-bar__field > select:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-filter-bar__active-count {
+    color: var(--fkc-filter-bar-count-fg, var(--_count-fg));
+    font-size: var(--fkc-text-xs);
+    white-space: nowrap;
+  }
+
+  .fkc-filter-bar__chips,
+  .fkc-filter-bar__quick-filters,
+  .fkc-filter-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-filter-bar__chips {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .fkc-filter-bar__chips:empty {
+    display: none;
+  }
+
+  .fkc-filter-bar__quick-filter {
+    display: inline-flex;
+    min-inline-size: 0;
+  }
+
+  .fkc-filter-bar__chip {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    min-block-size: var(--fkc-control-h-sm);
+    padding-inline-start: var(--fkc-space-2);
+    background: var(--fkc-filter-bar-chip-bg, var(--_chip-bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-filter-bar-chip-border, var(--_chip-border));
+    border-radius: var(--fkc-radius-full);
+    animation: fkc-filter-bar-chip-in var(--fkc-duration-fast) var(--fkc-ease-spring);
+    transform-origin: center;
+  }
+
+  .fkc-filter-bar__chip--removing {
+    pointer-events: none;
+    animation: fkc-filter-bar-chip-out var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-filter-bar__chip-edit {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--fkc-color-text);
+    font: inherit;
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    line-height: var(--fkc-leading-tight);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .fkc-filter-bar__chip-edit:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+    border-radius: var(--fkc-radius-full);
+  }
+
+  .fkc-filter-bar__chip-label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-filter-bar__chip-label + span {
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    white-space: nowrap;
+  }
+
+  .fkc-filter-bar__chip-remove {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-control-h-sm);
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-full);
+    color: var(--fkc-color-text-muted);
+    cursor: pointer;
+  }
+
+  .fkc-filter-bar__chip-remove:hover {
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-filter-bar__chip-remove:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-filter-bar__actions {
+    margin-inline-start: auto;
+  }
+
+  .fkc-filter-bar__count {
+    color: var(--fkc-filter-bar-count-fg, var(--_count-fg));
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .fkc-filter-bar__clear {
+    white-space: nowrap;
+  }
+
+  .fkc-filter-bar__field-menu {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: var(--fkc-size-192);
+    padding-block: var(--fkc-space-1);
+  }
+
+  .fkc-filter-bar__field-search {
+    padding: var(--fkc-space-1) var(--fkc-space-2);
+  }
+
+  .fkc-filter-bar__field-menu-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fkc-filter-bar__field-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    inline-size: 100%;
+    min-block-size: var(--fkc-control-h-sm);
+    padding-inline: var(--fkc-space-2);
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-color-text);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .fkc-filter-bar__field-menu-item:hover,
+  .fkc-filter-bar__field-menu-item:focus-visible {
+    outline: none;
+    background: var(--fkc-color-secondary);
+  }
+
+  .fkc-filter-bar__field-menu-empty {
+    margin: 0;
+    padding: var(--fkc-space-2);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-filter-bar__editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-2);
+    min-inline-size: var(--fkc-size-256);
+  }
+
+  .fkc-filter-bar__value {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .fkc-filter-bar__value--range {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fkc-space-2);
+    align-items: end;
+  }
+
+  @keyframes fkc-filter-bar-chip-in {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes fkc-filter-bar-chip-out {
+    from {
+      opacity: 1;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .fkc-filter-bar__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .fkc-filter-bar__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .fkc-filter-bar__actions {
+      margin-inline-start: 0;
+    }
+
+    .fkc-filter-bar__search {
+      max-inline-size: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-filter-bar-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-filter-bar {
+   *   --fkc-filter-bar-gap: var(--fkc-space-2);
+   *   --fkc-filter-bar-bg: var(--fkc-color-surface);
+   *   --fkc-filter-bar-border: var(--fkc-color-border);
+   *   --fkc-filter-bar-radius: var(--fkc-radius-md);
+   *   --fkc-filter-bar-padding: var(--fkc-space-2);
+   *   --fkc-filter-bar-chip-bg: var(--fkc-color-secondary);
+   *   --fkc-filter-bar-chip-border: var(--fkc-color-border-strong);
+   *   --fkc-filter-bar-count-fg: var(--fkc-color-text-muted);
+   *   --fkc-filter-bar-search-min-w: var(--fkc-size-192);
+   *   --fkc-filter-bar-border: var(--fkc-color-border-strong);
+   * }
+   * Legacy reads: var(--fkc-filter-bar-gap) var(--fkc-filter-bar-padding) var(--fkc-filter-bar-border) var(--fkc-filter-bar-radius) var(--fkc-filter-bar-search-min-w) var(--fkc-filter-bar-count-fg) var(--fkc-filter-bar-chip-bg) var(--fkc-filter-bar-chip-border)
+   */
+}

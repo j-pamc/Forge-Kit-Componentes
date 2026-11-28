@@ -1,0 +1,61 @@
+{
+  "name": "Sidebar",
+  "tier": "A",
+  "element": "nav",
+  "parts": [
+    "root",
+    "header",
+    "title",
+    "toggle",
+    "nav",
+    "group",
+    "group-label",
+    "list",
+    "link",
+    "icon",
+    "label",
+    "footer",
+    "mobile-toggle",
+    "filter",
+    "filter-wrap",
+    "filter-icon",
+    "group-summary",
+    "count",
+    "section",
+    "section-label",
+    "separator",
+    "empty"
+  ],
+  "variants": ["collapsed"],
+  "sizes": [],
+  "states": ["collapsed", "mobile", "filtered", "expanded"],
+  "dataAttributes": ["data-fkc-collapsed", "data-fkc-sticky", "data-fkc-drawer"],
+  "tokens": [
+    "--fkc-sidebar-bg",
+    "--fkc-sidebar-border",
+    "--fkc-sidebar-link-h"
+  ],
+  "texts": [
+    "sidebar.toggle",
+    "sidebar.label",
+    "sidebar.menu",
+    "sidebar.filter",
+    "sidebar.noResults",
+    "sidebar.count"
+  ],
+  "shortcuts": ["Mod+\\"],
+  "primitives": ["LayerStack"],
+  "configKey": "components.defaults.Sidebar",
+  "specSources": ["File 05 A25", "W3C ARIA APG: Landmarks"],
+  "spec": "spec/components/Sidebar.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-10",
+    "declaration": "No third-party source code consulted or copied; implemented from native HTML landmarks and the project's own sidebar spec.",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/",
+      "https://html.spec.whatwg.org/multipage/sections.html"
+    ],
+    "assistedBy": null
+  }
+}

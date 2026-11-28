@@ -1,0 +1,41 @@
+/*
+ * DateRangePicker — legacy alias · spec: spec/components/DateRangePicker.md
+ *
+ * T1020: DateRangePicker is a thin wrapper around DatePicker mode="range". The range
+ * markup now carries the fkc-date-picker__* classes (styled in date-picker.css) plus the
+ * old fkc-date-range-picker__* class names, kept for one major version so consumer CSS
+ * that targets them keeps working.
+ */
+
+@layer fkc.components {
+  /* Root alias of .fkc-date-picker--range. */
+  .fkc-date-range-picker {
+    /* The tokens cascade to the range calendar that renders the visuals. */
+    color: var(--fkc-date-range-picker-fg, var(--fkc-color-text));
+    background: var(--fkc-date-range-picker-bg, transparent);
+    min-inline-size: 0;
+  }
+
+  .fkc-date-range-picker__label,
+  .fkc-date-range-picker__fields,
+  .fkc-date-range-picker__field,
+  .fkc-date-range-picker__presets,
+  .fkc-date-range-picker__preset,
+  .fkc-date-range-picker__clear,
+  .fkc-date-range-picker__panel {
+    /* Presentation lives in date-picker.css; these selectors remain valid targets. */
+    min-inline-size: 0;
+  }
+
+  .fkc-date-range-picker[data-fkc-invalid] .fkc-date-range-picker__field {
+    border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-date-range-picker[data-fkc-disabled] .fkc-date-range-picker__field {
+    color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-date-range-picker[data-fkc-inline] .fkc-date-range-picker__panel {
+    align-self: flex-start;
+  }
+}

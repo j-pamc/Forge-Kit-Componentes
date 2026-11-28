@@ -1,0 +1,6 @@
+{
+  "id": "maintenance",
+  "title": "Maintenance",
+  "description": "Scheduled-downtime page with progress, expected return time and a retry action.",
+  "components": ["EmptyState", "Progress", "Button"]
+}

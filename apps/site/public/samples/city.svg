@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0d1633"/><stop offset=".6" stop-color="#332755"/><stop offset="1" stop-color="#7b4a6b"/></linearGradient>
+<pattern id="win" width="44" height="52" patternUnits="userSpaceOnUse"><rect x="10" y="10" width="14" height="18" fill="#ffe0a3" opacity=".55"/></pattern>
+<clipPath id="blocks"><path d="M0 1000 V650 H180 V480 H340 V720 H480 V420 H660 V660 H820 V520 H1000 V380 H1150 V700 H1320 V560 H1460 V620 H1600 V1000 Z"/></clipPath>
+</defs>
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<circle cx="1250" cy="220" r="84" fill="#f6e8c8" opacity=".9"/>
+<circle cx="190" cy="180" r="5" fill="#fff"/><circle cx="430" cy="120" r="4" fill="#fff"/><circle cx="760" cy="200" r="5" fill="#fff"/><circle cx="980" cy="110" r="4" fill="#fff"/><circle cx="1400" cy="150" r="5" fill="#fff"/>
+<path d="M0 1000 V650 H180 V480 H340 V720 H480 V420 H660 V660 H820 V520 H1000 V380 H1150 V700 H1320 V560 H1460 V620 H1600 V1000 Z" fill="#111a38"/>
+<rect width="1600" height="1000" fill="url(#win)" clip-path="url(#blocks)"/>
+<path d="M0 960 H1600 V1000 H0 Z" fill="#080e22"/>
+</svg>

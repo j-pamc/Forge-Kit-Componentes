@@ -1,0 +1,2197 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A two-pane file browser: a folder tree on one side and the contents of the selected folder on the other, with rename, delete, new-folder and move actions and no real file system. The folder pane renders the library `Tree`, using the same shared tree model (id/label/children, parent map) and APG keyboard behaviour; the browser does not keep a second tree implementation.",
+    "behavior": [
+      "Renders `role=\"group\"` with the library Tree for folders, a Breadcrumb of the current path with clickable segments and a labelled `role=\"listbox\"` showing the current folder contents (name, size, modified).",
+      "No row is selected on mount: the first row carries `data-fkc-active` as the focus target only. Selection changes only after a user action, and controlled `currentId`/`selected` (including the deprecated `selectedId`/`selectedIds` aliases) are never written to internal state — callbacks report the intent instead.",
+      "Opening is consistent in both panes: a single click selects a folder or file; a double click or `Enter` opens it (`onNavigate` for folders, `onOpen` for files). The tree keeps its APG keyboard behaviour (arrows, expand/collapse, type-ahead) through the shared Tree.",
+      "`Backspace` goes to the parent folder; `F2` starts an inline rename by activating InplaceEdit through its ref (never by an internal class selector) and confirming calls `onRename`; `Delete` asks through AlertDialog and confirming calls `onDelete`.",
+      "`ArrowDown`/`ArrowUp` move the selection in the contents list, `Home`/`End` jump to the first and last items; Ctrl/Cmd+click toggles a row and Shift+click selects the range. The tree and the listbox are separate tab stops and both carry an accessible name.",
+      "The toolbar switches between list and grid views and sorts by name, date or size; clicking a column header toggles the direction. Folders sort before files. Sizes are formatted as B, KB or MB from the registry texts and modified dates are shown as text.",
+      "Rows show a file-type icon from the core icon set (folder, image, code, script or document). The ContextMenu offers Rename, Delete and New folder for the right-clicked row or the folder background. Dragging a file onto a folder (in either pane) calls `onMove` with the item and destination ids. An empty folder shows the empty message.",
+      "With `renderPreview` the preview pane appears for the selected file; the component never exceeds its container width and the panes stack on narrow containers.",
+      "F2 and Delete act only when `onRename` / `onDelete` are provided (otherwise no editor or dialog that would discard the change opens). Long names wrap, and the selected row keeps an outline in forced-colors mode."
+    ],
+    "a11y": [
+      "The group, tree, breadcrumb, toolbar controls, context menu and listbox each have an accessible name from `texts` or the registry.",
+      "Selection is exposed with `aria-selected` on the option (and `aria-multiselectable` on the listbox); the tree item is selected with `aria-selected` from Tree.",
+      "Every action is available from the keyboard and announces through the existing components (InplaceEdit status and AlertDialog).",
+      "Reflow: the tree, toolbar, contents and preview use `minmax(min(100%, …), 1fr)` grids and `min-inline-size: 0`, so they stack instead of overflowing (WCAG 1.4.10)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/file-explorer.css",
+    "classes": [
+      "fkc-file-explorer",
+      "fkc-file-explorer__body",
+      "fkc-file-explorer__contents",
+      "fkc-file-explorer__context",
+      "fkc-file-explorer__empty",
+      "fkc-file-explorer__header",
+      "fkc-file-explorer__kind",
+      "fkc-file-explorer__list",
+      "fkc-file-explorer__listbox",
+      "fkc-file-explorer__main",
+      "fkc-file-explorer__modified",
+      "fkc-file-explorer__name",
+      "fkc-file-explorer__path",
+      "fkc-file-explorer__preview",
+      "fkc-file-explorer__row",
+      "fkc-file-explorer__size",
+      "fkc-file-explorer__sort",
+      "fkc-file-explorer__sort-label",
+      "fkc-file-explorer__sort-select",
+      "fkc-file-explorer__toolbar",
+      "fkc-file-explorer__tree",
+      "fkc-file-explorer__view-button",
+      "fkc-file-explorer__view-toggle",
+      "fkc-inplace-edit"
+    ],
+    "tokens": [
+      "--fkc-file-explorer-bg",
+      "--fkc-file-explorer-border",
+      "--fkc-file-explorer-button-size",
+      "--fkc-file-explorer-card-w",
+      "--fkc-file-explorer-cell-padding",
+      "--fkc-file-explorer-drop-outline",
+      "--fkc-file-explorer-fg",
+      "--fkc-file-explorer-font-size",
+      "--fkc-file-explorer-gap",
+      "--fkc-file-explorer-header-fg",
+      "--fkc-file-explorer-header-font-size",
+      "--fkc-file-explorer-kind-bg",
+      "--fkc-file-explorer-kind-fg",
+      "--fkc-file-explorer-kind-size",
+      "--fkc-file-explorer-modified-w",
+      "--fkc-file-explorer-pane-min",
+      "--fkc-file-explorer-preview-bg",
+      "--fkc-file-explorer-preview-min-h",
+      "--fkc-file-explorer-radius",
+      "--fkc-file-explorer-row-h",
+      "--fkc-file-explorer-row-hover",
+      "--fkc-file-explorer-row-selected",
+      "--fkc-file-explorer-size-w",
+      "--fkc-file-explorer-toolbar-gap",
+      "--fkc-file-explorer-tree-bg"
+    ],
+    "attributes": [
+      "data-fkc-active",
+      "data-fkc-drop",
+      "data-fkc-file-type=code",
+      "data-fkc-file-type=image",
+      "data-fkc-item",
+      "data-fkc-kind=file",
+      "data-fkc-selected",
+      "data-fkc-view=grid"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Project files",
+        "defaultCurrentId": null,
+        "items": [
+          {
+            "id": "src",
+            "name": "src",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "docs",
+            "name": "docs",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "exports",
+            "name": "exports",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "empty",
+            "name": "empty",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "readme",
+            "name": "README.md",
+            "kind": "file",
+            "parentId": null,
+            "size": 1200,
+            "modified": "2026-11-10"
+          },
+          {
+            "id": "package",
+            "name": "package.json",
+            "kind": "file",
+            "parentId": null,
+            "size": 860,
+            "modified": "2026-11-09"
+          },
+          {
+            "id": "app",
+            "name": "app.tsx",
+            "kind": "file",
+            "parentId": "src",
+            "size": 3400,
+            "modified": "2026-11-11"
+          },
+          {
+            "id": "theme",
+            "name": "theme.css",
+            "kind": "file",
+            "parentId": "src",
+            "size": 1800,
+            "modified": "2026-11-07"
+          },
+          {
+            "id": "setup",
+            "name": "setup.md",
+            "kind": "file",
+            "parentId": "docs",
+            "size": 940,
+            "modified": "2026-11-05"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SelectedFile",
+      "args": {
+        "label": "Project files",
+        "defaultCurrentId": null,
+        "items": [
+          {
+            "id": "src",
+            "name": "src",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "docs",
+            "name": "docs",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "exports",
+            "name": "exports",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "empty",
+            "name": "empty",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "readme",
+            "name": "README.md",
+            "kind": "file",
+            "parentId": null,
+            "size": 1200,
+            "modified": "2026-11-10"
+          },
+          {
+            "id": "package",
+            "name": "package.json",
+            "kind": "file",
+            "parentId": null,
+            "size": 860,
+            "modified": "2026-11-09"
+          },
+          {
+            "id": "app",
+            "name": "app.tsx",
+            "kind": "file",
+            "parentId": "src",
+            "size": 3400,
+            "modified": "2026-11-11"
+          },
+          {
+            "id": "theme",
+            "name": "theme.css",
+            "kind": "file",
+            "parentId": "src",
+            "size": 1800,
+            "modified": "2026-11-07"
+          },
+          {
+            "id": "setup",
+            "name": "setup.md",
+            "kind": "file",
+            "parentId": "docs",
+            "size": 940,
+            "modified": "2026-11-05"
+          }
+        ],
+        "selected": "readme"
+      }
+    },
+    {
+      "name": "MultiSelect",
+      "args": {
+        "label": "Project files",
+        "defaultCurrentId": null,
+        "items": [
+          {
+            "id": "src",
+            "name": "src",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "docs",
+            "name": "docs",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "exports",
+            "name": "exports",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "empty",
+            "name": "empty",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "readme",
+            "name": "README.md",
+            "kind": "file",
+            "parentId": null,
+            "size": 1200,
+            "modified": "2026-11-10"
+          },
+          {
+            "id": "package",
+            "name": "package.json",
+            "kind": "file",
+            "parentId": null,
+            "size": 860,
+            "modified": "2026-11-09"
+          },
+          {
+            "id": "app",
+            "name": "app.tsx",
+            "kind": "file",
+            "parentId": "src",
+            "size": 3400,
+            "modified": "2026-11-11"
+          },
+          {
+            "id": "theme",
+            "name": "theme.css",
+            "kind": "file",
+            "parentId": "src",
+            "size": 1800,
+            "modified": "2026-11-07"
+          },
+          {
+            "id": "setup",
+            "name": "setup.md",
+            "kind": "file",
+            "parentId": "docs",
+            "size": 940,
+            "modified": "2026-11-05"
+          }
+        ],
+        "selected": [
+          "readme",
+          "docs"
+        ]
+      }
+    },
+    {
+      "name": "FolderOpen",
+      "args": {
+        "label": "Project files",
+        "defaultCurrentId": "src",
+        "items": [
+          {
+            "id": "src",
+            "name": "src",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "docs",
+            "name": "docs",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "exports",
+            "name": "exports",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "empty",
+            "name": "empty",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "readme",
+            "name": "README.md",
+            "kind": "file",
+            "parentId": null,
+            "size": 1200,
+            "modified": "2026-11-10"
+          },
+          {
+            "id": "package",
+            "name": "package.json",
+            "kind": "file",
+            "parentId": null,
+            "size": 860,
+            "modified": "2026-11-09"
+          },
+          {
+            "id": "app",
+            "name": "app.tsx",
+            "kind": "file",
+            "parentId": "src",
+            "size": 3400,
+            "modified": "2026-11-11"
+          },
+          {
+            "id": "theme",
+            "name": "theme.css",
+            "kind": "file",
+            "parentId": "src",
+            "size": 1800,
+            "modified": "2026-11-07"
+          },
+          {
+            "id": "setup",
+            "name": "setup.md",
+            "kind": "file",
+            "parentId": "docs",
+            "size": 940,
+            "modified": "2026-11-05"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EmptyFolder",
+      "args": {
+        "label": "Project files",
+        "defaultCurrentId": "empty",
+        "items": [
+          {
+            "id": "src",
+            "name": "src",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "docs",
+            "name": "docs",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "exports",
+            "name": "exports",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "empty",
+            "name": "empty",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "readme",
+            "name": "README.md",
+            "kind": "file",
+            "parentId": null,
+            "size": 1200,
+            "modified": "2026-11-10"
+          },
+          {
+            "id": "package",
+            "name": "package.json",
+            "kind": "file",
+            "parentId": null,
+            "size": 860,
+            "modified": "2026-11-09"
+          },
+          {
+            "id": "app",
+            "name": "app.tsx",
+            "kind": "file",
+            "parentId": "src",
+            "size": 3400,
+            "modified": "2026-11-11"
+          },
+          {
+            "id": "theme",
+            "name": "theme.css",
+            "kind": "file",
+            "parentId": "src",
+            "size": 1800,
+            "modified": "2026-11-07"
+          },
+          {
+            "id": "setup",
+            "name": "setup.md",
+            "kind": "file",
+            "parentId": "docs",
+            "size": 940,
+            "modified": "2026-11-05"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GridView",
+      "args": {
+        "label": "Project files",
+        "defaultCurrentId": null,
+        "items": [
+          {
+            "id": "src",
+            "name": "src",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "docs",
+            "name": "docs",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "exports",
+            "name": "exports",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "empty",
+            "name": "empty",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "readme",
+            "name": "README.md",
+            "kind": "file",
+            "parentId": null,
+            "size": 1200,
+            "modified": "2026-11-10"
+          },
+          {
+            "id": "package",
+            "name": "package.json",
+            "kind": "file",
+            "parentId": null,
+            "size": 860,
+            "modified": "2026-11-09"
+          },
+          {
+            "id": "app",
+            "name": "app.tsx",
+            "kind": "file",
+            "parentId": "src",
+            "size": 3400,
+            "modified": "2026-11-11"
+          },
+          {
+            "id": "theme",
+            "name": "theme.css",
+            "kind": "file",
+            "parentId": "src",
+            "size": 1800,
+            "modified": "2026-11-07"
+          },
+          {
+            "id": "setup",
+            "name": "setup.md",
+            "kind": "file",
+            "parentId": "docs",
+            "size": 940,
+            "modified": "2026-11-05"
+          }
+        ],
+        "defaultView": "grid"
+      }
+    },
+    {
+      "name": "SortedBySize",
+      "args": {
+        "label": "Project files",
+        "defaultCurrentId": null,
+        "items": [
+          {
+            "id": "src",
+            "name": "src",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "docs",
+            "name": "docs",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "exports",
+            "name": "exports",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "empty",
+            "name": "empty",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "readme",
+            "name": "README.md",
+            "kind": "file",
+            "parentId": null,
+            "size": 1200,
+            "modified": "2026-11-10"
+          },
+          {
+            "id": "package",
+            "name": "package.json",
+            "kind": "file",
+            "parentId": null,
+            "size": 860,
+            "modified": "2026-11-09"
+          },
+          {
+            "id": "app",
+            "name": "app.tsx",
+            "kind": "file",
+            "parentId": "src",
+            "size": 3400,
+            "modified": "2026-11-11"
+          },
+          {
+            "id": "theme",
+            "name": "theme.css",
+            "kind": "file",
+            "parentId": "src",
+            "size": 1800,
+            "modified": "2026-11-07"
+          },
+          {
+            "id": "setup",
+            "name": "setup.md",
+            "kind": "file",
+            "parentId": "docs",
+            "size": 940,
+            "modified": "2026-11-05"
+          }
+        ],
+        "defaultSortBy": "size",
+        "defaultSortDirection": "desc"
+      }
+    },
+    {
+      "name": "SortedByDate",
+      "args": {
+        "label": "Project files",
+        "defaultCurrentId": null,
+        "items": [
+          {
+            "id": "src",
+            "name": "src",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "docs",
+            "name": "docs",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "exports",
+            "name": "exports",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "empty",
+            "name": "empty",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "readme",
+            "name": "README.md",
+            "kind": "file",
+            "parentId": null,
+            "size": 1200,
+            "modified": "2026-11-10"
+          },
+          {
+            "id": "package",
+            "name": "package.json",
+            "kind": "file",
+            "parentId": null,
+            "size": 860,
+            "modified": "2026-11-09"
+          },
+          {
+            "id": "app",
+            "name": "app.tsx",
+            "kind": "file",
+            "parentId": "src",
+            "size": 3400,
+            "modified": "2026-11-11"
+          },
+          {
+            "id": "theme",
+            "name": "theme.css",
+            "kind": "file",
+            "parentId": "src",
+            "size": 1800,
+            "modified": "2026-11-07"
+          },
+          {
+            "id": "setup",
+            "name": "setup.md",
+            "kind": "file",
+            "parentId": "docs",
+            "size": 940,
+            "modified": "2026-11-05"
+          }
+        ],
+        "defaultSortBy": "modified",
+        "defaultSortDirection": "desc"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Account exports",
+        "defaultCurrentId": "exports",
+        "items": [
+          {
+            "id": "exports",
+            "name": "exports",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "archive",
+            "name": "archive",
+            "kind": "folder",
+            "parentId": null
+          },
+          {
+            "id": "pipeline",
+            "name": "pipeline-2026-11.csv",
+            "kind": "file",
+            "parentId": "exports",
+            "size": 248000,
+            "modified": "2026-11-26"
+          },
+          {
+            "id": "contacts",
+            "name": "contacts-2026-11.csv",
+            "kind": "file",
+            "parentId": "exports",
+            "size": 96000,
+            "modified": "2026-11-25"
+          },
+          {
+            "id": "summary",
+            "name": "summary.pdf",
+            "kind": "file",
+            "parentId": "exports",
+            "size": 1480000,
+            "modified": "2026-11-24"
+          },
+          {
+            "id": "old",
+            "name": "pipeline-2025.csv",
+            "kind": "file",
+            "parentId": "archive",
+            "size": 132000,
+            "modified": "2025-12-01"
+          }
+        ],
+        "selected": "pipeline",
+        "defaultView": "list",
+        "defaultSortBy": "name",
+        "defaultSortDirection": "asc"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "View options",
+      "prop": "view",
+      "values": [
+        {
+          "label": "list",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "view": "list"
+          }
+        },
+        {
+          "label": "grid",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "view": "grid"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Default view options",
+      "prop": "defaultView",
+      "values": [
+        {
+          "label": "list",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "defaultView": "list"
+          }
+        },
+        {
+          "label": "grid",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "defaultView": "grid"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sort by options",
+      "prop": "sortBy",
+      "values": [
+        {
+          "label": "name",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "sortBy": "name"
+          }
+        },
+        {
+          "label": "modified",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "sortBy": "modified"
+          }
+        },
+        {
+          "label": "size",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "sortBy": "size"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Default sort by options",
+      "prop": "defaultSortBy",
+      "values": [
+        {
+          "label": "name",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "defaultSortBy": "name"
+          }
+        },
+        {
+          "label": "modified",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "defaultSortBy": "modified"
+          }
+        },
+        {
+          "label": "size",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "defaultSortBy": "size"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sort direction options",
+      "prop": "sortDirection",
+      "values": [
+        {
+          "label": "asc",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "sortDirection": "asc"
+          }
+        },
+        {
+          "label": "desc",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "sortDirection": "desc"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Default sort direction options",
+      "prop": "defaultSortDirection",
+      "values": [
+        {
+          "label": "asc",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "defaultSortDirection": "asc"
+          }
+        },
+        {
+          "label": "desc",
+          "args": {
+            "label": "Project files",
+            "defaultCurrentId": null,
+            "items": [
+              {
+                "id": "src",
+                "name": "src",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "docs",
+                "name": "docs",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "exports",
+                "name": "exports",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "empty",
+                "name": "empty",
+                "kind": "folder",
+                "parentId": null
+              },
+              {
+                "id": "readme",
+                "name": "README.md",
+                "kind": "file",
+                "parentId": null,
+                "size": 1200,
+                "modified": "2026-11-10"
+              },
+              {
+                "id": "package",
+                "name": "package.json",
+                "kind": "file",
+                "parentId": null,
+                "size": 860,
+                "modified": "2026-11-09"
+              },
+              {
+                "id": "app",
+                "name": "app.tsx",
+                "kind": "file",
+                "parentId": "src",
+                "size": 3400,
+                "modified": "2026-11-11"
+              },
+              {
+                "id": "theme",
+                "name": "theme.css",
+                "kind": "file",
+                "parentId": "src",
+                "size": 1800,
+                "modified": "2026-11-07"
+              },
+              {
+                "id": "setup",
+                "name": "setup.md",
+                "kind": "file",
+                "parentId": "docs",
+                "size": 940,
+                "modified": "2026-11-05"
+              }
+            ],
+            "defaultSortDirection": "desc"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "FileExplorerItem[]",
+      "required": true,
+      "default": null,
+      "description": "Flat list of folders and files; parentId builds the hierarchy."
+    },
+    {
+      "name": "currentId",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Controlled id of the folder shown in the contents pane."
+    },
+    {
+      "name": "defaultCurrentId",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Initial folder shown when the component is uncontrolled."
+    },
+    {
+      "name": "onNavigate",
+      "kind": "event",
+      "type": "(id: string | null) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the folder id after navigation; null is the root."
+    },
+    {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string | string[]",
+      "required": false,
+      "default": null,
+      "description": "Controlled selection: one id or the list of selected contents rows."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string | string[]",
+      "required": false,
+      "default": null,
+      "description": "Initial selection when the component is uncontrolled: one id or a list of ids."
+    },
+    {
+      "name": "selectedId",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "@deprecated Use `selected`."
+    },
+    {
+      "name": "defaultSelectedId",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "@deprecated Use `defaultSelected`."
+    },
+    {
+      "name": "selectedIds",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "@deprecated Use `selected`."
+    },
+    {
+      "name": "defaultSelectedIds",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "@deprecated Use `defaultSelected`."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the item id when a contents row is selected."
+    },
+    {
+      "name": "onSelectionChange",
+      "kind": "event",
+      "type": "(ids: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the complete selection after a row is selected."
+    },
+    {
+      "name": "onOpen",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the item id when a file is opened."
+    },
+    {
+      "name": "onRename",
+      "kind": "event",
+      "type": "(id: string, name: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the item id and the new name after an inline rename."
+    },
+    {
+      "name": "onDelete",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the item id after the delete confirmation."
+    },
+    {
+      "name": "onNewFolder",
+      "kind": "event",
+      "type": "(parentId: string | null) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the parent folder id when a new folder is requested."
+    },
+    {
+      "name": "shortcuts",
+      "kind": "prop",
+      "type": "ComponentShortcutsProp",
+      "required": false,
+      "default": null,
+      "description": "Per-instance shortcut keys: `rename` (F2), `delete` (Delete), `newFolder` (Mod+Alt+F); `false` disables one."
+    },
+    {
+      "name": "onMove",
+      "kind": "event",
+      "type": "(id: string, targetFolderId: string | null) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the dragged item id and the destination folder id after a drop."
+    },
+    {
+      "name": "view",
+      "kind": "prop",
+      "type": "FileExplorerView",
+      "required": false,
+      "default": null,
+      "description": "Controlled contents layout."
+    },
+    {
+      "name": "defaultView",
+      "kind": "prop",
+      "type": "FileExplorerView",
+      "required": false,
+      "default": "'list'",
+      "description": "Initial contents layout when uncontrolled."
+    },
+    {
+      "name": "onViewChange",
+      "kind": "event",
+      "type": "(view: FileExplorerView) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next layout."
+    },
+    {
+      "name": "sortBy",
+      "kind": "prop",
+      "type": "FileExplorerSortKey",
+      "required": false,
+      "default": null,
+      "description": "Controlled column used to sort the contents."
+    },
+    {
+      "name": "defaultSortBy",
+      "kind": "prop",
+      "type": "FileExplorerSortKey",
+      "required": false,
+      "default": "'name'",
+      "description": "Initial sort column when uncontrolled."
+    },
+    {
+      "name": "onSortChange",
+      "kind": "event",
+      "type": "(key: FileExplorerSortKey) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next sort column."
+    },
+    {
+      "name": "sortDirection",
+      "kind": "prop",
+      "type": "FileExplorerSortDirection",
+      "required": false,
+      "default": null,
+      "description": "Controlled sort direction."
+    },
+    {
+      "name": "defaultSortDirection",
+      "kind": "prop",
+      "type": "FileExplorerSortDirection",
+      "required": false,
+      "default": "'asc'",
+      "description": "Initial sort direction when uncontrolled."
+    },
+    {
+      "name": "onSortDirectionChange",
+      "kind": "event",
+      "type": "(direction: FileExplorerSortDirection) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next sort direction."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the browser; defaults to the registry text."
+    },
+    {
+      "name": "renderPreview",
+      "kind": "slot",
+      "type": "(item: FileExplorerItem) => ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Renders the preview pane for the selected file."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "FileExplorerTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onSelect'>, FileExplorerPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "tree",
+      "main",
+      "path",
+      "body",
+      "contents",
+      "header",
+      "list",
+      "listbox",
+      "row",
+      "kind",
+      "name",
+      "size",
+      "modified",
+      "empty",
+      "preview",
+      "toolbar",
+      "view-toggle",
+      "view-button",
+      "sort",
+      "sort-label",
+      "sort-select",
+      "context"
+    ],
+    "variants": [
+      "list",
+      "grid"
+    ],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "selected",
+      "active",
+      "empty"
+    ],
+    "dataAttributes": [
+      "data-fkc-selected",
+      "data-fkc-kind",
+      "data-fkc-item",
+      "data-fkc-active",
+      "data-fkc-view",
+      "data-fkc-file-type",
+      "data-fkc-drop"
+    ],
+    "tokens": [
+      "--fkc-file-explorer-bg",
+      "--fkc-file-explorer-fg",
+      "--fkc-file-explorer-border",
+      "--fkc-file-explorer-radius",
+      "--fkc-file-explorer-gap",
+      "--fkc-file-explorer-pane-min",
+      "--fkc-file-explorer-tree-bg",
+      "--fkc-file-explorer-row-h",
+      "--fkc-file-explorer-row-hover",
+      "--fkc-file-explorer-row-selected",
+      "--fkc-file-explorer-header-fg",
+      "--fkc-file-explorer-header-font-size",
+      "--fkc-file-explorer-cell-padding",
+      "--fkc-file-explorer-size-w",
+      "--fkc-file-explorer-modified-w",
+      "--fkc-file-explorer-kind-size",
+      "--fkc-file-explorer-kind-bg",
+      "--fkc-file-explorer-kind-fg",
+      "--fkc-file-explorer-preview-bg",
+      "--fkc-file-explorer-preview-min-h",
+      "--fkc-file-explorer-font-size",
+      "--fkc-file-explorer-toolbar-gap",
+      "--fkc-file-explorer-button-size",
+      "--fkc-file-explorer-card-w",
+      "--fkc-file-explorer-drop-outline"
+    ],
+    "texts": [
+      "fileExplorer.label",
+      "fileExplorer.folders",
+      "fileExplorer.path",
+      "fileExplorer.contents",
+      "fileExplorer.root",
+      "fileExplorer.columnName",
+      "fileExplorer.columnSize",
+      "fileExplorer.columnModified",
+      "fileExplorer.empty",
+      "fileExplorer.preview",
+      "fileExplorer.deleteTitle",
+      "fileExplorer.deleteMessage",
+      "fileExplorer.deleteConfirm",
+      "fileExplorer.deleteCancel",
+      "fileExplorer.size",
+      "fileExplorer.unitB",
+      "fileExplorer.unitKB",
+      "fileExplorer.unitMB",
+      "fileExplorer.listView",
+      "fileExplorer.gridView",
+      "fileExplorer.sortBy",
+      "fileExplorer.sortName",
+      "fileExplorer.sortModified",
+      "fileExplorer.sortSize",
+      "fileExplorer.rename",
+      "fileExplorer.delete",
+      "fileExplorer.newFolder",
+      "fileExplorer.contextMenu"
+    ],
+    "shortcuts": [
+      "ArrowDown/ArrowUp move the contents selection",
+      "Home/End jump to the first and last item",
+      "Enter opens the selected folder or file",
+      "Backspace goes to the parent folder",
+      "F2 starts editing the selected name",
+      "Delete asks for confirmation and deletes the item",
+      "Ctrl/Cmd+click toggles a row; Shift+click selects a range",
+      "Shift+F10 or ContextMenu opens the row actions",
+      "Dragging a file onto a folder moves it"
+    ],
+    "primitives": [],
+    "spec": "spec/components/FileExplorer.md"
+  }
+}

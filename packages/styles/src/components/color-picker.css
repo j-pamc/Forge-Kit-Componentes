@@ -1,0 +1,437 @@
+/* ColorPicker — Tier 3 · spec: spec/components/ColorPicker.md (WCAG 1.4.1: never color alone) */
+
+@layer fkc.components {
+  .fkc-color-picker {
+    /* Public tokens are read with a private fallback: the
+       root, sizes and panel set only --_* tokens, so an ancestor value wins. */
+    --_gap: var(--fkc-space-2);
+    --_radius: var(--fkc-radius-md);
+    --_font-size: var(--fkc-text-sm);
+    --_swatch-size: var(--fkc-size-20);
+    --_focus: var(--fkc-focus-ring);
+    --_unknown-checker: conic-gradient(
+      from 90deg,
+      #d4d4d4 0 25%,
+      #fff 0 50%,
+      #d4d4d4 0 75%,
+      #fff 0
+    );
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-color-picker-gap, var(--_gap));
+    inline-size: 100%;
+    max-inline-size: var(--fkc-field-w-lg);
+    color: var(--fkc-color-picker-fg, var(--_fg));
+    font-size: var(--fkc-color-picker-font-size, var(--_font-size));
+  }
+
+  .fkc-color-picker[data-fkc-variant="inline"] {
+    max-inline-size: 240px;
+  }
+
+  .fkc-color-picker[data-fkc-size="sm"] {
+    --_gap: var(--fkc-space-1);
+    --_font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-color-picker[data-fkc-size="lg"] {
+    --_gap: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  .fkc-color-picker__label {
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  /* Trigger: a field-like button with the swatch on the leading side. */
+  .fkc-color-picker__trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    inline-size: 100%;
+    min-block-size: var(--fkc-control-h-md);
+    padding-block: var(--fkc-space-1);
+    padding-inline: var(--fkc-space-2);
+    background: var(--fkc-color-picker-bg, var(--_bg));
+    color: var(--fkc-color-picker-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-color-control-border);
+    border-radius: var(--fkc-color-picker-radius, var(--_radius));
+    font: inherit;
+    font-size: var(--fkc-color-picker-font-size, var(--_font-size));
+    cursor: pointer;
+    text-align: start;
+  }
+
+  .fkc-color-picker__trigger:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-color-picker-focus, var(--_focus));
+  }
+
+  .fkc-color-picker__swatch {
+    flex: 0 0 auto;
+    inline-size: var(--fkc-color-picker-swatch-size, var(--_swatch-size));
+    block-size: var(--fkc-color-picker-swatch-size, var(--_swatch-size));
+    padding: 0;
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-full);
+    cursor: pointer;
+  }
+
+  .fkc-color-picker__trigger .fkc-color-picker__swatch {
+    cursor: inherit;
+  }
+
+  /* An unsupported value has no colour to paint: show a neutral checkerboard instead of black. */
+  .fkc-color-picker__swatch--unknown {
+    background-image: var(--fkc-color-picker-unknown-checker, var(--_unknown-checker));
+    background-size: 8px 8px;
+  }
+
+  .fkc-color-picker[data-fkc-unknown] .fkc-color-picker__area,
+  .fkc-color-picker[data-fkc-unknown] .fkc-color-picker__strip--hue,
+  .fkc-color-picker[data-fkc-unknown] .fkc-color-picker__strip--alpha {
+    background-image: none;
+    background-color: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-color-picker[data-fkc-unknown] .fkc-color-picker__preview {
+    background-image: var(--fkc-color-picker-unknown-checker, var(--_unknown-checker));
+    background-size: 8px 8px;
+  }
+
+  .fkc-color-picker__unknown {
+    margin: 0;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-color-picker__trigger-value {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    font-family: var(--fkc-font-mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-color-picker[data-fkc-invalid] .fkc-color-picker__trigger {
+    border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-color-picker__panel {
+    /* The popover panel carries its own private defaults for its gradients and
+       swatch colours; each is read with a public-token fallback below. */
+    --_panel-bg: var(--fkc-color-surface-raised);
+    --_panel-thumb-ring: #fff;
+    --_panel-area-shade: linear-gradient(to top, #000, transparent);
+    --_panel-area-tint: linear-gradient(to right, #fff, transparent);
+    --_panel-hue-gradient: linear-gradient(
+      to right,
+      #f00 0%,
+      #ff0 17%,
+      #0f0 33%,
+      #0ff 50%,
+      #00f 67%,
+      #f0f 83%,
+      #f00 100%
+    );
+    --_panel-checker: conic-gradient(
+      from 90deg,
+      #d4d4d4 0 25%,
+      #fff 0 50%,
+      #d4d4d4 0 75%,
+      #fff 0
+    );
+    --_panel-alpha-gradient: linear-gradient(
+      to right,
+      transparent,
+      var(--fkc-color-picker-hue, var(--_panel-hue))
+    );
+    --_panel-hue: var(--fkc-color-primary);
+    --_panel-previous: transparent;
+    --_panel-current: var(--fkc-color-text);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+    box-sizing: border-box;
+    inline-size: 240px;
+    padding: var(--fkc-space-3);
+    background: var(--fkc-color-picker-bg, var(--_panel-bg));
+    color: var(--fkc-color-picker-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-color-picker-radius, var(--_radius));
+    box-shadow: var(--fkc-shadow-md);
+  }
+
+  /* Saturation × brightness plane: white at the start, black at the bottom. */
+  .fkc-color-picker__area {
+    position: relative;
+    inline-size: 100%;
+    block-size: 160px;
+    background-color: var(--fkc-color-picker-hue, var(--_panel-hue));
+    background-image: var(--fkc-color-picker-area-shade, var(--_panel-area-shade)), var(--fkc-color-picker-area-tint, var(--_panel-area-tint));
+    border-radius: var(--fkc-radius-md);
+    box-shadow: inset 0 0 0 var(--fkc-stroke-1) var(--fkc-color-border);
+    cursor: crosshair;
+  }
+
+  .fkc-color-picker__area-hit {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+  }
+
+  .fkc-color-picker__strip {
+    position: relative;
+    inline-size: 100%;
+    block-size: var(--fkc-size-11);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-full);
+    cursor: ew-resize;
+  }
+
+  .fkc-color-picker__strip--hue {
+    background-image: var(--fkc-color-picker-hue-gradient, var(--_panel-hue-gradient));
+  }
+
+  .fkc-color-picker__strip--alpha {
+    background-image: var(--fkc-color-picker-alpha-gradient, var(--_panel-alpha-gradient)), var(--fkc-color-picker-checker, var(--_panel-checker));
+    background-size: 100% 100%, 8px 8px;
+  }
+
+  .fkc-color-picker__thumb {
+    position: absolute;
+    z-index: 1;
+    inline-size: 14px;
+    block-size: 14px;
+    border: 2px solid var(--fkc-color-picker-thumb-ring, var(--_panel-thumb-ring));
+    border-radius: var(--fkc-radius-full);
+    box-shadow: var(--fkc-shadow-sm);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition: inset-inline-start 60ms ease, inset-block-start 60ms ease;
+  }
+
+  .fkc-color-picker__thumb[data-fkc-dragging] {
+    transition: none;
+  }
+
+  .fkc-color-picker__area-hit:focus-visible,
+  .fkc-color-picker__strip:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-color-picker-focus, var(--_focus));
+  }
+
+  .fkc-color-picker__row {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-color-picker__row .fkc-color-picker__format {
+    margin-inline-start: auto;
+  }
+
+  .fkc-color-picker__fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-color-picker__fields[data-fkc-format="hex"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fkc-color-picker__fields .fkc-input,
+  .fkc-color-picker__fields .fkc-number-input {
+    min-inline-size: 0;
+  }
+
+  .fkc-color-picker__value {
+    min-inline-size: 0;
+  }
+
+  .fkc-color-picker__eyedropper {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-size-32);
+    block-size: var(--fkc-size-32);
+    padding: var(--fkc-space-1);
+    background: var(--fkc-color-surface);
+    color: var(--fkc-color-text);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-control-border);
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+  }
+
+  .fkc-color-picker__eyedropper svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .fkc-color-picker__eyedropper:focus-visible,
+  .fkc-color-picker__format:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-color-picker-focus, var(--_focus));
+  }
+
+  /* Split circle: the leading half is the previous colour, the trailing half the current one. */
+  .fkc-color-picker__preview {
+    flex: 0 0 auto;
+    inline-size: var(--fkc-size-32);
+    block-size: var(--fkc-size-32);
+    background: linear-gradient(
+      to right,
+      var(--fkc-color-picker-previous, var(--_panel-previous)) 50%,
+      var(--fkc-color-picker-current, var(--_panel-current)) 50%
+    );
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-full);
+  }
+
+  .fkc-color-picker__format {
+    flex: 0 0 auto;
+    padding-block: var(--fkc-space-1);
+    padding-inline: var(--fkc-space-2);
+    background: var(--fkc-color-picker-bg, var(--_bg));
+    color: var(--fkc-color-picker-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-color-control-border);
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    font-size: var(--fkc-text-xs);
+    font-family: var(--fkc-font-mono);
+    cursor: pointer;
+  }
+
+  .fkc-color-picker__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-color-picker__swatch:hover {
+    border-color: var(--fkc-color-focus);
+  }
+
+  .fkc-color-picker__swatch[aria-pressed="true"] {
+    border-color: var(--fkc-color-focus);
+    box-shadow: 0 0 0 var(--fkc-stroke-2) var(--fkc-color-surface),
+      0 0 0 var(--fkc-space-1) var(--fkc-color-focus);
+  }
+
+  .fkc-color-picker__swatch:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-color-picker-focus, var(--_focus));
+  }
+
+  .fkc-color-picker__recent {
+    display: grid;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-color-picker__recent-label {
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-color-picker__contrast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    margin: 0;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-color-picker__chip {
+    padding-block: var(--fkc-space-0);
+    padding-inline: var(--fkc-space-2);
+    border-radius: var(--fkc-radius-full);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-color-picker__chip[data-fkc-result="pass"] {
+    background: var(--fkc-color-success-subtle);
+    color: var(--fkc-color-success-text);
+  }
+
+  .fkc-color-picker__chip[data-fkc-result="fail"] {
+    background: var(--fkc-color-danger-subtle);
+    color: var(--fkc-color-danger-text);
+  }
+
+  .fkc-color-picker__hidden {
+    display: none;
+  }
+
+  .fkc-color-picker[data-fkc-disabled],
+  .fkc-color-picker[data-fkc-readonly] {
+    color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-color-picker[data-fkc-disabled] .fkc-color-picker__trigger,
+  .fkc-color-picker[data-fkc-disabled] .fkc-color-picker__swatch,
+  .fkc-color-picker[data-fkc-disabled] .fkc-color-picker__strip,
+  .fkc-color-picker[data-fkc-disabled] .fkc-color-picker__eyedropper,
+  .fkc-color-picker[data-fkc-disabled] .fkc-color-picker__format {
+    cursor: not-allowed;
+  }
+
+  /* High contrast: box-shadow focus and selection disappear, so paint them with the system palette. */
+  @media (forced-colors: active) {
+    .fkc-color-picker__swatch[aria-pressed="true"] {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: calc(-1 * var(--fkc-stroke-2));
+    }
+
+    .fkc-color-picker__trigger:focus-visible,
+    .fkc-color-picker__area-hit:focus-visible,
+    .fkc-color-picker__strip:focus-visible,
+    .fkc-color-picker__eyedropper:focus-visible,
+    .fkc-color-picker__format:focus-visible,
+    .fkc-color-picker__swatch:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-color-picker-…, var(--_*)); never declared on the
+   * component. The panel's own defaults are documented with it.
+   *
+   * .fkc-color-picker {
+   *   --fkc-color-picker-gap: var(--fkc-space-2);
+   *   --fkc-color-picker-radius: var(--fkc-radius-md);
+   *   --fkc-color-picker-font-size: var(--fkc-text-sm);
+   *   --fkc-color-picker-swatch-size: var(--fkc-size-20);
+   *   --fkc-color-picker-focus: var(--fkc-focus-ring);
+   *   --fkc-color-picker-unknown-checker: conic-gradient(from 90deg, #d4d4d4 0 25%, #fff 0 50%, #d4d4d4 0 75%, #fff 0);
+   * }
+   * .fkc-color-picker[data-fkc-size="sm"] {
+   *   --fkc-color-picker-font-size: var(--fkc-text-xs);
+   * }
+   * .fkc-color-picker[data-fkc-size="lg"] {
+   *   --fkc-color-picker-font-size: var(--fkc-text-md);
+   * }
+   * .fkc-color-picker__panel {
+   *   --fkc-color-picker-thumb-ring: #fff;
+   *   --fkc-color-picker-area-shade: linear-gradient(to top, #000, transparent);
+   *   --fkc-color-picker-area-tint: linear-gradient(to right, #fff, transparent);
+   *   --fkc-color-picker-hue-gradient: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%);
+   *   --fkc-color-picker-checker: conic-gradient(from 90deg, #d4d4d4 0 25%, #fff 0 50%, #d4d4d4 0 75%, #fff 0);
+   *   --fkc-color-picker-alpha-gradient: linear-gradient(to right, transparent, var(--fkc-color-picker-hue));
+   *   --fkc-color-picker-hue: var(--fkc-color-primary);
+   *   --fkc-color-picker-previous: transparent;
+   *   --fkc-color-picker-current: var(--fkc-color-text);
+   * }
+   */
+}

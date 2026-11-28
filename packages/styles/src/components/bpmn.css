@@ -1,0 +1,7 @@
+/* Bpmn — Tier C · spec: spec/components/Bpmn.md */
+
+@layer fkc.components {
+  .fkc-bpmn[data-fkc-notation="bpmn"] .fkc-diagram__marker {
+    stroke-width: var(--fkc-stroke-2);
+  }
+}

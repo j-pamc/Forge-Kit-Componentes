@@ -1,0 +1,66 @@
+{
+  "name": "Galleria",
+  "tier": "A",
+  "element": "section",
+  "parts": [
+    "root",
+    "main",
+    "media",
+    "caption",
+    "controls",
+    "previous",
+    "next",
+    "thumbnails",
+    "thumb",
+    "thumbnail",
+    "live"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": ["hover", "focus-visible", "disabled"],
+  "dataAttributes": [],
+  "tokens": [
+    "--fkc-galleria-gap",
+    "--fkc-galleria-radius",
+    "--fkc-galleria-caption-fg",
+    "--fkc-galleria-control-size",
+    "--fkc-galleria-control-bg",
+    "--fkc-galleria-control-fg",
+    "--fkc-galleria-control-border",
+    "--fkc-galleria-thumb-size",
+    "--fkc-galleria-thumb-bg",
+    "--fkc-galleria-thumb-border",
+    "--fkc-galleria-thumb-active-border",
+    "--fkc-galleria-thumb-radius"
+  ],
+  "texts": [
+    "galleria.label",
+    "galleria.previous",
+    "galleria.next",
+    "galleria.image",
+    "galleria.close",
+    "galleria.fullscreen",
+    "galleria.pause",
+    "galleria.play"
+  ],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Galleria",
+  "specSources": [
+    "WAI-ARIA: region role",
+    "APG: carousel pattern (gallery navigation)",
+    "WCAG 2.1.1: keyboard",
+    "WCAG 1.4.10: reflow"
+  ],
+  "spec": "spec/components/Galleria.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/TR/wai-aria-1.2/#region",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/"
+    ],
+    "assistedBy": null
+  }
+}

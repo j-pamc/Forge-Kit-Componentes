@@ -1,0 +1,52 @@
+{
+  "name": "@forgekc/tokens",
+  "version": "0.0.1",
+  "description": "ForgeKC tokens (DTCG) — Tier 1 primitives and Tier 2 semantics",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "bin": {
+    "forgekc-contrast": "./scripts/check-contrast-usage.mjs"
+  },
+  "files": [
+    "dist",
+    "src/tokens.json",
+    "scripts/build.mjs",
+    "scripts/theme.mjs",
+    "scripts/check-contrast-usage.mjs"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/contrast-report.mjs",
+    "test": "vitest run",
+    "check:contrast": "node scripts/check-contrast-usage.mjs ../react/src ../../apps/site --strict",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "5.1.0",
+    "typescript": "7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/j-pamc/Forge-Kit-Componentes.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://github.com/j-pamc/Forge-Kit-Componentes#readme",
+  "bugs": {
+    "url": "https://github.com/j-pamc/Forge-Kit-Componentes/issues"
+  }
+}

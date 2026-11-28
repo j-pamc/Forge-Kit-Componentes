@@ -1,0 +1,240 @@
+/* Breadcrumb — Tier 3 · spec: spec/components/Breadcrumb.md (APG breadcrumb) */
+
+@layer fkc.components {
+  .fkc-breadcrumb {
+    /* Public tokens are read with a private fallback: only
+       --_* defaults live on the component, so an ancestor value is inherited. */
+    --_gap: var(--fkc-space-2);
+    --_sep-color: var(--fkc-color-text-muted);
+    --_link-max: var(--fkc-size-256);
+
+    color: var(--fkc-breadcrumb-fg, var(--fkc-color-text));
+
+    position: relative;
+    container-type: inline-size;
+    min-inline-size: 0;
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-breadcrumb__list {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--fkc-breadcrumb-gap, var(--_gap));
+    overflow-x: auto;
+    margin: 0;
+    padding: 0;
+    padding-block: var(--fkc-space-1);
+    list-style: none;
+  }
+
+  .fkc-breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-breadcrumb-gap, var(--_gap));
+    min-inline-size: 0;
+  }
+
+  .fkc-breadcrumb__link {
+    color: var(--fkc-breadcrumb-fg, var(--fkc-color-text-muted));
+    text-decoration: none;
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--fkc-hit-min);
+    max-inline-size: var(--fkc-breadcrumb-link-max, var(--_link-max));
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* Only an anchor or a button is interactive; a crumb without an action is text. */
+  .fkc-breadcrumb__link:is(a, button) {
+    cursor: pointer;
+  }
+
+  .fkc-breadcrumb__text {
+    color: var(--fkc-breadcrumb-fg, var(--fkc-color-text-muted));
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--fkc-hit-min);
+    max-inline-size: var(--fkc-breadcrumb-link-max, var(--_link-max));
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* The label is the text container: an inline-flex parent cannot paint the ellipsis. */
+  .fkc-breadcrumb__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-breadcrumb__link:is(a, button):hover {
+    color: var(--fkc-color-text);
+    text-decoration: underline;
+    text-underline-offset: var(--fkc-stroke-2);
+  }
+
+  .fkc-breadcrumb__link:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-breadcrumb__link[aria-current="page"],
+  .fkc-breadcrumb__text[aria-current="page"] {
+    color: var(--fkc-color-text);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-breadcrumb__separator {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--fkc-breadcrumb-sep-color, var(--_sep-color));
+    user-select: none;
+  }
+
+  /* The mobile parent shortcut starts hidden; the container query below reveals it. */
+  .fkc-breadcrumb__parent-icon {
+    display: none;
+  }
+
+  /* collapsed: the expand control is the affordance (spec rule 3) */
+  .fkc-breadcrumb[data-fkc-collapsed] .fkc-breadcrumb__expand {
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-breadcrumb__expand {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    padding: 0 var(--fkc-space-1);
+    min-block-size: var(--fkc-hit-min);
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-color-text-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .fkc-breadcrumb__expand:hover {
+    color: var(--fkc-color-text);
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-breadcrumb__expand:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* High contrast: the box-shadow ring disappears, so focus becomes an outline. */
+  @media (forced-colors: active) {
+    .fkc-breadcrumb__link:focus-visible,
+    .fkc-breadcrumb__expand:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+  }
+
+  .fkc-breadcrumb__expand-label {
+    font-size: var(--fkc-text-sm);
+    line-height: 1;
+  }
+
+  /* Compact container: the ellipsis opens the hidden middle crumbs as a menu. */
+  .fkc-breadcrumb__more-menu {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    z-index: var(--fkc-z-dropdown);
+    display: grid;
+    gap: var(--fkc-space-1);
+    min-inline-size: 12rem;
+    max-inline-size: min(24rem, 100%);
+    padding: var(--fkc-space-1);
+    background: var(--fkc-color-surface-raised);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+    box-shadow: var(--fkc-shadow-md);
+  }
+
+  .fkc-breadcrumb__more-item {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .fkc-breadcrumb__more-item .fkc-breadcrumb__link {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    justify-content: flex-start;
+  }
+
+  /* Expanding fades the revealed trail in with a short motion token. */
+  .fkc-breadcrumb[data-fkc-expanded] .fkc-breadcrumb__item {
+    animation: fkc-breadcrumb-fade var(--fkc-duration-fast) var(--fkc-ease-out);
+  }
+
+  @keyframes fkc-breadcrumb-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-breadcrumb[data-fkc-expanded] .fkc-breadcrumb__item {
+      animation: none;
+    }
+  }
+
+  /* Narrow container: one "‹ Parent" link replaces the trail. */
+  @container (max-width: 28rem) {
+    .fkc-breadcrumb__item {
+      display: none;
+    }
+
+    .fkc-breadcrumb__item[data-fkc-parent],
+    .fkc-breadcrumb__item[data-fkc-mobile] {
+      display: inline-flex;
+    }
+
+    .fkc-breadcrumb__item[data-fkc-mobile] .fkc-breadcrumb__separator {
+      display: none;
+    }
+
+    .fkc-breadcrumb__item[data-fkc-mobile] .fkc-breadcrumb__parent-icon {
+      display: inline-flex;
+    }
+
+    /* The compact form owns its own visible set: first, ellipsis, last. */
+    .fkc-breadcrumb[data-fkc-narrow] .fkc-breadcrumb__item {
+      display: inline-flex;
+    }
+
+    .fkc-breadcrumb[data-fkc-narrow] .fkc-breadcrumb__item[data-fkc-parent] .fkc-breadcrumb__parent-icon {
+      display: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-breadcrumb-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-breadcrumb {
+   *   --fkc-breadcrumb-gap: var(--fkc-space-2);
+   *   --fkc-breadcrumb-sep-color: var(--fkc-color-text-muted);
+   *   --fkc-breadcrumb-link-max: var(--fkc-size-256);
+   * }
+   */
+}

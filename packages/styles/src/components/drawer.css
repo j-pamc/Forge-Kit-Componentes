@@ -1,0 +1,328 @@
+/* Drawer — Tier A · spec: spec/components/Drawer.md
+   The panel docks to a viewport edge and slides back to it on exit. Dialog keeps the shared
+   `.fkc-drawer*` aliases; this sheet owns the motion, the header/body/footer look and the page lock. */
+
+@layer fkc.components {
+  .fkc-drawer {
+    --_enter-duration: 280ms;
+    --_exit-duration: 180ms;
+    --_size: var(--fkc-size-480);
+    --_padding: var(--fkc-space-4);
+    --_backdrop-bg: var(--fkc-color-scrim);
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface-raised);
+
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 100%;
+    max-block-size: 100dvh;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: 0;
+    background: var(--fkc-drawer-bg, var(--fkc-dialog-bg, var(--_bg)));
+    color: var(--fkc-drawer-fg, var(--fkc-dialog-fg, var(--_fg)));
+    box-shadow: var(--fkc-shadow-xl);
+    font-size: var(--fkc-text-sm);
+    opacity: 0;
+    translate: none;
+    overscroll-behavior: contain;
+    transition:
+      translate var(--_enter-duration) var(--fkc-ease-out),
+      opacity var(--fkc-duration-normal) var(--fkc-ease-out),
+      display var(--_enter-duration) allow-discrete,
+      overlay var(--_enter-duration) allow-discrete;
+    transition-behavior: allow-discrete;
+  }
+
+  /* The entrance starts fully outside the edge it docks to and decelerates in, without overshoot. */
+  @starting-style {
+    .fkc-drawer[data-state="open"][data-fkc-side="start"] {
+      opacity: 0;
+      translate: -100% 0;
+    }
+
+    .fkc-drawer[data-state="open"][data-fkc-side="end"] {
+      opacity: 0;
+      translate: 100% 0;
+    }
+
+    .fkc-drawer[data-state="open"][data-fkc-side="top"] {
+      opacity: 0;
+      translate: 0 -100%;
+    }
+
+    .fkc-drawer[data-state="open"][data-fkc-side="bottom"] {
+      opacity: 0;
+      translate: 0 100%;
+    }
+
+    .fkc-drawer:dir(rtl)[data-state="open"][data-fkc-side="start"] {
+      translate: 100% 0;
+    }
+
+    .fkc-drawer:dir(rtl)[data-state="open"][data-fkc-side="end"] {
+      translate: -100% 0;
+    }
+  }
+
+  /* A closed panel takes no space and no focus. `display` is in the transition list with
+     allow-discrete, so it only switches to none once the exit slide has finished. */
+  .fkc-drawer:not([open]) {
+    display: none;
+  }
+
+  .fkc-drawer[data-state="open"] {
+    opacity: 1;
+    translate: none;
+  }
+
+  /* Exit is faster and eases in; the panel stays mounted until this transition ends. */
+  .fkc-drawer[data-state="closing"] {
+    opacity: 0;
+    transition:
+      translate var(--_exit-duration) var(--fkc-ease-in),
+      opacity var(--_exit-duration) var(--fkc-ease-in),
+      display var(--_exit-duration) allow-discrete,
+      overlay var(--_exit-duration) allow-discrete;
+  }
+
+  .fkc-drawer[data-state="closing"][data-fkc-side="start"] {
+    translate: -100% 0;
+  }
+
+  .fkc-drawer[data-state="closing"][data-fkc-side="end"] {
+    translate: 100% 0;
+  }
+
+  .fkc-drawer[data-state="closing"][data-fkc-side="top"] {
+    translate: 0 -100%;
+  }
+
+  .fkc-drawer[data-state="closing"][data-fkc-side="bottom"] {
+    translate: 0 100%;
+  }
+
+  .fkc-drawer:dir(rtl)[data-state="closing"][data-fkc-side="start"] {
+    translate: 100% 0;
+  }
+
+  .fkc-drawer:dir(rtl)[data-state="closing"][data-fkc-side="end"] {
+    translate: -100% 0;
+  }
+
+  .fkc-drawer[data-state="closed"][data-fkc-side] {
+    display: none;
+    opacity: 0;
+    translate: none;
+  }
+
+  /* Backdrop fades only; never translate or scale it. */
+  .fkc-drawer::backdrop {
+    background: var(--fkc-drawer-backdrop-bg, var(--fkc-dialog-backdrop-bg, var(--_backdrop-bg)));
+    opacity: 0;
+    transition:
+      opacity var(--fkc-duration-normal) var(--fkc-ease-out),
+      display var(--fkc-duration-normal) allow-discrete,
+      overlay var(--fkc-duration-normal) allow-discrete;
+    transition-behavior: allow-discrete;
+  }
+
+  .fkc-drawer[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .fkc-drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .fkc-drawer[data-state="closing"]::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--_exit-duration) var(--fkc-ease-in),
+      display var(--_exit-duration) allow-discrete,
+      overlay var(--_exit-duration) allow-discrete;
+  }
+
+  /* Page scroll lock: scrollbar-gutter reserves the space so nothing jumps. The inline property
+     set by the component is a fallback for engines that do not support scrollbar-gutter. */
+  html:has(.fkc-drawer[data-state="open"]),
+  html:has(.fkc-drawer[data-state="closing"]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  @supports not (scrollbar-gutter: stable) {
+    html:has(.fkc-drawer[data-state="open"]),
+    html:has(.fkc-drawer[data-state="closing"]) {
+      padding-inline-end: var(--fkc-drawer-scrollbar-gap, 0px);
+    }
+  }
+
+  .fkc-drawer[data-fkc-size="sm"] {
+    --_size: var(--fkc-size-320);
+  }
+
+  .fkc-drawer[data-fkc-size="md"] {
+    --_size: var(--fkc-size-480);
+  }
+
+  .fkc-drawer[data-fkc-size="lg"] {
+    --_size: var(--fkc-size-640);
+  }
+
+  /* legacy alias kept for consumers migrating from Dialog */
+  .fkc-drawer[data-fkc-size="xl"] {
+    --_size: var(--fkc-size-896);
+  }
+
+  .fkc-drawer[data-fkc-size="full"] {
+    --_size: 100%;
+  }
+
+  .fkc-drawer[data-fkc-side="start"] {
+    inset-inline-end: auto;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--fkc-drawer-size, var(--_size));
+    block-size: 100dvh;
+    border-inline-end: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-start-end-radius: var(--fkc-drawer-radius, var(--fkc-radius-lg));
+    border-end-end-radius: var(--fkc-drawer-radius, var(--fkc-radius-lg));
+  }
+
+  .fkc-drawer[data-fkc-side="end"] {
+    inset-inline-start: auto;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--fkc-drawer-size, var(--_size));
+    block-size: 100dvh;
+    border-inline-start: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-start-start-radius: var(--fkc-drawer-radius, var(--fkc-radius-lg));
+    border-end-start-radius: var(--fkc-drawer-radius, var(--fkc-radius-lg));
+  }
+
+  .fkc-drawer[data-fkc-side="top"] {
+    inset-block-end: auto;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: var(--fkc-drawer-size, var(--_size));
+    inline-size: 100%;
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-end-start-radius: var(--fkc-drawer-radius, var(--fkc-radius-lg));
+    border-end-end-radius: var(--fkc-drawer-radius, var(--fkc-radius-lg));
+  }
+
+  .fkc-drawer[data-fkc-side="bottom"] {
+    inset-block-start: auto;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--fkc-drawer-size, var(--_size));
+    inline-size: 100%;
+    border-block-start: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-start-start-radius: var(--fkc-drawer-radius, var(--fkc-radius-lg));
+    border-start-end-radius: var(--fkc-drawer-radius, var(--fkc-radius-lg));
+  }
+
+  .fkc-drawer[data-fkc-size="full"][data-fkc-side="top"],
+  .fkc-drawer[data-fkc-size="full"][data-fkc-side="bottom"] {
+    block-size: 100dvh;
+    border-radius: 0;
+  }
+
+  /* Header: title, optional description and an always available close button. */
+  .fkc-drawer__header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--fkc-space-3);
+    padding: var(--fkc-drawer-padding, var(--_padding));
+    padding-block-end: var(--fkc-space-3);
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    background: var(--fkc-dialog-bg, var(--_bg));
+  }
+
+  .fkc-drawer__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  .fkc-drawer__title {
+    margin: 0;
+    font-size: var(--fkc-text-md);
+    font-weight: var(--fkc-weight-semibold);
+    color: var(--fkc-dialog-fg, var(--_fg));
+  }
+
+  .fkc-drawer__description {
+    margin: 0;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+    line-height: var(--fkc-leading-normal);
+  }
+
+  /* Only the body scrolls; the header and footer stay put. */
+  .fkc-drawer__body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+    padding: var(--fkc-drawer-padding, var(--_padding));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .fkc-drawer__footer {
+    position: sticky;
+    inset-block-end: 0;
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--fkc-space-2);
+    padding: var(--fkc-drawer-padding, var(--_padding));
+    padding-block-start: var(--fkc-space-3);
+    border-block-start: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    background: var(--fkc-dialog-bg, var(--_bg));
+  }
+
+  .fkc-drawer[data-fkc-state="dragging"] {
+    user-select: none;
+    cursor: grabbing;
+  }
+
+  /* Reduced motion: fade only, no slide in either direction. */
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-drawer,
+    .fkc-drawer[data-state],
+    .fkc-drawer[data-state="closing"][data-fkc-side] {
+      translate: none;
+      transition:
+        opacity var(--fkc-duration-fast) var(--fkc-ease-out),
+        display var(--fkc-duration-fast) allow-discrete,
+        overlay var(--fkc-duration-fast) allow-discrete;
+    }
+
+    @starting-style {
+      .fkc-drawer[data-state="open"][data-fkc-side] {
+        translate: none;
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-drawer[open] {
+      border: var(--fkc-stroke-1) solid CanvasText;
+    }
+  }
+}

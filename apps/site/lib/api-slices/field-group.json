@@ -1,0 +1,79 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Groups related fields under a legend, with an optional group error.",
+    "behavior": [
+      "Renders `fieldset.fkc-field-group` with an optional `legend`.",
+      "`error` sets `aria-invalid` and `data-fkc-invalid` and renders the message referenced by `aria-describedby`.",
+      "A caller `aria-describedby` and `aria-invalid` are kept when the group has no error; the error message id is appended to the caller ids."
+    ],
+    "a11y": [
+      "Native fieldset and legend semantics.",
+      "Use for radio sets and for fields that make sense only together (for example an address)."
+    ]
+  },
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Legend of the fieldset."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the group invalid; a string is also used as the visible error message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; marks the group invalid when not empty."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLFieldSetElement>, 'children'>, FieldGroupPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "fieldset",
+    "parts": [
+      "root",
+      "legend",
+      "error"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "invalid"
+    ],
+    "dataAttributes": [
+      "data-fkc-invalid"
+    ],
+    "tokens": [
+      "--fkc-field-group-gap"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Form.md"
+  }
+}

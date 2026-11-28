@@ -1,0 +1,86 @@
+{
+  "name": "@forgekc/react",
+  "version": "0.0.1",
+  "description": "React components from ForgeKC — same look, zero runtime dependencies",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./charts": {
+      "types": "./dist/entries/charts.d.ts",
+      "import": "./dist/entries/charts.js",
+      "default": "./dist/entries/charts.js"
+    },
+    "./planning": {
+      "types": "./dist/entries/planning.d.ts",
+      "import": "./dist/entries/planning.js",
+      "default": "./dist/entries/planning.js"
+    },
+    "./diagrams": {
+      "types": "./dist/entries/diagrams.d.ts",
+      "import": "./dist/entries/diagrams.js",
+      "default": "./dist/entries/diagrams.js"
+    },
+    "./flow-editor": {
+      "types": "./dist/entries/flow-editor.d.ts",
+      "import": "./dist/entries/flow-editor.js",
+      "default": "./dist/entries/flow-editor.js"
+    },
+    "./components/*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js",
+      "default": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/add-js-extensions.mjs dist",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@forgekc/behaviors": "workspace:*",
+    "@forgekc/core": "workspace:*",
+    "@forgekc/tokens": "workspace:*",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@forgekc/behaviors": "workspace:*",
+    "@forgekc/core": "workspace:*",
+    "@forgekc/styles": "workspace:*",
+    "@forgekc/tokens": "workspace:*",
+    "@storybook/react-vite": "10.6.6",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "31.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/j-pamc/Forge-Kit-Componentes.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/j-pamc/Forge-Kit-Componentes#readme",
+  "bugs": {
+    "url": "https://github.com/j-pamc/Forge-Kit-Componentes/issues"
+  }
+}

@@ -1,0 +1,118 @@
+/* Divider — Tier 3 · spec: spec/components/Divider.md */
+
+@layer fkc.components {
+  .fkc-divider {
+    /* Public tokens are read with a private fallback: the
+       base, spacing variants and forced-colors rule set only --_* tokens. */
+    --_color: var(--fkc-color-border);
+    --_thickness: var(--fkc-stroke-1);
+    --_min-h: var(--fkc-size-24);
+    --_space: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fkc-space-3);
+    margin-block: var(--fkc-divider-space, var(--_space));
+    min-inline-size: 0;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+  }
+
+  /* Two rule segments, so the label interrupts the line instead of sitting below it. */
+  .fkc-divider::before,
+  .fkc-divider::after {
+    content: '';
+    flex: 1 1 0;
+    border-block-start: var(--fkc-divider-thickness, var(--_thickness)) solid var(--fkc-divider-color, var(--_color));
+  }
+
+  .fkc-divider:not(:has(.fkc-divider__label))::after {
+    content: none;
+  }
+
+  .fkc-divider[data-fkc-orientation="horizontal"].fkc-divider--start {
+    justify-content: flex-start;
+  }
+
+  .fkc-divider[data-fkc-orientation="horizontal"].fkc-divider--end {
+    justify-content: flex-end;
+  }
+
+  .fkc-divider[data-fkc-orientation="vertical"] {
+    margin-inline: var(--fkc-divider-space, var(--_space));
+    margin-block: 0;
+    flex-direction: column;
+    border-inline-start: var(--fkc-divider-thickness, var(--_thickness)) solid var(--fkc-divider-color, var(--_color));
+    min-block-size: var(--fkc-divider-min-h, var(--_min-h));
+    align-self: stretch;
+  }
+
+  /* The vertical line is the root border, so the horizontal segments are off. */
+  .fkc-divider[data-fkc-orientation="vertical"]::before,
+  .fkc-divider[data-fkc-orientation="vertical"]::after {
+    content: none;
+  }
+
+  .fkc-divider[data-fkc-variant="dashed"],
+  .fkc-divider[data-fkc-variant="dashed"]::before,
+  .fkc-divider[data-fkc-variant="dashed"]::after {
+    border-style: dashed;
+  }
+
+  .fkc-divider[data-fkc-variant="dotted"],
+  .fkc-divider[data-fkc-variant="dotted"]::before,
+  .fkc-divider[data-fkc-variant="dotted"]::after {
+    border-style: dotted;
+  }
+
+  .fkc-divider[data-fkc-spacing="none"] {
+    --_space: 0;
+  }
+
+  .fkc-divider[data-fkc-spacing="sm"] {
+    --_space: var(--fkc-space-2);
+  }
+
+  .fkc-divider[data-fkc-spacing="md"] {
+    --_space: var(--fkc-space-4);
+  }
+
+  .fkc-divider__label {
+    min-inline-size: 0;
+    padding-inline: var(--fkc-space-2);
+    overflow-wrap: anywhere;
+  }
+
+  /* High contrast: the line uses the system text colour. */
+  @media (forced-colors: active) {
+    .fkc-divider {
+      --_color: CanvasText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-divider-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-divider {
+   *   --fkc-divider-color: var(--fkc-color-border);
+   *   --fkc-divider-thickness: var(--fkc-stroke-1);
+   *   --fkc-divider-min-h: var(--fkc-size-24);
+   *   --fkc-divider-space: 0;
+   * }
+   * .fkc-divider[data-fkc-spacing="sm"] {
+   *   --fkc-divider-space: var(--fkc-space-2);
+   * }
+   * .fkc-divider[data-fkc-spacing="md"] {
+   *   --fkc-divider-space: var(--fkc-space-4);
+   * }
+   * .fkc-divider::before,
+   * .fkc-divider::after {
+   *   border-block-start: var(--fkc-divider-thickness) solid var(--fkc-divider-color);
+   * }
+   * @media (forced-colors: active) {
+   *   .fkc-divider { --fkc-divider-color: CanvasText; }
+   * }
+   */
+}

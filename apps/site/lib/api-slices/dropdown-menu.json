@@ -1,0 +1,419 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Deprecated alias for `<Menu items={items} trigger={<Button>…</Button>} />`. New code must use `Menu` directly. The wrapper maps the old props and keeps the old `fkc-dropdown-menu` class names as aliases for one major version.",
+    "behavior": [
+      "The trigger is cloned with `aria-haspopup=\"menu\"`, `aria-expanded` and `aria-controls`; its own `onClick` and `onKeyDown` still run first and can `preventDefault`.",
+      "Click toggles. ArrowDown, Enter and Space open with the first item focused; ArrowUp opens with the last.",
+      "The whole menu tree is one layer: Escape or an outside click closes it and focus returns to the trigger.",
+      "Without `label`, the menu is named by the trigger.",
+      "Inside a `<dialog>` the menu portals into it."
+    ],
+    "a11y": [
+      "APG menu button: the trigger stays in the tab order; items use roving focus inside the menu.",
+      "The trigger must be a focusable button with an accessible name."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Actions",
+      "args": {
+        "label": "Project actions",
+        "trigger": {
+          "type": "button",
+          "props": {},
+          "key": null
+        },
+        "items": [
+          {
+            "id": "edit",
+            "label": "Edit project",
+            "shortcut": "E"
+          },
+          {
+            "id": "duplicate",
+            "label": "Duplicate",
+            "shortcut": "D"
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "delete",
+            "label": "Delete project",
+            "variant": "danger"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DisabledItem",
+      "args": {
+        "label": "Project actions",
+        "trigger": {
+          "type": "button",
+          "props": {},
+          "key": null
+        },
+        "items": [
+          {
+            "id": "edit",
+            "label": "Edit project"
+          },
+          {
+            "id": "publish",
+            "label": "Publish project",
+            "disabled": true
+          },
+          {
+            "id": "duplicate",
+            "label": "Duplicate project"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DangerItem",
+      "args": {
+        "label": "Project actions",
+        "trigger": {
+          "type": "button",
+          "props": {},
+          "key": null
+        },
+        "items": [
+          {
+            "id": "open",
+            "label": "Open project"
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "delete",
+            "label": "Delete project",
+            "variant": "danger"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithSubmenu",
+      "args": {
+        "label": "Project actions",
+        "trigger": {
+          "type": "button",
+          "props": {},
+          "key": null
+        },
+        "items": [
+          {
+            "id": "edit",
+            "label": "Edit"
+          },
+          {
+            "type": "submenu",
+            "id": "share",
+            "label": "Share",
+            "items": [
+              {
+                "id": "copy",
+                "label": "Copy link"
+              },
+              {
+                "id": "email",
+                "label": "Email invitation"
+              }
+            ]
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "archive",
+            "label": "Archive"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithCheckboxAndRadio",
+      "args": {
+        "label": "Project actions",
+        "trigger": {
+          "type": "button",
+          "props": {},
+          "key": null
+        },
+        "items": [
+          {
+            "type": "checkbox",
+            "id": "wrap",
+            "label": "Wrap lines",
+            "checked": true
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "type": "radio",
+            "id": "small",
+            "label": "Small",
+            "checked": false
+          },
+          {
+            "type": "radio",
+            "id": "large",
+            "label": "Large",
+            "checked": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "TopPlacement",
+      "args": {
+        "label": "Project actions",
+        "trigger": {
+          "type": "button",
+          "props": {},
+          "key": null
+        },
+        "items": [
+          {
+            "id": "edit",
+            "label": "Edit project",
+            "shortcut": "E"
+          },
+          {
+            "id": "duplicate",
+            "label": "Duplicate",
+            "shortcut": "D"
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "delete",
+            "label": "Delete project",
+            "variant": "danger"
+          }
+        ],
+        "placement": "top-end"
+      }
+    },
+    {
+      "name": "Open",
+      "args": {
+        "label": "Project actions",
+        "trigger": {
+          "type": "button",
+          "props": {},
+          "key": null
+        },
+        "items": [
+          {
+            "id": "edit",
+            "label": "Edit project",
+            "shortcut": "E"
+          },
+          {
+            "id": "duplicate",
+            "label": "Duplicate",
+            "shortcut": "D"
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "delete",
+            "label": "Delete project",
+            "variant": "danger"
+          }
+        ],
+        "defaultOpen": true
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Project row actions",
+        "trigger": {
+          "type": "button",
+          "props": {},
+          "key": null
+        },
+        "items": [
+          {
+            "id": "open",
+            "label": "Open project",
+            "shortcut": "O"
+          },
+          {
+            "id": "rename",
+            "label": "Rename",
+            "shortcut": "R"
+          },
+          {
+            "type": "submenu",
+            "id": "assign",
+            "label": "Assign owner",
+            "items": [
+              {
+                "id": "ana",
+                "label": "Ana Silva"
+              },
+              {
+                "id": "bruno",
+                "label": "Bruno Costa"
+              },
+              {
+                "id": "carla",
+                "label": "Carla Dias"
+              }
+            ]
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "type": "checkbox",
+            "id": "watch",
+            "label": "Watch project",
+            "checked": true
+          },
+          {
+            "type": "separator",
+            "id": "sep2"
+          },
+          {
+            "id": "archive",
+            "label": "Archive project",
+            "variant": "danger"
+          }
+        ],
+        "placement": "bottom-end"
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "MenuItem[]",
+      "required": true,
+      "default": null,
+      "description": "Menu entries."
+    },
+    {
+      "name": "trigger",
+      "kind": "slot",
+      "type": "ReactElement",
+      "required": true,
+      "default": null,
+      "description": "The button that opens the menu (cloned with the menu semantics)."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Direct name for the menu (otherwise it is labelled by the trigger)."
+    },
+    {
+      "name": "placement",
+      "kind": "prop",
+      "type": "Placement",
+      "required": false,
+      "default": null,
+      "description": "Placement relative to the trigger."
+    },
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled open state."
+    },
+    {
+      "name": "defaultOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Initial open state when uncontrolled."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next open state."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Extra class on the root element."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "DropdownMenuPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "trigger"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "open"
+    ],
+    "dataAttributes": [
+      "data-fkc-open"
+    ],
+    "tokens": [
+      "--fkc-menu-min-w"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [
+      "P2 LayerStack",
+      "P7 Positioner"
+    ],
+    "spec": "spec/components/Menu.md"
+  }
+}

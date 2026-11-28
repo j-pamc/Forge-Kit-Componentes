@@ -1,0 +1,34 @@
+{
+  "name": "Combobox",
+  "tier": "A",
+  "element": "input",
+  "parts": ["root", "label", "wrap", "field", "clear", "list", "option", "mark", "loading", "hint", "error", "empty", "chip", "chip-label", "chip-remove"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus", "invalid", "disabled", "open", "loading"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-invalid", "data-fkc-disabled", "data-fkc-readonly", "data-fkc-open", "data-fkc-state"],
+  "tokens": [
+    "--fkc-combobox-bg",
+    "--fkc-combobox-fg",
+    "--fkc-combobox-border-color",
+    "--fkc-combobox-radius",
+    "--fkc-combobox-min-h",
+    "--fkc-combobox-padding-x",
+    "--fkc-combobox-readonly-bg",
+    "--fkc-combobox-max-h",
+    "--fkc-combobox-option-h"
+  ],
+  "texts": ["combobox.empty", "combobox.loading", "combobox.clear", "combobox.remove", "combobox.searchError"],
+  "shortcuts": [],
+  "primitives": ["LayerStack", "Positioner", "IdGenerator"],
+  "configKey": "components.defaults.Combobox",
+  "specSources": ["APG: Combobox with List Auto-Complete pattern", "WHATWG HTML: input element"],
+  "spec": "spec/components/Combobox.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"],
+    "assistedBy": null
+  }
+}

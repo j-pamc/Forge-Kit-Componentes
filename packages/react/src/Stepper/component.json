@@ -1,0 +1,54 @@
+{
+  "name": "Stepper",
+  "tier": "A",
+  "element": "nav",
+  "parts": [
+    "root",
+    "list",
+    "item",
+    "button",
+    "marker",
+    "connector",
+    "content",
+    "label",
+    "description",
+    "optional",
+    "error",
+    "sr"
+  ],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["complete", "current", "upcoming", "error", "hover", "focus-visible"],
+  "dataAttributes": ["data-fkc-orientation", "data-fkc-size", "data-fkc-state"],
+  "tokens": [
+    "--fkc-stepper-gap",
+    "--fkc-stepper-marker-size",
+    "--fkc-stepper-font-size",
+    "--fkc-stepper-connector-width",
+    "--fkc-stepper-marker-bg",
+    "--fkc-stepper-marker-fg",
+    "--fkc-stepper-marker-border",
+    "--fkc-stepper-accent",
+    "--fkc-stepper-on-accent",
+    "--fkc-stepper-error-bg",
+    "--fkc-stepper-error-fg",
+    "--fkc-stepper-radius"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Stepper",
+  "specSources": [
+    "WAI-ARIA: aria-current with the step token",
+    "APG: wizard and step indicator pattern",
+    "WCAG 1.4.1: use of color"
+  ],
+  "spec": "spec/components/Stepper.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"],
+    "assistedBy": null
+  }
+}

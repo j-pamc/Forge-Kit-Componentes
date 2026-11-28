@@ -1,0 +1,57 @@
+{
+  "name": "Calendar",
+  "tier": "A",
+  "element": "div",
+  "parts": [
+    "root",
+    "toolbar",
+    "nav",
+    "month",
+    "months",
+    "month-panel",
+    "grid",
+    "header",
+    "columnheader",
+    "weekday",
+    "row",
+    "week",
+    "day",
+    "today"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": ["outside", "disabled", "selected", "current", "narrow", "multiple-months"],
+  "dataAttributes": [
+    "data-fkc-day",
+    "data-fkc-outside",
+    "data-fkc-today",
+    "data-fkc-nav"
+  ],
+  "tokens": [
+    "--fkc-date-picker-cell-size",
+    "--fkc-date-picker-cell-radius",
+    "--fkc-date-picker-outside-color",
+    "--fkc-calendar-cell-min",
+    "--fkc-calendar-week-size"
+  ],
+  "texts": ["datepicker.today", "datepicker.prevMonth", "datepicker.nextMonth"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Calendar",
+  "specSources": [
+    "APG: date picker dialog pattern",
+    "APG: grid pattern",
+    "ADR-0003: calendar keyboard map"
+  ],
+  "spec": "spec/components/Calendar.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG pattern descriptions and the accepted ADR-0003",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/date-picker-dialog/",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/grid/"
+    ],
+    "assistedBy": null
+  }
+}

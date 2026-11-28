@@ -1,0 +1,58 @@
+{
+  "name": "Bpmn",
+  "tier": "C",
+  "element": "div",
+  "parts": [
+    "root"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": [
+    "hover",
+    "focus-visible"
+  ],
+  "dataAttributes": [
+    "data-fkc-notation"
+  ],
+  "tokens": [],
+  "texts": [
+    "bpmn.label",
+    "flowchart.kindStartEvent",
+    "flowchart.kindEndEvent",
+    "flowchart.kindIntermediateEvent",
+    "flowchart.kindTask",
+    "flowchart.kindUserTask",
+    "flowchart.kindServiceTask",
+    "flowchart.kindExclusiveGateway",
+    "flowchart.kindParallelGateway",
+    "flowchart.kindInclusiveGateway"
+  ],
+  "shortcuts": [
+    "Arrow keys move to the nearest node",
+    "Enter or Space activates a node",
+    "Plus, minus and zero zoom and fit"
+  ],
+  "primitives": [
+    "Diagram",
+    "Flowchart"
+  ],
+  "configKey": "components.defaults.Bpmn",
+  "specSources": [
+    "WCAG 1.4.1: use of colour",
+    "WCAG 1.1.1: text alternative",
+    "WCAG 2.1.1: keyboard",
+    "OMG BPMN 2.0 (vocabulary only)"
+  ],
+  "spec": "spec/components/Bpmn.md",
+  "provenance": {
+    "authors": [
+      "j-pamc"
+    ],
+    "date": "2026-11-17",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/"
+    ],
+    "assistedBy": null
+  }
+}

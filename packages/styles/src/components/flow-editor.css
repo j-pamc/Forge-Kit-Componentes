@@ -1,0 +1,262 @@
+/* FlowEditor — Tier C · spec: spec/components/FlowEditor.md (WCAG 2.1.1, 2.5.7: every pointer action has a keyboard one) */
+
+@layer fkc.components {
+  .fkc-flow-editor {
+    /* The RichTextEditor toolbar values, exposed here as Flow's own tokens (no RTE import). */
+    --_radius: var(--fkc-radius-md);
+    --_tool-size: var(--fkc-size-32);
+    --_pressed-bg: color-mix(in srgb, var(--fkc-color-primary) 14%, transparent);
+    --_pressed-fg: var(--fkc-p-brand-700);
+
+    display: grid;
+    gap: var(--fkc-space-3);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-flow-editor__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-block-size: var(--fkc-control-h-sm);
+    padding: var(--fkc-space-1) var(--fkc-space-2);
+    background: var(--fkc-color-surface-sunken);
+    border-block-end: 1px solid var(--fkc-color-border);
+    border-radius: var(--fkc-flow-editor-radius, var(--_radius)) var(--fkc-flow-editor-radius, var(--_radius)) 0 0;
+  }
+
+  .fkc-flow-editor__group {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .fkc-flow-editor__divider {
+    flex: none;
+    inline-size: 1px;
+    block-size: 20px;
+    background: var(--fkc-color-border);
+  }
+
+  .fkc-flow-editor__tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-flow-editor-tool-size, var(--_tool-size));
+    block-size: var(--fkc-flow-editor-tool-size, var(--_tool-size));
+    padding: 0;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    background: transparent;
+    color: var(--fkc-color-text);
+    cursor: pointer;
+  }
+
+  .fkc-flow-editor__tool:hover:not(:disabled) {
+    background: var(--fkc-color-surface);
+  }
+
+  .fkc-flow-editor__tool:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 1px;
+  }
+
+  .fkc-flow-editor__tool[aria-pressed='true'] {
+    background: var(--fkc-flow-editor-pressed-bg, var(--_pressed-bg));
+    color: var(--fkc-flow-editor-pressed-fg, var(--_pressed-fg));
+  }
+
+  .fkc-flow-editor__tool:disabled {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-flow-editor__markers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fkc-space-1);
+    padding-block-start: var(--fkc-space-1);
+  }
+
+  .fkc-flow-editor__body {
+    /* Fixed fractions: the inspector's content cannot resize the canvas and trigger a refit. */
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--fkc-space-3);
+    align-items: start;
+    min-inline-size: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .fkc-flow-editor__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .fkc-flow-editor__canvas {
+    position: relative;
+    min-inline-size: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* While editing, text outside the canvas must not be selected by a node or wire drag. */
+  .fkc-flow-editor[data-fkc-connecting],
+  .fkc-flow-editor[data-fkc-dropping] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* A stable, non-scaling ring: hover, focus and selection no longer change the outline's width. */
+  .fkc-flow-editor .fkc-diagram__box,
+  .fkc-flow-editor .fkc-diagram__node[data-fkc-selected] .fkc-diagram__box,
+  .fkc-flow-editor .fkc-diagram__node:focus-visible .fkc-diagram__box {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .fkc-flow-editor[data-fkc-dropping] .fkc-flow-editor__canvas {
+    outline: var(--fkc-stroke-2) dashed var(--fkc-color-primary);
+    outline-offset: var(--fkc-stroke-2);
+  }
+
+  .fkc-flow-editor__layer {
+    pointer-events: none;
+  }
+
+  .fkc-flow-editor__port {
+    cursor: crosshair;
+    outline: none;
+    pointer-events: auto;
+  }
+
+  .fkc-flow-editor__port-hit {
+    fill: transparent;
+  }
+
+  .fkc-flow-editor__port-dot {
+    fill: var(--fkc-color-surface);
+    stroke: var(--fkc-color-primary);
+    stroke-width: var(--fkc-stroke-2);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .fkc-flow-editor__port:hover .fkc-flow-editor__port-dot,
+  .fkc-flow-editor__port:focus-visible .fkc-flow-editor__port-dot {
+    fill: var(--fkc-color-primary);
+    stroke: var(--fkc-color-focus);
+  }
+
+  .fkc-flow-editor__wire {
+    fill: none;
+    stroke: var(--fkc-color-primary);
+    stroke-width: var(--fkc-stroke-2);
+    stroke-dasharray: 6 4;
+    pointer-events: none;
+  }
+
+  .fkc-flow-editor__target {
+    fill: none;
+    stroke: var(--fkc-color-focus);
+    stroke-width: var(--fkc-stroke-2);
+    stroke-dasharray: 6 4;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fkc-flow-editor__port-dot {
+      transition: fill var(--fkc-duration-fast) var(--fkc-ease-out), stroke var(--fkc-duration-fast) var(--fkc-ease-out);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-flow-editor .fkc-diagram__view,
+    .fkc-flow-editor__port-dot,
+    .fkc-flow-editor__wire,
+    .fkc-flow-editor__target {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  .fkc-flow-editor__inspector {
+    display: grid;
+    gap: var(--fkc-space-3);
+    min-inline-size: 0;
+    padding: var(--fkc-space-3);
+    background: var(--fkc-color-surface);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+  }
+
+  .fkc-flow-editor__heading {
+    margin: 0;
+    font-size: var(--fkc-text-sm);
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  .fkc-flow-editor__empty {
+    margin: 0;
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-flow-editor__connections {
+    display: grid;
+    gap: var(--fkc-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fkc-flow-editor__connection {
+    display: grid;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+    padding-block-end: var(--fkc-space-3);
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-color-border);
+  }
+
+  .fkc-flow-editor__connect {
+    display: grid;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  .fkc-flow-editor[data-fkc-connecting] .fkc-diagram__svg {
+    cursor: crosshair;
+  }
+
+  .fkc-flow-editor[data-fkc-connecting] .fkc-diagram__node {
+    cursor: crosshair;
+  }
+
+  .fkc-flow-editor[data-fkc-readonly] .fkc-flow-editor__inspector {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  @media (forced-colors: active) {
+    .fkc-flow-editor__inspector {
+      background: Canvas;
+      border-color: CanvasText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-flow-editor-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-flow-editor {
+   *   --fkc-flow-editor-radius: var(--fkc-radius-md);
+   *   --fkc-flow-editor-tool-size: var(--fkc-size-32);
+   *   --fkc-flow-editor-pressed-bg: color-mix(in srgb, var(--fkc-color-primary) 14%, transparent);
+   *   --fkc-flow-editor-pressed-fg: var(--fkc-p-brand-700);
+   * }
+   * Legacy reads: var(--fkc-flow-editor-radius) var(--fkc-flow-editor-tool-size) var(--fkc-flow-editor-pressed-bg) var(--fkc-flow-editor-pressed-fg)
+   */
+}

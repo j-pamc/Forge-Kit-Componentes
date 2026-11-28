@@ -1,0 +1,19 @@
+{
+  "name": "@forgekc/templates",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Source of the downloadable screens; checked and previewed by the site, never published.",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@forgekc/react": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "7.0.2"
+  }
+}

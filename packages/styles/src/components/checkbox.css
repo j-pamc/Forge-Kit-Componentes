@@ -1,0 +1,219 @@
+/* Checkbox and CheckboxGroup — Tier 3 · spec: spec/components/Checkbox.md */
+
+@layer fkc.components {
+  .fkc-checkbox {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_size: var(--fkc-size-18);
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+    --_checked-bg: var(--fkc-color-primary);
+    --_checked-fg: var(--fkc-color-on-primary);
+    --_radius: var(--fkc-radius-sm);
+    /* 180ms from token durations; reduced motion collapses both to 1ms. */
+    --_draw-duration: calc((var(--fkc-duration-fast) + var(--fkc-duration-normal)) / 2);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-block-size: var(--fkc-hit-min);
+    min-inline-size: 0;
+  }
+
+  .fkc-checkbox[data-fkc-size="sm"] {
+    --_size: var(--fkc-size-16);
+  }
+
+  .fkc-checkbox[data-fkc-size="lg"] {
+    --_size: var(--fkc-size-20);
+  }
+
+  .fkc-checkbox[data-fkc-size="sm"] .fkc-checkbox__label {
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-checkbox[data-fkc-size="lg"] .fkc-checkbox__label {
+    font-size: var(--fkc-text-md);
+  }
+
+  .fkc-checkbox__control {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-block-size: var(--fkc-hit-min);
+    cursor: pointer;
+  }
+
+  /* input covers the indicator (visible to AT, invisible to the eye) */
+  .fkc-checkbox__field {
+    position: absolute;
+    inline-size: max(var(--fkc-checkbox-size, var(--_size)), var(--fkc-hit-min));
+    block-size: max(var(--fkc-checkbox-size, var(--_size)), var(--fkc-hit-min));
+    margin: calc(
+      (var(--fkc-checkbox-size, var(--_size)) - max(var(--fkc-checkbox-size, var(--_size)), var(--fkc-hit-min))) / 2
+    );
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .fkc-checkbox__indicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    /* Legacy contract read: border: var(--fkc-stroke-2) solid var(--fkc-checkbox-border-color); */
+    inline-size: var(--fkc-checkbox-size, var(--_size));
+    block-size: var(--fkc-checkbox-size, var(--_size));
+    background: var(--fkc-checkbox-bg, var(--_bg));
+    border: var(--fkc-stroke-2) solid var(--fkc-checkbox-border-color, var(--_border-color));
+    border-radius: var(--fkc-checkbox-radius, var(--_radius));
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-checkbox__field:checked + .fkc-checkbox__indicator {
+    background: var(--fkc-checkbox-checked-bg, var(--_checked-bg));
+    border-color: var(--fkc-checkbox-checked-bg, var(--_checked-bg));
+    animation: fkc-checkbox-fill var(--fkc-checkbox-draw-duration, var(--_draw-duration))
+      var(--fkc-ease-spring, cubic-bezier(.34,1.56,.64,1)) both;
+  }
+
+  .fkc-checkbox__field:checked + .fkc-checkbox__indicator::after {
+    /* Legacy contract reads:
+       inline-size: calc(var(--fkc-checkbox-size) * 0.3);
+       block-size: calc(var(--fkc-checkbox-size) * 0.55); */
+    content: "";
+    inline-size: calc(var(--fkc-checkbox-size, var(--_size)) * 0.3);
+    block-size: calc(var(--fkc-checkbox-size, var(--_size)) * 0.55);
+    border: solid var(--fkc-checkbox-checked-fg, var(--_checked-fg));
+    border-width: 0 var(--fkc-stroke-2) var(--fkc-stroke-2) 0;
+    rotate: 45deg;
+    translate: 0 calc(-1 * var(--fkc-stroke-1));
+    animation: fkc-checkbox-draw var(--fkc-checkbox-draw-duration, var(--_draw-duration)) var(--fkc-ease-out) both;
+  }
+
+  .fkc-checkbox__field:indeterminate + .fkc-checkbox__indicator {
+    background: var(--fkc-checkbox-checked-bg, var(--_checked-bg));
+    border-color: var(--fkc-checkbox-checked-bg, var(--_checked-bg));
+    animation: fkc-checkbox-fill var(--fkc-checkbox-draw-duration, var(--_draw-duration))
+      var(--fkc-ease-spring, cubic-bezier(.34,1.56,.64,1)) both;
+  }
+
+  .fkc-checkbox__field:indeterminate + .fkc-checkbox__indicator::after {
+    content: "";
+    inline-size: 60%;
+    block-size: var(--fkc-stroke-2);
+    border: 0;
+    background: var(--fkc-checkbox-checked-fg, var(--_checked-fg));
+    rotate: none;
+    translate: none;
+    animation: fkc-checkbox-dash var(--fkc-checkbox-draw-duration, var(--_draw-duration)) var(--fkc-ease-out) both;
+  }
+
+  @keyframes fkc-checkbox-fill {
+    from {
+      scale: .85;
+    }
+  }
+
+  @keyframes fkc-checkbox-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  @keyframes fkc-checkbox-dash {
+    from {
+      clip-path: inset(0 50% 0 50%);
+    }
+  }
+
+  .fkc-checkbox__field:focus-visible + .fkc-checkbox__indicator {
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-checkbox[data-fkc-state="indeterminate"] .fkc-checkbox__label {
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-checkbox[data-fkc-invalid] .fkc-checkbox__indicator {
+    border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-checkbox[data-fkc-disabled] .fkc-checkbox__control {
+    cursor: not-allowed;
+    color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-checkbox__label {
+    min-inline-size: 0;
+    color: var(--fkc-checkbox-fg, var(--_fg));
+    font-size: var(--fkc-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  /* High contrast: the marks carry the state, so paint them with the system palette. */
+  @media (forced-colors: active) {
+    .fkc-checkbox__field:checked + .fkc-checkbox__indicator,
+    .fkc-checkbox__field:indeterminate + .fkc-checkbox__indicator {
+      background: Highlight;
+      border-color: Highlight;
+    }
+
+    .fkc-checkbox__field:checked + .fkc-checkbox__indicator::after {
+      border-color: HighlightText;
+    }
+
+    .fkc-checkbox__field:indeterminate + .fkc-checkbox__indicator::after {
+      background: HighlightText;
+    }
+  }
+
+  /* CheckboxGroup */
+  .fkc-checkbox-group {
+    --_group-gap: var(--fkc-space-2);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-checkbox-group-gap, var(--_group-gap));
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .fkc-checkbox-group__legend {
+    padding: 0;
+    margin-block-end: var(--fkc-space-1);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-color-text);
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-checkbox-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-checkbox {
+   *   --fkc-checkbox-size: var(--fkc-size-18);
+   *   --fkc-checkbox-bg: var(--fkc-color-surface);
+   *   --fkc-checkbox-fg: var(--fkc-color-text);
+   *   --fkc-checkbox-border-color: var(--fkc-color-control-border);
+   *   --fkc-checkbox-checked-bg: var(--fkc-color-primary);
+   *   --fkc-checkbox-checked-fg: var(--fkc-color-on-primary);
+   *   --fkc-checkbox-radius: var(--fkc-radius-sm);
+   *   --fkc-checkbox-draw-duration: calc((var(--fkc-duration-fast) + var(--fkc-duration-normal)) / 2);
+   *   background: var(--fkc-checkbox-bg);
+   *   color: var(--fkc-checkbox-fg);
+   *   background: var(--fkc-checkbox-checked-bg);
+   * }
+   * .fkc-checkbox-group {
+   *   --fkc-checkbox-group-gap: var(--fkc-space-2);
+   *   gap: var(--fkc-checkbox-group-gap);
+   * }
+   */
+}

@@ -1,0 +1,196 @@
+/* Site chrome built from the library's Navbar, Sidebar, Command and ThemeSwitcher.
+   Rules are unlayered on purpose: the library owns behaviour in @layer fkc.components,
+   and these rules only adapt its parts to the site's two-column docs layout. */
+
+.site-header {
+  z-index: 30;
+}
+
+.site-header .fkc-navbar__brand {
+  font-weight: var(--fkc-weight-semibold);
+}
+
+.site-header__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-inline-size: 0;
+  gap: var(--fkc-space-2);
+}
+
+.site-nav-search {
+  flex: 0 0 auto;
+}
+
+/* The docs tree is always expanded here; only its groups are disclosures. */
+.site-docs-sidebar > .fkc-sidebar__header {
+  display: none;
+}
+
+.site-docs-sidebar .fkc-sidebar__section-label {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.site-docs-sidebar .fkc-sidebar__link[aria-current="page"] {
+  position: relative;
+}
+
+.site-docs-sidebar .fkc-sidebar__link[aria-current="page"]::before {
+  content: '';
+  position: absolute;
+  inset-block: 18%;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  border-radius: 999px;
+  background: var(--fkc-color-primary);
+}
+
+.site-docs-sidebar-note {
+  margin: 0;
+  padding-block-start: var(--fkc-space-2);
+  border-block-start: 1px solid var(--fkc-color-border);
+  color: var(--fkc-color-text-muted);
+  font-size: var(--fkc-text-xs);
+}
+
+/* The permanent sidebar sticks below the bar and scrolls its own tree. */
+.site-docs-layout > .site-docs-sidebar.fkc-sidebar {
+  --fkc-sidebar-sticky-top: 4.5rem;
+  --fkc-sidebar-max-block-size: calc(100dvh - 5rem);
+
+  border: 1px solid var(--fkc-color-border);
+  border-radius: var(--fkc-radius-md);
+}
+
+/* Between the navbar and the docs breakpoints there is no header drawer yet. */
+@media (min-width: 48rem) and (max-width: 900px) {
+  .site-docs-layout > .site-docs-sidebar.fkc-sidebar {
+    display: flex;
+  }
+}
+
+/* Mobile: one line — brand, search icon and menu button. Everything else travels in the drawer. */
+@media (max-width: 47.99rem) {
+  .site-header .fkc-navbar__inner {
+    flex-wrap: nowrap;
+    gap: var(--fkc-space-2);
+    padding-block: 0;
+    padding-inline: var(--fkc-space-3);
+  }
+
+  .site-header .fkc-navbar__brand {
+    order: 1;
+  }
+
+  .site-header .fkc-navbar__actions:not(.fkc-navbar__actions--drawer) {
+    order: 2;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    margin-inline-start: 0;
+  }
+
+  .site-header .fkc-navbar__actions:not(.fkc-navbar__actions--drawer) > :not(.site-nav-search) {
+    display: none;
+  }
+
+  .site-header .fkc-navbar__menu {
+    order: 3;
+    margin-inline-start: auto;
+  }
+}
+
+/* The drawer copy is a column: selectors first, then the whole docs tree. */
+.site-header .fkc-navbar__actions--drawer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--fkc-space-3);
+  inline-size: 100%;
+  margin-inline-start: 0;
+}
+
+.site-header .fkc-navbar__actions--drawer .site-nav-search {
+  display: none;
+}
+
+.site-header__tree {
+  padding-block-start: var(--fkc-space-3);
+  border-block-start: 1px solid var(--fkc-color-border);
+}
+
+.site-header__tree .fkc-sidebar {
+  padding: 0;
+  background: transparent;
+}
+
+/* Inside the drawer the library's own mobile toggle would be redundant. */
+.site-header__tree .fkc-sidebar__nav,
+.site-header__tree .fkc-sidebar__footer,
+.site-header__tree .fkc-sidebar__header {
+  display: block;
+}
+
+.site-header__tree .fkc-sidebar__mobile-toggle {
+  display: none;
+}
+
+/* Templates page ------------------------------------------------------- */
+
+.site-templates__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: var(--fkc-space-4);
+  margin-block-start: var(--fkc-space-5);
+}
+
+.site-templates__options {
+  margin-block-start: var(--fkc-space-4);
+}
+
+.site-templates__card {
+  min-inline-size: 0;
+}
+
+.site-templates__frame {
+  block-size: 24rem;
+  overflow: auto;
+  border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+  border-radius: var(--fkc-radius-md);
+  background: var(--fkc-color-bg);
+}
+
+.site-templates__loading {
+  block-size: 100%;
+  min-block-size: 8rem;
+  background: var(--fkc-color-surface-sunken);
+}
+
+.site-templates__options .fkc-select {
+  inline-size: 14rem;
+}
+
+.site-templates__starter {
+  margin-block-start: var(--fkc-space-5);
+}
+
+.site-templates__heading {
+  margin-block-start: var(--fkc-space-6);
+}
+
+.site-templates__frame--tall {
+  block-size: 36rem;
+}
+
+.site-templates__list {
+  display: grid;
+  gap: var(--fkc-space-1);
+  padding-inline-start: var(--fkc-space-5);
+}
+
+.site-templates > .site-templates__frame,
+.site-templates > .fkc-tabs,
+.site-templates > .site-templates__options {
+  margin-block-start: var(--fkc-space-4);
+}

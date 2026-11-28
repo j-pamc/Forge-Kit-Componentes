@@ -1,0 +1,184 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Renders a keyboard shortcut for the current platform.",
+    "behavior": [
+      "The key `Mod` becomes `⌘` on `mac` and `Ctrl` elsewhere.",
+      "Keys are joined with `+`, except on `mac` when `Mod` is present, where they are joined without a separator.",
+      "`Mod` (also `mod`, `cmd`, `command`) becomes ⌘ on mac and Ctrl elsewhere; on mac it is glued only to the key that follows it (`Shift+⌘K`). Command and ShortcutPanel pass the real platform."
+    ],
+    "a11y": [
+      "Rendered in a `kbd` element; do not rely on symbols alone for the only description of an action."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Windows",
+      "args": {
+        "keys": [
+          "Mod",
+          "K"
+        ],
+        "platform": "other"
+      }
+    },
+    {
+      "name": "Mac",
+      "args": {
+        "keys": [
+          "Mod",
+          "K"
+        ],
+        "platform": "mac"
+      }
+    },
+    {
+      "name": "ExplicitKeys",
+      "args": {
+        "keys": [
+          "Shift",
+          "Enter"
+        ]
+      }
+    },
+    {
+      "name": "SingleKey",
+      "args": {
+        "keys": [
+          "Escape"
+        ]
+      }
+    },
+    {
+      "name": "LongChord",
+      "args": {
+        "keys": [
+          "Mod",
+          "Shift",
+          "P"
+        ],
+        "platform": "other"
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "keys": []
+      }
+    },
+    {
+      "name": "WithTooltip",
+      "args": {
+        "keys": [
+          "Mod",
+          "/"
+        ],
+        "tooltip": "Show all keyboard shortcuts"
+      }
+    },
+    {
+      "name": "WithColor",
+      "args": {
+        "keys": [
+          "Mod",
+          "S"
+        ],
+        "color": "#1f2937",
+        "background": "#eef2ff"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "keys": [
+          "Mod",
+          "K"
+        ],
+        "platform": "mac",
+        "tooltip": "Open the command palette"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Platform options",
+      "prop": "platform",
+      "values": [
+        {
+          "label": "mac",
+          "args": {
+            "keys": [
+              "Mod",
+              "K"
+            ],
+            "platform": "mac"
+          }
+        },
+        {
+          "label": "other",
+          "args": {
+            "keys": [
+              "Mod",
+              "K"
+            ],
+            "platform": "other"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "keys",
+      "kind": "prop",
+      "type": "string[]",
+      "required": true,
+      "default": null,
+      "description": "Key names; `Mod` becomes ⌘ on mac and Ctrl elsewhere."
+    },
+    {
+      "name": "platform",
+      "kind": "prop",
+      "type": "'mac' | 'other'",
+      "required": false,
+      "default": null,
+      "description": "Platform used to render `Mod`. Detected from the browser when omitted."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLElement>, KbdPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "kbd",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [],
+    "tokens": [],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Typography.md"
+  }
+}

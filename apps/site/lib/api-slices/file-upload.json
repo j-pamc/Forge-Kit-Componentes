@@ -1,0 +1,493 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A file picker with drag and drop that validates type, size and count on the client and lists the chosen files.",
+    "behavior": [
+      "Renders a drop zone containing a real visually-hidden file input plus a visible button that opens it; the drop zone has an accessible name from `label` and the hint is linked with `aria-describedby`; keyboard users reach the button with Tab and activate it with Enter or Space.",
+      "Dropping or choosing files validates each against `accept`, `maxSize` and `maxFiles`; valid files are added (replacing the list unless `multiple`), invalid ones are rejected, reported through `onReject` and listed with a reason text from the message registry; drag over sets `data-fkc-dragging` and never relies on color alone.",
+      "Each chosen file is a list item with its name, human readable size and a remove button named `Remove <name>`; with `progress` a progressbar (`aria-valuenow`) is shown per file.",
+      "A polite live region announces additions, removals and rejections.",
+      "Only client-side checks are performed (the type check uses the file type and extension); the component never uploads anything.",
+      "Dragging across the prompt or the browse button keeps the dragging state (only leaving the zone clears it); removing the last file clears the rejection notices of its batch. Long names wrap, both lists scroll inside a capped height, the zone transition stops under reduced motion and the border stays visible in forced-colors mode."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/file-upload.css",
+    "classes": [
+      "fkc-file-upload",
+      "fkc-file-upload__browse",
+      "fkc-file-upload__error",
+      "fkc-file-upload__fill",
+      "fkc-file-upload__hint",
+      "fkc-file-upload__input",
+      "fkc-file-upload__item",
+      "fkc-file-upload__label",
+      "fkc-file-upload__list",
+      "fkc-file-upload__live",
+      "fkc-file-upload__name",
+      "fkc-file-upload__progress",
+      "fkc-file-upload__prompt",
+      "fkc-file-upload__rejection",
+      "fkc-file-upload__rejections",
+      "fkc-file-upload__remove",
+      "fkc-file-upload__size",
+      "fkc-file-upload__zone"
+    ],
+    "tokens": [
+      "--fkc-file-upload-bg",
+      "--fkc-file-upload-border-color",
+      "--fkc-file-upload-border-color-invalid",
+      "--fkc-file-upload-fg",
+      "--fkc-file-upload-font-size",
+      "--fkc-file-upload-gap",
+      "--fkc-file-upload-item-bg",
+      "--fkc-file-upload-item-fg",
+      "--fkc-file-upload-item-radius",
+      "--fkc-file-upload-min-h",
+      "--fkc-file-upload-muted-fg",
+      "--fkc-file-upload-padding",
+      "--fkc-file-upload-progress-bg",
+      "--fkc-file-upload-progress-fg",
+      "--fkc-file-upload-progress-h",
+      "--fkc-file-upload-radius",
+      "--fkc-file-upload-zone-bg",
+      "--fkc-file-upload-zone-bg-dragging",
+      "--fkc-file-upload-zone-border-dragging"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-dragging",
+      "data-fkc-invalid",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Attachments"
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Attachments",
+        "defaultValue": [
+          {
+            "name": "requirements.pdf",
+            "size": 245760,
+            "type": "application/pdf",
+            "lastModified": 1763000000000
+          }
+        ]
+      }
+    },
+    {
+      "name": "Multiple",
+      "args": {
+        "label": "Attachments",
+        "multiple": true,
+        "defaultValue": [
+          {
+            "name": "requirements.pdf",
+            "size": 245760,
+            "type": "application/pdf",
+            "lastModified": 1763000000000
+          },
+          {
+            "name": "flow.png",
+            "size": 1048576,
+            "type": "image/png",
+            "lastModified": 1763000001000
+          }
+        ]
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Attachments",
+        "disabled": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Attachments",
+        "error": "Choose at least one file"
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Attachments",
+        "required": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Attachments",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Attachments",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Attachments",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "AcceptedTypes",
+      "args": {
+        "label": "Attachments",
+        "accept": "image/*,.pdf"
+      }
+    },
+    {
+      "name": "SizeLimit",
+      "args": {
+        "label": "Attachments",
+        "maxSize": 5242880
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Project documents",
+        "accept": ".pdf,.png,.jpg",
+        "maxSize": 5242880,
+        "multiple": true,
+        "maxFiles": 3,
+        "hint": "PDF or images up to 5 MB, at most 3 files.",
+        "required": true,
+        "size": "md",
+        "defaultValue": [
+          {
+            "name": "brief.pdf",
+            "size": 245760,
+            "type": "application/pdf",
+            "lastModified": 1763000000000
+          },
+          {
+            "name": "mockup.png",
+            "size": 1048576,
+            "type": "image/png",
+            "lastModified": 1763000001000
+          }
+        ],
+        "progress": {
+          "brief.pdf": 100,
+          "mockup.png": 60
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Attachments",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Attachments",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Attachments",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Attachments",
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Attachments",
+            "disabled": true
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Attachments",
+            "required": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "File[]",
+      "required": false,
+      "default": null,
+      "description": "Controlled list of chosen files."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "File[]",
+      "required": false,
+      "default": null,
+      "description": "Initial files when the component is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(files: File[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the next file list, not the event."
+    },
+    {
+      "name": "accept",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Comma-separated MIME types or extensions, as in the native input."
+    },
+    {
+      "name": "maxSize",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Maximum size in bytes for each file."
+    },
+    {
+      "name": "maxFiles",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Maximum number of files kept by the component."
+    },
+    {
+      "name": "multiple",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Allows more than one file (default false)."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible label and accessible name of the drop zone."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text linked to the drop zone and the input."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables browsing, dropping and removing files."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name for the file input."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Marks the field as required (native `required` on the file input) and shows the shared marker."
+    },
+    {
+      "name": "onReject",
+      "kind": "event",
+      "type": "(rejections: Array<{ file: File; reason: 'type' | 'size' | 'count' }>) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives every rejected file with the failed rule."
+    },
+    {
+      "name": "progress",
+      "kind": "prop",
+      "type": "Record<string, number>",
+      "required": false,
+      "default": null,
+      "description": "Upload progress from 0 to 100 keyed by file name, shown per file."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "FileUploadSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Drop zone, list and text size token."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, FileUploadPartsProps"
+  ],
+  "contract": {
+    "tier": "B",
+    "element": "div",
+    "parts": [
+      "root",
+      "label",
+      "zone",
+      "input",
+      "browse",
+      "prompt",
+      "list",
+      "item",
+      "name",
+      "size",
+      "progress",
+      "fill",
+      "remove",
+      "rejections",
+      "rejection",
+      "hint",
+      "error",
+      "live"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "disabled",
+      "invalid",
+      "dragging"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-dragging"
+    ],
+    "tokens": [
+      "--fkc-file-upload-bg",
+      "--fkc-file-upload-fg",
+      "--fkc-file-upload-border-color",
+      "--fkc-file-upload-border-color-invalid",
+      "--fkc-file-upload-radius",
+      "--fkc-file-upload-zone-bg",
+      "--fkc-file-upload-zone-bg-dragging",
+      "--fkc-file-upload-zone-border-dragging",
+      "--fkc-file-upload-padding",
+      "--fkc-file-upload-gap",
+      "--fkc-file-upload-font-size",
+      "--fkc-file-upload-min-h",
+      "--fkc-file-upload-item-bg",
+      "--fkc-file-upload-item-fg",
+      "--fkc-file-upload-item-radius",
+      "--fkc-file-upload-muted-fg",
+      "--fkc-file-upload-progress-h",
+      "--fkc-file-upload-progress-bg",
+      "--fkc-file-upload-progress-fg"
+    ],
+    "texts": [
+      "fileUpload.label",
+      "fileUpload.drop",
+      "fileUpload.browse",
+      "fileUpload.remove",
+      "fileUpload.added",
+      "fileUpload.removed",
+      "fileUpload.rejected",
+      "fileUpload.reasonType",
+      "fileUpload.reasonSize",
+      "fileUpload.reasonCount",
+      "fileUpload.size",
+      "fileUpload.unitB",
+      "fileUpload.unitKB",
+      "fileUpload.unitMB",
+      "fileUpload.unitGB"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/FileUpload.md"
+  }
+}

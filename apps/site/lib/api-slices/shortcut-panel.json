@@ -1,0 +1,323 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A dialog that lists the real keyboard shortcuts registered in the shortcut engine, with search, grouping by scope and an optional remap action.",
+    "behavior": [
+      "Reads `useShortcutEngine().list()` while open; each row shows the description (or the id) and keys with `Kbd`, applying `overrides`. Without an engine the empty text is shown.",
+      "Renders inside `Dialog` (focus trap, Escape closes, labelled by the title); a search field filters by description, id and keys as the user types and announces the result count in a polite live region.",
+      "Under `groupBy=\"scope\"` rows appear under the global, page and component headings; groups without matches are hidden.",
+      "With `onRemap`, Change starts recording (live text \"Press the new keys\"); the next chord is captured on the dialog keydown listener, shown, confirmed with Enter and cancelled with Escape. A chord that collides with another listed shortcut shows the conflict text and is not applied.",
+      "Remapping only calls `onRemap`; the engine is never mutated and there are no new dependencies.",
+      "The list scrolls in its own container, never widens the page and uses logical properties for RTL.",
+      "The result-count live region exists only when `searchable` is on."
+    ],
+    "a11y": [
+      "The dialog is labelled by its visible title; the search field has an accessible label.",
+      "The result count and the recording prompt are polite live regions; a conflict is an alert.",
+      "Keys are exposed through the semantic `kbd` element.",
+      "Escape cancels recording before it closes the dialog; focus stays inside the dialog."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/shortcut-panel.css",
+    "classes": [
+      "fkc-input__wrap",
+      "fkc-shortcut-panel",
+      "fkc-shortcut-panel__change",
+      "fkc-shortcut-panel__conflict",
+      "fkc-shortcut-panel__description",
+      "fkc-shortcut-panel__empty",
+      "fkc-shortcut-panel__group",
+      "fkc-shortcut-panel__grouplabel",
+      "fkc-shortcut-panel__keys",
+      "fkc-shortcut-panel__list",
+      "fkc-shortcut-panel__recording",
+      "fkc-shortcut-panel__row",
+      "fkc-shortcut-panel__rows",
+      "fkc-shortcut-panel__search",
+      "fkc-shortcut-panel__status"
+    ],
+    "tokens": [
+      "--fkc-shortcut-panel-change-radius",
+      "--fkc-shortcut-panel-group-gap",
+      "--fkc-shortcut-panel-list-max-h",
+      "--fkc-shortcut-panel-row-gap",
+      "--fkc-shortcut-panel-row-padding-x",
+      "--fkc-shortcut-panel-row-padding-y"
+    ],
+    "attributes": [
+      "data-fkc-conflict",
+      "data-fkc-recording"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "open": true,
+        "onOpenChange": null,
+        "title": "Keyboard shortcuts"
+      }
+    },
+    {
+      "name": "Grouped",
+      "args": {
+        "open": true,
+        "onOpenChange": null,
+        "title": "Keyboard shortcuts",
+        "groupBy": "scope"
+      }
+    },
+    {
+      "name": "Ungrouped",
+      "args": {
+        "open": true,
+        "onOpenChange": null,
+        "title": "Keyboard shortcuts",
+        "groupBy": "none"
+      }
+    },
+    {
+      "name": "Searchable",
+      "args": {
+        "open": true,
+        "onOpenChange": null,
+        "title": "Keyboard shortcuts",
+        "searchable": true
+      }
+    },
+    {
+      "name": "NotSearchable",
+      "args": {
+        "open": true,
+        "onOpenChange": null,
+        "title": "Keyboard shortcuts",
+        "searchable": false
+      }
+    },
+    {
+      "name": "WithOverrides",
+      "args": {
+        "open": true,
+        "onOpenChange": null,
+        "title": "Keyboard shortcuts",
+        "overrides": {
+          "save": [
+            "Mod",
+            "S"
+          ],
+          "help": [
+            "Mod",
+            "/"
+          ]
+        }
+      }
+    },
+    {
+      "name": "CustomTexts",
+      "args": {
+        "open": true,
+        "onOpenChange": null,
+        "title": "Apollo shortcuts",
+        "texts": {
+          "title": "Shortcuts in Apollo CRM",
+          "search": "Find a command",
+          "empty": "No matching shortcuts"
+        }
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "open": true,
+        "onOpenChange": null,
+        "title": "Apollo CRM shortcuts",
+        "groupBy": "scope",
+        "searchable": true,
+        "overrides": {
+          "command-palette": [
+            "Mod",
+            "K"
+          ],
+          "save": [
+            "Mod",
+            "S"
+          ]
+        },
+        "texts": {
+          "title": "Keyboard shortcuts",
+          "search": "Search shortcuts",
+          "change": "Change",
+          "recording": "Press a new combination",
+          "empty": "No shortcuts match your search"
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Group by options",
+      "prop": "groupBy",
+      "values": [
+        {
+          "label": "scope",
+          "args": {
+            "open": true,
+            "onOpenChange": null,
+            "title": "Keyboard shortcuts",
+            "groupBy": "scope"
+          }
+        },
+        {
+          "label": "none",
+          "args": {
+            "open": true,
+            "onOpenChange": null,
+            "title": "Keyboard shortcuts",
+            "groupBy": "none"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": true,
+      "default": null,
+      "description": "Whether the shortcuts dialog is open (required)."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": true,
+      "default": null,
+      "description": "Called with the requested open state when the dialog is dismissed (required)."
+    },
+    {
+      "name": "title",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Dialog heading; defaults to the shortcutPanel.title text."
+    },
+    {
+      "name": "searchable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Shows the search field that filters the rows (default true)."
+    },
+    {
+      "name": "overrides",
+      "kind": "prop",
+      "type": "Record<string, string[]>",
+      "required": false,
+      "default": null,
+      "description": "Key overrides by shortcut id, applied to the rendered keys."
+    },
+    {
+      "name": "onRemap",
+      "kind": "event",
+      "type": "(id: string, keys: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "When given, every row gets a Change button and the captured chord is reported here."
+    },
+    {
+      "name": "groupBy",
+      "kind": "prop",
+      "type": "ShortcutPanelGroupBy",
+      "required": false,
+      "default": "'scope'",
+      "description": "`scope` groups rows under global, page and component headings; `none` keeps one list."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ title?: string; search?: string; empty?: string; change?: string; recording?: string; conflict?: string; }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onChange'>, ShortcutPanelPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "search",
+      "status",
+      "list",
+      "group",
+      "grouplabel",
+      "row",
+      "description",
+      "keys",
+      "change",
+      "recording",
+      "conflict",
+      "empty"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "recording",
+      "conflict"
+    ],
+    "dataAttributes": [
+      "data-fkc-recording",
+      "data-fkc-conflict"
+    ],
+    "tokens": [
+      "--fkc-shortcut-panel-list-max-h",
+      "--fkc-shortcut-panel-row-gap",
+      "--fkc-shortcut-panel-row-padding-x",
+      "--fkc-shortcut-panel-row-padding-y",
+      "--fkc-shortcut-panel-group-gap",
+      "--fkc-shortcut-panel-change-radius"
+    ],
+    "texts": [
+      "shortcutPanel.title",
+      "shortcutPanel.search",
+      "shortcutPanel.empty",
+      "shortcutPanel.change",
+      "shortcutPanel.recording",
+      "shortcutPanel.conflict",
+      "shortcutPanel.results",
+      "shortcutPanel.scopeGlobal",
+      "shortcutPanel.scopePage",
+      "shortcutPanel.scopeComponent"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "shortcut-engine",
+      "layer-stack"
+    ],
+    "spec": "spec/components/ShortcutPanel.md"
+  }
+}

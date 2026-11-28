@@ -1,0 +1,57 @@
+{
+  "name": "Input",
+  "tier": "A",
+  "element": "input",
+  "parts": [
+    "root",
+    "label-row",
+    "label",
+    "wrap",
+    "addon",
+    "prefix",
+    "content",
+    "field",
+    "suffix",
+    "count",
+    "clear",
+    "toggle",
+    "feedback",
+    "meter",
+    "segment",
+    "strength",
+    "hint",
+    "error",
+    "hidden"
+  ],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus", "invalid", "disabled"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-invalid", "data-fkc-disabled", "data-fkc-state", "data-fkc-count"],
+  "tokens": [
+    "--fkc-input-bg",
+    "--fkc-input-fg",
+    "--fkc-input-border-color",
+    "--fkc-input-border-color-invalid",
+    "--fkc-input-radius",
+    "--fkc-input-min-h",
+    "--fkc-input-padding-x",
+    "--fkc-input-font-size",
+    "--fkc-input-placeholder-fg"
+  ],
+  "texts": ["input.clear", "input.showPassword", "input.hidePassword", "input.count", "textarea.count"],
+  "shortcuts": [],
+  "primitives": ["PressAndFocus"],
+  "configKey": "components.defaults.Input",
+  "specSources": ["WHATWG HTML: input element", "WCAG 2.2: 1.3.1, 3.3.1, 4.1.2"],
+  "spec": "spec/components/Input.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://html.spec.whatwg.org/multipage/input.html",
+      "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
+    ],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,49 @@
+/* SessionTimeout — Tier B · spec: spec/components/SessionTimeout.md (WCAG 2.2.1: timing adjustable) */
+
+@layer fkc.components {
+  .fkc-session-timeout {
+    --_gap: var(--fkc-space-2);
+    --_countdown-font-size: var(--fkc-text-2xl);
+    --_countdown-weight: var(--fkc-weight-semibold);
+
+    /* The dialog is portalled; these tokens are copied onto it by the component. */
+    color: var(--fkc-session-timeout-fg, var(--fkc-color-text));
+    background: var(--fkc-session-timeout-bg, transparent);
+
+    display: contents;
+  }
+
+  .fkc-session-timeout__message {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--fkc-session-timeout-gap, var(--_gap));
+  }
+
+  .fkc-session-timeout__countdown {
+    color: var(--fkc-session-timeout-fg, var(--fkc-color-text));
+    font-size: var(--fkc-session-timeout-countdown-font-size, var(--_countdown-font-size));
+    font-weight: var(--fkc-session-timeout-countdown-weight, var(--_countdown-weight));
+    font-variant-numeric: tabular-nums;
+    line-height: var(--fkc-leading-tight);
+  }
+
+  .fkc-session-timeout__live {
+    /* Announced by the live region; visually hidden with the shared utility. */
+    position: absolute;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-session-timeout-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-session-timeout {
+   *   --fkc-session-timeout-gap: var(--fkc-space-2);
+   *   --fkc-session-timeout-countdown-font-size: var(--fkc-text-2xl);
+   *   --fkc-session-timeout-countdown-weight: var(--fkc-weight-semibold);
+   * }
+   */
+}

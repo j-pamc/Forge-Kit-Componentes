@@ -1,0 +1,2 @@
+/* Layer order: the declaration must come before any @layer. */
+@layer fkc.reset, fkc.tokens, fkc.base, fkc.components, fkc.states;

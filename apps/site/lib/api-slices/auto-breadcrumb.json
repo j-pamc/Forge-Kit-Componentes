@@ -1,0 +1,124 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Backwards-compatible wrapper. It accepts the old props and renders `<Breadcrumb pathname=… routes=… homeLabel=… />`; the pathname logic, current-page handling, collapse and rendering now live in Breadcrumb. New code should import Breadcrumb directly.",
+    "behavior": [
+      "**Deprecated wrapper:** every render forwards to `Breadcrumb` and adds no logic of its own.",
+      "**Normalise:** strip query/hash, collapse repeated slashes and trim the trailing slash; `/` yields only the root crumb.",
+      "**Segments:** every path segment becomes a crumb with the cumulative path.",
+      "**Routes:** an exact route overrides the humanised label and, when given, the href; a route for `/` overrides the root label unless `root` is supplied.",
+      "**Unknown labels:** decode the segment, replace `-`/`_` with spaces and capitalise the first letter of each word, including letters outside ASCII; invalid percent-encoding is repaired instead of shown verbatim, so no raw slug or percent escape is ever rendered.",
+      "**Current page:** the last crumb is marked `aria-current=\"page\"` by Breadcrumb and is **not a link** (T1297); all ancestors are links through `linkComponent`.",
+      "**Collapse:** `maxItems` is forwarded unchanged, so the first + ellipsis + last-two behaviour applies (default 4).",
+      "**No state:** the wrapper is pure; changing `pathname` updates the trail on the next render without effects."
+    ],
+    "a11y": [
+      "One named `<nav>` and an ordered list; the last item is the current page as text, not a dead link.",
+      "Labels are readable text, not slugs; separators are decorative.",
+      "Collapse exposes Breadcrumb's expand button with `aria-expanded`.",
+      "Router links keep their native semantics; the consumer supplies `linkComponent`."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "From the path",
+      "args": {
+        "pathname": "/workspace/tasks",
+        "routes": [
+          {
+            "path": "/workspace",
+            "label": "Workspace"
+          },
+          {
+            "path": "/workspace/tasks",
+            "label": "Tasks"
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "pathname",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "current path, query/hash ignored"
+    },
+    {
+      "name": "routes",
+      "kind": "prop",
+      "type": "BreadcrumbRoute[]",
+      "required": false,
+      "default": "[]",
+      "description": "`{ path, label, href? }`; `href` defaults to `path`"
+    },
+    {
+      "name": "root",
+      "kind": "prop",
+      "type": "{ label: string; href?: string }",
+      "required": false,
+      "default": null,
+      "description": "first crumb, forwarded as an explicit `homeLabel` and a `/` route"
+    },
+    {
+      "name": "linkComponent",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "host router link forwarded to Breadcrumb"
+    },
+    {
+      "name": "maxItems",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "forwarded collapse threshold"
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "nav name"
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "forwarded"
+    }
+  ],
+  "extends": [],
+  "contract": {
+    "tier": "A",
+    "element": "nav",
+    "parts": [],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "collapsed"
+    ],
+    "dataAttributes": [
+      "data-fkc-collapsed"
+    ],
+    "tokens": [],
+    "texts": [
+      "autoBreadcrumb.home",
+      "breadcrumb.label",
+      "breadcrumb.expand",
+      "breadcrumb.collapse"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/AutoBreadcrumb.md"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "name": "TreeTable",
+  "tier": "A",
+  "element": "div",
+  "parts": [
+    "root",
+    "scroll",
+    "table",
+    "caption",
+    "head",
+    "header",
+    "row",
+    "cell",
+    "lead",
+    "indent",
+    "toggle",
+    "spacer",
+    "marker",
+    "text",
+    "sr"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": ["hover", "focus-visible", "expanded", "selected"],
+  "dataAttributes": ["data-fkc-align", "data-fkc-selected"],
+  "tokens": [
+    "--fkc-tree-table-bg",
+    "--fkc-tree-table-fg",
+    "--fkc-tree-table-border",
+    "--fkc-tree-table-header-bg",
+    "--fkc-tree-table-row-hover",
+    "--fkc-tree-table-row-selected",
+    "--fkc-tree-table-marker-fg",
+    "--fkc-tree-table-toggle-fg",
+    "--fkc-tree-table-radius",
+    "--fkc-tree-table-cell-padding",
+    "--fkc-tree-table-row-min-h",
+    "--fkc-tree-table-indent",
+    "--fkc-tree-table-toggle-size",
+    "--fkc-tree-table-font-size"
+  ],
+  "texts": [
+    "treeTable.label",
+    "treeTable.expand",
+    "treeTable.collapse",
+    "treeTable.selected"
+  ],
+  "shortcuts": [
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "Home",
+    "End",
+    "Enter",
+    "Space"
+  ],
+  "primitives": [],
+  "configKey": "components.defaults.TreeTable",
+  "specSources": [
+    "WAI-ARIA APG: treegrid pattern",
+    "WCAG 2.1.1: keyboard",
+    "WCAG 1.4.1: use of color",
+    "WCAG 1.4.10: reflow"
+  ],
+  "spec": "spec/components/TreeTable.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/"],
+    "assistedBy": null
+  }
+}

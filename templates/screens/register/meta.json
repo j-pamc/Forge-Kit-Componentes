@@ -1,0 +1,6 @@
+{
+  "id": "register",
+  "title": "Register",
+  "description": "Sign-up form with name, email, repeated password and accepted terms, validated on submit.",
+  "components": ["Form", "FormField", "Input", "Checkbox", "Button", "Alert", "Card"]
+}

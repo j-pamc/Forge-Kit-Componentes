@@ -1,0 +1,71 @@
+/* Popover — Tier 3 · spec: spec/components/Popover.md */
+
+@layer fkc.components {
+  .fkc-popover {
+    /* Public tokens are read with a private fallback: defaults
+       set only --_* tokens, so an ancestor value (or an inline prop) wins. */
+    --_bg: var(--fkc-color-surface-raised);
+    --_fg: var(--fkc-color-text);
+    --_border: var(--fkc-color-border);
+    --_radius: var(--fkc-radius-md);
+    --_shadow: var(--fkc-shadow-lg);
+    --_padding: var(--fkc-space-4);
+    --_max-w: var(--fkc-size-384);
+
+    position: fixed;
+    z-index: var(--fkc-z-dropdown);
+    max-inline-size: var(--fkc-popover-max-w, var(--_max-w));
+    padding: var(--fkc-popover-padding, var(--_padding));
+    background: var(--fkc-popover-bg, var(--_bg));
+    color: var(--fkc-popover-fg, var(--_fg));
+    border: 1px solid var(--fkc-popover-border, var(--_border));
+    border-radius: var(--fkc-popover-radius, var(--_radius));
+    box-shadow: var(--fkc-popover-shadow, var(--_shadow));
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-popover:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring), var(--fkc-popover-shadow, var(--_shadow));
+  }
+
+  .fkc-popover[data-fkc-modal] {
+    box-shadow: var(--fkc-shadow-xl);
+  }
+
+  /* arrow: square rotated on the border; positioned via the Positioner vars.
+     4-value inset: viewport coordinates (fixed), not RTL layout. */
+  .fkc-popover__arrow {
+    position: absolute;
+    inset: var(--fkc-arrow-y, 0) auto auto var(--fkc-arrow-x, 50%);
+    inline-size: 12px;
+    block-size: 12px;
+    background: var(--fkc-popover-bg, var(--_bg));
+    border: 1px solid var(--fkc-popover-border, var(--_border));
+    rotate: 45deg;
+    translate: -50% -50%;
+  }
+
+  .fkc-popover__title {
+    margin: 0 0 var(--fkc-space-2);
+    font-size: var(--fkc-text-sm);
+    font-weight: var(--fkc-weight-semibold);
+    color: var(--fkc-popover-fg, var(--_fg));
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-popover-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-popover {
+   *   --fkc-popover-bg: var(--fkc-color-surface-raised);
+   *   --fkc-popover-fg: var(--fkc-color-text);
+   *   --fkc-popover-border: var(--fkc-color-border);
+   *   --fkc-popover-radius: var(--fkc-radius-md);
+   *   --fkc-popover-shadow: var(--fkc-shadow-lg);
+   *   --fkc-popover-padding: var(--fkc-space-4);
+   *   --fkc-popover-max-w: var(--fkc-size-384);
+   *   box-shadow: var(--fkc-popover-shadow);
+   * }
+   */
+}

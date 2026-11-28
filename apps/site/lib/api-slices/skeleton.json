@@ -1,0 +1,378 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Shape-mirroring loading placeholder shown when content will take >300 ms. Always decorative: the *container* carries `aria-busy` (consumer), the skeleton itself is hidden from AT. One component (`Skeleton`) renders every loading arrangement via `preset`; the old compound names are deprecated wrappers.",
+    "behavior": [
+      "Root (and every primitive) is always `aria-hidden=\"true\"` (never announced).",
+      "`preset` → `data-fkc-preset`; the underlying primitive → `data-fkc-variant` selecting token geometry (`--fkc-skeleton-*` radius/heights); `circle` uses `border-radius: var(--fkc-radius-full)`.",
+      "`animated={false}` (or deprecated `animation={false}`) renders `data-fkc-static`: the shimmer stops. Under `prefers-reduced-motion: reduce` the shimmer is static too.",
+      "The animation is a soft shimmer — a moving `linear-gradient` highlight over `--fkc-skeleton-duration` (1.4s) — not a pulse. Every size in CSS comes from tokens; borders use `--fkc-stroke-1` (never a literal `1px`).",
+      "`circle` uses the requested `width` for both inline and block size; `radius` overrides `border-radius` on primitive presets.",
+      "`card` paints a 16/9 media block, a title line and text lines; `list` paints rows of optional avatar + two text lines; `table-row` paints `columns` cells with varied widths inside `<tr>`.",
+      "Counts are whole, finite and non-negative: a runaway count is capped (`lines`/`rows` 50/100, `columns` 20), and a count below one paints nothing."
+    ],
+    "a11y": [
+      "Decorative by design: never focusable, never announced; consumers put `aria-busy` on the region.",
+      "No information conveyed (it mirrors structure only)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/skeleton.css",
+    "classes": [
+      "fkc-skeleton",
+      "fkc-skeleton__avatar",
+      "fkc-skeleton__card",
+      "fkc-skeleton__cell",
+      "fkc-skeleton__line",
+      "fkc-skeleton__lines",
+      "fkc-skeleton__list",
+      "fkc-skeleton__media",
+      "fkc-skeleton__row",
+      "fkc-skeleton__title"
+    ],
+    "tokens": [
+      "--fkc-skeleton-bg",
+      "--fkc-skeleton-duration",
+      "--fkc-skeleton-h",
+      "--fkc-skeleton-radius",
+      "--fkc-skeleton-shimmer"
+    ],
+    "attributes": [
+      "data-fkc-preset=card",
+      "data-fkc-preset=list",
+      "data-fkc-preset=table-row",
+      "data-fkc-static",
+      "data-fkc-variant=circle",
+      "data-fkc-variant=rect",
+      "data-fkc-variant=text"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "preset": "text",
+        "lines": 3
+      }
+    },
+    {
+      "name": "Text",
+      "args": {
+        "preset": "text",
+        "lines": 3
+      }
+    },
+    {
+      "name": "Rect",
+      "args": {
+        "preset": "rect",
+        "width": "12rem",
+        "height": "4rem"
+      }
+    },
+    {
+      "name": "Circle",
+      "args": {
+        "preset": "circle",
+        "width": "3rem"
+      }
+    },
+    {
+      "name": "Card",
+      "args": {
+        "preset": "card",
+        "lines": 2
+      }
+    },
+    {
+      "name": "CardWithAvatar",
+      "args": {
+        "preset": "card",
+        "lines": 3,
+        "avatar": true
+      }
+    },
+    {
+      "name": "List",
+      "args": {
+        "preset": "list",
+        "rows": 4,
+        "lines": 2
+      }
+    },
+    {
+      "name": "TableRowPreset",
+      "args": {
+        "preset": "table-row",
+        "rows": 2,
+        "columns": 3
+      }
+    },
+    {
+      "name": "Static",
+      "args": {
+        "preset": "text",
+        "lines": 3,
+        "animated": false
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "preset": "text",
+        "lines": 0
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "preset": "card",
+        "avatar": true,
+        "lines": 3,
+        "animated": true
+      }
+    },
+    {
+      "name": "RealisticTable",
+      "args": {
+        "preset": "table-row",
+        "rows": 5,
+        "columns": 6,
+        "animated": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Preset options",
+      "prop": "preset",
+      "values": [
+        {
+          "label": "text",
+          "args": {
+            "preset": "text",
+            "lines": 3
+          }
+        },
+        {
+          "label": "circle",
+          "args": {
+            "preset": "circle",
+            "lines": 3
+          }
+        },
+        {
+          "label": "rect",
+          "args": {
+            "preset": "rect",
+            "lines": 3
+          }
+        },
+        {
+          "label": "card",
+          "args": {
+            "preset": "card",
+            "lines": 3
+          }
+        },
+        {
+          "label": "list",
+          "args": {
+            "preset": "list",
+            "lines": 3
+          }
+        },
+        {
+          "label": "table-row",
+          "args": {
+            "preset": "table-row",
+            "lines": 3
+          }
+        }
+      ]
+    },
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "text",
+          "args": {
+            "preset": "text",
+            "lines": 3,
+            "variant": "text"
+          }
+        },
+        {
+          "label": "circle",
+          "args": {
+            "preset": "text",
+            "lines": 3,
+            "variant": "circle"
+          }
+        },
+        {
+          "label": "rect",
+          "args": {
+            "preset": "text",
+            "lines": 3,
+            "variant": "rect"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "preset",
+      "kind": "prop",
+      "type": "SkeletonPreset",
+      "required": false,
+      "default": null,
+      "description": "Shape/layout to render (default: `text`). One component covers every form."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "SkeletonVariant",
+      "required": false,
+      "default": null,
+      "description": "@deprecated Use `preset`. Kept so existing callers keep painting the same primitive."
+    },
+    {
+      "name": "lines",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Text lines: per box for `text`, text lines after media/title for `card`, per row for `list`."
+    },
+    {
+      "name": "rows",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Number of rows for `list` and `table-row`."
+    },
+    {
+      "name": "columns",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Number of cells per row for `table-row`."
+    },
+    {
+      "name": "avatar",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Show an avatar circle (`list` / `card`)."
+    },
+    {
+      "name": "width",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "CSS inline size (use a size token or percentage)."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "CSS block size."
+    },
+    {
+      "name": "radius",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "CSS border radius."
+    },
+    {
+      "name": "animated",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shimmer animation (default on; false renders `data-fkc-static`)."
+    },
+    {
+      "name": "animation",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "@deprecated Use `animated`."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "SkeletonPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "span",
+    "parts": [
+      "root",
+      "card",
+      "list",
+      "row",
+      "lines",
+      "line",
+      "title",
+      "media",
+      "avatar",
+      "cell"
+    ],
+    "variants": [
+      "text",
+      "circle",
+      "rect",
+      "card",
+      "list",
+      "table-row"
+    ],
+    "sizes": [],
+    "states": [
+      "static"
+    ],
+    "dataAttributes": [
+      "data-fkc-variant",
+      "data-fkc-static",
+      "data-fkc-preset"
+    ],
+    "tokens": [
+      "--fkc-skeleton-bg",
+      "--fkc-skeleton-h",
+      "--fkc-skeleton-radius",
+      "--fkc-skeleton-shimmer",
+      "--fkc-skeleton-duration"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Skeleton.md"
+  }
+}

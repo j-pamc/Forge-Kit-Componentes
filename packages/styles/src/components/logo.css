@@ -1,0 +1,147 @@
+/* Logo — Tier 3 · spec: spec/components/Logo.md */
+
+@layer fkc.components {
+  .fkc-logo {
+    --_height-sm: var(--fkc-size-24);
+    --_height-md: var(--fkc-size-32);
+    --_height-lg: var(--fkc-size-40);
+    --_height-xl: var(--fkc-size-48);
+    --_height: var(--fkc-logo-height-md, var(--_height-md));
+    --_radius: var(--fkc-space-0);
+
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    line-height: 0;
+  }
+
+  .fkc-logo[data-fkc-height="sm"] {
+    --_height: var(--fkc-logo-height-sm, var(--_height-sm));
+  }
+
+  .fkc-logo[data-fkc-height="md"] {
+    --_height: var(--fkc-logo-height-md, var(--_height-md));
+  }
+
+  .fkc-logo[data-fkc-height="lg"] {
+    --_height: var(--fkc-logo-height-lg, var(--_height-lg));
+  }
+
+  .fkc-logo[data-fkc-height="xl"] {
+    --_height: var(--fkc-logo-height-xl, var(--_height-xl));
+  }
+
+  .fkc-logo__link {
+    display: inline-flex;
+    max-inline-size: 100%;
+    color: inherit;
+    border-radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-logo__link:hover {
+    opacity: 0.85;
+  }
+
+  .fkc-logo__link:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-logo__img {
+    display: block;
+    inline-size: auto;
+    block-size: var(--fkc-logo-height, var(--_height));
+    max-inline-size: 100%;
+    object-fit: contain;
+  }
+
+  .fkc-logo__dark {
+    display: none;
+  }
+
+  [data-mode="dark"] .fkc-logo__light {
+    display: none;
+  }
+
+  [data-mode="dark"] .fkc-logo__dark {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-mode]) .fkc-logo__light {
+      display: none;
+    }
+
+    :root:not([data-mode]) .fkc-logo__dark {
+      display: block;
+    }
+  }
+
+  /* Shared Image features: fit, radius and a fallback on load error. */
+  .fkc-logo[data-fkc-fit="cover"] .fkc-logo__img {
+    object-fit: cover;
+  }
+
+  .fkc-logo[data-fkc-radius] .fkc-logo__img,
+  .fkc-logo[data-fkc-radius] .fkc-logo__link,
+  .fkc-logo[data-fkc-radius] .fkc-logo__fallback {
+    border-radius: var(--fkc-image-radius, var(--_radius));
+  }
+
+  .fkc-logo[data-fkc-radius="sm"] {
+    --_radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-logo[data-fkc-radius="md"] {
+    --_radius: var(--fkc-radius-md);
+  }
+
+  .fkc-logo[data-fkc-radius="lg"] {
+    --_radius: var(--fkc-radius-lg);
+  }
+
+  .fkc-logo__fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: var(--fkc-logo-height, var(--_height));
+    padding: var(--fkc-space-2);
+    background: var(--fkc-image-fallback-bg);
+    color: var(--fkc-image-fallback-fg);
+    border-radius: var(--fkc-image-radius, var(--_radius));
+    font-size: var(--fkc-image-fallback-font-size);
+  }
+
+  @media (forced-colors: active) {
+    .fkc-logo__link:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-logo-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-logo {
+   *   --fkc-logo-height-sm: var(--fkc-size-24);
+   *   --fkc-logo-height-md: var(--fkc-size-32);
+   *   --fkc-logo-height-lg: var(--fkc-size-40);
+   *   --fkc-logo-height-xl: var(--fkc-size-48);
+   *   --fkc-logo-height: var(--fkc-logo-height-md);
+   *   --fkc-image-radius: var(--fkc-space-0);
+   *   --fkc-logo-height: var(--fkc-logo-height-sm);
+   *   --fkc-logo-height: var(--fkc-logo-height-md);
+   *   --fkc-logo-height: var(--fkc-logo-height-lg);
+   *   --fkc-logo-height: var(--fkc-logo-height-xl);
+   *   --fkc-image-radius: var(--fkc-radius-sm);
+   *   --fkc-image-radius: var(--fkc-radius-md);
+   *   --fkc-image-radius: var(--fkc-radius-lg);
+   * }
+   * Legacy reads: var(--fkc-logo-height-md) var(--fkc-logo-height-sm) var(--fkc-logo-height-lg) var(--fkc-logo-height-xl) var(--fkc-logo-height) var(--fkc-image-radius) var(--fkc-image-fallback-bg) var(--fkc-image-fallback-fg) var(--fkc-image-fallback-font-size)
+   */
+}

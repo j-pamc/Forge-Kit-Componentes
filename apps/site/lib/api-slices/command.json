@@ -1,0 +1,462 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A command palette: a dialog with a search field and a grouped list of actions, opened from anywhere with a keyboard shortcut.",
+    "behavior": [
+      "The existing Dialog renders an input with `role=\"combobox\"` and a `role=\"listbox\"` grouped by `role=\"group\"` elements with labels; `aria-activedescendant` follows the active command.",
+      "Typing filters by label and keywords with a local fuzzy match (characters in order, case-insensitive, best matches first); ArrowDown/ArrowUp move the active command, Home/End jump, Enter runs it and closes, Escape closes. Keyboard movement scrolls the active command into view inside the capped list, and hovering a disabled command does not move the highlight.",
+      "The shortcut toggles the palette from anywhere except editable fields that are not the palette's own input; a binding with modifiers also toggles from the palette's field, while a bare single-key binding types there normally. Each command shortcut is rendered with Kbd.",
+      "With no matches, the empty text from the registry is shown in a polite live region; focus returns to the opener on close.",
+      "A long group heading is truncated with an ellipsis instead of overflowing the palette."
+    ],
+    "a11y": [
+      "The combobox pattern (APG) keeps focus in the search field and announces the active option through `aria-activedescendant`. Clicking a command keeps focus in the field, and text in a command label remains selectable.",
+      "Groups are named; options expose their label as the accessible name, with shortcuts hidden from assistive technology.",
+      "Disabled commands use `aria-disabled`; the empty result is announced politely, never by focus movement.",
+      "In forced-colors mode the active command keeps its cue through the system Highlight colours, because the background is its only visual marker.",
+      "The dialog is the existing Dialog: focused on open, Escape closes, and focus returns to the opener."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/command.css",
+    "classes": [
+      "fkc-command",
+      "fkc-command__empty",
+      "fkc-command__group",
+      "fkc-command__grouplabel",
+      "fkc-command__list",
+      "fkc-command__option",
+      "fkc-command__optionlabel",
+      "fkc-command__search",
+      "fkc-command__search-clear",
+      "fkc-command__search-icon",
+      "fkc-command__search-root",
+      "fkc-command__search-wrap",
+      "fkc-command__shortcut"
+    ],
+    "tokens": [
+      "--fkc-command-bg",
+      "--fkc-command-fg",
+      "--fkc-command-highlight-bg",
+      "--fkc-command-max-h",
+      "--fkc-command-option-h",
+      "--fkc-command-padding",
+      "--fkc-command-radius"
+    ],
+    "attributes": []
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Command palette",
+        "placeholder": "Search projects, deals and actions",
+        "commands": [
+          {
+            "id": "new",
+            "label": "New project",
+            "group": "Project",
+            "keywords": [
+              "create",
+              "add"
+            ],
+            "shortcut": [
+              "Mod",
+              "N"
+            ]
+          },
+          {
+            "id": "open",
+            "label": "Open recent project",
+            "group": "Project",
+            "shortcut": [
+              "Mod",
+              "O"
+            ]
+          },
+          {
+            "id": "settings",
+            "label": "Open settings",
+            "group": "App",
+            "shortcut": [
+              "Mod",
+              ","
+            ]
+          },
+          {
+            "id": "archive",
+            "label": "Archive project",
+            "group": "Project",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Open",
+      "args": {
+        "label": "Command palette",
+        "placeholder": "Search projects, deals and actions",
+        "commands": [
+          {
+            "id": "new",
+            "label": "New project",
+            "group": "Project",
+            "keywords": [
+              "create",
+              "add"
+            ],
+            "shortcut": [
+              "Mod",
+              "N"
+            ]
+          },
+          {
+            "id": "open",
+            "label": "Open recent project",
+            "group": "Project",
+            "shortcut": [
+              "Mod",
+              "O"
+            ]
+          },
+          {
+            "id": "settings",
+            "label": "Open settings",
+            "group": "App",
+            "shortcut": [
+              "Mod",
+              ","
+            ]
+          },
+          {
+            "id": "archive",
+            "label": "Archive project",
+            "group": "Project",
+            "disabled": true
+          }
+        ],
+        "defaultOpen": true
+      }
+    },
+    {
+      "name": "Shortcuts",
+      "args": {
+        "label": "Command palette",
+        "placeholder": "Search projects, deals and actions",
+        "commands": [
+          {
+            "id": "new",
+            "label": "New deal",
+            "group": "CRM",
+            "shortcut": [
+              "Mod",
+              "N"
+            ]
+          },
+          {
+            "id": "search",
+            "label": "Search contacts",
+            "group": "CRM",
+            "shortcut": [
+              "Mod",
+              "K"
+            ]
+          },
+          {
+            "id": "reports",
+            "label": "Open reports",
+            "group": "App",
+            "shortcut": [
+              "Mod",
+              "R"
+            ]
+          }
+        ],
+        "defaultOpen": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Command palette",
+        "placeholder": "Search projects, deals and actions",
+        "commands": [
+          {
+            "id": "invite",
+            "label": "Invite teammate",
+            "group": "Team"
+          },
+          {
+            "id": "billing",
+            "label": "Manage billing",
+            "group": "Team",
+            "disabled": true
+          },
+          {
+            "id": "settings",
+            "label": "Open settings",
+            "group": "App"
+          }
+        ],
+        "defaultOpen": true
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Command palette",
+        "placeholder": "Search projects, deals and actions",
+        "commands": [],
+        "defaultOpen": true
+      }
+    },
+    {
+      "name": "CustomShortcut",
+      "args": {
+        "label": "Command palette",
+        "placeholder": "Type a command name",
+        "commands": [
+          {
+            "id": "new",
+            "label": "New project",
+            "group": "Project",
+            "keywords": [
+              "create",
+              "add"
+            ],
+            "shortcut": [
+              "Mod",
+              "N"
+            ]
+          },
+          {
+            "id": "open",
+            "label": "Open recent project",
+            "group": "Project",
+            "shortcut": [
+              "Mod",
+              "O"
+            ]
+          },
+          {
+            "id": "settings",
+            "label": "Open settings",
+            "group": "App",
+            "shortcut": [
+              "Mod",
+              ","
+            ]
+          },
+          {
+            "id": "archive",
+            "label": "Archive project",
+            "group": "Project",
+            "disabled": true
+          }
+        ],
+        "shortcut": "Ctrl+Shift+P"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "CRM command palette",
+        "placeholder": "Search deals, contacts and actions",
+        "commands": [
+          {
+            "id": "deal",
+            "label": "Create deal",
+            "group": "Sales",
+            "keywords": [
+              "opportunity",
+              "new"
+            ],
+            "shortcut": [
+              "Mod",
+              "N"
+            ]
+          },
+          {
+            "id": "contact",
+            "label": "Add contact",
+            "group": "Sales",
+            "keywords": [
+              "person",
+              "lead"
+            ],
+            "shortcut": [
+              "Mod",
+              "C"
+            ]
+          },
+          {
+            "id": "pipeline",
+            "label": "Open pipeline",
+            "group": "Sales",
+            "shortcut": [
+              "Mod",
+              "P"
+            ]
+          },
+          {
+            "id": "report",
+            "label": "Export sales report",
+            "group": "Reports",
+            "keywords": [
+              "csv",
+              "download"
+            ]
+          },
+          {
+            "id": "archive",
+            "label": "Archive deal",
+            "group": "Sales",
+            "disabled": true
+          }
+        ],
+        "defaultOpen": true
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled open state of the palette."
+    },
+    {
+      "name": "defaultOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Initial open state when the palette is uncontrolled."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the requested open state when the palette opens or closes."
+    },
+    {
+      "name": "commands",
+      "kind": "prop",
+      "type": "CommandItem[]",
+      "required": true,
+      "default": null,
+      "description": "Actions shown in the palette, in display order before filtering."
+    },
+    {
+      "name": "shortcut",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": "'Mod+K'",
+      "description": "Keyboard binding that toggles the palette, `Mod+K` by default."
+    },
+    {
+      "name": "shortcuts",
+      "kind": "prop",
+      "type": "ComponentShortcutsProp",
+      "required": false,
+      "default": null,
+      "description": "Per-instance shortcut overrides keyed by action; `false` disables an action."
+    },
+    {
+      "name": "placeholder",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Placeholder of the search field."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the dialog and the command list."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ empty?: string; placeholder?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the built-in texts."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, CommandPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "dialog",
+    "parts": [
+      "root",
+      "search",
+      "list",
+      "group",
+      "option",
+      "shortcut",
+      "empty"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "open",
+      "active",
+      "disabled"
+    ],
+    "dataAttributes": [],
+    "tokens": [
+      "--fkc-command-bg",
+      "--fkc-command-fg",
+      "--fkc-command-radius",
+      "--fkc-command-max-h",
+      "--fkc-command-option-h",
+      "--fkc-command-padding",
+      "--fkc-command-highlight-bg"
+    ],
+    "texts": [
+      "command.label",
+      "command.group",
+      "command.placeholder",
+      "command.empty"
+    ],
+    "shortcuts": [
+      "Mod+K"
+    ],
+    "primitives": [
+      "Dialog",
+      "Kbd",
+      "LiveRegion",
+      "ShortcutEngine"
+    ],
+    "spec": "spec/components/Command.md"
+  }
+}

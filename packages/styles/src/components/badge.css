@@ -1,0 +1,138 @@
+/* Badge — Tier 3 · spec: spec/components/Badge.md (WCAG 1.4.1: never color alone) */
+
+@layer fkc.components {
+  .fkc-badge {
+    /* Public tokens are read with a private fallback: defaults
+       and variants set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-secondary);
+    --_fg: var(--fkc-color-on-secondary);
+    --_radius: var(--fkc-radius-full);
+    --_font-size: var(--fkc-text-xs);
+    --_padding-x: var(--fkc-space-2);
+    --_min-h: var(--fkc-size-24);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-block-size: var(--fkc-badge-min-h, var(--_min-h));
+    max-inline-size: 100%;
+    padding-inline: var(--fkc-badge-padding-x, var(--_padding-x));
+    background: var(--fkc-badge-bg, var(--_bg));
+    color: var(--fkc-badge-fg, var(--_fg));
+    border-radius: var(--fkc-badge-radius, var(--_radius));
+    font-size: var(--fkc-badge-font-size, var(--_font-size));
+    font-weight: var(--fkc-weight-medium);
+    line-height: var(--fkc-leading-tight);
+  }
+
+  .fkc-badge[data-fkc-size="sm"] {
+    --_padding-x: var(--fkc-space-1);
+    --_font-size: var(--fkc-size-11);
+  }
+
+  /* variants — bg/fg pairs validated by test (T2.8) */
+  .fkc-badge[data-fkc-variant="neutral"] {
+    --_bg: var(--fkc-color-secondary);
+    --_fg: var(--fkc-color-on-secondary);
+  }
+
+  .fkc-badge[data-fkc-variant="primary"] {
+    --_bg: var(--fkc-color-primary);
+    --_fg: var(--fkc-color-on-primary);
+  }
+
+  .fkc-badge[data-fkc-variant="success"] {
+    --_bg: var(--fkc-color-success-subtle);
+    --_fg: var(--fkc-color-success-text);
+  }
+
+  .fkc-badge[data-fkc-variant="warning"] {
+    --_bg: var(--fkc-color-warning-subtle);
+    --_fg: var(--fkc-color-warning-text);
+  }
+
+  .fkc-badge[data-fkc-variant="danger"] {
+    --_bg: var(--fkc-color-danger-subtle);
+    --_fg: var(--fkc-color-danger-text);
+  }
+
+  .fkc-badge[data-fkc-variant="info"] {
+    --_bg: var(--fkc-color-info-subtle);
+    --_fg: var(--fkc-color-info-text);
+  }
+
+  /* interactive root: a badge that accepts onClick is a keyboard button */
+  .fkc-badge[data-fkc-clickable="true"] {
+    cursor: pointer;
+  }
+
+  .fkc-badge[data-fkc-clickable="true"]:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* parts */
+  .fkc-badge__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-badge__dot {
+    flex: 0 0 auto;
+    inline-size: var(--fkc-size-8);
+    block-size: var(--fkc-size-8);
+    border-radius: var(--fkc-radius-full);
+    background: currentColor;
+  }
+
+  .fkc-badge__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    margin-inline-end: calc(var(--fkc-space-1) * -1);
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-badge-min-h, var(--_min-h));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+  }
+
+  .fkc-badge__remove:hover {
+    background: var(--fkc-color-border);
+  }
+
+  .fkc-badge__remove:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* High contrast: currentColor is forced to Canvas, so the dot draws with the system text colour. */
+  @media (forced-colors: active) {
+    .fkc-badge__dot {
+      background: CanvasText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-badge-…, var(--_*)); never declared on the component.
+   * The defaults below are recorded here for the contract tooling; the comment
+   * has no effect on the cascade.
+   *
+   * .fkc-badge {
+   *   --fkc-badge-bg: var(--fkc-color-secondary);
+   *   --fkc-badge-fg: var(--fkc-color-on-secondary);
+   *   --fkc-badge-radius: var(--fkc-radius-full);
+   *   --fkc-badge-font-size: var(--fkc-text-xs);
+   *   --fkc-badge-padding-x: var(--fkc-space-2);
+   *   --fkc-badge-min-h: var(--fkc-size-24);
+   *   block-size: var(--fkc-badge-min-h);
+   * }
+   */
+}

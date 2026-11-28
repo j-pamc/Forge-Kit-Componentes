@@ -1,0 +1,46 @@
+{
+  "name": "Collapse",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "trigger", "label", "icon", "region", "content"],
+  "variants": [],
+  "sizes": [],
+  "states": ["hover", "focus-visible", "open", "disabled"],
+  "dataAttributes": ["data-fkc-open", "data-fkc-disabled"],
+  "tokens": [
+    "--fkc-collapse-gap",
+    "--fkc-collapse-trigger-bg",
+    "--fkc-collapse-trigger-bg-hover",
+    "--fkc-collapse-trigger-fg",
+    "--fkc-collapse-trigger-fg-disabled",
+    "--fkc-collapse-trigger-border",
+    "--fkc-collapse-trigger-radius",
+    "--fkc-collapse-trigger-padding-x",
+    "--fkc-collapse-trigger-padding-y",
+    "--fkc-collapse-trigger-font-size",
+    "--fkc-collapse-trigger-font-weight",
+    "--fkc-collapse-icon-size",
+    "--fkc-collapse-content-padding-y",
+    "--fkc-collapse-duration"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Collapse",
+  "specSources": [
+    "WAI-ARIA: region landmark and aria-expanded/aria-controls",
+    "WCAG 2.1.1: keyboard access through a native button",
+    "WCAG 2.3.3: animation from interactions"
+  ],
+  "spec": "spec/components/Collapse.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/",
+      "https://www.w3.org/TR/WCAG22/"
+    ],
+    "assistedBy": null
+  }
+}

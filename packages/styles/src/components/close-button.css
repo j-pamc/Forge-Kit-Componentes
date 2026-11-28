@@ -1,0 +1,103 @@
+/* CloseButton — Tier 3 · spec: spec/components/CloseButton.md (WCAG 2.5.8: target size) */
+
+@layer fkc.components {
+  .fkc-close-button {
+    /* Public tokens are read with a private fallback: the
+       base and size rules below set only --_* tokens, so an ancestor wins. */
+    --_size: var(--fkc-control-h-md);
+    --_color: var(--fkc-color-text);
+    --_bg-hover: var(--fkc-color-surface-sunken);
+    --_bg-active: var(--fkc-color-secondary);
+    --_radius: var(--fkc-radius-sm);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    inline-size: max(var(--fkc-close-button-size, var(--_size)), var(--fkc-hit-min));
+    block-size: max(var(--fkc-close-button-size, var(--_size)), var(--fkc-hit-min));
+    max-inline-size: 100%;
+    background: var(--fkc-close-button-bg, transparent);
+    color: var(--fkc-close-button-fg, var(--fkc-close-button-color, var(--_color)));
+    font: inherit;
+    line-height: 1;
+    border-radius: var(--fkc-close-button-radius, var(--_radius));
+    cursor: pointer;
+  }
+
+  .fkc-close-button[data-fkc-size="sm"] {
+    --_size: var(--fkc-control-h-sm);
+  }
+
+  .fkc-close-button[data-fkc-size="md"] {
+    --_size: var(--fkc-control-h-md);
+  }
+
+  /* `lg` is a legacy size kept for existing callers; the six hosts use sm/md. */
+  .fkc-close-button[data-fkc-size="lg"] {
+    --_size: var(--fkc-control-h-lg);
+  }
+
+  .fkc-close-button:hover:not(:disabled) {
+    background: var(--fkc-close-button-bg-hover, var(--_bg-hover));
+  }
+
+  .fkc-close-button:active:not(:disabled) {
+    background: var(--fkc-close-button-bg-active, var(--_bg-active));
+  }
+
+  .fkc-close-button:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-close-button:disabled {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* High contrast: the focus ring and the disabled glyph stay on system colours. */
+  @media (forced-colors: active) {
+    .fkc-close-button:disabled {
+      color: GrayText;
+    }
+
+    .fkc-close-button:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+  }
+
+  /* parts */
+  .fkc-close-button__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-close-button-…, var(--_*)); never declared on the
+   * component.
+   *
+   * .fkc-close-button {
+   *   --fkc-close-button-size: var(--fkc-control-h-md);
+   *   --fkc-close-button-color: var(--fkc-color-text);
+   *   --fkc-close-button-bg-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-close-button-bg-active: var(--fkc-color-secondary);
+   *   --fkc-close-button-radius: var(--fkc-radius-sm);
+   * }
+   * .fkc-close-button[data-fkc-size="sm"] {
+   *   --fkc-close-button-size: var(--fkc-control-h-sm);
+   * }
+   * .fkc-close-button[data-fkc-size="md"] {
+   *   --fkc-close-button-size: var(--fkc-control-h-md);
+   * }
+   * .fkc-close-button[data-fkc-size="lg"] {
+   *   --fkc-close-button-size: var(--fkc-control-h-lg);
+   * }
+   */
+}

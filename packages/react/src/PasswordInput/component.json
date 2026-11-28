@@ -1,0 +1,66 @@
+{
+  "name": "PasswordInput",
+  "tier": "A",
+  "element": "input",
+  "parts": [
+    "root",
+    "label",
+    "wrap",
+    "field",
+    "toggle",
+    "feedback",
+    "meter",
+    "segment",
+    "strength",
+    "hint",
+    "error"
+  ],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus", "invalid", "disabled"],
+  "dataAttributes": [
+    "data-fkc-size",
+    "data-fkc-full",
+    "data-fkc-invalid",
+    "data-fkc-disabled",
+    "data-fkc-readonly",
+    "data-fkc-strength"
+  ],
+  "tokens": [
+    "--fkc-password-input-bg",
+    "--fkc-password-input-fg",
+    "--fkc-password-input-border-color",
+    "--fkc-password-input-border-color-invalid",
+    "--fkc-password-input-radius",
+    "--fkc-password-input-min-h",
+    "--fkc-password-input-padding-x",
+    "--fkc-password-input-font-size",
+    "--fkc-password-input-meter-track",
+    "--fkc-password-input-meter-fill",
+    "--fkc-password-input-meter-gap",
+    "--fkc-password-input-meter-height",
+    "--fkc-password-input-meter-radius",
+    "--fkc-password-input-readonly-bg"
+  ],
+  "texts": ["input.showPassword", "input.hidePassword"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.PasswordInput",
+  "specSources": [
+    "WHATWG HTML: input element with type=password",
+    "WAI-ARIA: meter role",
+    "WCAG 2.2: 1.3.1, 3.3.1, 4.1.2"
+  ],
+  "spec": "spec/components/PasswordInput.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://html.spec.whatwg.org/multipage/input.html",
+      "https://www.w3.org/TR/wai-aria-1.2/#meter",
+      "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
+    ],
+    "assistedBy": null
+  }
+}

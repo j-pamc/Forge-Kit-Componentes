@@ -1,0 +1,471 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Asks for cookie consent with accepting and rejecting equally easy, and lets the visitor choose optional categories before saving.",
+    "behavior": [
+      "Renders `role=\"region\"` with `aria-label` from the title, plus Accept all, Reject all and Customize buttons sharing one class (same size and visual weight). Optional categories start unchecked.",
+      "Customize reveals a fieldset of checkboxes: required categories are checked and disabled, optional ones start unchecked. Save calls `onConsent` with the checked ids and always includes the required ones.",
+      "The accepted ids are stored as JSON under `storageKey`. The answer is read in an effect (so server and first client render match) and the banner renders nothing once an answer exists. `localStorage` failures are swallowed.",
+      "No focus trap, backdrop or automatic focus. The region is not given a tabindex, so its place in the tab order follows its DOM position — first only when the consumer renders it first, as with `position=\"top\"`.",
+      "Only a stored JSON array counts as an answer (an empty or truncated value shows the banner again), and changing `storageKey` re-reads the answer. The region name defaults to the title and a consumer `aria-label` wins. Ticks of categories that were removed are forgotten. The Customize button points to the categories fieldset with `aria-controls` while it is open.",
+      "The banner is centred with a gutter on both sides, never taller than the viewport (it scrolls inside), wraps long words and keeps visible borders and focus rings in forced-colors mode."
+    ],
+    "a11y": [
+      "The banner is a named region landmark; every action is a native button and the customise choices are native checkboxes in a fieldset with a legend.",
+      "Accept and reject are equally prominent; rejecting never needs extra steps.",
+      "Focus stays on the page: no modal dialog, inert content, focus sentinel or forced focus, and the page remains scrollable and operable.",
+      "Focus rings and hit areas use the shared tokens."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/cookie-banner.css",
+    "classes": [
+      "fkc-cookie-banner",
+      "fkc-cookie-banner__action",
+      "fkc-cookie-banner__actions",
+      "fkc-cookie-banner__categories",
+      "fkc-cookie-banner__category",
+      "fkc-cookie-banner__content",
+      "fkc-cookie-banner__description",
+      "fkc-cookie-banner__field",
+      "fkc-cookie-banner__label",
+      "fkc-cookie-banner__legend",
+      "fkc-cookie-banner__text",
+      "fkc-cookie-banner__title"
+    ],
+    "tokens": [
+      "--fkc-cookie-banner-bg",
+      "--fkc-cookie-banner-border-color",
+      "--fkc-cookie-banner-fg",
+      "--fkc-cookie-banner-font-size",
+      "--fkc-cookie-banner-gap",
+      "--fkc-cookie-banner-max-w",
+      "--fkc-cookie-banner-padding",
+      "--fkc-cookie-banner-radius",
+      "--fkc-cookie-banner-shadow",
+      "--fkc-cookie-banner-z"
+    ],
+    "attributes": [
+      "data-fkc-position=bottom",
+      "data-fkc-position=top"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Bottom",
+      "args": {
+        "categories": [
+          {
+            "id": "necessary",
+            "label": "Necessary",
+            "description": "Keeps the workspace signed in.",
+            "required": true
+          },
+          {
+            "id": "analytics",
+            "label": "Analytics",
+            "description": "Counts visits without identifying anyone."
+          },
+          {
+            "id": "marketing",
+            "label": "Marketing",
+            "description": "Personalises the offers we show."
+          },
+          {
+            "id": "preferences",
+            "label": "Preferences",
+            "description": "Remembers your locale and theme."
+          }
+        ],
+        "onConsent": null,
+        "storageKey": "cookie-bottom"
+      }
+    },
+    {
+      "name": "Top",
+      "args": {
+        "categories": [
+          {
+            "id": "necessary",
+            "label": "Necessary",
+            "description": "Keeps the workspace signed in.",
+            "required": true
+          },
+          {
+            "id": "analytics",
+            "label": "Analytics",
+            "description": "Counts visits without identifying anyone."
+          },
+          {
+            "id": "marketing",
+            "label": "Marketing",
+            "description": "Personalises the offers we show."
+          },
+          {
+            "id": "preferences",
+            "label": "Preferences",
+            "description": "Remembers your locale and theme."
+          }
+        ],
+        "onConsent": null,
+        "storageKey": "cookie-top",
+        "position": "top"
+      }
+    },
+    {
+      "name": "WithDescription",
+      "args": {
+        "categories": [
+          {
+            "id": "necessary",
+            "label": "Necessary",
+            "description": "Keeps the workspace signed in.",
+            "required": true
+          },
+          {
+            "id": "analytics",
+            "label": "Analytics",
+            "description": "Counts visits without identifying anyone."
+          },
+          {
+            "id": "marketing",
+            "label": "Marketing",
+            "description": "Personalises the offers we show."
+          },
+          {
+            "id": "preferences",
+            "label": "Preferences",
+            "description": "Remembers your locale and theme."
+          }
+        ],
+        "onConsent": null,
+        "storageKey": "cookie-description",
+        "description": "Choose which cookies Apollo CRM may use. You can change your mind in settings."
+      }
+    },
+    {
+      "name": "RequiredOnly",
+      "args": {
+        "categories": [
+          {
+            "id": "necessary",
+            "label": "Necessary",
+            "description": "Session and security.",
+            "required": true
+          }
+        ],
+        "onConsent": null,
+        "storageKey": "cookie-required"
+      }
+    },
+    {
+      "name": "CustomTexts",
+      "args": {
+        "categories": [
+          {
+            "id": "necessary",
+            "label": "Necessary",
+            "description": "Keeps the workspace signed in.",
+            "required": true
+          },
+          {
+            "id": "analytics",
+            "label": "Analytics",
+            "description": "Counts visits without identifying anyone."
+          },
+          {
+            "id": "marketing",
+            "label": "Marketing",
+            "description": "Personalises the offers we show."
+          },
+          {
+            "id": "preferences",
+            "label": "Preferences",
+            "description": "Remembers your locale and theme."
+          }
+        ],
+        "onConsent": null,
+        "storageKey": "cookie-texts",
+        "title": "Your privacy choices",
+        "texts": {
+          "acceptAll": "Allow all",
+          "rejectAll": "Allow none",
+          "customize": "Customise",
+          "save": "Save choices"
+        }
+      }
+    },
+    {
+      "name": "CustomStorageKey",
+      "args": {
+        "categories": [
+          {
+            "id": "necessary",
+            "label": "Necessary",
+            "description": "Keeps the workspace signed in.",
+            "required": true
+          },
+          {
+            "id": "analytics",
+            "label": "Analytics",
+            "description": "Counts visits without identifying anyone."
+          },
+          {
+            "id": "marketing",
+            "label": "Marketing",
+            "description": "Personalises the offers we show."
+          },
+          {
+            "id": "preferences",
+            "label": "Preferences",
+            "description": "Remembers your locale and theme."
+          }
+        ],
+        "onConsent": null,
+        "storageKey": "apollo-crm-consent",
+        "title": "Apollo CRM cookie notice"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "categories": [
+          {
+            "id": "necessary",
+            "label": "Strictly necessary",
+            "description": "Login and security; always on.",
+            "required": true
+          },
+          {
+            "id": "analytics",
+            "label": "Product analytics",
+            "description": "Helps us see which reports are useful."
+          },
+          {
+            "id": "marketing",
+            "label": "Marketing",
+            "description": "Used to personalise campaigns."
+          },
+          {
+            "id": "preferences",
+            "label": "Preferences",
+            "description": "Remembers your locale and density."
+          }
+        ],
+        "onConsent": null,
+        "storageKey": "apollo-crm-real-consent",
+        "title": "Cookies in Apollo CRM",
+        "description": "We use optional cookies to improve reports and remember your preferences.",
+        "position": "bottom",
+        "texts": {
+          "acceptAll": "Accept all",
+          "rejectAll": "Essential only",
+          "customize": "Choose",
+          "save": "Save selection"
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Position options",
+      "prop": "position",
+      "values": [
+        {
+          "label": "bottom",
+          "args": {
+            "categories": [
+              {
+                "id": "necessary",
+                "label": "Necessary",
+                "description": "Keeps the workspace signed in.",
+                "required": true
+              },
+              {
+                "id": "analytics",
+                "label": "Analytics",
+                "description": "Counts visits without identifying anyone."
+              },
+              {
+                "id": "marketing",
+                "label": "Marketing",
+                "description": "Personalises the offers we show."
+              },
+              {
+                "id": "preferences",
+                "label": "Preferences",
+                "description": "Remembers your locale and theme."
+              }
+            ],
+            "onConsent": null,
+            "storageKey": "cookie-bottom",
+            "position": "bottom"
+          }
+        },
+        {
+          "label": "top",
+          "args": {
+            "categories": [
+              {
+                "id": "necessary",
+                "label": "Necessary",
+                "description": "Keeps the workspace signed in.",
+                "required": true
+              },
+              {
+                "id": "analytics",
+                "label": "Analytics",
+                "description": "Counts visits without identifying anyone."
+              },
+              {
+                "id": "marketing",
+                "label": "Marketing",
+                "description": "Personalises the offers we show."
+              },
+              {
+                "id": "preferences",
+                "label": "Preferences",
+                "description": "Remembers your locale and theme."
+              }
+            ],
+            "onConsent": null,
+            "storageKey": "cookie-bottom",
+            "position": "top"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "categories",
+      "kind": "prop",
+      "type": "CookieBannerCategory[]",
+      "required": true,
+      "default": null,
+      "description": "Categories offered in the customise view."
+    },
+    {
+      "name": "onConsent",
+      "kind": "event",
+      "type": "(accepted: string[]) => void",
+      "required": true,
+      "default": null,
+      "description": "Called with the accepted category ids after a choice."
+    },
+    {
+      "name": "storageKey",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": "STORAGE_DEFAULT",
+      "description": "localStorage key that remembers the answer (default `fkc-consent`)."
+    },
+    {
+      "name": "title",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Heading shown in the banner and used as its accessible name."
+    },
+    {
+      "name": "description",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Supporting text shown under the title."
+    },
+    {
+      "name": "position",
+      "kind": "prop",
+      "type": "'bottom' | 'top'",
+      "required": false,
+      "default": "'bottom'",
+      "description": "Banner placement on the viewport, bottom by default."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ acceptAll?: string; rejectAll?: string; customize?: string; save?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible action texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>, CookieBannerPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "content",
+      "title",
+      "description",
+      "actions",
+      "action",
+      "categories",
+      "legend",
+      "category",
+      "field",
+      "label",
+      "text"
+    ],
+    "variants": [
+      "bottom",
+      "top"
+    ],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "customized"
+    ],
+    "dataAttributes": [
+      "data-fkc-position"
+    ],
+    "tokens": [
+      "--fkc-cookie-banner-bg",
+      "--fkc-cookie-banner-fg",
+      "--fkc-cookie-banner-border-color",
+      "--fkc-cookie-banner-radius",
+      "--fkc-cookie-banner-padding",
+      "--fkc-cookie-banner-gap",
+      "--fkc-cookie-banner-font-size",
+      "--fkc-cookie-banner-max-w",
+      "--fkc-cookie-banner-shadow",
+      "--fkc-cookie-banner-z"
+    ],
+    "texts": [
+      "cookieBanner.title",
+      "cookieBanner.description",
+      "cookieBanner.acceptAll",
+      "cookieBanner.rejectAll",
+      "cookieBanner.customize",
+      "cookieBanner.save",
+      "cookieBanner.categories"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/CookieBanner.md"
+  }
+}

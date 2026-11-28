@@ -1,0 +1,98 @@
+{
+  "name": "RichTextEditor",
+  "tier": "A",
+  "element": "div",
+  "parts": [
+    "root",
+    "label",
+    "toolbar",
+    "editor",
+    "content",
+    "editable",
+    "image-toolbar",
+    "table-toolbar",
+    "source",
+    "hint",
+    "error"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": ["focus-visible", "invalid", "disabled", "read-only"],
+  "dataAttributes": [
+    "data-fkc-invalid",
+    "data-fkc-disabled",
+    "data-fkc-readonly",
+    "data-fkc-max-h",
+    "data-fkc-stuck"
+  ],
+  "tokens": [
+    "--fkc-rich-text-editor-gap",
+    "--fkc-rich-text-editor-radius",
+    "--fkc-rich-text-editor-border-color",
+    "--fkc-rich-text-editor-border-color-invalid",
+    "--fkc-rich-text-editor-bg",
+    "--fkc-rich-text-editor-fg",
+    "--fkc-rich-text-editor-min-h",
+    "--fkc-rich-text-editor-padding",
+    "--fkc-rich-text-editor-font-size",
+    "--fkc-rich-text-editor-task-size",
+    "--fkc-rich-text-editor-task-gap",
+    "--fkc-rich-text-editor-image-h-small",
+    "--fkc-rich-text-editor-image-h-medium",
+    "--fkc-rich-text-editor-image-h-large",
+    "--fkc-rich-text-editor-image-preview-h",
+    "--fkc-rich-text-editor-sticky-z",
+    "--fkc-rich-text-editor-sticky-shadow"
+  ],
+  "texts": [
+    "richTextEditor.label",
+    "richTextEditor.table",
+    "richTextEditor.tableTools",
+    "richTextEditor.rowAbove",
+    "richTextEditor.rowBelow",
+    "richTextEditor.columnLeft",
+    "richTextEditor.columnRight",
+    "richTextEditor.deleteRow",
+    "richTextEditor.deleteColumn",
+    "richTextEditor.deleteTable",
+    "richTextEditor.source",
+    "richTextEditor.contextMenu",
+    "richTextEditor.cut",
+    "richTextEditor.copy",
+    "richTextEditor.paste",
+    "richTextEditor.pastePlain",
+    "richTextEditor.selectAll"
+  ],
+  "shortcuts": [
+    "Mod+B bold",
+    "Mod+I italic",
+    "Mod+U underline",
+    "Mod+Shift+X strikethrough",
+    "Mod+Shift+7 ordered list",
+    "Mod+Shift+8 bullet list",
+    "Mod+Shift+9 task list",
+    "Mod+K link",
+    "Mod+Z undo",
+    "Mod+Shift+Z redo",
+    "Mod+S save",
+    "Mod+Enter save"
+  ],
+  "primitives": [],
+  "configKey": "components.defaults.RichTextEditor",
+  "specSources": [
+    "WAI-ARIA: aria-describedby and aria-invalid",
+    "HTML Sanitizer API: allowlist model (own implementation)",
+    "WCAG 1.3.1: labels and instructions"
+  ],
+  "spec": "spec/components/RichTextEditor.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/",
+      "https://www.w3.org/TR/wai-aria-1.2/#aria-invalid"
+    ],
+    "assistedBy": null
+  }
+}

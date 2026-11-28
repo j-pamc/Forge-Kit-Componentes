@@ -1,0 +1,143 @@
+/* Toggler — Tier 3 · spec: spec/components/Toggler.md (WCAG 1.4.1: never colour alone) */
+
+@layer fkc.components {
+  .fkc-toggler {
+    /* Public tokens are read with a private fallback: defaults,
+       variants and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: transparent;
+    --_bg-hover: var(--fkc-color-surface-sunken);
+    --_bg-pressed: var(--fkc-color-secondary);
+    --_fg: var(--fkc-color-text);
+    --_border: var(--fkc-color-control-border);
+    --_border-strong: var(--fkc-color-text);
+    --_radius: var(--fkc-radius-md);
+    --_padding-x: var(--fkc-space-3);
+    --_gap: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-sm);
+    --_min-h: var(--fkc-control-h-md);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fkc-toggler-gap, var(--_gap));
+    min-block-size: max(var(--fkc-toggler-min-h, var(--_min-h)), var(--fkc-hit-min));
+    min-inline-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-toggler-padding-x, var(--_padding-x));
+    appearance: none;
+    background: var(--fkc-toggler-bg, var(--_bg));
+    color: var(--fkc-toggler-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-toggler-border, var(--_border));
+    border-radius: var(--fkc-toggler-radius, var(--_radius));
+    font: inherit;
+    font-size: var(--fkc-toggler-font-size, var(--_font-size));
+    font-weight: var(--fkc-weight-medium);
+    line-height: var(--fkc-leading-normal);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      box-shadow var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-toggler:hover:not(:disabled) {
+    background: var(--fkc-toggler-bg-hover, var(--_bg-hover));
+  }
+
+  .fkc-toggler:active:not(:disabled) {
+    background: var(--fkc-toggler-bg-pressed, var(--_bg-pressed));
+  }
+
+  .fkc-toggler:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* pressed: a visible inset shape, not colour alone */
+  .fkc-toggler[data-fkc-pressed="true"] {
+    background: var(--fkc-toggler-bg-pressed, var(--_bg-pressed));
+    box-shadow: inset 0 0 0 var(--fkc-stroke-2) var(--fkc-toggler-border-strong, var(--_border-strong));
+  }
+
+  .fkc-toggler[data-fkc-pressed="true"]:focus-visible {
+    box-shadow:
+      var(--fkc-focus-ring),
+      inset 0 0 0 var(--fkc-stroke-2) var(--fkc-toggler-border-strong, var(--_border-strong));
+  }
+
+  .fkc-toggler:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  /* variants */
+  .fkc-toggler[data-fkc-variant="outline"] {
+    --_bg: transparent;
+    --_bg-hover: var(--fkc-color-surface-sunken);
+    --_bg-pressed: var(--fkc-color-secondary);
+  }
+
+  .fkc-toggler[data-fkc-variant="ghost"] {
+    --_bg: transparent;
+    --_bg-hover: var(--fkc-color-surface-sunken);
+    --_bg-pressed: var(--fkc-color-secondary);
+    --_border: transparent;
+  }
+
+  .fkc-toggler[data-fkc-variant="filled"] {
+    --_bg: var(--fkc-color-primary);
+    --_bg-hover: var(--fkc-color-primary-hover);
+    --_bg-pressed: var(--fkc-color-primary-active);
+    --_fg: var(--fkc-color-on-primary);
+    --_border: var(--fkc-color-primary);
+    --_border-strong: var(--fkc-color-on-primary);
+  }
+
+  /* sizes */
+  .fkc-toggler[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_padding-x: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-toggler[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-control-h-lg);
+    --_padding-x: var(--fkc-space-4);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  /* parts */
+  .fkc-toggler__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-toggler-gap, var(--_gap));
+  }
+
+  @media (forced-colors: active) {
+    .fkc-toggler[aria-pressed="true"] {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: calc(var(--fkc-stroke-2) * -1);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-toggler-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-toggler {
+   *   --fkc-toggler-bg: transparent;
+   *   --fkc-toggler-bg-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-toggler-bg-pressed: var(--fkc-color-secondary);
+   *   --fkc-toggler-fg: var(--fkc-color-text);
+   *   --fkc-toggler-border: var(--fkc-color-control-border);
+   *   --fkc-toggler-border-strong: var(--fkc-color-text);
+   *   --fkc-toggler-radius: var(--fkc-radius-md);
+   *   --fkc-toggler-padding-x: var(--fkc-space-3);
+   *   --fkc-toggler-gap: var(--fkc-space-2);
+   *   --fkc-toggler-font-size: var(--fkc-text-sm);
+   *   --fkc-toggler-min-h: var(--fkc-control-h-md);
+   * }
+   */
+}

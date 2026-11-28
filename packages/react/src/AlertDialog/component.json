@@ -1,0 +1,24 @@
+{
+  "name": "AlertDialog",
+  "tier": "A",
+  "element": "dialog",
+  "parts": ["root", "header", "title", "body", "footer", "action"],
+  "variants": [],
+  "sizes": ["xs", "sm", "md", "lg", "xl", "fullscreen"],
+  "states": [],
+  "dataAttributes": ["data-fkc-tone", "data-fkc-action", "data-fkc-size"],
+  "tokens": ["--fkc-dialog-max-w", "--fkc-dialog-backdrop-bg"],
+  "texts": ["confirm.title", "confirm.ok", "confirm.cancel", "alertDialog.error"],
+  "shortcuts": [],
+  "primitives": ["P2 LayerStack"],
+  "configKey": "components.defaults.AlertDialog",
+  "specSources": ["APG: alertdialog pattern", "File 05 A12"],
+  "spec": "spec/components/Dialog.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG alertdialog pattern description",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/"],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,587 @@
+{
+  "entry": "@forgekc/react/flow-editor",
+  "spec": {
+    "purpose": "Edits a flow model: add steps, move them, connect them, rename them, change their kind and delete them, with undo and redo and the validation of the model beside it. The same editor serves the flowchart and the BPMN notation, chosen by `value.notation`.",
+    "behavior": [
+      "**Structure.** A root with a toolbar (`role=\"toolbar\"`, named by the registry), the canvas (a Diagram in manual layout, with the validation panel under it) and, when something is selected, an inspector. The toolbar has one button per kind (`Add <kind>`), `Connect` (`aria-pressed`), `Delete`, `Undo` and `Redo`; `Delete` needs a selection, `Undo`/`Redo` need history, and with `readOnly` every editing control is disabled and the canvas does not move nodes.",
+      "**Positions.** The model is shown with `placeNodes`; the first edit writes the positions of every node, so the editor never moves a node by itself afterwards. The view is fitted when the number of nodes changes, not when a node moves.",
+      "**Add.** Each `Add <kind>` button adds a node (rule `addNode`), selects it and moves the focus to the `Label` field of the inspector so it can be named at once; the status says what was added.",
+      "**Select.** Clicking a node, or Enter or Space on it, selects it (`onSelect`); the canvas `Escape` clears the selection. The selected node is `aria-pressed` and its inspector shows `Label`, `Description` and `Kind`, `Delete`, and the connections.",
+      "**Move.** Dragging a node with the pointer moves it (a threshold of 3 px separates a click from a drag, and a drag never selects). The keyboard alternative: with a node focused, `Alt` with an arrow moves it 8 units, `Alt` with `Shift` 32. Each run is one history step.",
+      "**Connect.** Two ways, neither needs dragging: the inspector's `Connect to` select with a `Connect` button, and the toolbar `Connect` mode (the next node activated becomes the target and the mode ends; `Escape` cancels it). The inspector lists the outgoing connections of the selected node, each with its target name, a `Label` field, a `Condition` field and a `Remove` button.",
+      "**Edit.** The fields of the inspector apply on every change (one history step per field until another action); a kind select lists only the kinds of the notation.",
+      "**Delete.** `Delete` or `Backspace` on a focused node (not inside a field) removes that node, and the toolbar `Delete` removes the selected node; either way its edges go with it, the selection is cleared if it was the one removed, and the focus moves to the first remaining node, or to the toolbar when none is left.",
+      "**Undo and redo.** `Ctrl` or `Cmd` with `Z` undoes, with `Y` or `Shift` and `Z` redoes, and the toolbar buttons do the same. A `value` that the editor did not produce (a reference that is neither the last one it emitted nor the one it is at in its history) clears the history.",
+      "**Status.** A visually hidden `role=\"status\"` says what each action did (`Added step \"Step 1\"`, `Moved \"A\"`, `Connected \"A\" to \"B\"`, `Deleted \"A\"`, `Undid`, `Redid`, and the reason a connection was refused); it is updated once per action, not per pixel of a drag.",
+      "**Validation.** The panel and the node marks of Flowchart update with every edit, and `onIssues` is called when the list changes."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/flow-editor.css",
+    "classes": [
+      "fkc-diagram__box",
+      "fkc-diagram__node",
+      "fkc-diagram__svg",
+      "fkc-diagram__view",
+      "fkc-flow-editor",
+      "fkc-flow-editor__body",
+      "fkc-flow-editor__canvas",
+      "fkc-flow-editor__connect",
+      "fkc-flow-editor__connection",
+      "fkc-flow-editor__connections",
+      "fkc-flow-editor__divider",
+      "fkc-flow-editor__empty",
+      "fkc-flow-editor__group",
+      "fkc-flow-editor__heading",
+      "fkc-flow-editor__inspector",
+      "fkc-flow-editor__layer",
+      "fkc-flow-editor__markers",
+      "fkc-flow-editor__port",
+      "fkc-flow-editor__port-dot",
+      "fkc-flow-editor__port-hit",
+      "fkc-flow-editor__target",
+      "fkc-flow-editor__tool",
+      "fkc-flow-editor__toolbar",
+      "fkc-flow-editor__wire"
+    ],
+    "tokens": [
+      "--fkc-flow-editor-pressed-bg",
+      "--fkc-flow-editor-pressed-fg",
+      "--fkc-flow-editor-radius",
+      "--fkc-flow-editor-tool-size"
+    ],
+    "attributes": [
+      "data-fkc-connecting",
+      "data-fkc-dropping",
+      "data-fkc-readonly",
+      "data-fkc-selected"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Receipt received",
+              "x": 120,
+              "y": 0
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt",
+              "x": 120,
+              "y": 112
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?",
+              "x": 120,
+              "y": 224
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send the payment",
+              "x": 0,
+              "y": 336
+            },
+            {
+              "id": "reject",
+              "kind": "process",
+              "label": "Ask for a new receipt",
+              "x": 240,
+              "y": 336
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done",
+              "x": 0,
+              "y": 448
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "edge-2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "edge-3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "edge-4",
+              "from": "ok",
+              "to": "reject",
+              "label": "no"
+            },
+            {
+              "id": "edge-5",
+              "from": "pay",
+              "to": "end"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bpmn",
+      "args": {
+        "defaultValue": {
+          "version": 1,
+          "notation": "bpmn",
+          "name": "Order handling",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "startEvent",
+              "label": "Order received",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "review",
+              "kind": "userTask",
+              "label": "Review the order",
+              "x": 0,
+              "y": 112
+            },
+            {
+              "id": "stock",
+              "kind": "exclusiveGateway",
+              "label": "In stock?",
+              "x": 0,
+              "y": 224
+            },
+            {
+              "id": "ship",
+              "kind": "serviceTask",
+              "label": "Ship the goods",
+              "x": 0,
+              "y": 336
+            },
+            {
+              "id": "end",
+              "kind": "endEvent",
+              "label": "Order closed",
+              "x": 0,
+              "y": 448
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "start",
+              "to": "review"
+            },
+            {
+              "id": "edge-2",
+              "from": "review",
+              "to": "stock"
+            },
+            {
+              "id": "edge-3",
+              "from": "stock",
+              "to": "ship",
+              "label": "yes"
+            },
+            {
+              "id": "edge-4",
+              "from": "ship",
+              "to": "end"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "New flow",
+          "nodes": [],
+          "edges": []
+        }
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Receipt received",
+              "x": 120,
+              "y": 0
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt",
+              "x": 120,
+              "y": 112
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?",
+              "x": 120,
+              "y": 224
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send the payment",
+              "x": 0,
+              "y": 336
+            },
+            {
+              "id": "reject",
+              "kind": "process",
+              "label": "Ask for a new receipt",
+              "x": 240,
+              "y": 336
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done",
+              "x": 0,
+              "y": 448
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "edge-2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "edge-3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "edge-4",
+              "from": "ok",
+              "to": "reject",
+              "label": "no"
+            },
+            {
+              "id": "edge-5",
+              "from": "pay",
+              "to": "end"
+            }
+          ]
+        },
+        "readOnly": true
+      }
+    },
+    {
+      "name": "FewKinds",
+      "args": {
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Receipt received",
+              "x": 120,
+              "y": 0
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt",
+              "x": 120,
+              "y": 112
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?",
+              "x": 120,
+              "y": 224
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send the payment",
+              "x": 0,
+              "y": 336
+            },
+            {
+              "id": "reject",
+              "kind": "process",
+              "label": "Ask for a new receipt",
+              "x": 240,
+              "y": 336
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done",
+              "x": 0,
+              "y": 448
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "edge-2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "edge-3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "edge-4",
+              "from": "ok",
+              "to": "reject",
+              "label": "no"
+            },
+            {
+              "id": "edge-5",
+              "from": "pay",
+              "to": "end"
+            }
+          ]
+        },
+        "kinds": [
+          "process",
+          "decision"
+        ]
+      }
+    },
+    {
+      "name": "Tall",
+      "args": {
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Receipt received",
+              "x": 120,
+              "y": 0
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt",
+              "x": 120,
+              "y": 112
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?",
+              "x": 120,
+              "y": 224
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send the payment",
+              "x": 0,
+              "y": 336
+            },
+            {
+              "id": "reject",
+              "kind": "process",
+              "label": "Ask for a new receipt",
+              "x": 240,
+              "y": 336
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done",
+              "x": 0,
+              "y": 448
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "edge-2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "edge-3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "edge-4",
+              "from": "ok",
+              "to": "reject",
+              "label": "no"
+            },
+            {
+              "id": "edge-5",
+              "from": "pay",
+              "to": "end"
+            }
+          ]
+        },
+        "height": 640,
+        "minimap": true
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "editable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Accepted so `<Flow editable …/>` props can be passed unchanged; the editor is always editable."
+    }
+  ],
+  "extends": [],
+  "contract": {
+    "tier": "C",
+    "element": "div",
+    "parts": [
+      "root",
+      "toolbar",
+      "body",
+      "canvas",
+      "inspector",
+      "heading",
+      "empty",
+      "connections",
+      "connection",
+      "connect"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-readonly",
+      "data-fkc-connecting"
+    ],
+    "tokens": [],
+    "texts": [
+      "flowEditor.label",
+      "flowEditor.toolbar",
+      "flowEditor.add",
+      "flowEditor.connect",
+      "flowEditor.delete",
+      "flowEditor.undo",
+      "flowEditor.redo",
+      "flowEditor.inspector",
+      "flowEditor.nothingSelected",
+      "flowEditor.fieldLabel",
+      "flowEditor.fieldDescription",
+      "flowEditor.fieldKind",
+      "flowEditor.fieldCondition",
+      "flowEditor.connections",
+      "flowEditor.noConnections",
+      "flowEditor.connectTo",
+      "flowEditor.pickTarget",
+      "flowEditor.connectNow",
+      "flowEditor.removeShort",
+      "flowEditor.remove",
+      "flowEditor.connectionLabel",
+      "flowEditor.connectionCondition",
+      "flowEditor.statusAdded",
+      "flowEditor.statusMoved",
+      "flowEditor.statusConnected",
+      "flowEditor.statusDeleted",
+      "flowEditor.statusRemovedConnection",
+      "flowEditor.statusUndone",
+      "flowEditor.statusRedone",
+      "flowEditor.statusRefused",
+      "flowEditor.statusConnecting",
+      "flowEditor.statusConnectCancelled",
+      "flowchart.kindStart",
+      "flowchart.kindEnd",
+      "flowchart.kindProcess",
+      "flowchart.kindDecision",
+      "flowchart.kindIo",
+      "flowchart.kindSubprocess",
+      "flowchart.kindConnector",
+      "flowchart.kindStartEvent",
+      "flowchart.kindEndEvent",
+      "flowchart.kindIntermediateEvent",
+      "flowchart.kindTask",
+      "flowchart.kindUserTask",
+      "flowchart.kindServiceTask",
+      "flowchart.kindExclusiveGateway",
+      "flowchart.kindParallelGateway",
+      "flowchart.kindInclusiveGateway"
+    ],
+    "shortcuts": [
+      "Alt with an arrow moves the focused node by 8 units, with Shift by 32",
+      "Delete removes the focused node",
+      "Ctrl or Cmd with Z undoes, with Y or Shift and Z redoes",
+      "Escape cancels connecting or clears the selection"
+    ],
+    "primitives": [
+      "Diagram",
+      "Flowchart",
+      "Input",
+      "Select"
+    ],
+    "spec": "spec/components/FlowEditor.md"
+  }
+}

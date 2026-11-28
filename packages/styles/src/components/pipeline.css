@@ -1,0 +1,141 @@
+/* Pipeline — Tier C · spec: spec/components/Pipeline.md; drawn by Diagram (diagram.css) */
+
+@layer fkc.components {
+  .fkc-pipeline {
+    /* Pipelines are drawn by Diagram; these tokens cascade into it. */
+    color: var(--fkc-pipeline-fg, var(--fkc-color-text));
+    background: var(--fkc-pipeline-bg, transparent);
+    display: grid;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .fkc-pipeline__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fkc-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--fkc-pipeline-fg, var(--fkc-color-text-muted));
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-pipeline__legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-pipeline__legend li::before {
+    content: '';
+    inline-size: var(--fkc-space-2);
+    block-size: var(--fkc-space-2);
+    border-radius: 50%;
+    background: var(--fkc-color-border);
+  }
+
+  .fkc-pipeline__legend li[data-fkc-status='running']::before {
+    background: var(--fkc-color-info);
+  }
+
+  .fkc-pipeline__legend li[data-fkc-status='success']::before {
+    background: var(--fkc-color-success);
+  }
+
+  .fkc-pipeline__legend li[data-fkc-status='failed']::before {
+    background: var(--fkc-color-danger);
+  }
+
+  .fkc-pipeline__legend li[data-fkc-status='skipped']::before {
+    background: var(--fkc-color-warning);
+  }
+
+  .fkc-pipeline__menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fkc-space-1);
+    padding: var(--fkc-space-1);
+    background: var(--fkc-color-surface-sunken);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-pipeline__menu button {
+    padding: var(--fkc-space-1) var(--fkc-space-2);
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    background: transparent;
+    color: var(--fkc-color-text);
+    font: inherit;
+    font-size: var(--fkc-text-xs);
+    cursor: pointer;
+  }
+
+  .fkc-pipeline__menu button:hover,
+  .fkc-pipeline__menu button:focus-visible {
+    background: var(--fkc-color-surface);
+    outline: 2px solid var(--fkc-color-focus);
+  }
+
+  .fkc-pipeline__progress-track {
+    fill: var(--fkc-color-border);
+  }
+
+  .fkc-pipeline__progress-fill {
+    fill: var(--fkc-color-info);
+  }
+
+  .fkc-pipeline[data-fkc-density='compact'] .fkc-diagram__description {
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-pipeline .fkc-diagram__icon--leading {
+    color: var(--fkc-diagram-muted);
+  }
+
+  .fkc-pipeline .fkc-diagram__node[data-fkc-tone="info"] .fkc-diagram__icon--leading {
+    color: var(--fkc-color-info);
+  }
+
+  .fkc-pipeline .fkc-diagram__node[data-fkc-tone="success"] .fkc-diagram__icon--leading {
+    color: var(--fkc-color-success);
+  }
+
+  .fkc-pipeline .fkc-diagram__node[data-fkc-tone="warning"] .fkc-diagram__icon--leading {
+    color: var(--fkc-color-warning);
+  }
+
+  .fkc-pipeline .fkc-diagram__node[data-fkc-tone="danger"] .fkc-diagram__icon--leading {
+    color: var(--fkc-color-danger);
+  }
+
+  .fkc-pipeline .fkc-diagram__status-ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--fkc-stroke-2);
+    stroke-linecap: round;
+    stroke-dasharray: 25 75;
+    transform-origin: center;
+    animation: fkc-pipeline-ring 1s linear infinite;
+  }
+
+  @keyframes fkc-pipeline-ring {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-pipeline .fkc-diagram__status-ring {
+      animation-duration: 3s;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-pipeline .fkc-diagram__icon--leading {
+      color: CanvasText;
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "Navbar",
+  "tier": "A",
+  "element": "header",
+  "parts": [
+    "root",
+    "inner",
+    "brand",
+    "nav",
+    "list",
+    "link",
+    "disclosure",
+    "submenu",
+    "actions",
+    "menu",
+    "more",
+    "overflow",
+    "overflow-item"
+  ],
+  "variants": ["default", "transparent", "floating"],
+  "sizes": [],
+  "states": ["sticky", "mobile"],
+  "dataAttributes": ["data-fkc-variant", "data-fkc-sticky", "data-fkc-overflow"],
+  "tokens": [
+    "--fkc-navbar-bg",
+    "--fkc-navbar-fg",
+    "--fkc-navbar-border",
+    "--fkc-navbar-h"
+  ],
+  "texts": ["navbar.menu", "navbar.label", "navbar.more"],
+  "shortcuts": [],
+  "primitives": ["LayerStack"],
+  "configKey": "components.defaults.Navbar",
+  "specSources": ["File 05 A24", "W3C ARIA APG: Disclosure Navigation"],
+  "spec": "spec/components/Navbar.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-10",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG disclosure navigation pattern and native HTML.",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/"
+    ],
+    "assistedBy": null
+  }
+}

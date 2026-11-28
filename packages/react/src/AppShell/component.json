@@ -1,0 +1,34 @@
+{
+  "name": "AppShell",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "skip", "header", "body", "sidebar", "main", "aside", "footer", "toggle", "drawer"],
+  "variants": ["sidebar"],
+  "sizes": [],
+  "states": ["skip-focus"],
+  "dataAttributes": ["data-fkc-sidebar", "data-fkc-aside", "data-fkc-sticky", "data-fkc-drawer"],
+  "tokens": [
+    "--fkc-app-shell-sidebar-w",
+    "--fkc-app-shell-aside-w",
+    "--fkc-app-shell-bg",
+    "--fkc-app-shell-panel-bg",
+    "--fkc-app-shell-border",
+    "--fkc-app-shell-content-max"
+  ],
+  "texts": ["appShell.skipToContent", "appShell.sidebarLabel", "appShell.asideLabel", "appShell.toggleSidebar"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.AppShell",
+  "specSources": ["File 05 shell", "File 06 layout/a11y", "WHATWG landmarks"],
+  "spec": "spec/components/AppShell.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-10",
+    "declaration": "No third-party source code consulted or copied; implemented from native HTML landmarks and the project's own layout specs.",
+    "referencesConsulted": [
+      "https://html.spec.whatwg.org/multipage/sections.html",
+      "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/"
+    ],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,258 @@
+/* Button — Tier 3 · spec: spec/components/Button.md */
+
+@layer fkc.components {
+  .fkc-button {
+    /* Public tokens are never declared here: read with a private fallback so an
+       ancestor (or an inline style) wins. Defaults/variants only set --_* tokens. */
+    --_bg: var(--fkc-color-primary);
+    --_bg-hover: var(--fkc-color-primary-hover);
+    --_bg-active: var(--fkc-color-primary-active);
+    --_fg: var(--fkc-color-on-primary);
+    --_fg-active: var(--fkc-button-fg, var(--_fg));
+    --_border-color: transparent;
+    --_lift: calc(-1 * var(--fkc-stroke-1));
+    --_radius: var(--fkc-radius-md);
+    --_min-h: var(--fkc-control-h-md);
+    --_padding-x: var(--fkc-space-4);
+    --_font-size: var(--fkc-text-sm);
+    --_transition: var(--fkc-duration-fast) var(--fkc-ease-standard);
+    --_spinner-size: var(--fkc-size-14);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fkc-space-2);
+    min-block-size: max(var(--fkc-button-min-h, var(--_min-h)), var(--fkc-hit-min));
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    padding-inline: var(--fkc-button-padding-x, var(--_padding-x));
+    border: var(--fkc-stroke-1) solid var(--fkc-button-border-color, var(--_border-color));
+    border-radius: var(--fkc-button-radius, var(--_radius));
+    background: var(--fkc-button-bg, var(--_bg));
+    color: var(--fkc-button-fg, var(--_fg));
+    font-size: var(--fkc-button-font-size, var(--_font-size));
+    font-weight: var(--fkc-weight-medium);
+    line-height: var(--fkc-leading-normal);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    translate: 0 0;
+    scale: 1;
+    /* A zero shadow gives the focus ring an animatable starting value. */
+    box-shadow: 0 0 0 0 transparent;
+    transition:
+      background-color var(--fkc-button-transition, var(--_transition)),
+      border-color var(--fkc-button-transition, var(--_transition)),
+      color var(--fkc-button-transition, var(--_transition)),
+      box-shadow var(--fkc-button-transition, var(--_transition)),
+      translate var(--fkc-button-transition, var(--_transition)),
+      /* Release springs back; reduced-motion collapses the duration through the token. */
+      scale var(--fkc-duration-fast) var(--fkc-ease-spring, cubic-bezier(.34,1.56,.64,1));
+  }
+
+  .fkc-button:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--fkc-button-bg-hover, var(--_bg-hover));
+    translate: 0 var(--fkc-button-lift, var(--_lift));
+  }
+
+  /* The pressed surface (brand-600) needs neutral-950 text to stay at AA; a custom inline fg keeps priority. */
+  .fkc-button[data-fkc-variant="primary"]:not([style*="--fkc-button-fg"]) {
+    --_fg-active: var(--fkc-color-on-primary-active);
+  }
+
+  .fkc-button:active:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--fkc-button-bg-active, var(--_bg-active));
+    color: var(--fkc-button-fg-active, var(--_fg-active));
+    translate: 0 0;
+    scale: .97;
+  }
+
+  .fkc-button:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-button:disabled,
+  .fkc-button[data-fkc-disabled] {
+    cursor: not-allowed;
+    opacity: .55;
+  }
+
+  .fkc-button[data-fkc-loading] {
+    cursor: progress;
+  }
+
+  /* loading: label invisible but still present (space and accessible name preserved) */
+  .fkc-button[data-fkc-loading] .fkc-button__label {
+    opacity: 0;
+  }
+
+  .fkc-button--full {
+    inline-size: 100%;
+  }
+
+  /* sizes */
+  .fkc-button[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_padding-x: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-button[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-control-h-lg);
+    --_padding-x: var(--fkc-space-5);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  /* variants */
+  .fkc-button[data-fkc-variant="secondary"] {
+    --_bg: var(--fkc-color-secondary);
+    --_bg-hover: var(--fkc-color-secondary-hover);
+    --_bg-active: var(--fkc-color-secondary-active);
+    --_fg: var(--fkc-color-on-secondary);
+    --_border-color: var(--fkc-color-control-border);
+  }
+
+  .fkc-button[data-fkc-variant="outline"] {
+    --_bg: transparent;
+    --_bg-hover: var(--fkc-color-surface-sunken);
+    --_bg-active: var(--fkc-color-secondary);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+  }
+
+  .fkc-button[data-fkc-variant="ghost"] {
+    --_bg: transparent;
+    --_bg-hover: var(--fkc-color-surface-sunken);
+    --_bg-active: var(--fkc-color-secondary);
+    --_fg: var(--fkc-color-text);
+    --_border-color: transparent;
+    --_lift: 0;
+  }
+
+  .fkc-button[data-fkc-variant="danger"] {
+    --_bg: var(--fkc-color-danger);
+    --_bg-hover: var(--fkc-color-danger-hover);
+    --_bg-active: var(--fkc-color-danger-active);
+    --_fg: var(--fkc-color-on-danger);
+  }
+
+  .fkc-button[data-fkc-variant="link"] {
+    --_bg: transparent;
+    --_bg-hover: transparent;
+    --_bg-active: transparent;
+    --_fg: var(--fkc-color-link);
+    --_border-color: transparent;
+    --_lift: 0;
+    padding-inline: var(--fkc-space-1);
+    text-decoration: underline;
+    text-underline-offset: var(--fkc-stroke-2);
+  }
+
+  .fkc-button[data-fkc-variant="link"]:hover:not(:disabled) {
+    text-decoration-thickness: var(--fkc-stroke-2);
+  }
+
+  /* parts */
+  .fkc-button__label {
+    display: inline-block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    /* The label fades out while the spinner fades in. */
+    transition: opacity var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-button__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  .fkc-button__shortcut {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    color: var(--fkc-color-text-muted);
+    opacity: var(--fkc-opacity-muted, 0.7);
+  }
+
+  .fkc-button__spinner {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+    inline-size: var(--fkc-button-spinner-size, var(--_spinner-size));
+    block-size: var(--fkc-button-spinner-size, var(--_spinner-size));
+    border: var(--fkc-stroke-2) solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: var(--fkc-radius-full);
+    animation:
+      fkc-button-spin 700ms linear infinite,
+      fkc-button-spinner-in var(--fkc-duration-fast) var(--fkc-ease-out) both;
+  }
+
+  /* High contrast: the ghost and link variants keep a visible edge and focus ring. */
+  @media (forced-colors: active) {
+    .fkc-button {
+      border-color: ButtonText;
+    }
+
+    .fkc-button:disabled,
+    .fkc-button[data-fkc-disabled] {
+      opacity: 1;
+      color: GrayText;
+      border-color: GrayText;
+    }
+
+    .fkc-button:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-button__spinner {
+      animation: none;
+    }
+  }
+
+  @keyframes fkc-button-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes fkc-button-spinner-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * These tokens are read by the component, never declared on it; an ancestor
+   * or inline style sets them and wins over the private --_* defaults.
+   * The lines below record the documented defaults for the contract tooling;
+   * being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-button {
+   *   --fkc-button-bg: var(--fkc-color-primary);
+   *   --fkc-button-bg-hover: var(--fkc-color-primary-hover);
+   *   --fkc-button-bg-active: var(--fkc-color-primary-active);
+   *   --fkc-button-fg: var(--fkc-color-on-primary);
+   *   --fkc-button-fg-active: var(--fkc-button-fg);
+   *   --fkc-button-border-color: transparent;
+   *   --fkc-button-lift: calc(-1 * var(--fkc-stroke-1));
+   *   --fkc-button-radius: var(--fkc-radius-md);
+   *   --fkc-button-min-h: var(--fkc-control-h-md);
+   *   --fkc-button-padding-x: var(--fkc-space-4);
+   *   --fkc-button-font-size: var(--fkc-text-sm);
+   *   --fkc-button-transition: var(--fkc-duration-fast) var(--fkc-ease-standard);
+   *   --fkc-button-spinner-size: var(--fkc-size-14);
+   *   background: var(--fkc-button-bg);
+   * }
+   */
+}

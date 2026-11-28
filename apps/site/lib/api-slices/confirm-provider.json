@@ -1,0 +1,22 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Hosts the AlertDialog behind `useConfirm()`.",
+    "behavior": [
+      "The promise settles exactly once: confirm → `true`; cancel, Escape or dismissal → `false`.",
+      "`tone` defaults to `danger`.",
+      "Without a provider, `useConfirm()` logs an error outside production and resolves `false`.",
+      "Concurrent calls are queued first-in-first-out: while a prompt is open, later calls wait and each one is shown after the previous promise settles.",
+      "Unmounting the provider settles the open confirmation and any queued ones with `false`."
+    ],
+    "a11y": [
+      "Same as AlertDialog: initial focus on cancel, focus returned to the opener."
+    ]
+  },
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [],
+  "extends": [],
+  "contract": null
+}

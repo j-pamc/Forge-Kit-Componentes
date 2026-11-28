@@ -1,0 +1,85 @@
+{
+  "entry": "@forgekc/react/flow-editor",
+  "spec": null,
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "FlowModel",
+      "required": false,
+      "default": null,
+      "description": "The model being edited (controlled): every edit is a new model passed to `onChange`."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "FlowModel",
+      "required": false,
+      "default": null,
+      "description": "The model to start from when `value` is not given (uncontrolled)."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(model: FlowModel) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the new model after every edit, undo and redo."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the editor."
+    },
+    {
+      "name": "kinds",
+      "kind": "prop",
+      "type": "FlowKind[]",
+      "required": false,
+      "default": null,
+      "description": "The kinds offered by the palette (default every kind of the notation)."
+    },
+    {
+      "name": "notation",
+      "kind": "prop",
+      "type": "FlowNotation",
+      "required": false,
+      "default": null,
+      "description": "Draws with this notation while keeping the model's own (default: the model's notation)."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string | null) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the id of the selected node, or null."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables every editing control and the moving of nodes."
+    },
+    {
+      "name": "historyLimit",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "How many steps back undo can go (default 100)."
+    }
+  ],
+  "extends": [
+    "Omit<FlowViewProps, 'model' | 'errors' | 'warnings' | 'label' | 'execution' | 'onNodeMove' | 'fitKey' | 'selected' | 'onSelect' | 'onChange' | 'defaultValue'>"
+  ],
+  "contract": null
+}

@@ -1,0 +1,393 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Toggle with **immediate effect** (no waiting for submit). In forms with submit, prefer Checkbox.",
+    "behavior": [
+      "`button role=\"switch\"` — **aria-checked** is the state; Enter/Space trigger (native to the button).",
+      "Click toggles and calls `onChange` immediately (controlled: the parent decides).",
+      "`onLabel`/`offLabel`: visible text of the current state, `aria-hidden` (the state is already in aria-checked — no duplication for assistive technology).",
+      "**The label describes the effect, not the state** (\"Notifications\", not \"On\") — the app's responsibility; documented.",
+      "`disabled` → `disabled` on the button + `data-fkc-disabled`.",
+      "A disabled switch does not submit its hidden input; a checked disabled switch keeps the on colour at half strength.",
+      "`error`/`errorMessage` → `aria-invalid` on the button and `data-fkc-invalid` on the root, with the CSS error edge.",
+      "A consumer `aria-describedby` stays on the button and is merged with the hint and error ids.",
+      "`loading` renders a spinner inside the thumb, sets `aria-busy` on the button and `data-fkc-loading` on the root, announces the `switch.loading` text, and ignores clicks until it ends."
+    ],
+    "a11y": [
+      "Accessible name via `<label for>` (button is labelable).",
+      "State exposed via `aria-checked`; never color alone (thumb moves + state text).",
+      "On/off pair contrast checked automatically; target ≥ 24px."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/switch.css",
+    "classes": [
+      "fkc-switch",
+      "fkc-switch__field",
+      "fkc-switch__label",
+      "fkc-switch__spinner",
+      "fkc-switch__state",
+      "fkc-switch__thumb"
+    ],
+    "tokens": [
+      "--fkc-switch-bg",
+      "--fkc-switch-bg-on",
+      "--fkc-switch-fg",
+      "--fkc-switch-h",
+      "--fkc-switch-radius",
+      "--fkc-switch-thumb",
+      "--fkc-switch-thumb-pressed",
+      "--fkc-switch-w"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-invalid",
+      "data-fkc-loading",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "On",
+      "args": {
+        "label": "Require review before merge",
+        "checked": true
+      }
+    },
+    {
+      "name": "Off",
+      "args": {
+        "label": "Require review before merge",
+        "checked": false
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Require review before merge",
+        "checked": false,
+        "error": "Review is required for protected projects"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Require review before merge",
+        "checked": true,
+        "disabled": true
+      }
+    },
+    {
+      "name": "Loading",
+      "args": {
+        "label": "Require review before merge",
+        "checked": true,
+        "loading": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Require review before merge",
+        "checked": true,
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Require review before merge",
+        "checked": true,
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Require review before merge",
+        "checked": true,
+        "size": "lg"
+      }
+    },
+    {
+      "name": "WithStateLabels",
+      "args": {
+        "label": "Require review before merge",
+        "checked": false,
+        "onLabel": "On",
+        "offLabel": "Off"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Require review before merge",
+        "checked": true,
+        "hint": "Applies to pull requests opened in this project.",
+        "onLabel": "Required",
+        "offLabel": "Optional",
+        "size": "md"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Require review before merge",
+            "checked": true,
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Require review before merge",
+            "checked": true,
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Require review before merge",
+            "checked": true,
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Default checked",
+          "args": {
+            "label": "Require review before merge",
+            "checked": true,
+            "defaultChecked": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Require review before merge",
+            "checked": true,
+            "disabled": true
+          }
+        },
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Require review before merge",
+            "checked": true,
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Loading",
+          "args": {
+            "label": "Require review before merge",
+            "checked": true,
+            "loading": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color for the label: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color for the track: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "checked",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "On state (controlled)."
+    },
+    {
+      "name": "defaultChecked",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Initial on state (uncontrolled)."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(checked: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the boolean — immediate effect."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Label describes the EFFECT, not the state (e.g. \"Notifications\")."
+    },
+    {
+      "name": "onLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text shown beside the switch when on."
+    },
+    {
+      "name": "offLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text shown beside the switch when off."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the component."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name."
+    },
+    {
+      "name": "id",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Id of the control."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text linked by `aria-describedby`."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the visible error message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; marks the field invalid when not empty."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": "'md'",
+      "description": "Control size, exposed as `data-fkc-size` on the root."
+    },
+    {
+      "name": "loading",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows a spinner in the thumb and blocks toggling while the change is pending."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ loading?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the text announced while `loading`."
+    }
+  ],
+  "extends": [
+    "Omit< HTMLAttributes<HTMLSpanElement>, 'onChange' | 'defaultValue' | 'children' | 'onToggle' | 'color' >, SwitchPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "button",
+    "parts": [
+      "root",
+      "field",
+      "thumb",
+      "spinner",
+      "label",
+      "state"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus",
+      "invalid",
+      "disabled",
+      "loading"
+    ],
+    "dataAttributes": [
+      "data-fkc-disabled",
+      "data-fkc-invalid",
+      "data-fkc-loading",
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-switch-w",
+      "--fkc-switch-h",
+      "--fkc-switch-thumb",
+      "--fkc-switch-bg",
+      "--fkc-switch-bg-on",
+      "--fkc-switch-fg",
+      "--fkc-switch-radius"
+    ],
+    "texts": [
+      "switch.loading"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "PressAndFocus"
+    ],
+    "spec": "spec/components/Switch.md"
+  }
+}

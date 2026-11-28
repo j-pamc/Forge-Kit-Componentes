@@ -1,0 +1,30 @@
+{
+  "name": "Avatar",
+  "tier": "A",
+  "element": "span",
+  "parts": ["root", "img", "fallback", "status"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": [],
+  "dataAttributes": ["data-fkc-size", "data-fkc-shape", "data-fkc-status"],
+  "tokens": [
+    "--fkc-avatar-size",
+    "--fkc-avatar-bg",
+    "--fkc-avatar-fg",
+    "--fkc-avatar-font-size",
+    "--fkc-avatar-border"
+  ],
+  "texts": ["avatar.more", "avatar.status.online", "avatar.status.offline", "avatar.status.busy", "avatar.status.away"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Avatar",
+  "specSources": ["WAI-ARIA: role=img with accessible name"],
+  "spec": "spec/components/Avatar.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"],
+    "assistedBy": null
+  }
+}

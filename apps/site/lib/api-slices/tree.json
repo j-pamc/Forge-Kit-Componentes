@@ -1,0 +1,857 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A hierarchical list whose branches expand and collapse, with optional selection and checkboxes (APG tree view). When `columns` is given the same hierarchy renders as a treegrid (APG treegrid): the first column holds the tree and the remaining columns hold the node cells. `TreeTable` is now a deprecated wrapper around this mode.",
+    "behavior": [
+      "Root has `role=\"tree\"` with `aria-label`; each node is `role=\"treeitem\"` with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` for branches and `aria-selected`; children sit in `role=\"group\"`.",
+      "Only one treeitem is in the tab order (roving tabindex); `ArrowDown`/`ArrowUp` move between visible nodes, `ArrowRight` expands a closed branch or moves to its first child, `ArrowLeft` collapses an open branch or moves to the parent (mirrored under `dir=\"rtl\"`), `Home`/`End` go to the first and last visible node, `*` expands all siblings, `Enter` or `Space` selects, `Space` toggles the checkbox when checkable.",
+      "Type-ahead: typing characters focuses the next visible node whose label starts with them.",
+      "Disabled nodes are skipped by navigation and cannot be selected; long labels wrap and the tree never scrolls the page sideways. A parent checkbox shows the mixed state when only some descendants are checked.",
+      "Unchecking one child also unchecks its parent branch, so a parent id is reported only while every leaf under it is checked. A parent listed in `checked` still reports `mixed` while some of its leaves are unchecked (T1311).",
+      "When the focused node leaves the visible tree (a collapsed branch or filtered data), the roving cursor and focus move to the nearest visible ancestor, not the first node (T1311/T1312).",
+      "**Treegrid mode (`columns`).** Renders a table with `role=\"treegrid\"`, an accessible name, a caption, column headers and body rows with `role=\"row\"`, `aria-level`, `aria-setsize`, `aria-posinset` and `aria-expanded` on branches; only visible rows are rendered. The first cell shows an indent, an expand button with an accessible name and the node text; other cells render `node.cells[column.id]`.",
+      "Treegrid keyboard follows APG: one cell is in the tab order (roving `tabindex`); `ArrowDown`/`ArrowUp` move between visible rows, `ArrowRight` expands a closed branch then moves into the cells, `ArrowLeft` collapses a branch or moves out to the parent row (mirrored under `dir=\"rtl\"`), `Home`/`End` jump to the first and last visible row and `Enter` or `Space` selects the row. New `columns` reset the active column to the first one (T1312).",
+      "Treegrid selection is exposed with `aria-selected` and a text-independent marker (a check shape plus visually hidden text), never by colour alone. The scroll container keeps `min-inline-size: 0`, scrolls horizontally inside itself and long text wraps.",
+      "**Filtering.** `applyFilters` runs over every node from `filters` / `defaultFilters`; a match keeps its ancestors visible and their branches render expanded while filtering. `filters` is controlled, `defaultFilters` seeds the uncontrolled state and `onFiltersChange` receives the complete next state. Only the `filterBar` element given is rendered, cloned with `value`, `onChange` and `count`."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/tree.css",
+    "classes": [
+      "fkc-tree",
+      "fkc-tree__checkbox",
+      "fkc-tree__group",
+      "fkc-tree__item",
+      "fkc-tree__label",
+      "fkc-tree__row",
+      "fkc-tree__spacer",
+      "fkc-tree__toggle"
+    ],
+    "tokens": [
+      "--fkc-tree-bg",
+      "--fkc-tree-checkbox-bg",
+      "--fkc-tree-checkbox-border",
+      "--fkc-tree-checkbox-checked-bg",
+      "--fkc-tree-checkbox-checked-border",
+      "--fkc-tree-checkbox-mark",
+      "--fkc-tree-checkbox-radius",
+      "--fkc-tree-checkbox-size",
+      "--fkc-tree-fg",
+      "--fkc-tree-font-size",
+      "--fkc-tree-guide-color",
+      "--fkc-tree-indent",
+      "--fkc-tree-item-bg-hover",
+      "--fkc-tree-item-bg-selected",
+      "--fkc-tree-item-fg-disabled",
+      "--fkc-tree-item-fg-selected",
+      "--fkc-tree-item-gap",
+      "--fkc-tree-item-padding-x",
+      "--fkc-tree-item-padding-y",
+      "--fkc-tree-radius",
+      "--fkc-tree-row-min-h",
+      "--fkc-tree-toggle-fg",
+      "--fkc-tree-toggle-size"
+    ],
+    "attributes": [
+      "data-fkc-checked=mixed",
+      "data-fkc-checked=true",
+      "data-fkc-disabled",
+      "data-fkc-expanded=true",
+      "data-fkc-selected",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Files",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "src",
+            "children": [
+              {
+                "id": "app",
+                "label": "app.tsx"
+              },
+              {
+                "id": "index",
+                "label": "index.ts"
+              }
+            ]
+          },
+          {
+            "id": "readme",
+            "label": "README.md"
+          },
+          {
+            "id": "docs",
+            "label": "docs",
+            "children": [
+              {
+                "id": "guide",
+                "label": "guide.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Files",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "src",
+            "children": [
+              {
+                "id": "app",
+                "label": "app.tsx"
+              },
+              {
+                "id": "index",
+                "label": "index.ts"
+              }
+            ]
+          },
+          {
+            "id": "readme",
+            "label": "README.md"
+          },
+          {
+            "id": "docs",
+            "label": "docs",
+            "children": [
+              {
+                "id": "guide",
+                "label": "guide.md"
+              }
+            ]
+          }
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Expanded",
+      "args": {
+        "label": "Files",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "src",
+            "children": [
+              {
+                "id": "app",
+                "label": "app.tsx"
+              },
+              {
+                "id": "index",
+                "label": "index.ts"
+              }
+            ]
+          },
+          {
+            "id": "readme",
+            "label": "README.md"
+          },
+          {
+            "id": "docs",
+            "label": "docs",
+            "children": [
+              {
+                "id": "guide",
+                "label": "guide.md"
+              }
+            ]
+          }
+        ],
+        "defaultExpanded": [
+          "src"
+        ]
+      }
+    },
+    {
+      "name": "Selected",
+      "args": {
+        "label": "Files",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "src",
+            "children": [
+              {
+                "id": "app",
+                "label": "app.tsx"
+              },
+              {
+                "id": "index",
+                "label": "index.ts"
+              }
+            ]
+          },
+          {
+            "id": "readme",
+            "label": "README.md"
+          },
+          {
+            "id": "docs",
+            "label": "docs",
+            "children": [
+              {
+                "id": "guide",
+                "label": "guide.md"
+              }
+            ]
+          }
+        ],
+        "defaultSelected": "readme"
+      }
+    },
+    {
+      "name": "Checkable",
+      "args": {
+        "label": "Files",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "src",
+            "children": [
+              {
+                "id": "app",
+                "label": "app.tsx"
+              },
+              {
+                "id": "index",
+                "label": "index.ts"
+              }
+            ]
+          },
+          {
+            "id": "readme",
+            "label": "README.md"
+          },
+          {
+            "id": "docs",
+            "label": "docs",
+            "children": [
+              {
+                "id": "guide",
+                "label": "guide.md"
+              }
+            ]
+          }
+        ],
+        "checkable": true
+      }
+    },
+    {
+      "name": "MixedCheckbox",
+      "args": {
+        "label": "Files",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "src",
+            "children": [
+              {
+                "id": "app",
+                "label": "app.tsx"
+              },
+              {
+                "id": "index",
+                "label": "index.ts"
+              }
+            ]
+          },
+          {
+            "id": "readme",
+            "label": "README.md"
+          },
+          {
+            "id": "docs",
+            "label": "docs",
+            "children": [
+              {
+                "id": "guide",
+                "label": "guide.md"
+              }
+            ]
+          }
+        ],
+        "checkable": true,
+        "defaultExpanded": [
+          "src"
+        ],
+        "defaultChecked": [
+          "app"
+        ]
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Files",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "src",
+            "children": [
+              {
+                "id": "app",
+                "label": "app.tsx"
+              }
+            ]
+          },
+          {
+            "id": "readme",
+            "label": "README.md",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "CollapsedBranches",
+      "args": {
+        "label": "Project files",
+        "nodes": [
+          {
+            "id": "design",
+            "label": "Design",
+            "children": [
+              {
+                "id": "screens",
+                "label": "Screens",
+                "children": [
+                  {
+                    "id": "checkout",
+                    "label": "checkout.fig"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "brief",
+            "label": "Project brief.md"
+          }
+        ],
+        "defaultExpanded": []
+      }
+    },
+    {
+      "name": "Columns",
+      "args": {
+        "label": "Budget",
+        "nodes": [
+          {
+            "id": "dev",
+            "label": "Development",
+            "cells": {
+              "name": "Development",
+              "cost": "120"
+            },
+            "children": [
+              {
+                "id": "fe",
+                "label": "Frontend",
+                "cells": {
+                  "name": "Frontend",
+                  "cost": "70"
+                }
+              },
+              {
+                "id": "be",
+                "label": "Backend",
+                "cells": {
+                  "name": "Backend",
+                  "cost": "50"
+                }
+              }
+            ]
+          },
+          {
+            "id": "ops",
+            "label": "Operations",
+            "cells": {
+              "name": "Operations",
+              "cost": "30"
+            }
+          }
+        ],
+        "caption": "Project budget",
+        "columns": [
+          {
+            "id": "name",
+            "header": "Item"
+          },
+          {
+            "id": "cost",
+            "header": "Cost",
+            "align": "end"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ColumnsExpanded",
+      "args": {
+        "label": "Budget",
+        "nodes": [
+          {
+            "id": "dev",
+            "label": "Development",
+            "cells": {
+              "name": "Development",
+              "cost": "120"
+            },
+            "children": [
+              {
+                "id": "fe",
+                "label": "Frontend",
+                "cells": {
+                  "name": "Frontend",
+                  "cost": "70"
+                }
+              },
+              {
+                "id": "be",
+                "label": "Backend",
+                "cells": {
+                  "name": "Backend",
+                  "cost": "50"
+                }
+              }
+            ]
+          },
+          {
+            "id": "ops",
+            "label": "Operations",
+            "cells": {
+              "name": "Operations",
+              "cost": "30"
+            }
+          }
+        ],
+        "columns": [
+          {
+            "id": "name",
+            "header": "Item"
+          },
+          {
+            "id": "cost",
+            "header": "Cost",
+            "align": "end"
+          }
+        ],
+        "defaultExpanded": [
+          "dev"
+        ],
+        "defaultSelected": "fe"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Apollo workspace",
+        "nodes": [
+          {
+            "id": "discovery",
+            "label": "Discovery",
+            "children": [
+              {
+                "id": "research",
+                "label": "Research notes"
+              }
+            ]
+          },
+          {
+            "id": "delivery",
+            "label": "Delivery",
+            "children": [
+              {
+                "id": "frontend",
+                "label": "Frontend"
+              },
+              {
+                "id": "api",
+                "label": "API contract"
+              },
+              {
+                "id": "docs",
+                "label": "Release notes"
+              }
+            ]
+          }
+        ],
+        "size": "md",
+        "checkable": true,
+        "defaultExpanded": [
+          "delivery"
+        ],
+        "defaultChecked": [
+          "frontend",
+          "docs"
+        ],
+        "defaultSelected": "frontend"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Files",
+            "nodes": [
+              {
+                "id": "src",
+                "label": "src",
+                "children": [
+                  {
+                    "id": "app",
+                    "label": "app.tsx"
+                  },
+                  {
+                    "id": "index",
+                    "label": "index.ts"
+                  }
+                ]
+              },
+              {
+                "id": "readme",
+                "label": "README.md"
+              },
+              {
+                "id": "docs",
+                "label": "docs",
+                "children": [
+                  {
+                    "id": "guide",
+                    "label": "guide.md"
+                  }
+                ]
+              }
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Files",
+            "nodes": [
+              {
+                "id": "src",
+                "label": "src",
+                "children": [
+                  {
+                    "id": "app",
+                    "label": "app.tsx"
+                  },
+                  {
+                    "id": "index",
+                    "label": "index.ts"
+                  }
+                ]
+              },
+              {
+                "id": "readme",
+                "label": "README.md"
+              },
+              {
+                "id": "docs",
+                "label": "docs",
+                "children": [
+                  {
+                    "id": "guide",
+                    "label": "guide.md"
+                  }
+                ]
+              }
+            ],
+            "size": "md"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "nodes",
+      "kind": "prop",
+      "type": "TreeNode[]",
+      "required": true,
+      "default": null,
+      "description": "Hierarchical nodes to render; each branch expands and collapses."
+    },
+    {
+      "name": "columns",
+      "kind": "prop",
+      "type": "TreeColumn[]",
+      "required": false,
+      "default": null,
+      "description": "Columns in display order. When present the tree renders as a treegrid and the first column holds the tree."
+    },
+    {
+      "name": "filterBar",
+      "kind": "slot",
+      "type": "ReactElement<FilterBarProps>",
+      "required": false,
+      "default": null,
+      "description": "A `<FilterBar fields={…} />` element rendered above the treegrid; cloned with `value`, `onChange` and `count`."
+    },
+    {
+      "name": "filters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Controlled filter state of the treegrid."
+    },
+    {
+      "name": "defaultFilters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Initial filter state when uncontrolled."
+    },
+    {
+      "name": "onFiltersChange",
+      "kind": "event",
+      "type": "(state: FilterState) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the complete next filter state on every change."
+    },
+    {
+      "name": "expanded",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Controlled ids of the expanded branches."
+    },
+    {
+      "name": "defaultExpanded",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Initial expanded branch ids when uncontrolled."
+    },
+    {
+      "name": "onExpandedChange",
+      "kind": "event",
+      "type": "(ids: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next expanded ids when a branch opens or closes."
+    },
+    {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Controlled id of the selected node."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial selected id when uncontrolled."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the node id when a node is selected."
+    },
+    {
+      "name": "checkable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows a checkbox per node and enables the mixed parent state."
+    },
+    {
+      "name": "checked",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Controlled ids of the checked nodes and their descendants."
+    },
+    {
+      "name": "defaultChecked",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Initial checked ids when uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(ids: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next checked ids after a checkbox toggles."
+    },
+    {
+      "name": "onCheckedChange",
+      "kind": "event",
+      "type": "(ids: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "@deprecated Use `onChange`."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the tree or treegrid."
+    },
+    {
+      "name": "caption",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible caption rendered above the column headers in treegrid mode."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "TreeSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Row height and text size token."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "shortcuts",
+      "kind": "prop",
+      "type": "ComponentShortcutsProp",
+      "required": false,
+      "default": null,
+      "description": "Per-instance shortcut overrides keyed by action; `false` disables an action."
+    }
+  ],
+  "extends": [
+    "Omit< HTMLAttributes<HTMLDivElement>, 'children' | 'onSelect' | 'checked' | 'defaultChecked' | 'selected' | 'onChange' >, TreePartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "item",
+      "row",
+      "toggle",
+      "spacer",
+      "checkbox",
+      "label",
+      "group",
+      "filter-bar",
+      "scroll",
+      "table",
+      "caption",
+      "head",
+      "header",
+      "grid-row",
+      "cell",
+      "lead",
+      "indent",
+      "expand",
+      "gap",
+      "marker",
+      "text",
+      "sr"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "selected",
+      "disabled",
+      "expanded",
+      "checked",
+      "mixed"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-selected",
+      "data-fkc-disabled",
+      "data-fkc-expanded",
+      "data-fkc-checked"
+    ],
+    "tokens": [
+      "--fkc-tree-bg",
+      "--fkc-tree-fg",
+      "--fkc-tree-radius",
+      "--fkc-tree-font-size",
+      "--fkc-tree-item-gap",
+      "--fkc-tree-item-padding-x",
+      "--fkc-tree-item-padding-y",
+      "--fkc-tree-row-min-h",
+      "--fkc-tree-toggle-size",
+      "--fkc-tree-checkbox-size",
+      "--fkc-tree-checkbox-radius",
+      "--fkc-tree-indent",
+      "--fkc-tree-item-bg-hover",
+      "--fkc-tree-item-bg-selected",
+      "--fkc-tree-item-fg-selected",
+      "--fkc-tree-item-fg-disabled",
+      "--fkc-tree-toggle-fg",
+      "--fkc-tree-guide-color",
+      "--fkc-tree-checkbox-border",
+      "--fkc-tree-checkbox-bg",
+      "--fkc-tree-checkbox-mark",
+      "--fkc-tree-checkbox-checked-bg",
+      "--fkc-tree-checkbox-checked-border"
+    ],
+    "texts": [
+      "tree.label"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Tree.md"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "id": "settings",
+  "title": "Settings",
+  "description": "Tabs for profile, notifications and appearance with switches, selects and one save action.",
+  "components": ["Tabs", "Form", "FormField", "Input", "Textarea", "Switch", "Select", "Button", "useToast"]
+}

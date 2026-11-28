@@ -1,0 +1,612 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A set of slides the user moves through with scroll-snap, buttons, keyboard and optional auto-play.",
+    "behavior": [
+      "Root is a `section` with `aria-roledescription=\"carousel\"` and `aria-label`: an `aria-label` passed through the remaining attributes wins over `label`, which wins over the `carousel.label` registry entry; each slide is a group with `aria-roledescription=\"slide\"` and the name “Slide N of M” from `texts`; slides sit in a horizontally scrolling scroll-snap track (no JS animation required).",
+      "Previous and Next are real buttons (disabled at the ends unless `loop`); ArrowLeft/ArrowRight on the focused carousel change the slide (mirrored under `dir=rtl`); indicators are buttons with `aria-current`.",
+      "Auto-play never starts under `prefers-reduced-motion`; it pauses on hover, on focus inside and when the page is hidden; a pause/play button is shown whenever `autoPlay` is on, and turning `autoPlay` off and on again resumes from the playing state; the live region is `polite` whenever the timer is not running and `off` while it runs.",
+      "Only the current slide is exposed to assistive technology when the layout shows one slide at a time (the others get `inert`).",
+      "The component never exceeds its container width (`max-inline-size: 100%` and `min-inline-size: 0` on the root and the track).",
+      "Moving to another slide scrolls it into view at the inline start; the scroll is smooth unless `prefers-reduced-motion: reduce` is set, when it jumps without animation.",
+      "The stored index follows the slides: when the list shrinks the index is clamped, so a list that grows again opens on that slide and not on a stale one. With no slides the track is not a tab stop and the live region is empty.",
+      "The track is a tab stop with a `:focus-visible` ring drawn inside the scroll box, and the root does not clip the focus ring of the edge controls.",
+      "Embedded images and videos never exceed the slide width (`max-inline-size: 100%`, `block-size: auto`).",
+      "In forced-colors mode the indicator dot keeps a system colour (`CanvasText`, and `Highlight` for the current slide), so the position does not rely on the remapped palette."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/carousel.css",
+    "classes": [
+      "fkc-carousel",
+      "fkc-carousel--gallery",
+      "fkc-carousel__caption",
+      "fkc-carousel__caption-row",
+      "fkc-carousel__content",
+      "fkc-carousel__controls",
+      "fkc-carousel__counter",
+      "fkc-carousel__dialog",
+      "fkc-carousel__fullscreen",
+      "fkc-carousel__fullscreen-content",
+      "fkc-carousel__indicator",
+      "fkc-carousel__indicators",
+      "fkc-carousel__live",
+      "fkc-carousel__next",
+      "fkc-carousel__play",
+      "fkc-carousel__previous",
+      "fkc-carousel__slide",
+      "fkc-carousel__thumb",
+      "fkc-carousel__thumbnail",
+      "fkc-carousel__thumbnails",
+      "fkc-carousel__track",
+      "fkc-carousel__viewport",
+      "fkc-dialog__body"
+    ],
+    "tokens": [
+      "--fkc-carousel-bg",
+      "--fkc-carousel-caption-fg",
+      "--fkc-carousel-caption-scrim",
+      "--fkc-carousel-control-bg",
+      "--fkc-carousel-control-border",
+      "--fkc-carousel-control-fg",
+      "--fkc-carousel-control-size",
+      "--fkc-carousel-fg",
+      "--fkc-carousel-gap",
+      "--fkc-carousel-indicator-active-bg",
+      "--fkc-carousel-indicator-active-size",
+      "--fkc-carousel-indicator-bg",
+      "--fkc-carousel-indicator-size",
+      "--fkc-carousel-radius",
+      "--fkc-carousel-slide-bg",
+      "--fkc-carousel-thumb-active-border",
+      "--fkc-carousel-thumb-gap",
+      "--fkc-carousel-thumb-size"
+    ],
+    "attributes": [
+      "data-fkc-fit=contain"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Product highlights",
+        "slides": [
+          {
+            "id": "pipeline",
+            "image": "/samples/mountains.svg",
+            "alt": "Pipeline overview chart",
+            "caption": "Pipeline overview — every open deal in one view"
+          },
+          {
+            "id": "contacts",
+            "image": "/samples/ocean.svg",
+            "alt": "Contact list on a blue background",
+            "caption": "Contacts — find the right stakeholder quickly"
+          },
+          {
+            "id": "reports",
+            "image": "/samples/dunes.svg",
+            "alt": "Sales report on a warm background",
+            "caption": "Reports — share a sales summary in one click"
+          },
+          {
+            "id": "tasks",
+            "image": "/samples/forest.svg",
+            "alt": "Task board on a green background",
+            "caption": "Tasks — keep the sprint moving"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Loop",
+      "args": {
+        "label": "Product highlights",
+        "slides": [
+          {
+            "id": "pipeline",
+            "image": "/samples/mountains.svg",
+            "alt": "Pipeline overview chart",
+            "caption": "Pipeline overview — every open deal in one view"
+          },
+          {
+            "id": "contacts",
+            "image": "/samples/ocean.svg",
+            "alt": "Contact list on a blue background",
+            "caption": "Contacts — find the right stakeholder quickly"
+          },
+          {
+            "id": "reports",
+            "image": "/samples/dunes.svg",
+            "alt": "Sales report on a warm background",
+            "caption": "Reports — share a sales summary in one click"
+          },
+          {
+            "id": "tasks",
+            "image": "/samples/forest.svg",
+            "alt": "Task board on a green background",
+            "caption": "Tasks — keep the sprint moving"
+          }
+        ],
+        "loop": true,
+        "autoPlay": true,
+        "interval": 4000
+      }
+    },
+    {
+      "name": "WithoutControls",
+      "args": {
+        "label": "Product highlights",
+        "slides": [
+          {
+            "id": "pipeline",
+            "image": "/samples/mountains.svg",
+            "alt": "Pipeline overview chart",
+            "caption": "Pipeline overview — every open deal in one view"
+          },
+          {
+            "id": "contacts",
+            "image": "/samples/ocean.svg",
+            "alt": "Contact list on a blue background",
+            "caption": "Contacts — find the right stakeholder quickly"
+          },
+          {
+            "id": "reports",
+            "image": "/samples/dunes.svg",
+            "alt": "Sales report on a warm background",
+            "caption": "Reports — share a sales summary in one click"
+          },
+          {
+            "id": "tasks",
+            "image": "/samples/forest.svg",
+            "alt": "Task board on a green background",
+            "caption": "Tasks — keep the sprint moving"
+          }
+        ],
+        "showControls": false
+      }
+    },
+    {
+      "name": "Thumbnails",
+      "args": {
+        "label": "Product highlights",
+        "slides": [
+          {
+            "id": "pipeline",
+            "image": "/samples/mountains.svg",
+            "alt": "Pipeline overview chart",
+            "caption": "Pipeline overview — every open deal in one view"
+          },
+          {
+            "id": "contacts",
+            "image": "/samples/ocean.svg",
+            "alt": "Contact list on a blue background",
+            "caption": "Contacts — find the right stakeholder quickly"
+          },
+          {
+            "id": "reports",
+            "image": "/samples/dunes.svg",
+            "alt": "Sales report on a warm background",
+            "caption": "Reports — share a sales summary in one click"
+          },
+          {
+            "id": "tasks",
+            "image": "/samples/forest.svg",
+            "alt": "Task board on a green background",
+            "caption": "Tasks — keep the sprint moving"
+          }
+        ],
+        "thumbnails": true
+      }
+    },
+    {
+      "name": "Fullscreen",
+      "args": {
+        "label": "Product highlights",
+        "slides": [
+          {
+            "id": "pipeline",
+            "image": "/samples/mountains.svg",
+            "alt": "Pipeline overview chart",
+            "caption": "Pipeline overview — every open deal in one view"
+          },
+          {
+            "id": "contacts",
+            "image": "/samples/ocean.svg",
+            "alt": "Contact list on a blue background",
+            "caption": "Contacts — find the right stakeholder quickly"
+          },
+          {
+            "id": "reports",
+            "image": "/samples/dunes.svg",
+            "alt": "Sales report on a warm background",
+            "caption": "Reports — share a sales summary in one click"
+          },
+          {
+            "id": "tasks",
+            "image": "/samples/forest.svg",
+            "alt": "Task board on a green background",
+            "caption": "Tasks — keep the sprint moving"
+          }
+        ],
+        "fullscreen": true
+      }
+    },
+    {
+      "name": "Contained",
+      "args": {
+        "label": "Product highlights",
+        "slides": [
+          {
+            "id": "pipeline",
+            "image": "/samples/mountains.svg",
+            "alt": "Pipeline overview chart",
+            "caption": "Pipeline overview — every open deal in one view"
+          },
+          {
+            "id": "contacts",
+            "image": "/samples/ocean.svg",
+            "alt": "Contact list on a blue background",
+            "caption": "Contacts — find the right stakeholder quickly"
+          },
+          {
+            "id": "reports",
+            "image": "/samples/dunes.svg",
+            "alt": "Sales report on a warm background",
+            "caption": "Reports — share a sales summary in one click"
+          },
+          {
+            "id": "tasks",
+            "image": "/samples/forest.svg",
+            "alt": "Task board on a green background",
+            "caption": "Tasks — keep the sprint moving"
+          }
+        ],
+        "fit": "contain",
+        "aspectRatio": "4 / 3"
+      }
+    },
+    {
+      "name": "Gallery",
+      "args": {
+        "label": "Product highlights",
+        "slides": [
+          {
+            "id": "pipeline",
+            "image": "/samples/mountains.svg",
+            "alt": "Pipeline overview chart",
+            "caption": "Pipeline overview — every open deal in one view"
+          },
+          {
+            "id": "contacts",
+            "image": "/samples/ocean.svg",
+            "alt": "Contact list on a blue background",
+            "caption": "Contacts — find the right stakeholder quickly"
+          },
+          {
+            "id": "reports",
+            "image": "/samples/dunes.svg",
+            "alt": "Sales report on a warm background",
+            "caption": "Reports — share a sales summary in one click"
+          },
+          {
+            "id": "tasks",
+            "image": "/samples/forest.svg",
+            "alt": "Task board on a green background",
+            "caption": "Tasks — keep the sprint moving"
+          }
+        ],
+        "thumbnails": true,
+        "fullscreen": true,
+        "fit": "contain",
+        "aspectRatio": "4 / 3"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "What is new in the CRM",
+        "slides": [
+          {
+            "id": "pipeline",
+            "image": "/samples/mountains.svg",
+            "alt": "Pipeline overview chart",
+            "caption": "Pipeline overview — every open deal in one view"
+          },
+          {
+            "id": "contacts",
+            "image": "/samples/ocean.svg",
+            "alt": "Contact list on a blue background",
+            "caption": "Contacts — find the right stakeholder quickly"
+          },
+          {
+            "id": "reports",
+            "image": "/samples/dunes.svg",
+            "alt": "Sales report on a warm background",
+            "caption": "Reports — share a sales summary in one click"
+          },
+          {
+            "id": "tasks",
+            "image": "/samples/forest.svg",
+            "alt": "Task board on a green background",
+            "caption": "Tasks — keep the sprint moving"
+          }
+        ],
+        "loop": true,
+        "showControls": true,
+        "showIndicators": true,
+        "thumbnails": true,
+        "aspectRatio": "16 / 9"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Fit options",
+      "prop": "fit",
+      "values": [
+        {
+          "label": "contain",
+          "args": {
+            "label": "Product highlights",
+            "slides": [
+              {
+                "id": "pipeline",
+                "image": "/samples/mountains.svg",
+                "alt": "Pipeline overview chart",
+                "caption": "Pipeline overview — every open deal in one view"
+              },
+              {
+                "id": "contacts",
+                "image": "/samples/ocean.svg",
+                "alt": "Contact list on a blue background",
+                "caption": "Contacts — find the right stakeholder quickly"
+              },
+              {
+                "id": "reports",
+                "image": "/samples/dunes.svg",
+                "alt": "Sales report on a warm background",
+                "caption": "Reports — share a sales summary in one click"
+              },
+              {
+                "id": "tasks",
+                "image": "/samples/forest.svg",
+                "alt": "Task board on a green background",
+                "caption": "Tasks — keep the sprint moving"
+              }
+            ],
+            "fit": "contain"
+          }
+        },
+        {
+          "label": "cover",
+          "args": {
+            "label": "Product highlights",
+            "slides": [
+              {
+                "id": "pipeline",
+                "image": "/samples/mountains.svg",
+                "alt": "Pipeline overview chart",
+                "caption": "Pipeline overview — every open deal in one view"
+              },
+              {
+                "id": "contacts",
+                "image": "/samples/ocean.svg",
+                "alt": "Contact list on a blue background",
+                "caption": "Contacts — find the right stakeholder quickly"
+              },
+              {
+                "id": "reports",
+                "image": "/samples/dunes.svg",
+                "alt": "Sales report on a warm background",
+                "caption": "Reports — share a sales summary in one click"
+              },
+              {
+                "id": "tasks",
+                "image": "/samples/forest.svg",
+                "alt": "Task board on a green background",
+                "caption": "Tasks — keep the sprint moving"
+              }
+            ],
+            "fit": "cover"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "slides",
+      "kind": "prop",
+      "type": "CarouselSlide[]",
+      "required": true,
+      "default": null,
+      "description": "Slides shown one at a time on the track."
+    },
+    {
+      "name": "aspectRatio",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": "DEFAULT_ASPECT_RATIO",
+      "description": "Aspect ratio of the slide box, e.g. \"16 / 9\" (default) or \"4 / 3\"."
+    },
+    {
+      "name": "index",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Controlled index of the current slide."
+    },
+    {
+      "name": "defaultIndex",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "0",
+      "description": "Initial slide index when the component is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(index: number) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the new index whenever the slide changes."
+    },
+    {
+      "name": "autoPlay",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Starts the timer that advances the slides (default false)."
+    },
+    {
+      "name": "interval",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "5000",
+      "description": "Auto-play delay in milliseconds (default 5000)."
+    },
+    {
+      "name": "loop",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Wraps from the last slide to the first and back (default false)."
+    },
+    {
+      "name": "showControls",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Shows the previous and next buttons (default true)."
+    },
+    {
+      "name": "showIndicators",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Shows the indicator buttons (default true)."
+    },
+    {
+      "name": "thumbnails",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows a thumbnail strip with the active slide ringed (default false)."
+    },
+    {
+      "name": "fit",
+      "kind": "prop",
+      "type": "'contain' | 'cover'",
+      "required": false,
+      "default": "'cover'",
+      "description": "How an image fills the slide box (default 'cover'); 'contain' keeps the whole picture visible."
+    },
+    {
+      "name": "fullscreen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows a button that opens the slides in a fullscreen dialog (default false)."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the carousel region."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ previous?: string; next?: string; slide?: string; image?: string; close?: string; fullscreen?: string; pause?: string; play?: string; }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the control, slide and play/pause texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'onChange'>, CarouselPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "section",
+    "parts": [
+      "root",
+      "viewport",
+      "track",
+      "slide",
+      "content",
+      "caption",
+      "controls",
+      "previous",
+      "next",
+      "play",
+      "fullscreen",
+      "indicators",
+      "indicator",
+      "live",
+      "thumbnails",
+      "thumb",
+      "thumbnail",
+      "caption-row",
+      "counter",
+      "dialog",
+      "fullscreen-content"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "auto-playing",
+      "paused",
+      "hover",
+      "focus-visible"
+    ],
+    "dataAttributes": [],
+    "tokens": [
+      "--fkc-carousel-gap",
+      "--fkc-carousel-radius",
+      "--fkc-carousel-control-size",
+      "--fkc-carousel-control-bg",
+      "--fkc-carousel-control-fg",
+      "--fkc-carousel-control-border",
+      "--fkc-carousel-indicator-size",
+      "--fkc-carousel-indicator-bg",
+      "--fkc-carousel-indicator-active-bg",
+      "--fkc-carousel-slide-bg"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Carousel.md"
+  }
+}

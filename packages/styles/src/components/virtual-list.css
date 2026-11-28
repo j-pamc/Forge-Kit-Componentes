@@ -1,0 +1,85 @@
+/* VirtualList — Tier 3 · spec: spec/components/VirtualList.md (WCAG 1.4.1: never colour alone) */
+
+@layer fkc.components {
+  .fkc-virtual-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .fkc-virtual-list__filter-bar {
+    flex: 0 0 auto;
+    min-inline-size: 0;
+  }
+
+  .fkc-virtual-list {
+    /* Public tokens are read with a private fallback: only --_*
+       tokens hold the defaults, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-border);
+    --_radius: var(--fkc-radius-md);
+    --_item-padding-x: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-md);
+    --_item-active-bg: var(--fkc-color-secondary);
+    --_item-active-fg: var(--fkc-color-on-secondary);
+
+    box-sizing: border-box;
+    display: block;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--fkc-virtual-list-bg, var(--_bg));
+    color: var(--fkc-virtual-list-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-virtual-list-border-color, var(--_border-color));
+    border-radius: var(--fkc-virtual-list-radius, var(--_radius));
+    font-size: var(--fkc-virtual-list-font-size, var(--_font-size));
+    scrollbar-gutter: stable;
+  }
+
+  .fkc-virtual-list:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-virtual-list__spacer {
+    flex: 0 0 auto;
+  }
+
+  .fkc-virtual-list__item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding-inline: var(--fkc-virtual-list-item-padding-x, var(--_item-padding-x));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-virtual-list__item[data-fkc-active] {
+    background: var(--fkc-virtual-list-item-active-bg, var(--_item-active-bg));
+    color: var(--fkc-virtual-list-item-active-fg, var(--_item-active-fg));
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-virtual-list-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-virtual-list {
+   *   --fkc-virtual-list-bg: var(--fkc-color-surface);
+   *   --fkc-virtual-list-fg: var(--fkc-color-text);
+   *   --fkc-virtual-list-border-color: var(--fkc-color-border);
+   *   --fkc-virtual-list-radius: var(--fkc-radius-md);
+   *   --fkc-virtual-list-item-padding-x: var(--fkc-space-3);
+   *   --fkc-virtual-list-font-size: var(--fkc-text-md);
+   *   --fkc-virtual-list-item-active-bg: var(--fkc-color-secondary);
+   *   --fkc-virtual-list-item-active-fg: var(--fkc-color-on-secondary);
+   * }
+   */
+}

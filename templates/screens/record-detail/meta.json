@@ -1,0 +1,6 @@
+{
+  "id": "record-detail",
+  "title": "Record detail",
+  "description": "Order page with status, summary, items table, history and a confirmed refund action.",
+  "components": ["Card", "Table", "Timeline", "Badge", "Button", "useConfirm", "useToast"]
+}

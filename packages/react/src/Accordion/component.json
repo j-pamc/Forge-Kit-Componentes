@@ -1,0 +1,24 @@
+{
+  "name": "Accordion",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "item", "heading", "trigger", "title", "icon", "panel", "content"],
+  "variants": [],
+  "sizes": [],
+  "states": ["open"],
+  "dataAttributes": ["data-fkc-type", "data-fkc-open"],
+  "tokens": ["--fkc-accordion-radius", "--fkc-accordion-gap"],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Accordion",
+  "specSources": ["APG: accordion pattern", "File 05 A21"],
+  "spec": "spec/components/Accordion.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG accordion pattern description",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/accordion/"],
+    "assistedBy": null
+  }
+}

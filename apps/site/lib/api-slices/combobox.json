@@ -1,0 +1,723 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Text field with a filtered suggestion list — local options or remote search (`onSearch`), for cases where Select's closed list is not enough (docs: >~15 items or async data). **Which one to use.** Use `Select editable` (and `creatable` for free text) — Select.md, section 8. It covers everything this component did — local filter and highlight, `minChars`, remote `onSearch` with debounce and stale cancellation, loading/search-error states, `onSelect`, controlled text and open, and multiple mode with chips — while sharing the option model, check marks and grouped rows with the other Select modes. This page documents the deprecated wrapper for migration; the behaviour below is implemented by Select.",
+    "behavior": [
+      "**Source:** `onSearch` provided → the list comes only from its results (debounced by `debounce`, sequence-guarded: a stale promise result is discarded); otherwise local filter = case-insensitive **substring** over `label` (empty text → all options).",
+      "**Opening:** `ArrowDown` on the field opens when `text.length >= minChars`; **typing also opens the list** once `text.length >= minChars` (standard autocomplete; re-filters while open — spec amendment during test design, 2026-11-08); clicking outside or `Escape` closes (LayerStack), blur/`Tab` closes without selecting.",
+      "**Initial active:** option whose label equals the text (case-insensitive) if present and enabled, else the first enabled option.",
+      "**Navigation (field keeps focus, aria-activedescendant):** `ArrowDown`/`ArrowUp` move with wrap and disabled skip; `Home`/`End` are left to the text cursor (not handled).",
+      "**Enter:** open + active → select (preventDefault): `onChange(option.label)`, `onSelect(option)`, close, focus stays in the field. Open + no active + `allowCustomValue` → close keeping text. Open + no active + no `allowCustomValue` → no-op. Closed → not handled.",
+      "**Escape:** open → not handled by the field (LayerStack closes it); closed + text → clears the text (`onChange('')`, preventDefault) — the documented \"closes then clears\" sequence.",
+      "**Busy:** while an `onSearch` promise is pending, or `loading` prop: field `aria-busy`, list `data-fkc-state=\"loading\"` with the `combobox.loading` text in `.fkc-combobox__loading` (role=status), and **no** empty message.",
+      "**Empty:** idle, not busy, zero matches → `.fkc-combobox__empty` with `combobox.empty` (or `emptyMessage`/context override).",
+      "**Clear:** shown when `clearable` and text non-empty; clears text, closes, focus stays in field.",
+      "**Highlight:** first case-insensitive occurrence wrapped in `<mark class=\"fkc-combobox__mark\">`; disabled by `highlightMatch=false` or replaced by `renderOption`.",
+      "**Controlled:** `value` and `open` follow props; `onOpenChange` reports every transition.",
+      "**Deterministic:** same options + keystrokes → same active option.",
+      "**Multiple (cumulative with search):** with `multiple`, a pick toggles the value and keeps the list open; `values`/`defaultValues` hold the selection and `onValuesChange` emits the full array; chips render in the wrap with a remove button per value (`combobox.remove` + label); a chip uses the label of a known option (local or from any earlier remote result) and falls back to the raw value; Backspace on an empty text removes the last chip; `clearable` clears all values. `aria-selected` reflects the chosen options and the listbox is `aria-multiselectable`.",
+      "**Chosen versus active:** in single mode `aria-selected=\"true\"` marks the option whose label equals the text (the chosen value), and no option is selected while the text does not name one; the keyboard highlight is carried only by `data-fkc-state=\"active\"`, so moving it never reports a selection change.",
+      "**Consumer handlers:** an `onKeyDown` or `onBlur` arriving through `rest` runs in addition to the internal keyboard/blur handling; neither replaces the other.",
+      "**Multiple pick and clearing:** a pick clears the search text; when the cleared text is below `minChars` the list closes instead of reopening on an empty query."
+    ],
+    "a11y": [
+      "The **input** carries `role=\"combobox\"`, `aria-autocomplete=\"list\"`, `aria-expanded`, `aria-controls`/`aria-activedescendant` only while open (no dangling ids).",
+      "Name/description: label via `for`/`id` (input is labelable); FormField clones forward `id`/`aria-describedby`/`aria-invalid` to the input.",
+      "Options: `aria-selected` reports the chosen value(s) and never the keyboard highlight, `aria-disabled`; the active option is scrolled into view (`block: 'nearest'`).",
+      "Loading announced by `role=\"status\"`; targets ≥ 24 px; contrast via tokens.",
+      "Multiple mode: `aria-multiselectable=\"true\"` on the listbox, `aria-selected` on the chosen options, and the chip remove button is named with `combobox.remove` plus the label; the input stays the single focus target."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/combobox.css",
+    "classes": [
+      "fkc-combobox",
+      "fkc-combobox__chip",
+      "fkc-combobox__chip-label",
+      "fkc-combobox__chip-remove",
+      "fkc-combobox__clear",
+      "fkc-combobox__empty",
+      "fkc-combobox__error",
+      "fkc-combobox__field",
+      "fkc-combobox__hint",
+      "fkc-combobox__label",
+      "fkc-combobox__list",
+      "fkc-combobox__loading",
+      "fkc-combobox__mark",
+      "fkc-combobox__option",
+      "fkc-combobox__wrap",
+      "fkc-select"
+    ],
+    "tokens": [
+      "--fkc-combobox-bg",
+      "--fkc-combobox-border-color",
+      "--fkc-combobox-fg",
+      "--fkc-combobox-max-h",
+      "--fkc-combobox-min-h",
+      "--fkc-combobox-option-h",
+      "--fkc-combobox-padding-x",
+      "--fkc-combobox-radius",
+      "--fkc-combobox-readonly-bg"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-invalid",
+      "data-fkc-open",
+      "data-fkc-readonly",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-state=active",
+      "data-fkc-state=loading"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Assignee",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ]
+      }
+    },
+    {
+      "name": "With hint",
+      "args": {
+        "label": "Assignee",
+        "hint": "Type to filter people",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "With error",
+      "args": {
+        "label": "Assignee",
+        "error": "Choose a person.",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Assignee",
+        "disabled": true,
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Assignee",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Assignee",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Assignee",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Assignee",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "fullWidth": true
+          }
+        },
+        {
+          "label": "Loading",
+          "args": {
+            "label": "Assignee",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "loading": true
+          }
+        },
+        {
+          "label": "Clearable",
+          "args": {
+            "label": "Assignee",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "clearable": true
+          }
+        },
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Assignee",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Assignee",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "disabled": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Assignee",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "readOnly": true
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Assignee",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "required": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Fill the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "options",
+      "kind": "prop",
+      "type": "ComboboxOption[]",
+      "required": false,
+      "default": "[]",
+      "description": "Local source."
+    },
+    {
+      "name": "onSearch",
+      "kind": "event",
+      "type": "(query: string) => ComboboxOption[] | Promise<ComboboxOption[]>",
+      "required": false,
+      "default": null,
+      "description": "Remote source: debounced and stale-cancelled."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "the INPUT text"
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": "''",
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(text: string) => void",
+      "required": false,
+      "default": null,
+      "description": "The input text."
+    },
+    {
+      "name": "multiple",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Enables multi-selection; use values/defaultValues/onValuesChange."
+    },
+    {
+      "name": "values",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "selected values in multiple mode (the text value/onChange remain the search text)"
+    },
+    {
+      "name": "defaultValues",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": "[]",
+      "description": ""
+    },
+    {
+      "name": "onValuesChange",
+      "kind": "event",
+      "type": "(values: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(option: ComboboxOption) => void",
+      "required": false,
+      "default": null,
+      "description": "Fires on a pick; the text becomes option.label (also emitted via onChange)."
+    },
+    {
+      "name": "minChars",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "0",
+      "description": "popup/search only when `text.length >= minChars`"
+    },
+    {
+      "name": "debounce",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "300",
+      "description": "remote search debounce (same cancellation rule as Input validate)"
+    },
+    {
+      "name": "allowCustomValue",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Enter with no match closes and keeps the free text (no onSelect)"
+    },
+    {
+      "name": "highlightMatch",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "wraps the matching substring in `.fkc-combobox__mark`"
+    },
+    {
+      "name": "renderOption",
+      "kind": "slot",
+      "type": "(option: ComboboxOption) => ReactNode",
+      "required": false,
+      "default": null,
+      "description": "replaces the default option content (no highlight)"
+    },
+    {
+      "name": "loading",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "merged with the internal pending state of `onSearch`"
+    },
+    {
+      "name": "emptyMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "overrides the `combobox.empty` text"
+    },
+    {
+      "name": "clearable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "clear button with the `combobox.clear` text; in multiple mode it clears all values"
+    },
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled open state; pair with onOpenChange."
+    },
+    {
+      "name": "defaultOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Initial open state when uncontrolled."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next open state."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string also supplies the message when errorMessage is absent."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Message shown for the invalid state (overrides a string error)."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": "'md'",
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the component."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "The value can be read, focused and copied but not changed: the list never opens and no change handler fires (default false)."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "placeholder",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ empty?: string; loading?: string; clear?: string; remove?: string; searchError?: string }",
+      "required": false,
+      "default": null,
+      "description": "Per-instance text overrides; context texts and built-in defaults apply to the keys you omit."
+    },
+    {
+      "name": "virtual",
+      "kind": "prop",
+      "type": "boolean | number",
+      "required": false,
+      "default": null,
+      "description": "Window the options (only visible rows in the DOM). `true` or a number = minimum option count; default 100; `false` disables."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit< HTMLAttributes<HTMLDivElement>, 'onChange' | 'onSelect' | 'value' | 'defaultValue' | 'children' >, ComboboxPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "input",
+    "parts": [
+      "root",
+      "label",
+      "wrap",
+      "field",
+      "clear",
+      "list",
+      "option",
+      "mark",
+      "loading",
+      "hint",
+      "error",
+      "empty",
+      "chip",
+      "chip-label",
+      "chip-remove"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus",
+      "invalid",
+      "disabled",
+      "open",
+      "loading"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-readonly",
+      "data-fkc-open",
+      "data-fkc-state"
+    ],
+    "tokens": [
+      "--fkc-combobox-bg",
+      "--fkc-combobox-fg",
+      "--fkc-combobox-border-color",
+      "--fkc-combobox-radius",
+      "--fkc-combobox-min-h",
+      "--fkc-combobox-padding-x",
+      "--fkc-combobox-readonly-bg",
+      "--fkc-combobox-max-h",
+      "--fkc-combobox-option-h"
+    ],
+    "texts": [
+      "combobox.empty",
+      "combobox.loading",
+      "combobox.clear",
+      "combobox.remove",
+      "combobox.searchError"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "LayerStack",
+      "Positioner",
+      "IdGenerator"
+    ],
+    "spec": "spec/components/Combobox.md"
+  }
+}

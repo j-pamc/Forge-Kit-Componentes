@@ -1,0 +1,344 @@
+/* Tabs — Tier 3 · spec: spec/components/Tabs.md (APG tabs) */
+
+@layer fkc.components {
+  .fkc-tabs {
+    /* Public tokens are read with a private fallback: the
+       contextual defaults become --_* tokens, so an ancestor value wins. */
+    --_indicator-size: var(--fkc-stroke-2);
+    --_radius: var(--fkc-radius-md);
+    --_bg: transparent;
+    --_fg: inherit;
+    --_fg-tab: var(--fkc-color-text-muted);
+    --_fg-tab-hover: var(--fkc-color-text);
+    --_fg-tab-active: var(--fkc-color-primary);
+    --_fg-panel: var(--fkc-color-text);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+    min-inline-size: 0;
+    background: var(--fkc-tabs-bg, var(--_bg));
+    color: var(--fkc-tabs-fg, var(--_fg));
+  }
+
+  .fkc-tabs[data-fkc-orientation="vertical"] {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .fkc-tabs__list {
+    display: flex;
+    align-items: stretch;
+    gap: var(--fkc-space-1);
+    /* Baseline drawn inside the box so it cannot add to scrollHeight (no scrollbar). */
+    box-shadow: inset 0 calc(-1 * var(--fkc-tabs-indicator-size, var(--_indicator-size))) 0 var(--fkc-color-border);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .fkc-tabs[data-fkc-orientation="vertical"] .fkc-tabs__list {
+    flex-direction: column;
+    box-shadow: none;
+    border-inline-end: 1px solid var(--fkc-color-border);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .fkc-tabs__tab {
+    appearance: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    padding: var(--fkc-space-2) var(--fkc-space-3);
+    background: transparent;
+    border: 0;
+    color: var(--fkc-tabs-fg, var(--_fg-tab));
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    font-weight: var(--fkc-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-tabs__tab:hover {
+    color: var(--fkc-tabs-fg, var(--_fg-tab-hover));
+  }
+
+  .fkc-tabs__tab:focus-visible {
+    outline: none;
+    border-radius: var(--fkc-tabs-radius, var(--_radius));
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-tabs__tab[aria-disabled="true"] {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-tabs__tab[data-fkc-state="active"] {
+    color: var(--fkc-tabs-fg, var(--_fg-tab-active));
+  }
+
+  /* Active indicator: one animated underline for the line variant (not pill/enclosed). */
+  .fkc-tabs[data-fkc-variant="line"] .fkc-tabs__tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--fkc-tabs-indicator-size, var(--_indicator-size));
+    background: var(--fkc-color-primary);
+    scale: 0 1;
+    transform-origin: center;
+    transition: scale var(--fkc-duration-normal) var(--fkc-ease-standard);
+  }
+
+  .fkc-tabs[data-fkc-variant="line"] .fkc-tabs__tab[data-fkc-state="active"]::after {
+    scale: 1 1;
+  }
+
+  /* variants: pill and enclosed (line is the base above) */
+  .fkc-tabs[data-fkc-variant="pill"] .fkc-tabs__list {
+    border: 0;
+    box-shadow: none;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-tabs[data-fkc-variant="pill"] .fkc-tabs__tab {
+    border: 0;
+    margin-block-end: 0;
+    border-radius: var(--fkc-radius-full);
+  }
+
+  .fkc-tabs[data-fkc-variant="pill"] .fkc-tabs__tab[data-fkc-state="active"] {
+    background: var(--fkc-color-secondary);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-tabs[data-fkc-variant="enclosed"] .fkc-tabs__tab {
+    border: 1px solid var(--fkc-color-border);
+    border-block-end: 0;
+    border-start-start-radius: var(--fkc-tabs-radius, var(--_radius));
+    border-start-end-radius: var(--fkc-tabs-radius, var(--_radius));
+  }
+
+  .fkc-tabs[data-fkc-variant="enclosed"] .fkc-tabs__tab[data-fkc-state="active"] {
+    background: var(--fkc-color-surface);
+    color: var(--fkc-color-text);
+    border-block-end: 1px solid var(--fkc-color-surface);
+  }
+
+  .fkc-tabs__label {
+    display: inline-block;
+  }
+
+  .fkc-tabs__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.25rem;
+    padding-inline: var(--fkc-space-1);
+    background: var(--fkc-color-surface-sunken);
+    border-radius: var(--fkc-radius-full);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-tabs__tab[data-fkc-state="active"] .fkc-tabs__badge {
+    background: var(--fkc-color-primary);
+    color: var(--fkc-color-on-primary);
+  }
+
+  .fkc-tabs__panel {
+    min-inline-size: 0;
+    padding-block-start: var(--fkc-space-2);
+    font-size: var(--fkc-text-sm);
+    color: var(--fkc-tabs-fg, var(--_fg-panel));
+  }
+
+  .fkc-tabs__panel:focus-visible {
+    outline: none;
+    border-radius: var(--fkc-tabs-radius, var(--_radius));
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-tabs__panel[hidden] {
+    display: none;
+  }
+
+  /* Document-style strip: formerly WorkspaceTabs; the workspace class holds its tokens. */
+  .fkc-tabs[data-fkc-variant="document"] .fkc-tabs__list {
+    box-shadow: none;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-tabs__viewport {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: stretch;
+    min-inline-size: 0;
+  }
+
+  .fkc-tabs__list > [role="presentation"] {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+  }
+
+  .fkc-tabs__item {
+    position: relative;
+  }
+
+  .fkc-tabs__icon {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .fkc-tabs__dirty {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    color: var(--fkc-color-warning-text);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    white-space: nowrap;
+  }
+
+  /* The unsaved marker is a dot plus text, so it never relies on colour alone. */
+  .fkc-tabs__dirty::before {
+    content: "";
+    inline-size: var(--fkc-size-8);
+    block-size: var(--fkc-size-8);
+    border-radius: var(--fkc-radius-full);
+    background: currentColor;
+  }
+
+  .fkc-tabs__close,
+  .fkc-tabs__add,
+  .fkc-tabs__scroll {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    padding: 0;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--fkc-color-text-muted);
+    font: inherit;
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+  }
+
+  .fkc-tabs__close:hover,
+  .fkc-tabs__add:hover,
+  .fkc-tabs__scroll:not(:disabled):hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-tabs__close:focus-visible,
+  .fkc-tabs__add:focus-visible,
+  .fkc-tabs__scroll:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-tabs__scroll:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* Overflow: fade edges and scroll buttons appear only when tabs do not fit. */
+  .fkc-tabs__viewport[data-fkc-overflow-start]::before,
+  .fkc-tabs__viewport[data-fkc-overflow-end]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    z-index: 1;
+    inline-size: var(--fkc-size-24);
+    pointer-events: none;
+  }
+
+  .fkc-tabs__viewport[data-fkc-overflow-start]::before {
+    inset-inline-start: 0;
+    background: linear-gradient(to right, var(--fkc-color-surface), transparent);
+  }
+
+  .fkc-tabs__viewport[data-fkc-overflow-end]::after {
+    inset-inline-end: 0;
+    background: linear-gradient(to left, var(--fkc-color-surface), transparent);
+  }
+
+  [dir="rtl"] .fkc-tabs__viewport[data-fkc-overflow-start]::before {
+    background: linear-gradient(to left, var(--fkc-color-surface), transparent);
+  }
+
+  [dir="rtl"] .fkc-tabs__viewport[data-fkc-overflow-end]::after {
+    background: linear-gradient(to right, var(--fkc-color-surface), transparent);
+  }
+
+  /* Pointer drag: a line marks the drop slot and the dragged tab recedes. */
+  .fkc-tabs__tab[data-fkc-drop]::before,
+  .fkc-tabs__item[data-fkc-drop]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    z-index: 2;
+    inline-size: var(--fkc-stroke-2);
+    background: var(--fkc-color-primary);
+  }
+
+  .fkc-tabs__tab[data-fkc-drop="before"]::before,
+  .fkc-tabs__item[data-fkc-drop="before"]::before {
+    inset-inline-start: 0;
+  }
+
+  .fkc-tabs__tab[data-fkc-drop="after"]::before,
+  .fkc-tabs__item[data-fkc-drop="after"]::before {
+    inset-inline-end: 0;
+  }
+
+  .fkc-tabs__tab[data-fkc-dragging] {
+    opacity: 0.5;
+  }
+
+  .fkc-tabs[data-fkc-variant="document"] .fkc-tabs__panel {
+    flex: 1 1 100%;
+  }
+
+  /* High contrast: keep the active underline visible when colours are remapped. */
+  @media (forced-colors: active) {
+    .fkc-tabs[data-fkc-variant="line"] .fkc-tabs__tab[data-fkc-state="active"]::after {
+      background: Highlight;
+    }
+
+    .fkc-tabs__tab[data-fkc-drop]::before,
+    .fkc-tabs__item[data-fkc-drop]::before {
+      background: Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-tabs-…, var(--_*)); never declared on the component.
+   * Each contextual --_fg-* default preserves the old per-state fallback.
+   *
+   * .fkc-tabs {
+   *   --fkc-tabs-indicator-size: var(--fkc-stroke-2);
+   *   --fkc-tabs-radius: var(--fkc-radius-md);
+   *   --fkc-tabs-bg: transparent;
+   *   --fkc-tabs-fg: inherit;
+   *   background: var(--fkc-tabs-bg);
+   *   color: var(--fkc-tabs-fg);
+   * }
+   */
+}

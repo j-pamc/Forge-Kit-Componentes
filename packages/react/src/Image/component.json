@@ -1,0 +1,38 @@
+{
+  "name": "Image",
+  "tier": "A",
+  "element": "span",
+  "parts": ["root", "media", "img", "fallback", "placeholder", "button", "zoom", "probe"],
+  "variants": ["image", "icon", "logo", "cover", "contain"],
+  "sizes": ["none", "sm", "md", "lg"],
+  "states": ["hover", "focus-visible", "error"],
+  "dataAttributes": ["data-fkc-variant", "data-fkc-fit", "data-fkc-radius", "data-fkc-failed", "data-fkc-ratio"],
+  "tokens": [
+    "--fkc-image-radius",
+    "--fkc-image-fallback-bg",
+    "--fkc-image-fallback-fg",
+    "--fkc-image-fallback-font-size",
+    "--fkc-image-fallback-padding",
+    "--fkc-image-fallback-min-block"
+  ],
+  "texts": ["image.close", "image.zoom"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Image",
+  "specSources": [
+    "W3C HTML: img alt, loading and decoding",
+    "WAI-ARIA: role=img with an accessible name",
+    "WCAG 1.4.10: reflow"
+  ],
+  "spec": "spec/components/Image.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://html.spec.whatwg.org/multipage/images.html#alt",
+      "https://www.w3.org/WAI/ARIA/apg/"
+    ],
+    "assistedBy": null
+  }
+}

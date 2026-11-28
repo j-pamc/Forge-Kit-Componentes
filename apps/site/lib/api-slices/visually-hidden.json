@@ -1,0 +1,45 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Content for assistive technology only.",
+    "behavior": [
+      "Applies `fkc-visually-hidden`: clipped to one pixel and out of the layout, but still focusable and readable by screen readers.",
+      "The clipped box has `pointer-events: none`, so it cannot swallow a click."
+    ],
+    "a11y": [
+      "Use for extra names and instructions; never for content that should be hidden from everyone (use `hidden` or `aria-hidden`)."
+    ]
+  },
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "as",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "Element to render."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLElement>, VisuallyHiddenPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "span",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [],
+    "tokens": [],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/AccessibilityUtilities.md"
+  }
+}

@@ -1,0 +1,572 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Chip input: the user types text and confirms it into removable chips (tags). ## When to use Use TagsInput when the user types free text and each entry becomes a tag — emails, keywords or labels. Suggestions are optional. | Question | TagsInput | Select `multiple` | | --- | --- | --- | | Free text? | Yes — the typed text becomes a tag | No — picks from the options | | List of options? | Optional suggestions only | Yes — a known list of options | | Validation per tag? | Yes — `validate` checks each tag | No — the options are already known | See [Select](./Select.md) with `multiple` when the user picks from a known list; add `creatable` for the occasional new value.",
+    "behavior": [
+      "Chips are rendered in a list before the text input; each chip has a remove button with the accessible name `Remove <tag>` (`texts.remove` + the tag).",
+      "Typing a separator or pressing Enter adds the trimmed text as a chip unless it is empty, a duplicate (when not allowed), over `maxTags`, or rejected by `validate`; a rejected tag keeps the text and shows the reason through the error convention.",
+      "Backspace in an empty input removes the last chip; with focus on a chip's remove button, Enter/Space removes it and focus moves to the input.",
+      "Pasting text with separators adds several chips at once.",
+      "Additions and removals are announced through a polite live region (`texts.added` / `texts.removed`).",
+      "`suggestions` are shown as a list the user can pick from with ArrowUp/ArrowDown and Enter (`role=\"listbox\"`, `aria-activedescendant`); no network.",
+      "`required` sets `aria-required=\"true\"` on the field and renders the shared `fkc-form-field__required` marker inside the label.",
+      "`readOnly` keeps the field focusable and copyable but rejects additions, removals and suggestion picks; the root carries `data-fkc-readonly` and the field is natively read-only.",
+      "Disabling or making the field read-only closes the suggestions, and re-enabling does not reopen them."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/tags-input.css",
+    "classes": [
+      "fkc-tags-input",
+      "fkc-tags-input__chip",
+      "fkc-tags-input__control",
+      "fkc-tags-input__error",
+      "fkc-tags-input__hint",
+      "fkc-tags-input__input",
+      "fkc-tags-input__label",
+      "fkc-tags-input__list",
+      "fkc-tags-input__option",
+      "fkc-tags-input__remove",
+      "fkc-tags-input__suggestions"
+    ],
+    "tokens": [
+      "--fkc-tags-input-bg",
+      "--fkc-tags-input-border-color",
+      "--fkc-tags-input-border-color-invalid",
+      "--fkc-tags-input-chip-bg",
+      "--fkc-tags-input-chip-fg",
+      "--fkc-tags-input-chip-font-size",
+      "--fkc-tags-input-chip-min-h",
+      "--fkc-tags-input-chip-padding-x",
+      "--fkc-tags-input-chip-radius",
+      "--fkc-tags-input-fg",
+      "--fkc-tags-input-font-size",
+      "--fkc-tags-input-gap",
+      "--fkc-tags-input-min-h",
+      "--fkc-tags-input-option-active-bg",
+      "--fkc-tags-input-option-padding-x",
+      "--fkc-tags-input-option-padding-y",
+      "--fkc-tags-input-padding-x",
+      "--fkc-tags-input-padding-y",
+      "--fkc-tags-input-placeholder-fg",
+      "--fkc-tags-input-radius",
+      "--fkc-tags-input-readonly-bg",
+      "--fkc-tags-input-suggestions-bg",
+      "--fkc-tags-input-suggestions-border-color",
+      "--fkc-tags-input-suggestions-radius"
+    ],
+    "attributes": [
+      "data-fkc-active",
+      "data-fkc-disabled",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-readonly",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "design",
+          "api"
+        ]
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "frontend",
+          "api"
+        ]
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "design",
+          "api"
+        ],
+        "disabled": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "design",
+          "api"
+        ],
+        "readOnly": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "design",
+          "api"
+        ],
+        "error": "Add at least one label."
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "design",
+          "api"
+        ],
+        "required": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "design",
+          "api"
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "design",
+          "api"
+        ],
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "design",
+          "api"
+        ],
+        "size": "lg"
+      }
+    },
+    {
+      "name": "WithSuggestions",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "design",
+          "api"
+        ],
+        "suggestions": [
+          "design",
+          "frontend",
+          "api",
+          "docs"
+        ]
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Project tags",
+        "defaultValue": [
+          "design",
+          "frontend"
+        ],
+        "suggestions": [
+          "design",
+          "frontend",
+          "api",
+          "docs",
+          "research"
+        ],
+        "maxTags": 5,
+        "separators": [
+          ",",
+          "Enter"
+        ],
+        "hint": "Press Enter or comma to add a tag.",
+        "required": true,
+        "size": "md"
+      }
+    },
+    {
+      "name": "Limited",
+      "args": {
+        "label": "Labels",
+        "defaultValue": [
+          "design",
+          "api",
+          "docs"
+        ],
+        "maxTags": 3
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Labels",
+            "defaultValue": [
+              "design",
+              "api"
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Labels",
+            "defaultValue": [
+              "design",
+              "api"
+            ],
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Labels",
+            "defaultValue": [
+              "design",
+              "api"
+            ],
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Labels",
+            "defaultValue": [
+              "design",
+              "api"
+            ],
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Labels",
+            "defaultValue": [
+              "design",
+              "api"
+            ],
+            "disabled": true
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Labels",
+            "defaultValue": [
+              "design",
+              "api"
+            ],
+            "required": true
+          }
+        },
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Labels",
+            "defaultValue": [
+              "design",
+              "api"
+            ],
+            "fullWidth": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Labels",
+            "defaultValue": [
+              "design",
+              "api"
+            ],
+            "readOnly": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Controlled list of tags."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Initial tags when the component is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the next tag list, not the event."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible field label."
+    },
+    {
+      "name": "placeholder",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Placeholder for the text input."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text shown below the control."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables the input and the chip remove buttons."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Marks the field as required (`aria-required`) and shows the shared required marker."
+    },
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Fills the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "The tags can be read, focused and copied but not changed."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name for the hidden value input."
+    },
+    {
+      "name": "separators",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": "[',', 'Enter']",
+      "description": "Characters or keys that confirm the typed text (default `[',', 'Enter']`)."
+    },
+    {
+      "name": "allowDuplicates",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Allows the same tag more than once (default false)."
+    },
+    {
+      "name": "maxTags",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Upper bound of tags; further additions are rejected."
+    },
+    {
+      "name": "validate",
+      "kind": "prop",
+      "type": "(tag: string) => boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Returns false or a reason string to reject a tag."
+    },
+    {
+      "name": "suggestions",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Local suggestion list shown while typing; no network requests."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "TagsInputSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Control height token."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "TagsInputTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible and announced texts."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, TagsInputPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "label",
+      "control",
+      "list",
+      "chip",
+      "remove",
+      "input",
+      "suggestions",
+      "option",
+      "hint",
+      "error"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active",
+      "disabled",
+      "invalid"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-readonly",
+      "data-fkc-active"
+    ],
+    "tokens": [
+      "--fkc-tags-input-bg",
+      "--fkc-tags-input-fg",
+      "--fkc-tags-input-border-color",
+      "--fkc-tags-input-border-color-invalid",
+      "--fkc-tags-input-radius",
+      "--fkc-tags-input-min-h",
+      "--fkc-tags-input-padding-x",
+      "--fkc-tags-input-padding-y",
+      "--fkc-tags-input-font-size",
+      "--fkc-tags-input-placeholder-fg",
+      "--fkc-tags-input-gap",
+      "--fkc-tags-input-chip-bg",
+      "--fkc-tags-input-chip-fg",
+      "--fkc-tags-input-chip-radius",
+      "--fkc-tags-input-chip-font-size",
+      "--fkc-tags-input-chip-padding-x",
+      "--fkc-tags-input-chip-min-h",
+      "--fkc-tags-input-readonly-bg",
+      "--fkc-tags-input-suggestions-bg",
+      "--fkc-tags-input-suggestions-border-color",
+      "--fkc-tags-input-suggestions-radius",
+      "--fkc-tags-input-option-padding-x",
+      "--fkc-tags-input-option-padding-y",
+      "--fkc-tags-input-option-active-bg"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/TagsInput.md"
+  }
+}

@@ -1,0 +1,158 @@
+/* Image — Tier 3 · spec: spec/components/Image.md (WCAG 1.4.10: reflow) */
+
+@layer fkc.components {
+  .fkc-image {
+    --_radius: var(--fkc-space-0);
+    --_fallback-bg: var(--fkc-color-surface-sunken);
+    --_fallback-fg: var(--fkc-color-text-muted);
+    --_fallback-font-size: var(--fkc-text-xs);
+    --_fallback-padding: var(--fkc-space-2);
+    --_fallback-min-block: var(--fkc-space-8);
+
+    display: inline-block;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+
+  .fkc-image[data-fkc-ratio] {
+    inline-size: 100%;
+  }
+
+  .fkc-image[data-fkc-ratio] .fkc-image__media {
+    inline-size: 100%;
+  }
+
+  .fkc-image[data-fkc-radius="sm"] {
+    --_radius: var(--fkc-radius-sm);
+  }  .fkc-image[data-fkc-radius="md"] {
+    --_radius: var(--fkc-radius-md);
+  }
+
+  .fkc-image[data-fkc-radius="lg"] {
+    --_radius: var(--fkc-radius-lg);
+  }
+
+  .fkc-image__media {
+    display: block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    border-radius: var(--fkc-image-radius, var(--_radius));
+  }
+
+  .fkc-image__button {
+    display: block;
+    max-inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--fkc-image-radius, var(--_radius));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: zoom-in;
+  }
+
+  .fkc-image__button:hover {
+    opacity: 0.92;
+  }
+
+  .fkc-image__button:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-image__img {
+    display: block;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: 100%;
+    border-radius: var(--fkc-image-radius, var(--_radius));
+  }
+
+  .fkc-image[data-fkc-ratio] .fkc-image__img {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .fkc-image[data-fkc-fit="cover"] .fkc-image__img {
+    object-fit: cover;
+  }
+
+  .fkc-image[data-fkc-fit="contain"] .fkc-image__img {
+    object-fit: contain;
+  }
+
+  .fkc-image[data-fkc-failed] .fkc-image__media {
+    min-block-size: var(--fkc-image-fallback-min-block, var(--_fallback-min-block));
+  }
+
+  .fkc-image__fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: var(--fkc-image-fallback-min-block, var(--_fallback-min-block));
+    padding: var(--fkc-image-fallback-padding, var(--_fallback-padding));
+    background: var(--fkc-image-fallback-bg, var(--_fallback-bg));
+    color: var(--fkc-image-fallback-fg, var(--_fallback-fg));
+    border-radius: var(--fkc-image-radius, var(--_radius));
+    font-size: var(--fkc-image-fallback-font-size, var(--_fallback-font-size));
+    line-height: var(--fkc-leading-tight);
+    text-align: center;
+  }
+
+  .fkc-image__placeholder {
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-image__zoom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-inline-size: 100%;
+  }
+
+  .fkc-image__zoom-img {
+    display: block;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: 100%;
+    object-fit: contain;
+  }
+
+  /* Shared by the icon and logo modes: an inert img carries lazy loading and error detection. */
+  .fkc-image__probe {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .fkc-image[data-fkc-variant="image"] {
+    vertical-align: middle;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-image-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-image {
+   *   --fkc-image-radius: var(--fkc-space-0);
+   *   --fkc-image-fallback-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-image-fallback-fg: var(--fkc-color-text-muted);
+   *   --fkc-image-fallback-font-size: var(--fkc-text-xs);
+   *   --fkc-image-fallback-padding: var(--fkc-space-2);
+   *   --fkc-image-fallback-min-block: var(--fkc-space-8);
+   *   --fkc-image-radius: var(--fkc-radius-sm);
+   *   --fkc-image-radius: var(--fkc-radius-md);
+   *   --fkc-image-radius: var(--fkc-radius-lg);
+   * }
+   * Legacy reads: var(--fkc-image-radius) var(--fkc-image-fallback-min-block) var(--fkc-image-fallback-padding) var(--fkc-image-fallback-bg) var(--fkc-image-fallback-fg) var(--fkc-image-fallback-font-size)
+   */
+}

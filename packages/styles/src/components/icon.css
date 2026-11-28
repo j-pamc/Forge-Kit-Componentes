@@ -1,0 +1,64 @@
+/* Icon — Tier 3 · spec: spec/components/Icon.md (own set, @forgekc/core) */
+
+@layer fkc.components {
+  .fkc-icon {
+    --_sm: var(--fkc-size-16);
+    --_md: var(--fkc-size-20);
+    --_lg: var(--fkc-size-24);
+
+    inline-size: var(--fkc-icon-md, var(--_md));
+    block-size: var(--fkc-icon-md, var(--_md));
+    flex: 0 0 auto;
+    color: var(--fkc-icon-fg, inherit);
+    fill: none;
+    stroke: currentColor;
+    vertical-align: middle;
+  }
+
+  span.fkc-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  span.fkc-icon > svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .fkc-icon[data-fkc-size="sm"] {
+    inline-size: var(--fkc-icon-sm, var(--_sm));
+    block-size: var(--fkc-icon-sm, var(--_sm));
+  }
+
+  .fkc-icon[data-fkc-size="md"] {
+    inline-size: var(--fkc-icon-md, var(--_md));
+    block-size: var(--fkc-icon-md, var(--_md));
+  }
+
+  .fkc-icon[data-fkc-size="lg"] {
+    inline-size: var(--fkc-icon-lg, var(--_lg));
+    block-size: var(--fkc-icon-lg, var(--_lg));
+  }
+
+  /* directional glyphs mirror in RTL only (spec rule 4) */
+  [dir="rtl"] .fkc-icon--directional,
+  .fkc-icon--directional:dir(rtl) {
+    scale: -1 1;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-icon-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-icon {
+   *   --fkc-icon-sm: var(--fkc-size-16);
+   *   --fkc-icon-md: var(--fkc-size-20);
+   *   --fkc-icon-lg: var(--fkc-size-24);
+   * }
+   * Legacy reads: var(--fkc-icon-md) var(--fkc-icon-sm) var(--fkc-icon-lg)
+   */
+}

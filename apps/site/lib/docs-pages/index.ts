@@ -1,0 +1,32 @@
+import type { DocsPageDef } from '../docs';
+import { page as install } from './install';
+import { page as approach } from './approach';
+import { page as cssVariables } from './css-variables';
+import { page as javascript } from './javascript';
+import { page as browsersDevices } from './browsers-devices';
+import { page as accessibility } from './accessibility';
+import { page as customizeOptions } from './customize-options';
+import { page as propConventions } from './prop-conventions';
+import { page as motionAndRtl } from './motion-and-rtl';
+import { page as formsValidation } from './forms-validation';
+import { page as layoutBreakpoints } from './layout-breakpoints';
+import { page as layoutGrid } from './layout-grid';
+import { page as zIndexLayers } from './z-index-layers';
+import { page as customizeTheme } from './customize-theme';
+import { page as typography } from './typography';
+import { page as customizeComponents } from './customize-components';
+import { page as guideNextjs } from './guide-nextjs';
+import { page as guideVite } from './guide-vite';
+import { page as guideWebpack } from './guide-webpack';
+import { page as migration } from './migration';
+import { page as changelog } from './changelog';
+import { page as helpers } from './helpers';
+import { page as formsOverview } from './forms-overview';
+import { page as contribute } from './contribute';
+import { page as providers } from './providers';
+import { page as forms } from './forms';
+import { page as layout } from './layout';
+import { page as shortcuts } from './shortcuts';
+
+/** Pages that have content; empty stubs are skipped so nothing half-written is published. */
+export const extraPages: DocsPageDef[] = [install, approach, cssVariables, javascript, browsersDevices, accessibility, customizeOptions, propConventions, motionAndRtl, formsValidation, layoutBreakpoints, layoutGrid, zIndexLayers, customizeTheme, typography, customizeComponents, guideNextjs, guideVite, guideWebpack, migration, changelog, helpers, formsOverview, providers, forms, layout, contribute, shortcuts].filter((page) => page.sections.length > 0);

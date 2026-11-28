@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Definitions_1" targetNamespace="https://example.test/bpmn">
+  <bpmn:process id="Process_1" name="Order handling" isExecutable="false">
+    <bpmn:startEvent id="start" name="Order received"/>
+    <bpmn:userTask id="review" name="Review the order"><bpmn:documentation>Sales &amp; support</bpmn:documentation></bpmn:userTask>
+    <bpmn:exclusiveGateway id="stock" name="In stock?"/>
+    <bpmn:serviceTask id="ship" name="Ship the goods"/>
+    <bpmn:task id="backorder" name="Create a back order"/>
+    <bpmn:intermediateCatchEvent id="wait" name="Goods arrive"/>
+    <bpmn:endEvent id="end" name="Order closed"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="review"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="review" targetRef="stock"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="stock" targetRef="ship" name="yes"><bpmn:conditionExpression>stock &gt; 0</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f4" sourceRef="stock" targetRef="backorder" name="no"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="backorder" targetRef="wait"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="wait" targetRef="ship"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="ship" targetRef="end"/>
+  </bpmn:process>
+</bpmn:definitions>

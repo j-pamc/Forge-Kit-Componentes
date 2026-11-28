@@ -1,0 +1,72 @@
+{
+  "name": "TransferList",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "column", "title", "search", "list", "option", "controls", "button", "live"],
+  "variants": [],
+  "sizes": ["sm", "md"],
+  "states": ["hover", "focus-visible", "selected", "disabled", "invalid"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-selected", "data-fkc-disabled", "data-fkc-invalid"],
+  "tokens": [
+    "--fkc-transfer-list-gap",
+    "--fkc-transfer-list-bg",
+    "--fkc-transfer-list-fg",
+    "--fkc-transfer-list-border-color",
+    "--fkc-transfer-list-radius",
+    "--fkc-transfer-list-padding",
+    "--fkc-transfer-list-font-size",
+    "--fkc-transfer-list-title-font-weight",
+    "--fkc-transfer-list-list-min-h",
+    "--fkc-transfer-list-list-bg",
+    "--fkc-transfer-list-option-padding-x",
+    "--fkc-transfer-list-option-padding-y",
+    "--fkc-transfer-list-option-hover-bg",
+    "--fkc-transfer-list-option-selected-bg",
+    "--fkc-transfer-list-option-selected-fg",
+    "--fkc-transfer-list-option-disabled-fg",
+    "--fkc-transfer-list-controls-gap",
+    "--fkc-transfer-list-button-size",
+    "--fkc-transfer-list-button-bg",
+    "--fkc-transfer-list-button-fg",
+    "--fkc-transfer-list-button-border-color",
+    "--fkc-transfer-list-button-hover-bg",
+    "--fkc-transfer-list-button-radius",
+    "--fkc-transfer-list-search-min-h",
+    "--fkc-transfer-list-search-radius",
+    "--fkc-transfer-list-live-size"
+  ],
+  "texts": [
+    "transferList.label",
+    "transferList.available",
+    "transferList.chosen",
+    "transferList.search",
+    "transferList.moveRight",
+    "transferList.moveLeft",
+    "transferList.moveAllRight",
+    "transferList.moveAllLeft",
+    "transferList.movedRight",
+    "transferList.movedLeft"
+  ],
+  "shortcuts": [
+    "Space selects or deselects the focused option",
+    "Ctrl/Meta+click toggles one option",
+    "Shift+click selects a range",
+    "ArrowUp/ArrowDown move the active option",
+    "Enter moves the focused option to the other list"
+  ],
+  "primitives": [],
+  "configKey": "components.defaults.TransferList",
+  "specSources": [
+    "WAI-ARIA: group, listbox, option and aria-multiselectable",
+    "W3C ARIA APG: two-panel listbox keyboard interface",
+    "WCAG 2.2: 1.3.1, 2.1.1, 4.1.2, 4.1.3"
+  ],
+  "spec": "spec/components/TransferList.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"],
+    "assistedBy": null
+  }
+}

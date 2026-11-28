@@ -1,0 +1,27 @@
+{
+  "name": "LiveRegion",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root"],
+  "variants": [],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": ["data-fkc-visible"],
+  "tokens": [],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.LiveRegion",
+  "specSources": ["WAI-ARIA: status and alert live regions"],
+  "spec": "spec/components/AccessibilityUtilities.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-11",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/TR/wai-aria-1.2/#status",
+      "https://www.w3.org/TR/wai-aria-1.2/#alert"
+    ],
+    "assistedBy": null
+  }
+}

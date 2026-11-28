@@ -1,0 +1,63 @@
+{
+  "name": "CookieBanner",
+  "tier": "A",
+  "element": "div",
+  "parts": [
+    "root",
+    "content",
+    "title",
+    "description",
+    "actions",
+    "action",
+    "categories",
+    "legend",
+    "category",
+    "field",
+    "label",
+    "text"
+  ],
+  "variants": ["bottom", "top"],
+  "sizes": [],
+  "states": ["hover", "focus-visible", "customized"],
+  "dataAttributes": ["data-fkc-position"],
+  "tokens": [
+    "--fkc-cookie-banner-bg",
+    "--fkc-cookie-banner-fg",
+    "--fkc-cookie-banner-border-color",
+    "--fkc-cookie-banner-radius",
+    "--fkc-cookie-banner-padding",
+    "--fkc-cookie-banner-gap",
+    "--fkc-cookie-banner-font-size",
+    "--fkc-cookie-banner-max-w",
+    "--fkc-cookie-banner-shadow",
+    "--fkc-cookie-banner-z"
+  ],
+  "texts": [
+    "cookieBanner.title",
+    "cookieBanner.description",
+    "cookieBanner.acceptAll",
+    "cookieBanner.rejectAll",
+    "cookieBanner.customize",
+    "cookieBanner.save",
+    "cookieBanner.categories"
+  ],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.CookieBanner",
+  "specSources": [
+    "WAI-ARIA: region landmark",
+    "WCAG 2.4.3: focus order",
+    "GDPR: consent as easy to refuse as to accept"
+  ],
+  "spec": "spec/components/CookieBanner.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/",
+      "https://gdpr-info.eu/art-7-gdpr/"
+    ],
+    "assistedBy": null
+  }
+}

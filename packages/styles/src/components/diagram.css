@@ -1,0 +1,406 @@
+/* Diagram — Tier C · spec: spec/components/Diagram.md (WCAG 1.4.1: status never by colour alone) */
+
+@layer fkc.components {
+  /* Flow has no dedicated stylesheet; its tokens cascade into the diagram visuals. */
+  .fkc-flow {
+    color: var(--fkc-flow-fg, var(--fkc-color-text));
+    background: var(--fkc-flow-bg, transparent);
+  }
+
+  .fkc-diagram {
+    /* Public tokens are read with a private fallback: only
+       --_* defaults live on the component, so an ancestor value wins. */
+    --_height: var(--fkc-size-384);
+    --_bg: var(--fkc-color-surface-sunken);
+    --_node-bg: var(--fkc-color-surface);
+    --_node-fg: var(--fkc-color-text);
+    --_node-border: var(--fkc-color-border-strong);
+    --_edge: var(--fkc-color-border-strong);
+    --_muted: var(--fkc-color-text-muted);
+    --_minimap-width: var(--fkc-size-160);
+    --_minimap-height: var(--fkc-size-96);
+    --_stroke-strong: calc(var(--fkc-stroke-2) + var(--fkc-stroke-1));
+
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-diagram__plot {
+    position: relative;
+    inline-size: 100%;
+    block-size: var(--fkc-diagram-height, var(--_height));
+    min-inline-size: 0;
+    overflow: hidden;
+    background: var(--fkc-diagram-bg, var(--_bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-radius: var(--fkc-radius-md);
+  }
+
+  .fkc-diagram__svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .fkc-diagram__svg:active {
+    cursor: grabbing;
+  }
+
+  /* Only a user zoom animates; automatic refits must never visibly rescale the diagram. */
+  .fkc-diagram__view[data-fkc-transition] {
+    transition: transform var(--fkc-duration-fast) var(--fkc-ease-out);
+  }
+
+  .fkc-diagram__view[data-fkc-view] {
+    transform-origin: 0 0;
+  }
+
+  .fkc-diagram__edges {
+    pointer-events: none;
+  }
+
+  .fkc-diagram__edge {
+    fill: none;
+    stroke: var(--fkc-diagram-edge, var(--_edge));
+    stroke-width: var(--fkc-stroke-2);
+    stroke-linejoin: round;
+  }
+
+  .fkc-diagram__edge[data-fkc-state="done"] {
+    stroke: var(--fkc-color-success);
+  }
+
+  .fkc-diagram__edge[data-fkc-state="active"] {
+    stroke: var(--fkc-color-primary);
+    stroke-width: var(--fkc-diagram-stroke-strong, var(--_stroke-strong));
+  }
+
+  .fkc-diagram__edge[data-fkc-state="failed"] {
+    stroke: var(--fkc-color-danger);
+    stroke-dasharray: 6 3;
+  }
+
+  .fkc-diagram__edge[data-fkc-state="pending"] {
+    stroke-dasharray: 2 4;
+  }
+
+  .fkc-diagram__arrow {
+    fill: var(--fkc-diagram-edge, var(--_edge));
+    fill: context-stroke;
+  }
+
+  .fkc-diagram__edgelabel-bg {
+    fill: var(--fkc-color-surface);
+    stroke: var(--fkc-color-border);
+    stroke-width: var(--fkc-stroke-1);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .fkc-diagram__edgelabel {
+    fill: var(--fkc-diagram-muted, var(--_muted));
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-diagram__svg[data-fkc-movable] .fkc-diagram__node {
+    cursor: move;
+  }
+
+  .fkc-diagram__node {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .fkc-diagram__box {
+    fill: var(--fkc-diagram-node-bg, var(--_node-bg));
+    stroke: var(--fkc-diagram-node-border, var(--_node-border));
+    stroke-width: var(--fkc-stroke-1);
+  }
+
+  .fkc-diagram__node[data-fkc-node]:hover .fkc-diagram__box {
+    stroke: var(--fkc-color-primary);
+  }
+
+  .fkc-diagram__node:focus-visible .fkc-diagram__box {
+    stroke: var(--fkc-color-focus);
+    stroke-width: var(--fkc-diagram-stroke-strong, var(--_stroke-strong));
+  }
+
+  .fkc-diagram__node[data-fkc-selected] .fkc-diagram__box {
+    stroke: var(--fkc-color-primary);
+    stroke-width: var(--fkc-diagram-stroke-strong, var(--_stroke-strong));
+  }
+
+  .fkc-diagram__node[data-fkc-tone="info"] .fkc-diagram__box {
+    fill: var(--fkc-color-info-subtle);
+  }
+
+  .fkc-diagram__node[data-fkc-tone="success"] .fkc-diagram__box {
+    fill: var(--fkc-color-success-subtle);
+  }
+
+  .fkc-diagram__node[data-fkc-tone="warning"] .fkc-diagram__box {
+    fill: var(--fkc-color-warning-subtle);
+  }
+
+  .fkc-diagram__node[data-fkc-tone="danger"] .fkc-diagram__box {
+    fill: var(--fkc-color-danger-subtle);
+  }
+
+  .fkc-diagram__box-inner {
+    fill: none;
+    stroke: var(--fkc-diagram-node-border, var(--_node-border));
+    stroke-width: var(--fkc-stroke-1);
+  }
+
+  .fkc-diagram__bars {
+    fill: none;
+    stroke: var(--fkc-diagram-node-border, var(--_node-border));
+    stroke-width: var(--fkc-stroke-1);
+  }
+
+  .fkc-diagram__node[data-fkc-outline="thick"] .fkc-diagram__box {
+    stroke-width: var(--fkc-diagram-stroke-strong, var(--_stroke-strong));
+  }
+
+  .fkc-diagram__node[data-fkc-issue="error"] .fkc-diagram__box {
+    stroke: var(--fkc-color-danger);
+    stroke-dasharray: 6 3;
+  }
+
+  .fkc-diagram__node[data-fkc-issue="warning"] .fkc-diagram__box {
+    stroke: var(--fkc-color-warning);
+    stroke-dasharray: 2 2;
+  }
+
+  .fkc-diagram__glyph {
+    fill: var(--fkc-diagram-node-fg, var(--_node-fg));
+    font-size: var(--fkc-text-sm);
+    font-weight: var(--fkc-weight-bold);
+    pointer-events: none;
+  }
+
+  .fkc-diagram__icon,
+  .fkc-diagram__event {
+    color: var(--fkc-diagram-node-fg, var(--_node-fg));
+    pointer-events: none;
+  }
+
+  .fkc-diagram__marker {
+    fill: none;
+    stroke: var(--fkc-diagram-node-fg, var(--_node-fg));
+    stroke-width: var(--fkc-stroke-2);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .fkc-diagram__label {
+    fill: var(--fkc-diagram-node-fg, var(--_node-fg));
+    font-size: var(--fkc-text-sm);
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  .fkc-diagram__description,
+  .fkc-diagram__duration {
+    fill: var(--fkc-diagram-muted, var(--_muted));
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-diagram__badge {
+    fill: var(--fkc-diagram-node-fg, var(--_node-fg));
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-diagram__toggle {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .fkc-diagram__toggle-ring {
+    fill: var(--fkc-diagram-node-bg, var(--_node-bg));
+    stroke: var(--fkc-diagram-node-border, var(--_node-border));
+    stroke-width: var(--fkc-stroke-1);
+  }
+
+  .fkc-diagram__toggle-glyph {
+    color: var(--fkc-diagram-node-fg, var(--_node-fg));
+    translate: calc(var(--fkc-icon-sm) / -2) calc(var(--fkc-icon-sm) / -2);
+    pointer-events: none;
+  }
+
+  .fkc-diagram__toggle:focus-visible .fkc-diagram__toggle-ring {
+    stroke: var(--fkc-color-focus);
+    stroke-width: var(--fkc-diagram-stroke-strong, var(--_stroke-strong));
+  }
+
+  .fkc-diagram__controls {
+    position: absolute;
+    inset-block-start: var(--fkc-space-2);
+    inset-inline-end: var(--fkc-space-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-diagram__control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-size-32);
+    block-size: var(--fkc-size-32);
+    padding: 0;
+    color: var(--fkc-color-text);
+    font: inherit;
+    background: var(--fkc-color-surface);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border-strong);
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+  }
+
+  .fkc-diagram__control:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-diagram__control:focus-visible {
+    outline: var(--fkc-stroke-2) solid var(--fkc-color-focus);
+    outline-offset: var(--fkc-stroke-2);
+  }
+
+  .fkc-diagram__minimap {
+    position: absolute;
+    inset-block-end: var(--fkc-space-2);
+    inset-inline-start: var(--fkc-space-2);
+    inline-size: var(--fkc-diagram-minimap-width, var(--_minimap-width));
+    block-size: var(--fkc-diagram-minimap-height, var(--_minimap-height));
+    max-inline-size: 40%;
+    background: var(--fkc-color-surface);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-border-strong);
+    border-radius: var(--fkc-radius-sm);
+    pointer-events: none;
+  }
+
+  .fkc-diagram__mininode {
+    fill: var(--fkc-diagram-edge, var(--_edge));
+  }
+
+  .fkc-diagram__miniview {
+    fill: none;
+    stroke: var(--fkc-color-primary);
+    stroke-width: var(--fkc-stroke-2);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .fkc-diagram__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fkc-space-2);
+    margin: 0 0 var(--fkc-space-2);
+  }
+
+  .fkc-diagram__empty {
+    margin: 0;
+    padding: var(--fkc-space-4);
+    color: var(--fkc-diagram-muted, var(--_muted));
+    text-align: center;
+  }
+
+  .fkc-diagram[data-fkc-empty] {
+    padding-block: var(--fkc-space-2);
+  }
+
+  .fkc-diagram[data-fkc-direction] .fkc-diagram__plot {
+    min-block-size: var(--fkc-size-120);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-diagram__view[data-fkc-transition] {
+      transition: none;
+    }
+  }
+
+  /* High contrast: nodes and lines use system colours and keep a border. */
+  @media (forced-colors: active) {
+    .fkc-diagram__box,
+    .fkc-diagram__toggle-ring {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .fkc-diagram__edge,
+    .fkc-diagram__edge[data-fkc-state] {
+      stroke: CanvasText;
+    }
+
+    .fkc-diagram__node[data-fkc-issue] .fkc-diagram__box {
+      stroke: CanvasText;
+    }
+
+    .fkc-diagram__arrow,
+    .fkc-diagram__mininode {
+      fill: CanvasText;
+    }
+
+    .fkc-diagram__box-inner,
+    .fkc-diagram__bars,
+    .fkc-diagram__marker {
+      stroke: CanvasText;
+    }
+
+    .fkc-diagram__icon,
+    .fkc-diagram__event {
+      color: CanvasText;
+    }
+
+    .fkc-diagram__edgelabel-bg {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .fkc-diagram__glyph,
+    .fkc-diagram__label,
+    .fkc-diagram__description,
+    .fkc-diagram__duration,
+    .fkc-diagram__badge,
+    .fkc-diagram__edgelabel,
+    .fkc-diagram__toggle-glyph {
+      fill: CanvasText;
+    }
+
+    .fkc-diagram__node:focus-visible .fkc-diagram__box,
+    .fkc-diagram__node[data-fkc-selected] .fkc-diagram__box {
+      stroke: Highlight;
+    }
+
+    .fkc-diagram__control {
+      color: ButtonText;
+      background: ButtonFace;
+      border-color: ButtonText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-diagram-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-diagram {
+   *   --fkc-diagram-height: var(--fkc-size-384);
+   *   --fkc-diagram-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-diagram-node-bg: var(--fkc-color-surface);
+   *   --fkc-diagram-node-fg: var(--fkc-color-text);
+   *   --fkc-diagram-node-border: var(--fkc-color-border-strong);
+   *   --fkc-diagram-edge: var(--fkc-color-border-strong);
+   *   --fkc-diagram-muted: var(--fkc-color-text-muted);
+   *   --fkc-diagram-minimap-width: var(--fkc-size-160);
+   *   --fkc-diagram-minimap-height: var(--fkc-size-96);
+   *   --fkc-diagram-stroke-strong: calc(var(--fkc-stroke-2) + var(--fkc-stroke-1));
+   * }
+   */
+}

@@ -1,0 +1,750 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Single-line text with label, hint, error, validation, and extras (clear, count, show password).",
+    "behavior": [
+      "**Controlled:** `value` present → no internal state; `defaultValue` → internal state.",
+      "**Error:** external `error` overrides the `validate` result; always present → `aria-invalid=\"true\"` + `data-fkc-invalid` + `error` part with an id linked via `aria-describedby`.",
+      "**validate (blur):** runs on blur; the result is applied if the value has not changed (cancellation by sequence).",
+      "**validate (change):** 300ms debounce; timer cleared on unmount; stale results ignored.",
+      "**clearable:** button visible only with a non-empty value; click → `onChange('')` and focus returns to the field.",
+      "**password:** toggle `type` password↔text, `aria-pressed`, texts `input.showPassword`/`input.hidePassword`.",
+      "**search:** `Escape` with a value → clears (`onChange('')`).",
+      "**Label:** `<label for>` with its own id (`useId`, SSR-safe). hint/error ids in `aria-describedby` (1.3.1 habit). No label (aria-label only in the app) → not a dev error for now (the app decides), but when `label` comes, it is always associated.",
+      "Unmounting cancels the pending debounced validation; Escape in a search input clears a stale validation error like the clear button; leaving `type=\"password\"` or disabling hides a revealed value; a read-only field carries `data-fkc-readonly` and a sunken background.",
+      "**Required:** the label row shows the shared `RequiredMark` (`*` plus the visually hidden form-required text). It sits beside, not inside, the `<label>` so the accessible name stays the label text.",
+      "**floatLabel:** the label lives inside the field as the placeholder, starts after `prefix`, and gains `fkc-input__label--float` on focus or a non-empty value; CSS moves it with `scale(.85)` and a 160ms transition.",
+      "**Add-ons:** `addonBefore`/`addonAfter` are attached segments with a sunken background and a divider; `prefix`/`suffix` stay inside the field without a divider.",
+      "**Counter:** with `showCount` and `maxLength`, `data-fkc-count-state` is `warning` at 90% and `danger` at 100% of the maximum.",
+      "**Strength:** `strength` shows a `role=\"meter\"` (0–4, five tracks) and an `aria-live=\"polite\"` label from `texts.strength` or the registry; a custom function supplies the score for the current value. Status animation: hover border, animated focus ring and an error message sliding in (opacity/translate, 120ms).",
+      "**Mask:** typing inserts only characters accepted by the pattern at the next free slot and adds the literals automatically; paste is filtered, Backspace removes the previous allowed character and the caret follows the edited position. IME composition is not interrupted and autofill is formatted without blocking the native event. `onChange` receives the masked text and, in mask mode, the raw characters too. A `required` mask is invalid until every slot is filled.",
+      "**Unmask:** with `name` and `unmask`, the visible control has no name and a hidden input carries the raw characters (disabled together with the field); without `unmask`, the visible control submits the masked text.",
+      "**Multiline:** `multiline` renders a `<textarea>` with the same label, hint, error, counter, states and add-ons as the single-line field. `rows`, `autoResize`/`maxRows` and `resize` behave as the old Textarea: the height follows the content up to `maxRows`, then scrolls, and the caller `aria-describedby` is kept next to the generated ids. The counter uses `textarea.count` and marks the root with `data-fkc-state=\"warning\"` at the limit."
+    ],
+    "a11y": [
+      "Accessible name: associated label; buttons with `aria-label` from the texts.",
+      "`aria-invalid` + error description (3.3.1); is the count announced in `role=status` at the limit?.",
+      "Internal button targets ≥ 24px (`--fkc-hit-min`).",
+      "Contrast: `--fkc-input-border-color-invalid` and placeholder checked automatically."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/input.css",
+    "classes": [
+      "fkc-form-field__required",
+      "fkc-input",
+      "fkc-input__addon",
+      "fkc-input__addon--after",
+      "fkc-input__addon--before",
+      "fkc-input__clear",
+      "fkc-input__content",
+      "fkc-input__count",
+      "fkc-input__error",
+      "fkc-input__feedback",
+      "fkc-input__field",
+      "fkc-input__field--area",
+      "fkc-input__field--auto",
+      "fkc-input__field--no-resize",
+      "fkc-input__float-label",
+      "fkc-input__hidden",
+      "fkc-input__hint",
+      "fkc-input__label",
+      "fkc-input__label--float",
+      "fkc-input__label-row",
+      "fkc-input__meter",
+      "fkc-input__prefix",
+      "fkc-input__segment",
+      "fkc-input__strength",
+      "fkc-input__suffix",
+      "fkc-input__toggle",
+      "fkc-input__wrap"
+    ],
+    "tokens": [
+      "--fkc-input-addon-bg",
+      "--fkc-input-bg",
+      "--fkc-input-border-color",
+      "--fkc-input-border-color-invalid",
+      "--fkc-input-count-danger",
+      "--fkc-input-count-warning",
+      "--fkc-input-fg",
+      "--fkc-input-float-duration",
+      "--fkc-input-font-size",
+      "--fkc-input-meter-fill",
+      "--fkc-input-meter-track",
+      "--fkc-input-min-h",
+      "--fkc-input-padding-x",
+      "--fkc-input-placeholder-fg",
+      "--fkc-input-radius",
+      "--fkc-input-state-duration"
+    ],
+    "attributes": [
+      "data-fkc-active",
+      "data-fkc-addon-after",
+      "data-fkc-addon-before",
+      "data-fkc-count",
+      "data-fkc-count-state=danger",
+      "data-fkc-count-state=warning",
+      "data-fkc-disabled",
+      "data-fkc-float",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-readonly",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-state=warning",
+      "data-fkc-strength=0",
+      "data-fkc-strength=1",
+      "data-fkc-strength=2",
+      "data-fkc-strength=3",
+      "data-fkc-strength=4"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Project name",
+        "placeholder": "e.g. Apollo"
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Project name",
+        "placeholder": "e.g. Apollo",
+        "defaultValue": "Apollo"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Project name",
+        "placeholder": "e.g. Apollo",
+        "disabled": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Project name",
+        "placeholder": "e.g. Apollo",
+        "defaultValue": "Apollo",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Project name",
+        "placeholder": "e.g. Apollo",
+        "error": "Project name is required"
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Project name",
+        "placeholder": "e.g. Apollo",
+        "required": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Project name",
+        "placeholder": "e.g. Apollo",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Project name",
+        "placeholder": "e.g. Apollo",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "PasswordWithStrength",
+      "args": {
+        "label": "Password",
+        "placeholder": "e.g. Apollo",
+        "type": "password",
+        "strength": true,
+        "hint": "At least 8 characters"
+      }
+    },
+    {
+      "name": "Masked",
+      "args": {
+        "label": "Phone",
+        "placeholder": "e.g. Apollo",
+        "mask": "+244 999 999 999",
+        "unmask": true,
+        "hint": "Include the country code"
+      }
+    },
+    {
+      "name": "Multiline",
+      "args": {
+        "label": "Notes",
+        "placeholder": "e.g. Apollo",
+        "multiline": true,
+        "rows": 4,
+        "autoResize": true,
+        "maxRows": 10,
+        "showCount": true,
+        "maxLength": 280
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Project website",
+        "placeholder": "e.g. Apollo",
+        "type": "url",
+        "floatLabel": true,
+        "addonBefore": "https://",
+        "addonAfter": ".com",
+        "defaultValue": "forgekit",
+        "showCount": true,
+        "maxLength": 60,
+        "required": true,
+        "hint": "Shown on the project card and public links.",
+        "size": "md"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Types",
+      "prop": "type",
+      "values": [
+        {
+          "label": "text",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "type": "text"
+          }
+        },
+        {
+          "label": "email",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "type": "email"
+          }
+        },
+        {
+          "label": "url",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "type": "url"
+          }
+        },
+        {
+          "label": "tel",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "type": "tel"
+          }
+        },
+        {
+          "label": "password",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "type": "password"
+          }
+        },
+        {
+          "label": "search",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "type": "search"
+          }
+        },
+        {
+          "label": "number",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "type": "number"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "fullWidth": true
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "required": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "disabled": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "readOnly": true
+          }
+        },
+        {
+          "label": "Clearable",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "clearable": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Fill the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "type",
+      "kind": "prop",
+      "type": "InputType",
+      "required": false,
+      "default": "'text'",
+      "description": "Native"
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": "''",
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: string, raw?: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the value, not the event; in mask mode it also receives the raw characters."
+    },
+    {
+      "name": "label",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "hint",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the component."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "placeholder",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "autoComplete",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "maxLength",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "clearable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "`clear` button, only with a value; `aria-label` from `input.clear`"
+    },
+    {
+      "name": "showCount",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "`count` part with `{count}/{max}` from `input.count` (no maxLength: `{count}` only); warning at 90%, danger at 100%"
+    },
+    {
+      "name": "validate",
+      "kind": "prop",
+      "type": "ValidateFn",
+      "required": false,
+      "default": null,
+      "description": "Returns the message or undefined"
+    },
+    {
+      "name": "validateOn",
+      "kind": "prop",
+      "type": "'blur' | 'change' | 'submit'",
+      "required": false,
+      "default": "'blur'",
+      "description": "change = 300ms debounce with stale-result cancellation; submit: integrate with Form"
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "InputSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Control height token."
+    },
+    {
+      "name": "floatLabel",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Keep the label inside the field as a placeholder and float it on focus or value."
+    },
+    {
+      "name": "addonBefore",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Attached segment before the wrap (e.g. `https://`), separate from the inside `prefix`."
+    },
+    {
+      "name": "addonAfter",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Attached segment after the wrap (e.g. `.com` or a unit), separate from `suffix`."
+    },
+    {
+      "name": "strength",
+      "kind": "prop",
+      "type": "InputStrength",
+      "required": false,
+      "default": "false",
+      "description": "Password meter: `true` for the local scorer, or a function returning a 0–4 score."
+    },
+    {
+      "name": "minStrength",
+      "kind": "prop",
+      "type": "PasswordStrength",
+      "required": false,
+      "default": "0",
+      "description": "Minimum score (0–4) accepted before a password field becomes invalid."
+    },
+    {
+      "name": "prefix",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content before the text (icon or text), inside the field."
+    },
+    {
+      "name": "suffix",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content after the text, inside the field."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "InputTexts",
+      "required": false,
+      "default": null,
+      "description": "Prop → provider context → registry; the strength labels use `passwordInput.strength*`"
+    },
+    {
+      "name": "mask",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Format pattern: `9` digit, `a` letter, `*` letter or digit, every other character literal."
+    },
+    {
+      "name": "unmask",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Submit the raw characters from a hidden input instead of the masked text (default false)."
+    },
+    {
+      "name": "multiline",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Render a `<textarea>` inside the same frame (default false)."
+    },
+    {
+      "name": "rows",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "3",
+      "description": "Textarea rows when `multiline` (default 3)."
+    },
+    {
+      "name": "cols",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Native textarea columns, forwarded in multiline mode."
+    },
+    {
+      "name": "wrap",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Native textarea wrapping, forwarded in multiline mode."
+    },
+    {
+      "name": "autoResize",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Grow the textarea with its content, up to `maxRows` (default false)."
+    },
+    {
+      "name": "maxRows",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "12",
+      "description": "Largest height in rows when the textarea grows (default 12)."
+    },
+    {
+      "name": "resize",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Allow the user to resize the textarea (default false)."
+    }
+  ],
+  "extends": [
+    "Omit< InputHTMLAttributes<HTMLInputElement>, | 'onChange' | 'value' | 'defaultValue' | 'size' | 'type' | 'prefix' | 'children' >, InputPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "input",
+    "parts": [
+      "root",
+      "label-row",
+      "label",
+      "wrap",
+      "addon",
+      "prefix",
+      "content",
+      "field",
+      "suffix",
+      "count",
+      "clear",
+      "toggle",
+      "feedback",
+      "meter",
+      "segment",
+      "strength",
+      "hint",
+      "error",
+      "hidden"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus",
+      "invalid",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-state",
+      "data-fkc-count"
+    ],
+    "tokens": [
+      "--fkc-input-bg",
+      "--fkc-input-fg",
+      "--fkc-input-border-color",
+      "--fkc-input-border-color-invalid",
+      "--fkc-input-radius",
+      "--fkc-input-min-h",
+      "--fkc-input-padding-x",
+      "--fkc-input-font-size",
+      "--fkc-input-placeholder-fg"
+    ],
+    "texts": [
+      "input.clear",
+      "input.showPassword",
+      "input.hidePassword",
+      "input.count",
+      "textarea.count"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "PressAndFocus"
+    ],
+    "spec": "spec/components/Input.md"
+  }
+}

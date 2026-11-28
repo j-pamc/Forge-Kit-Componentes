@@ -1,0 +1,519 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A list of navigation links (or buttons) laid out as tabs, pills or a plain list, horizontally or vertically.",
+    "behavior": [
+      "Renders a `nav` with `aria-label` and a `ul`; items with `href` are links, items with `onSelect` are buttons; the current item has `aria-current=\"page\"`; disabled items have `aria-disabled` and are not focusable.",
+      "Plain link semantics are kept: Tab moves through every link, with no roving tabindex and no `role=\"tablist\"` — this is navigation, not a tabs widget.",
+      "`orientation` and `variant` set `data-fkc-orientation` and `data-fkc-variant`; a horizontal nav wraps or scrolls inside its own container and never widens the page.",
+      "A caller `aria-label` names the landmark in place of the default text; focus and the current page stay visible in forced-colors mode.",
+      "**Horizontal:** the items that fit stay inline; the rest move into a More button and a",
+      "**Vertical:** the list keeps every item at every width — no More menu and no hidden links.",
+      "**Wide:** no measurement overflow, so all links remain in the normal tab order with plain link"
+    ],
+    "a11y": [
+      "The `nav` landmark always has an accessible name: `label`, then the provider `nav.label`, then the registry default.",
+      "Native links keep their browser and assistive-technology behaviour; `aria-current=\"page\"` conveys the current destination.",
+      "Disabled items keep `aria-disabled=\"true\"` and leave the tab order (`tabIndex=\"-1\"`), and disabled buttons also use the native `disabled` attribute.",
+      "The current item is marked by text weight and a surface, not by colour alone (WCAG 1.4.1)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/nav.css",
+    "classes": [
+      "fkc-nav",
+      "fkc-nav__button",
+      "fkc-nav__item",
+      "fkc-nav__link",
+      "fkc-nav__list",
+      "fkc-nav__more",
+      "fkc-nav__more-item",
+      "fkc-nav__more-label",
+      "fkc-nav__more-menu"
+    ],
+    "tokens": [
+      "--fkc-nav-accent",
+      "--fkc-nav-current-bg",
+      "--fkc-nav-current-fg",
+      "--fkc-nav-fg",
+      "--fkc-nav-font-size",
+      "--fkc-nav-gap",
+      "--fkc-nav-item-padding-x",
+      "--fkc-nav-item-padding-y",
+      "--fkc-nav-on-accent",
+      "--fkc-nav-radius",
+      "--fkc-nav-stroke"
+    ],
+    "attributes": [
+      "data-fkc-orientation=horizontal",
+      "data-fkc-orientation=vertical",
+      "data-fkc-overflow",
+      "data-fkc-variant=pills",
+      "data-fkc-variant=tabs"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Plain",
+      "args": {
+        "label": "Sections",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "#home",
+            "current": true
+          },
+          {
+            "id": "docs",
+            "label": "Docs",
+            "href": "#docs"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Tabs",
+      "args": {
+        "label": "Sections",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "#home",
+            "current": true
+          },
+          {
+            "id": "docs",
+            "label": "Docs",
+            "href": "#docs"
+          }
+        ],
+        "variant": "tabs"
+      }
+    },
+    {
+      "name": "Pills",
+      "args": {
+        "label": "Sections",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "#home",
+            "current": true
+          },
+          {
+            "id": "docs",
+            "label": "Docs",
+            "href": "#docs"
+          }
+        ],
+        "variant": "pills"
+      }
+    },
+    {
+      "name": "Vertical",
+      "args": {
+        "label": "Sections",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "#home",
+            "current": true
+          },
+          {
+            "id": "docs",
+            "label": "Docs",
+            "href": "#docs"
+          }
+        ],
+        "orientation": "vertical"
+      }
+    },
+    {
+      "name": "Current",
+      "args": {
+        "label": "Sections",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "#home"
+          },
+          {
+            "id": "docs",
+            "label": "Docs",
+            "href": "#docs",
+            "current": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Sections",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "#home",
+            "current": true
+          },
+          {
+            "id": "archive",
+            "label": "Archive",
+            "href": "#archive",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Sections",
+        "items": []
+      }
+    },
+    {
+      "name": "CustomMoreLabel",
+      "args": {
+        "label": "Sections",
+        "items": [
+          {
+            "id": "overview",
+            "label": "Overview",
+            "href": "#overview",
+            "current": true
+          },
+          {
+            "id": "accounts",
+            "label": "Accounts",
+            "href": "#accounts"
+          },
+          {
+            "id": "deals",
+            "label": "Deals",
+            "href": "#deals"
+          },
+          {
+            "id": "tasks",
+            "label": "Tasks",
+            "href": "#tasks"
+          },
+          {
+            "id": "reports",
+            "label": "Reports",
+            "href": "#reports"
+          }
+        ],
+        "moreLabel": "More sections"
+      }
+    },
+    {
+      "name": "Responsive",
+      "args": {
+        "label": "Sections",
+        "items": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "#home",
+            "current": true
+          },
+          {
+            "id": "docs",
+            "label": "Documentation",
+            "href": "#docs"
+          },
+          {
+            "id": "components",
+            "label": "Components",
+            "href": "#components"
+          },
+          {
+            "id": "tokens",
+            "label": "Tokens",
+            "href": "#tokens"
+          },
+          {
+            "id": "about",
+            "label": "About",
+            "href": "#about"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Workspace sections",
+        "items": [
+          {
+            "id": "overview",
+            "label": "Overview",
+            "href": "#overview",
+            "current": true
+          },
+          {
+            "id": "accounts",
+            "label": "Accounts",
+            "href": "#accounts"
+          },
+          {
+            "id": "deals",
+            "label": "Deals",
+            "href": "#deals"
+          },
+          {
+            "id": "tasks",
+            "label": "Tasks",
+            "href": "#tasks"
+          },
+          {
+            "id": "reports",
+            "label": "Reports",
+            "href": "#reports"
+          },
+          {
+            "id": "admin",
+            "label": "Admin",
+            "href": "#admin",
+            "disabled": true
+          }
+        ],
+        "variant": "tabs",
+        "moreLabel": "More sections"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "horizontal",
+          "args": {
+            "label": "Sections",
+            "items": [
+              {
+                "id": "home",
+                "label": "Home",
+                "href": "#home",
+                "current": true
+              },
+              {
+                "id": "docs",
+                "label": "Docs",
+                "href": "#docs"
+              }
+            ],
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Sections",
+            "items": [
+              {
+                "id": "home",
+                "label": "Home",
+                "href": "#home",
+                "current": true
+              },
+              {
+                "id": "docs",
+                "label": "Docs",
+                "href": "#docs"
+              }
+            ],
+            "orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "plain",
+          "args": {
+            "label": "Sections",
+            "items": [
+              {
+                "id": "home",
+                "label": "Home",
+                "href": "#home",
+                "current": true
+              },
+              {
+                "id": "docs",
+                "label": "Docs",
+                "href": "#docs"
+              }
+            ],
+            "variant": "plain"
+          }
+        },
+        {
+          "label": "tabs",
+          "args": {
+            "label": "Sections",
+            "items": [
+              {
+                "id": "home",
+                "label": "Home",
+                "href": "#home",
+                "current": true
+              },
+              {
+                "id": "docs",
+                "label": "Docs",
+                "href": "#docs"
+              }
+            ],
+            "variant": "tabs"
+          }
+        },
+        {
+          "label": "pills",
+          "args": {
+            "label": "Sections",
+            "items": [
+              {
+                "id": "home",
+                "label": "Home",
+                "href": "#home",
+                "current": true
+              },
+              {
+                "id": "docs",
+                "label": "Docs",
+                "href": "#docs"
+              }
+            ],
+            "variant": "pills"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "NavItem[]",
+      "required": true,
+      "default": null,
+      "description": "Links or buttons to show, in order."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "NavOrientation",
+      "required": false,
+      "default": "'horizontal'",
+      "description": "Layout direction of the list."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "NavVariant",
+      "required": false,
+      "default": "'plain'",
+      "description": "Visual treatment of the items."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the navigation landmark."
+    },
+    {
+      "name": "linkComponent",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "Component used for links, such as a router link; an anchor by default."
+    },
+    {
+      "name": "moreLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Overrides the English name of the overflow menu."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'children'>, NavPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "nav",
+    "parts": [
+      "root",
+      "list",
+      "item",
+      "link",
+      "button",
+      "more",
+      "more-menu",
+      "more-item"
+    ],
+    "variants": [
+      "plain",
+      "tabs",
+      "pills"
+    ],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "current",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-orientation",
+      "data-fkc-variant",
+      "data-fkc-overflow"
+    ],
+    "tokens": [
+      "--fkc-nav-gap",
+      "--fkc-nav-radius",
+      "--fkc-nav-font-size",
+      "--fkc-nav-item-padding-x",
+      "--fkc-nav-item-padding-y",
+      "--fkc-nav-fg",
+      "--fkc-nav-current-fg",
+      "--fkc-nav-current-bg",
+      "--fkc-nav-accent",
+      "--fkc-nav-on-accent",
+      "--fkc-nav-stroke"
+    ],
+    "texts": [
+      "nav.label",
+      "nav.more"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Nav.md"
+  }
+}

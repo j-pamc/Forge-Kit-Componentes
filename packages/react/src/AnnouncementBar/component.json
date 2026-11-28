@@ -1,0 +1,36 @@
+{
+  "name": "AnnouncementBar",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "icon", "content", "action", "dismiss"],
+  "variants": ["info", "success", "warning", "danger"],
+  "sizes": [],
+  "states": ["hover", "focus-visible"],
+  "dataAttributes": ["data-fkc-variant"],
+  "tokens": [
+    "--fkc-announcement-bar-bg",
+    "--fkc-announcement-bar-fg",
+    "--fkc-announcement-bar-border-color",
+    "--fkc-announcement-bar-padding-x",
+    "--fkc-announcement-bar-padding-y",
+    "--fkc-announcement-bar-gap",
+    "--fkc-announcement-bar-font-size",
+    "--fkc-announcement-bar-radius"
+  ],
+  "texts": ["announcementBar.label", "announcementBar.dismiss"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.AnnouncementBar",
+  "specSources": [
+    "WAI-ARIA: region landmark",
+    "WCAG 1.4.1: use of color"
+  ],
+  "spec": "spec/components/AnnouncementBar.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"],
+    "assistedBy": null
+  }
+}

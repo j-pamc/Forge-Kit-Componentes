@@ -1,0 +1,32 @@
+{
+  "name": "Switch",
+  "tier": "A",
+  "element": "button",
+  "parts": ["root", "field", "thumb", "spinner", "label", "state"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus", "invalid", "disabled", "loading"],
+  "dataAttributes": ["data-fkc-disabled", "data-fkc-invalid", "data-fkc-loading", "data-fkc-size"],
+  "tokens": [
+    "--fkc-switch-w",
+    "--fkc-switch-h",
+    "--fkc-switch-thumb",
+    "--fkc-switch-bg",
+    "--fkc-switch-bg-on",
+    "--fkc-switch-fg",
+    "--fkc-switch-radius"
+  ],
+  "texts": ["switch.loading"],
+  "shortcuts": [],
+  "primitives": ["PressAndFocus"],
+  "configKey": "components.defaults.Switch",
+  "specSources": ["APG: Switch pattern"],
+  "spec": "spec/components/Switch.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/switch/"],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Rating",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "item", "input", "star", "star-half", "field"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus-visible", "disabled", "readonly"],
+  "dataAttributes": [
+    "data-fkc-size",
+    "data-fkc-readonly",
+    "data-fkc-disabled",
+    "data-fkc-filled"
+  ],
+  "tokens": [
+    "--fkc-rating-star-size",
+    "--fkc-rating-gap",
+    "--fkc-rating-color",
+    "--fkc-rating-empty-color",
+    "--fkc-rating-radius"
+  ],
+  "texts": ["rating.value"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Rating",
+  "specSources": ["WAI-ARIA: radiogroup and radio", "WCAG 1.4.1: use of color"],
+  "spec": "spec/components/Rating.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
+      "https://www.w3.org/TR/wai-aria-1.2/#radiogroup"
+    ],
+    "assistedBy": null
+  }
+}

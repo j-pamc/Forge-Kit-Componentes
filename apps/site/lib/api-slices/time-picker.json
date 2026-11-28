@@ -1,0 +1,532 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A time field made of typeable segments (hours, minutes, optional seconds and AM/PM), with the same segment pattern as DatePicker, plus a listbox-column popup for choosing a time with the pointer or the keyboard.",
+    "behavior": [
+      "Renders `role=\"group\"` with one spin-like segment per part (hours, minutes, optional seconds, optional period). Each segment is focusable, has an accessible name and exposes `aria-valuenow`, `aria-valuemin` and `aria-valuemax`.",
+      "Typing digits fills a segment and advances to the next one after the maximum digits. ArrowUp and ArrowDown change by 1 (minutes by `step`) and wrap around. Left and Right move between segments (mirrored in RTL). Backspace clears a segment.",
+      "`onChange` receives a normalised `HH:mm` (or `HH:mm:ss`) when every segment is filled and the time is within `min` and `max`; it **does not fire while the value is incomplete** (T1219 — no `null` on every keystroke). A complete value outside bounds emits `null`; an explicit clear (Backspace/clear button) emits `null`.",
+      "`clearable` (default true) shows a clear button with any content; clearing empties every segment, emits `null` and keeps focus in the field. The button is disabled with the field.",
+      "A hidden input with `name` carries the value for forms.",
+      "`format=\"12h\"` shows an AM/PM segment but the value stays 24-hour.",
+      "A disabled picker does not submit its value.",
+      "**Popup:** a clock button (`timePicker.open`) opens a Popover dialog with one scrollable listbox per part (hours, minutes, optional seconds, AM/PM), like the DatePicker popup. `Alt+ArrowDown` opens it from the field. Clicking an option chooses that part and keeps the popup open; the segment field updates immediately (one source of truth).",
+      "**Popup keyboard:** ArrowUp/ArrowDown/Home/End move within the focused column (skipping disabled items), Tab moves between columns (each column has one roving tab stop), Enter confirms and closes, Escape cancels (restores the value from when the popup opened) and returns focus to the field. The selected item is scrolled to the centre of its column.",
+      "**Popup options:** the minutes column uses `step` (for example 5 or 15); `min`/`max` disable any item whose complete time would fall outside the bounds; a `timePicker.now` button selects the current time, rounded down to the minute step.",
+      "**Sync:** typing in the segments still works when the popup is closed; reopening reflects the segments. A disabled or read-only picker has a disabled, non-opening clock button."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/time-picker.css",
+    "classes": [
+      "fkc-time-picker",
+      "fkc-time-picker__actions",
+      "fkc-time-picker__clear",
+      "fkc-time-picker__column",
+      "fkc-time-picker__column-label",
+      "fkc-time-picker__columns",
+      "fkc-time-picker__error",
+      "fkc-time-picker__hint",
+      "fkc-time-picker__label",
+      "fkc-time-picker__now",
+      "fkc-time-picker__option",
+      "fkc-time-picker__options",
+      "fkc-time-picker__panel",
+      "fkc-time-picker__segment",
+      "fkc-time-picker__separator",
+      "fkc-time-picker__toggle",
+      "fkc-time-picker__wrap"
+    ],
+    "tokens": [
+      "--fkc-time-picker-bg",
+      "--fkc-time-picker-border-color",
+      "--fkc-time-picker-column-h",
+      "--fkc-time-picker-font-size",
+      "--fkc-time-picker-min-h",
+      "--fkc-time-picker-option-h",
+      "--fkc-time-picker-option-w",
+      "--fkc-time-picker-padding-x",
+      "--fkc-time-picker-radius",
+      "--fkc-time-picker-readonly-bg",
+      "--fkc-time-picker-segment-w"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-empty",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-open",
+      "data-fkc-part=period",
+      "data-fkc-readonly",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "09:30"
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "14:15"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "09:30",
+        "disabled": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "09:30",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "18:00",
+        "error": "Pick a time before 17:00."
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "09:30",
+        "required": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "09:30",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "09:30",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "09:30",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "TwelveHour",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "13:05",
+        "format": "12h"
+      }
+    },
+    {
+      "name": "WithSeconds",
+      "args": {
+        "label": "Start time",
+        "defaultValue": "09:30:45",
+        "seconds": true
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Meeting start",
+        "defaultValue": "09:30",
+        "min": "09:00",
+        "max": "17:00",
+        "step": 15,
+        "format": "24h",
+        "seconds": false,
+        "clearable": true,
+        "required": true,
+        "size": "md",
+        "hint": "Office hours are 09:00 to 17:00."
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Format options",
+      "prop": "format",
+      "values": [
+        {
+          "label": "24h",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "format": "24h"
+          }
+        },
+        {
+          "label": "12h",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "format": "12h"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "fullWidth": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "disabled": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "readOnly": true
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "required": true
+          }
+        },
+        {
+          "label": "Clearable",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "clearable": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Controlled time as HH:mm or HH:mm:ss, or null when empty."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": "null",
+      "description": "Initial time when the field is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: string | null) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the normalised time, or null while incomplete or out of range."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible label for the field and the segment group."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Supporting text shown under the field."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Fill the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables every segment."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Value can be read, focused and copied but not changed (default false)."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Marks the field as required for forms."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Name of the hidden input that carries the value."
+    },
+    {
+      "name": "format",
+      "kind": "prop",
+      "type": "TimePickerFormat",
+      "required": false,
+      "default": "'24h'",
+      "description": "Clock format: 24-hour or 12-hour (default 24h)."
+    },
+    {
+      "name": "seconds",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows the seconds segment (default false)."
+    },
+    {
+      "name": "step",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "description": "Minutes changed per arrow key press (default 1)."
+    },
+    {
+      "name": "min",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Earliest accepted time as HH:mm or HH:mm:ss."
+    },
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Latest accepted time as HH:mm or HH:mm:ss."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "TimePickerSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Control height token (default md)."
+    },
+    {
+      "name": "clearable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Shows a clear button when the field has any content (default true)."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "TimePickerTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the segment and clear labels (T1219)."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'>, TimePickerPartsProps"
+  ],
+  "contract": {
+    "tier": "B",
+    "element": "div",
+    "parts": [
+      "root",
+      "label",
+      "wrap",
+      "segment",
+      "separator",
+      "actions",
+      "clear",
+      "toggle",
+      "panel",
+      "column",
+      "column-label",
+      "option",
+      "now",
+      "hint",
+      "error"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "focus-visible",
+      "disabled",
+      "invalid",
+      "open"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-readonly",
+      "data-fkc-open"
+    ],
+    "tokens": [
+      "--fkc-time-picker-bg",
+      "--fkc-time-picker-border-color",
+      "--fkc-time-picker-radius",
+      "--fkc-time-picker-min-h",
+      "--fkc-time-picker-padding-x",
+      "--fkc-time-picker-segment-w",
+      "--fkc-time-picker-font-size",
+      "--fkc-time-picker-readonly-bg",
+      "--fkc-time-picker-column-h",
+      "--fkc-time-picker-option-h",
+      "--fkc-time-picker-option-w"
+    ],
+    "texts": [
+      "timePicker.group",
+      "timePicker.hours",
+      "timePicker.minutes",
+      "timePicker.seconds",
+      "timePicker.period",
+      "timePicker.am",
+      "timePicker.pm",
+      "timePicker.placeholderHours",
+      "timePicker.placeholderMinutes",
+      "timePicker.placeholderSeconds",
+      "timePicker.placeholderPeriod",
+      "timePicker.clear",
+      "timePicker.open",
+      "timePicker.now"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/TimePicker.md"
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A standard icon button that closes or dismisses something. It is a building block: Dialog, Drawer, Toast, Alert, Tabs and Chip render it internally instead of drawing their own \"x\". It stays exported for consumers that need the same close control, but it is not a standalone documentation page; its old URL redirects to the Button page. For a close action prefer `Button` with an icon, or the built-in close of the component that owns the surface.",
+    "behavior": [
+      "Renders a real `button` with `type=\"button\"`, the built-in `x` icon marked `aria-hidden`, and an accessible name taken from the first non-empty of `label`, an `aria-label` prop, the `closeButton.close` registry text, the `dialog.close` registry text and the built-in default, so an empty string never leaves the button unnamed.",
+      "The hit target is at least `--fkc-hit-min` in every size, the root never exceeds the inline size of its container, and the focus ring uses `--fkc-focus-ring`.",
+      "`disabled` disables the button and dims it only through `--fkc-color-text-disabled`.",
+      "In forced-colors mode the focus ring is drawn with the system `Highlight` colour and a disabled button uses the system `GrayText` colour.",
+      "`unstyled` drops the `fkc-close-button` classes while keeping the accessible name, ARIA and `data-fkc-size`."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/close-button.css",
+    "classes": [
+      "fkc-close-button",
+      "fkc-close-button__icon"
+    ],
+    "tokens": [
+      "--fkc-close-button-bg-active",
+      "--fkc-close-button-bg-hover",
+      "--fkc-close-button-color",
+      "--fkc-close-button-radius",
+      "--fkc-close-button-size"
+    ],
+    "attributes": [
+      "data-fkc-size=lg",
+      "data-fkc-size=md",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {}
+    },
+    {
+      "name": "Small",
+      "args": {
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "disabled": true
+      }
+    },
+    {
+      "name": "CustomLabel",
+      "args": {
+        "label": "Dismiss panel"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Disabled",
+          "args": {
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "onClick",
+      "kind": "event",
+      "type": "(event: MouseEvent<HTMLButtonElement>) => void",
+      "required": false,
+      "default": null,
+      "description": "Called when the button is activated."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the button; defaults to the registry text."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "CloseButtonSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Control size token."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables the button."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onClick' | 'type'>, CloseButtonPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "button",
+    "parts": [
+      "root",
+      "icon"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-close-button-size",
+      "--fkc-close-button-color",
+      "--fkc-close-button-bg-hover",
+      "--fkc-close-button-bg-active",
+      "--fkc-close-button-radius"
+    ],
+    "texts": [
+      "closeButton.close",
+      "dialog.close"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/CloseButton.md"
+  }
+}

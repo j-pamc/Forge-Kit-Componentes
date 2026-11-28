@@ -1,0 +1,239 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Date field for forms: three typeable segments (day, month, year) in the **locale's numeric order**, plus a calendar in a popover. Identity is always the civil ISO day.",
+    "behavior": [
+      "**Segments are strict:** digits only, capped (day/month 2, year 4); a year with fewer than 4 digits never completes. **Invalid input is never silently self-corrected**: the offending segments get `aria-invalid=\"true\"` + the root gets `data-fkc-invalid`, `onChange` is not called.",
+      "**Auto-advance:** 2 digits typed in day/month and the value in range → focus moves to the next segment; `Backspace` on an empty segment → previous segment; a full valid date (4-digit year) commits on the fly.",
+      "**Commit points:** `Enter` (any segment) or completing the last segment → if valid: `onChange(iso)`, segments normalised (zero-padded), error cleared. Empty date + `Enter` → `onChange(null)`.",
+      "**`Escape`** on the segments reverts them to the last committed value (the explicit undo of a bad edit).",
+      "**Clear** (only when `clearable` and a value exists) → `onChange(null)`, segments emptied, popover closed.",
+      "**Toggle** (`datepicker.open`): `aria-haspopup=\"dialog\"` + `aria-expanded` (from `Popover`), opens the `Calendar` positioned by P7; **focus moves into the calendar's active day** (APG dialog); `Escape`/outside click closes through LayerStack with focus returned to the toggle (WCAG 2.4.3).",
+      "**Selecting a day** → `onChange(iso)`, segments updated, popover closes, **focus returns to the first segment** (APG date picker dialog).",
+      "**Disabled:** every segment and the toggle are `disabled`; no popover opens.",
+      "**Bounds/`disabledDates`/`disabledDays`/`firstDayOfWeek`/`showWeekNumbers`** are forwarded to `Calendar` unchanged.",
+      "**No loose strings:** visible text is only the Intl-derived separators and the icons; every user-facing word comes from `texts`/context keys (`datepicker.open`, `datepicker.clear`, `datepicker.day`, `datepicker.month`, `datepicker.year`).",
+      "A typed date that the calendar would refuse (before `min`, after `max`, or in `disabledDates`) is invalid and is not committed, on Enter and on auto-commit alike. `required` is set on the first segment only, so one native error is raised. A disabled picker has a disabled clear button and closes its popup."
+    ],
+    "a11y": [
+      "Three named inputs in locale order; `inputmode=\"numeric\"` for the numeric keypad.",
+      "Error state announced via `aria-invalid` (no extra copy needed to be visible: red border + `data-fkc-invalid`).",
+      "Popover is `role=\"dialog\"` with light focus; focus order: segments → toggle → calendar days (roving, single tab stop)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/date-picker.css",
+    "classes": [
+      "fkc-date-picker",
+      "fkc-date-picker--range",
+      "fkc-date-picker__clear",
+      "fkc-date-picker__field",
+      "fkc-date-picker__fields",
+      "fkc-date-picker__label",
+      "fkc-date-picker__panel",
+      "fkc-date-picker__popover-body",
+      "fkc-date-picker__preset",
+      "fkc-date-picker__presets",
+      "fkc-date-picker__range-inline",
+      "fkc-date-picker__segment",
+      "fkc-date-picker__separator",
+      "fkc-date-picker__toggle",
+      "fkc-date-picker__wrap",
+      "fkc-divider"
+    ],
+    "tokens": [
+      "--fkc-date-picker-bg",
+      "--fkc-date-picker-border-color",
+      "--fkc-date-picker-min-h",
+      "--fkc-date-picker-radius",
+      "--fkc-date-picker-readonly-bg",
+      "--fkc-date-picker-segment-w"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-full",
+      "data-fkc-inline",
+      "data-fkc-invalid",
+      "data-fkc-open",
+      "data-fkc-part=year",
+      "data-fkc-readonly",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Due date",
+        "today": "2026-11-20"
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Due date",
+        "today": "2026-11-20",
+        "value": "2026-11-08"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Due date",
+        "today": "2026-11-20",
+        "disabled": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Due date",
+        "today": "2026-11-20",
+        "value": "2026-11-08",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Due date",
+        "today": "2026-11-20",
+        "error": "Choose a due date before saving",
+        "errorMessage": "The due date is required."
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Due date",
+        "today": "2026-11-20",
+        "required": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Due date",
+        "today": "2026-11-20",
+        "size": "sm",
+        "value": "2026-11-08"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Due date",
+        "today": "2026-11-20",
+        "size": "lg",
+        "value": "2026-11-08"
+      }
+    },
+    {
+      "name": "InlineMode",
+      "args": {
+        "label": "Due date",
+        "today": "2026-11-20",
+        "inline": true,
+        "defaultMonth": "2026-11-01"
+      }
+    },
+    {
+      "name": "RangeMode",
+      "args": {
+        "label": "Sprint window",
+        "today": "2026-11-20",
+        "mode": "range"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Delivery date",
+        "today": "2026-11-20",
+        "defaultMonth": "2026-11-01",
+        "value": "2026-11-18",
+        "min": "2026-11-05",
+        "max": "2026-11-25",
+        "disabledDates": [
+          "2026-11-12",
+          "2026-11-23"
+        ],
+        "disabledDays": [
+          0,
+          6
+        ],
+        "hint": "Working days only, between 5 and 25 November.",
+        "clearable": true,
+        "required": true,
+        "size": "md"
+      }
+    },
+    {
+      "name": "PortugueseOrder",
+      "args": {
+        "label": "Due date",
+        "today": "2026-11-20",
+        "locale": "pt-AO",
+        "value": "2026-11-08"
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [],
+  "extends": [],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "label",
+      "panel",
+      "wrap",
+      "segment",
+      "separator",
+      "toggle",
+      "clear",
+      "presets",
+      "preset",
+      "fields",
+      "field",
+      "popover-body",
+      "range-inline"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "open",
+      "invalid",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-part",
+      "data-fkc-open",
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-readonly"
+    ],
+    "tokens": [
+      "--fkc-date-picker-bg",
+      "--fkc-date-picker-border-color",
+      "--fkc-date-picker-radius",
+      "--fkc-date-picker-segment-w",
+      "--fkc-date-picker-readonly-bg"
+    ],
+    "texts": [
+      "datepicker.open",
+      "datepicker.clear",
+      "datepicker.day",
+      "datepicker.month",
+      "datepicker.year"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "P2 LayerStack",
+      "P7 Positioner"
+    ],
+    "spec": "spec/components/DatePicker.md"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "Breadcrumb",
+  "tier": "A",
+  "element": "nav",
+  "parts": [
+    "root",
+    "list",
+    "item",
+    "link",
+    "label",
+    "text",
+    "separator",
+    "expand",
+    "expand-label",
+    "parent-icon",
+    "more-menu",
+    "more-item"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": ["collapsed"],
+  "dataAttributes": ["data-fkc-collapsed", "data-fkc-narrow"],
+  "tokens": ["--fkc-breadcrumb-gap", "--fkc-breadcrumb-sep-color", "--fkc-breadcrumb-link-max"],
+  "texts": ["breadcrumb.label", "breadcrumb.expand", "breadcrumb.collapse", "breadcrumb.more"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Breadcrumb",
+  "specSources": ["APG: breadcrumb pattern", "File 05 A22"],
+  "spec": "spec/components/Breadcrumb.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG breadcrumb pattern description",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/"],
+    "assistedBy": null
+  }
+}

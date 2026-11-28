@@ -1,0 +1,269 @@
+/* RadioGroup — Tier 3 · spec: spec/components/RadioGroup.md */
+
+@layer fkc.components {
+  .fkc-radio-group {
+    --_size: var(--fkc-size-18);
+    --_dot-size: var(--fkc-size-8);
+    --_border-color: var(--fkc-color-control-border);
+    --_checked: var(--fkc-color-primary);
+    --_mark: var(--fkc-color-on-primary);
+    --_gap: var(--fkc-space-2);
+    --_option-gap: var(--fkc-space-2);
+    --_label-size: var(--fkc-text-sm);
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-radio-group-gap, var(--_gap));
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .fkc-radio-group[data-fkc-size="sm"] {
+    --_size: var(--fkc-size-16);
+    --_gap: var(--fkc-space-1);
+    --_option-gap: var(--fkc-space-1);
+    --_label-size: var(--fkc-text-xs);
+  }
+
+  .fkc-radio-group[data-fkc-size="lg"] {
+    --_size: var(--fkc-size-20);
+    --_gap: var(--fkc-space-3);
+    --_option-gap: var(--fkc-space-3);
+    --_label-size: var(--fkc-text-md);
+  }
+
+  .fkc-radio-group__legend {
+    padding: 0;
+    margin-block-end: var(--fkc-space-1);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-radio-group-fg, var(--_fg));
+  }
+
+  .fkc-radio-group[data-fkc-orientation="horizontal"] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .fkc-radio-group[data-fkc-orientation="horizontal"] > .fkc-radio-group__legend,
+  .fkc-radio-group[data-fkc-orientation="horizontal"] > .fkc-field-hint,
+  .fkc-radio-group[data-fkc-orientation="horizontal"] > .fkc-field-error {
+    flex-basis: 100%;
+  }
+
+  .fkc-radio-group[data-fkc-orientation="horizontal"] .fkc-radio-group__option {
+    max-inline-size: 100%;
+  }
+
+  .fkc-radio-group[data-fkc-orientation="horizontal"] .fkc-radio-group__label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-radio-group__option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-radio-option-gap, var(--_option-gap));
+    min-block-size: var(--fkc-hit-min);
+    cursor: pointer;
+  }
+
+  .fkc-radio-group__field {
+    position: absolute;
+    inline-size: max(var(--fkc-radio-size, var(--_size)), var(--fkc-hit-min));
+    block-size: max(var(--fkc-radio-size, var(--_size)), var(--fkc-hit-min));
+    margin: calc((var(--fkc-radio-size, var(--_size)) - max(var(--fkc-radio-size, var(--_size)), var(--fkc-hit-min))) / 2);
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .fkc-radio-group__mark {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-radio-size, var(--_size));
+    block-size: var(--fkc-radio-size, var(--_size));
+    background: var(--fkc-radio-group-bg, var(--_bg));
+    border: var(--fkc-stroke-2) solid var(--fkc-radio-border-color, var(--_border-color));
+    border-radius: var(--fkc-radius-full);
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-radio-group__field:checked + .fkc-radio-group__mark {
+    border-color: var(--fkc-radio-checked, var(--_checked));
+  }
+
+  .fkc-radio-group__field:checked + .fkc-radio-group__mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: var(--fkc-radio-dot-size, var(--_dot-size));
+    block-size: var(--fkc-radio-dot-size, var(--_dot-size));
+    background: var(--fkc-radio-checked, var(--_checked));
+    border-radius: var(--fkc-radius-full);
+    animation: fkc-radio-dot-in var(--fkc-duration-fast)
+      var(--fkc-ease-spring, cubic-bezier(.34,1.56,.64,1)) both;
+  }
+
+  .fkc-radio-group__field:focus-visible + .fkc-radio-group__mark {
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-radio-group[data-fkc-invalid] .fkc-radio-group__mark {
+    border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-radio-group[data-fkc-disabled] .fkc-radio-group__option {
+    cursor: not-allowed;
+    color: var(--fkc-color-text-disabled);
+  }
+
+  /* long unbroken labels wrap in the vertical layout too */
+  .fkc-radio-group__option {
+    min-inline-size: 0;
+  }
+
+  /* an option disabled on its own looks disabled, not only a disabled group */
+  .fkc-radio-group__option:has(.fkc-radio-group__field:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .fkc-radio-group__option:hover .fkc-radio-group__field:not(:disabled):not(:checked) + .fkc-radio-group__mark {
+    border-color: var(--fkc-color-primary);
+  }
+
+  .fkc-radio-group__label {
+    color: var(--fkc-radio-group-fg, var(--_fg));
+    font-size: var(--fkc-radio-label-size, var(--_label-size));
+  }
+
+  @keyframes fkc-radio-dot-in {
+    from {
+      scale: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-radio-group__field:focus-visible + .fkc-radio-group__mark {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /* Standalone Radio — the same item visual, used by DataTable single selection. */
+  .fkc-radio {
+    --_size: var(--fkc-size-18);
+    --_dot-size: var(--fkc-size-8);
+    --_border-color: var(--fkc-color-control-border);
+    --_checked: var(--fkc-color-primary);
+    --_option-gap: var(--fkc-space-2);
+    --_label-size: var(--fkc-text-sm);
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-radio-option-gap, var(--_option-gap));
+    min-block-size: var(--fkc-hit-min);
+    min-inline-size: 0;
+    cursor: pointer;
+  }
+
+  .fkc-radio__control {
+    position: absolute;
+    inline-size: max(var(--fkc-radio-size, var(--_size)), var(--fkc-hit-min));
+    block-size: max(var(--fkc-radio-size, var(--_size)), var(--fkc-hit-min));
+    margin: calc((var(--fkc-radio-size, var(--_size)) - max(var(--fkc-radio-size, var(--_size)), var(--fkc-hit-min))) / 2);
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .fkc-radio__indicator {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-radio-size, var(--_size));
+    block-size: var(--fkc-radio-size, var(--_size));
+    background: var(--fkc-radio-group-bg, var(--_bg));
+    border: var(--fkc-stroke-2) solid var(--fkc-radio-border-color, var(--_border-color));
+    border-radius: var(--fkc-radius-full);
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-radio__control:checked + .fkc-radio__indicator {
+    border-color: var(--fkc-radio-checked, var(--_checked));
+  }
+
+  .fkc-radio__control:checked + .fkc-radio__indicator::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: var(--fkc-radio-dot-size, var(--_dot-size));
+    block-size: var(--fkc-radio-dot-size, var(--_dot-size));
+    background: var(--fkc-radio-checked, var(--_checked));
+    border-radius: var(--fkc-radius-full);
+    animation: fkc-radio-dot-in var(--fkc-duration-fast)
+      var(--fkc-ease-spring, cubic-bezier(.34,1.56,.64,1)) both;
+  }
+
+  .fkc-radio__control:focus-visible + .fkc-radio__indicator {
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-radio__control:disabled + .fkc-radio__indicator {
+    border-color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-radio:has(.fkc-radio__control:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .fkc-radio__label {
+    color: var(--fkc-radio-group-fg, var(--_fg));
+    font-size: var(--fkc-radio-label-size, var(--_label-size));
+  }
+
+  @media (forced-colors: active) {
+    .fkc-radio__control:focus-visible + .fkc-radio__indicator {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-radio-group-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-radio-group {
+   *   --fkc-radio-size: var(--fkc-size-18);
+   *   --fkc-radio-dot-size: var(--fkc-size-8);
+   *   --fkc-radio-border-color: var(--fkc-color-control-border);
+   *   --fkc-radio-checked: var(--fkc-color-primary);
+   *   --fkc-radio-mark: var(--fkc-color-on-primary);
+   *   --fkc-radio-group-gap: var(--fkc-space-2);
+   *   --fkc-radio-option-gap: var(--fkc-space-2);
+   *   --fkc-radio-label-size: var(--fkc-text-sm);
+   *   --fkc-radio-group-fg: var(--fkc-color-text);
+   *   --fkc-radio-group-bg: var(--fkc-color-surface);
+   * }
+   * .fkc-radio-group__field:checked + .fkc-radio-group__mark {
+   *   border-color: var(--fkc-radio-checked);
+   * }
+   */
+}

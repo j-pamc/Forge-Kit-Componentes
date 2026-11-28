@@ -1,0 +1,171 @@
+/* ButtonGroup — Tier 3 · spec: spec/components/ButtonGroup.md */
+
+@layer fkc.components {
+  .fkc-button-group {
+    /* Public tokens are read with a private fallback: the
+       base and size rules set only --_* tokens, so an ancestor value wins. */
+    --_gap: var(--fkc-space-2);
+    --_overlap: calc(-1 * var(--fkc-stroke-1));
+    --_radius-sm: var(--fkc-radius-sm);
+    --_radius-md: var(--fkc-radius-md);
+    --_radius-lg: var(--fkc-radius-lg);
+    --_radius: var(--fkc-button-group-radius-md, var(--_radius-md));
+
+    display: inline-flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    gap: var(--fkc-button-group-gap, var(--_gap));
+  }
+
+  .fkc-button-group[data-fkc-orientation="horizontal"] {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .fkc-button-group[data-fkc-orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fkc-button-group[data-fkc-size="sm"] {
+    --_gap: var(--fkc-space-1);
+    --_radius: var(--fkc-button-group-radius-sm, var(--_radius-sm));
+  }
+
+  .fkc-button-group[data-fkc-size="md"] {
+    --_gap: var(--fkc-space-2);
+    --_radius: var(--fkc-button-group-radius-md, var(--_radius-md));
+  }
+
+  .fkc-button-group[data-fkc-size="lg"] {
+    --_gap: var(--fkc-space-3);
+    --_radius: var(--fkc-button-group-radius-lg, var(--_radius-lg));
+  }
+
+  /* attached: one shared stroke, inner radii removed */
+  .fkc-button-group[data-fkc-attached="true"] {
+    gap: 0;
+  }
+
+  /* Narrow hosts scroll the merged row instead of pushing past the parent. */
+  .fkc-button-group[data-fkc-attached="true"][data-fkc-orientation="horizontal"] {
+    flex-wrap: nowrap;
+    overflow-inline: auto;
+    scrollbar-width: thin;
+    /* room for the focus ring that would otherwise be clipped by the scroll box */
+    padding-block: var(--fkc-stroke-2);
+    margin-block: calc(-1 * var(--fkc-stroke-2));
+  }
+
+  .fkc-button-group[data-fkc-attached="true"][data-fkc-orientation="vertical"] {
+    flex-wrap: nowrap;
+    overflow-block: auto;
+    scrollbar-width: thin;
+    padding-inline: var(--fkc-stroke-2);
+    margin-inline: calc(-1 * var(--fkc-stroke-2));
+  }
+
+  .fkc-button-group[data-fkc-attached="true"][data-fkc-orientation="horizontal"]
+    > :where(button, .fkc-button, :has(> :is(button, .fkc-button))) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .fkc-button-group[data-fkc-attached="true"][data-fkc-orientation="horizontal"]
+    > :where(button, .fkc-button, :has(> :is(button, .fkc-button))):not(:first-child) {
+    margin-inline-start: var(--fkc-button-group-overlap, var(--_overlap));
+  }
+
+  .fkc-button-group[data-fkc-attached="true"][data-fkc-orientation="horizontal"]
+    > :where(button, .fkc-button, :has(> :is(button, .fkc-button))):first-child {
+    border-start-start-radius: var(--fkc-button-group-radius, var(--_radius));
+    border-end-start-radius: var(--fkc-button-group-radius, var(--_radius));
+  }
+
+  .fkc-button-group[data-fkc-attached="true"][data-fkc-orientation="horizontal"]
+    > :where(button, .fkc-button, :has(> :is(button, .fkc-button))):last-child {
+    border-start-end-radius: var(--fkc-button-group-radius, var(--_radius));
+    border-end-end-radius: var(--fkc-button-group-radius, var(--_radius));
+  }
+
+  .fkc-button-group[data-fkc-attached="true"][data-fkc-orientation="vertical"]
+    > :where(button, .fkc-button, :has(> :is(button, .fkc-button))) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .fkc-button-group[data-fkc-attached="true"][data-fkc-orientation="vertical"]
+    > :where(button, .fkc-button, :has(> :is(button, .fkc-button))):not(:first-child) {
+    margin-block-start: var(--fkc-button-group-overlap, var(--_overlap));
+  }
+
+  .fkc-button-group[data-fkc-attached="true"][data-fkc-orientation="vertical"]
+    > :where(button, .fkc-button, :has(> :is(button, .fkc-button))):first-child {
+    border-start-start-radius: var(--fkc-button-group-radius, var(--_radius));
+    border-start-end-radius: var(--fkc-button-group-radius, var(--_radius));
+  }
+
+  .fkc-button-group[data-fkc-attached="true"][data-fkc-orientation="vertical"]
+    > :where(button, .fkc-button, :has(> :is(button, .fkc-button))):last-child {
+    border-end-start-radius: var(--fkc-button-group-radius, var(--_radius));
+    border-end-end-radius: var(--fkc-button-group-radius, var(--_radius));
+  }
+
+  /* The overlapped neighbour must not paint over the focused member's ring. */
+  .fkc-button-group[data-fkc-attached="true"]
+    > :where(button, .fkc-button):focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+
+  .fkc-button-group[data-fkc-attached="true"]
+    > :where(:has(> :is(button, .fkc-button))):focus-within {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (forced-colors: active) {
+    .fkc-button-group[data-fkc-attached="true"]
+      > :where(button, .fkc-button, :has(> :is(button, .fkc-button))) {
+      border-color: ButtonText;
+    }
+
+    .fkc-button-group[data-fkc-attached="true"]
+      > :where(button, .fkc-button):focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-button-group-…, var(--_*)); never declared on the
+   * component. The size tokens are read by the matching size variants.
+   *
+   * .fkc-button-group {
+   *   --fkc-button-group-gap: var(--fkc-space-2);
+   *   --fkc-button-group-overlap: calc(-1 * var(--fkc-stroke-1));
+   *   --fkc-button-group-radius-sm: var(--fkc-radius-sm);
+   *   --fkc-button-group-radius-md: var(--fkc-radius-md);
+   *   --fkc-button-group-radius-lg: var(--fkc-radius-lg);
+   *   --fkc-button-group-radius: var(--fkc-button-group-radius-md);
+   * }
+   * .fkc-button-group[data-fkc-size="sm"] {
+   *   --fkc-button-group-gap: var(--fkc-space-1);
+   *   --fkc-button-group-radius: var(--fkc-button-group-radius-sm);
+   * }
+   * .fkc-button-group[data-fkc-size="md"] {
+   *   --fkc-button-group-gap: var(--fkc-space-2);
+   *   --fkc-button-group-radius: var(--fkc-button-group-radius-md);
+   * }
+   * .fkc-button-group[data-fkc-size="lg"] {
+   *   --fkc-button-group-gap: var(--fkc-space-3);
+   *   --fkc-button-group-radius: var(--fkc-button-group-radius-lg);
+   * }
+   */
+}

@@ -1,0 +1,157 @@
+{
+  "entry": "@forgekc/react/diagrams",
+  "spec": {
+    "purpose": "A process drawn from BPMN 2.0 XML or from the shared model, for reading and for exchange. It supports a subset and says so: it is not a general BPMN viewer.",
+    "behavior": [
+      "Shapes: events are ellipses (the label fits; the real notation uses circles, said in the docs), tasks rounded boxes with the kind as a glyph (`U` user, `S` service), gateways diamonds with `×` exclusive, `+` parallel, `○` inclusive. Start events have a thin border, intermediate a double, end a thick one (`data-fkc-kind`), and the kind is in the node name.",
+      "The rest is Flowchart (validation with the BPMN rules below, execution, panel, hidden list).",
+      "Validation uses the Flowchart codes with these differences: `start` is `startEvent`, `end` is `endEvent`, `decision-branches` and `branch-unlabelled` apply to `exclusiveGateway` and `inclusiveGateway`, a `parallelGateway` is never reported for unlabelled branches, and `unknown-kind` lists the kind.",
+      "Reading warnings are shown in the same panel with severity `warning`."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/bpmn.css",
+    "classes": [
+      "fkc-bpmn",
+      "fkc-diagram__marker"
+    ],
+    "tokens": [],
+    "attributes": [
+      "data-fkc-notation=bpmn"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "xml": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"><process id=\"p\" name=\"Order handling\"><startEvent id=\"s\" name=\"Order received\"/><userTask id=\"r\" name=\"Review the order\"/><exclusiveGateway id=\"g\" name=\"In stock?\"/><serviceTask id=\"ship\" name=\"Ship the goods\"/><task id=\"back\" name=\"Create a back order\"/><endEvent id=\"e\" name=\"Order closed\"/><sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"r\"/><sequenceFlow id=\"f2\" sourceRef=\"r\" targetRef=\"g\"/><sequenceFlow id=\"f3\" sourceRef=\"g\" targetRef=\"ship\" name=\"yes\"/><sequenceFlow id=\"f4\" sourceRef=\"g\" targetRef=\"back\" name=\"no\"/><sequenceFlow id=\"f5\" sourceRef=\"back\" targetRef=\"ship\"/><sequenceFlow id=\"f6\" sourceRef=\"ship\" targetRef=\"e\"/></process></definitions>"
+      }
+    },
+    {
+      "name": "WithExecution",
+      "args": {
+        "xml": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"><process id=\"p\" name=\"Order handling\"><startEvent id=\"s\" name=\"Order received\"/><userTask id=\"r\" name=\"Review the order\"/><exclusiveGateway id=\"g\" name=\"In stock?\"/><serviceTask id=\"ship\" name=\"Ship the goods\"/><task id=\"back\" name=\"Create a back order\"/><endEvent id=\"e\" name=\"Order closed\"/><sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"r\"/><sequenceFlow id=\"f2\" sourceRef=\"r\" targetRef=\"g\"/><sequenceFlow id=\"f3\" sourceRef=\"g\" targetRef=\"ship\" name=\"yes\"/><sequenceFlow id=\"f4\" sourceRef=\"g\" targetRef=\"back\" name=\"no\"/><sequenceFlow id=\"f5\" sourceRef=\"back\" targetRef=\"ship\"/><sequenceFlow id=\"f6\" sourceRef=\"ship\" targetRef=\"e\"/></process></definitions>",
+        "execution": {
+          "nodes": {
+            "s": "done",
+            "r": "done",
+            "g": "done",
+            "ship": "active",
+            "back": "pending",
+            "e": "pending"
+          },
+          "edges": {
+            "f1": "done",
+            "f2": "done",
+            "f3": "active",
+            "f4": "pending"
+          }
+        }
+      }
+    },
+    {
+      "name": "ParallelPaths",
+      "args": {
+        "xml": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"><process id=\"p\" name=\"Fulfilment\"><startEvent id=\"s\" name=\"Paid\"/><parallelGateway id=\"split\"/><task id=\"a\" name=\"Prepare the invoice\"/><task id=\"b\" name=\"Prepare the parcel\"/><parallelGateway id=\"join\"/><intermediateThrowEvent id=\"n\" name=\"Notify the customer\"/><endEvent id=\"e\" name=\"Closed\"/><sequenceFlow id=\"1\" sourceRef=\"s\" targetRef=\"split\"/><sequenceFlow id=\"2\" sourceRef=\"split\" targetRef=\"a\"/><sequenceFlow id=\"3\" sourceRef=\"split\" targetRef=\"b\"/><sequenceFlow id=\"4\" sourceRef=\"a\" targetRef=\"join\"/><sequenceFlow id=\"5\" sourceRef=\"b\" targetRef=\"join\"/><sequenceFlow id=\"6\" sourceRef=\"join\" targetRef=\"n\"/><sequenceFlow id=\"7\" sourceRef=\"n\" targetRef=\"e\"/></process></definitions>"
+      }
+    },
+    {
+      "name": "WithUnsupportedElements",
+      "args": {
+        "xml": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"><process id=\"p\" name=\"Review\"><startEvent id=\"s\" name=\"Start\"/><subProcess id=\"sub\" name=\"Inner work\"/><endEvent id=\"e\" name=\"End\"/><sequenceFlow id=\"1\" sourceRef=\"s\" targetRef=\"e\"/></process></definitions>"
+      }
+    },
+    {
+      "name": "WithMinimapAndExport",
+      "args": {
+        "xml": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"><process id=\"p\" name=\"Order handling\"><startEvent id=\"s\" name=\"Order received\"/><userTask id=\"r\" name=\"Review the order\"/><exclusiveGateway id=\"g\" name=\"In stock?\"/><serviceTask id=\"ship\" name=\"Ship the goods\"/><task id=\"back\" name=\"Create a back order\"/><endEvent id=\"e\" name=\"Order closed\"/><sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"r\"/><sequenceFlow id=\"f2\" sourceRef=\"r\" targetRef=\"g\"/><sequenceFlow id=\"f3\" sourceRef=\"g\" targetRef=\"ship\" name=\"yes\"/><sequenceFlow id=\"f4\" sourceRef=\"g\" targetRef=\"back\" name=\"no\"/><sequenceFlow id=\"f5\" sourceRef=\"back\" targetRef=\"ship\"/><sequenceFlow id=\"f6\" sourceRef=\"ship\" targetRef=\"e\"/></process></definitions>",
+        "minimap": true,
+        "export": true
+      }
+    },
+    {
+      "name": "InvalidXml",
+      "args": {
+        "xml": "<definitions"
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "model",
+      "kind": "prop",
+      "type": "FlowModel",
+      "required": false,
+      "default": null,
+      "description": "The model to draw (notation bpmn); wins over `xml` and `json`."
+    },
+    {
+      "name": "xml",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "A BPMN 2.0 document, read in the browser after mounting (use `model` to render on the server); only the documented subset of elements is read."
+    },
+    {
+      "name": "json",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "A document in the JSON format of the Flowchart model."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the process."
+    }
+  ],
+  "extends": [
+    "Omit<FlowViewProps, 'model' | 'errors' | 'warnings' | 'label'>"
+  ],
+  "contract": {
+    "tier": "C",
+    "element": "div",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible"
+    ],
+    "dataAttributes": [
+      "data-fkc-notation"
+    ],
+    "tokens": [],
+    "texts": [
+      "bpmn.label",
+      "flowchart.kindStartEvent",
+      "flowchart.kindEndEvent",
+      "flowchart.kindIntermediateEvent",
+      "flowchart.kindTask",
+      "flowchart.kindUserTask",
+      "flowchart.kindServiceTask",
+      "flowchart.kindExclusiveGateway",
+      "flowchart.kindParallelGateway",
+      "flowchart.kindInclusiveGateway"
+    ],
+    "shortcuts": [
+      "Arrow keys move to the nearest node",
+      "Enter or Space activates a node",
+      "Plus, minus and zero zoom and fit"
+    ],
+    "primitives": [
+      "Diagram",
+      "Flowchart"
+    ],
+    "spec": "spec/components/Bpmn.md"
+  }
+}

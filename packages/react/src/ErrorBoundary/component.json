@@ -1,0 +1,24 @@
+{
+  "name": "ErrorBoundary",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "content", "title", "actions", "action"],
+  "variants": [],
+  "sizes": [],
+  "states": ["error"],
+  "dataAttributes": ["data-fkc-state", "data-fkc-action"],
+  "tokens": ["--fkc-error-boundary-padding"],
+  "texts": ["error.title", "error.retry", "error.reload"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.ErrorBoundary",
+  "specSources": ["File 05 A33", "React: error boundary API"],
+  "spec": "spec/components/ErrorBoundary.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the A33 contract and the React error boundary API",
+    "referencesConsulted": ["https://react.dev/reference/react/Component#componentdidcatch"],
+    "assistedBy": null
+  }
+}

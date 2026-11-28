@@ -1,0 +1,247 @@
+/* Code — block variant (spec: spec/components/Code.md).
+   Tokens are colour-role pairs: they follow light, dark and high-contrast themes. */
+
+@layer fkc.components {
+  .fkc-code--block[data-fkc-block] {
+    /* Public tokens are read with a private fallback: only
+       --_* defaults live on the component, so an ancestor value wins. */
+    --_bg: var(--fkc-color-surface-sunken);
+    --_fg: var(--fkc-color-text);
+    --_border: var(--fkc-color-border);
+    --_title-fg: var(--fkc-color-text-muted);
+    --_copy-fg: var(--fkc-color-text);
+    --_copy-bg-hover: var(--fkc-color-secondary-hover);
+    --_keyword: var(--fkc-color-link);
+    --_string: var(--fkc-color-success-text);
+    --_number: var(--fkc-color-warning-text);
+    --_comment: var(--fkc-color-text-muted);
+    --_tag: var(--fkc-color-danger-text);
+    --_attr: var(--fkc-color-info-text);
+    --_punct: var(--fkc-color-text);
+    --_fn: var(--fkc-color-info-text);
+    --_prop: var(--fkc-color-success-text);
+    --_command: var(--fkc-color-link);
+    --_flag: var(--fkc-color-warning-text);
+    --_line-number-fg: var(--fkc-color-text-muted);
+    --_line-number-width: var(--fkc-space-6);
+    --_highlight-bg: var(--fkc-color-warning-subtle);
+    --_frame-bg: var(--fkc-color-surface-raised);
+    --_frame-dot: var(--fkc-color-text-muted);
+
+    display: block;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--fkc-code-border, var(--_border));
+    border-radius: var(--fkc-radius-md);
+    background: var(--fkc-code-bg, var(--_bg));
+    color: var(--fkc-code-fg, var(--_fg));
+    font-family: var(--fkc-font-mono);
+    font-size: var(--fkc-text-sm);
+    line-height: var(--fkc-leading-normal);
+    overflow-wrap: normal;
+  }
+
+  .fkc-code__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-space-2);
+    min-block-size: var(--fkc-size-32);
+    padding-inline: var(--fkc-space-3);
+    padding-block: var(--fkc-space-1);
+    border-block-end: 1px solid var(--fkc-code-border, var(--_border));
+  }
+
+  /* Window frame: dots left, title/language centred, Copy right. */
+  .fkc-code__header--window {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    background: var(--fkc-code-frame-bg, var(--_frame-bg));
+  }
+
+  .fkc-code__header--window .fkc-code__frame-dots {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .fkc-code__frame-dots {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-code__frame-dot {
+    inline-size: var(--fkc-space-2);
+    block-size: var(--fkc-space-2);
+    border-radius: var(--fkc-radius-full);
+    background: var(--fkc-code-frame-dot, var(--_frame-dot));
+  }
+
+  .fkc-code__header--window .fkc-code__title {
+    grid-column: 2;
+    text-align: center;
+  }
+
+  .fkc-code__header--window .fkc-code__copy {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .fkc-code__title {
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--fkc-code-title-fg, var(--_title-fg));
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-code__copy {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-block-size: var(--fkc-size-24);
+    margin-inline-start: auto;
+    padding-inline: var(--fkc-space-2);
+    padding-block: var(--fkc-space-1);
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    background: transparent;
+    color: var(--fkc-code-copy-fg, var(--_copy-fg));
+    font: inherit;
+    font-size: var(--fkc-text-xs);
+    cursor: pointer;
+  }
+
+  .fkc-code__copy:hover {
+    background: var(--fkc-code-copy-bg-hover, var(--_copy-bg-hover));
+  }
+
+  .fkc-code__copy:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-code__body {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: var(--fkc-space-3);
+  }
+
+  .fkc-code__body .fkc-code__pre {
+    margin: 0;
+    padding-inline: var(--fkc-space-3);
+    font: inherit;
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  .fkc-code__body .fkc-code__code {
+    font: inherit;
+  }
+
+  .fkc-code__body[data-fkc-wrap] {
+    overflow-x: hidden;
+  }
+
+  .fkc-code__body[data-fkc-wrap] .fkc-code__pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-code__line {
+    position: relative;
+    display: block;
+    min-block-size: 1lh;
+  }
+
+  .fkc-code__body[data-fkc-line-numbers] {
+    counter-reset: fkc-code-line;
+  }
+
+  .fkc-code__body[data-fkc-line-numbers] .fkc-code__line {
+    counter-increment: fkc-code-line;
+    padding-inline-start: calc(var(--fkc-code-line-number-width, var(--_line-number-width)) + var(--fkc-space-2));
+  }
+
+  .fkc-code__body[data-fkc-line-numbers] .fkc-code__line::before {
+    content: counter(fkc-code-line);
+    position: absolute;
+    inset-inline-start: 0;
+    inline-size: var(--fkc-code-line-number-width, var(--_line-number-width));
+    color: var(--fkc-code-line-number-fg, var(--_line-number-fg));
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    user-select: none;
+  }
+
+  .fkc-code__line[data-fkc-highlight] {
+    background: var(--fkc-code-highlight-bg, var(--_highlight-bg));
+  }
+
+  .fkc-code__token--keyword { color: var(--fkc-code-keyword, var(--_keyword)); }
+  .fkc-code__token--string { color: var(--fkc-code-string, var(--_string)); }
+  .fkc-code__token--number { color: var(--fkc-code-number, var(--_number)); }
+  .fkc-code__token--comment { color: var(--fkc-code-comment, var(--_comment)); font-style: italic; }
+  .fkc-code__token--tag { color: var(--fkc-code-tag, var(--_tag)); }
+  .fkc-code__token--attr { color: var(--fkc-code-attr, var(--_attr)); }
+  .fkc-code__token--punct { color: var(--fkc-code-punct, var(--_punct)); }
+  .fkc-code__token--fn { color: var(--fkc-code-fn, var(--_fn)); }
+  .fkc-code__token--prop { color: var(--fkc-code-prop, var(--_prop)); }
+  .fkc-code__token--command { color: var(--fkc-code-command, var(--_command)); }
+  .fkc-code__token--flag { color: var(--fkc-code-flag, var(--_flag)); }
+
+  /* High contrast: syntax colours collapse to the system text colour. */
+  @media (forced-colors: active) {
+    .fkc-code--block[data-fkc-block] {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .fkc-code__token {
+      color: CanvasText;
+    }
+
+    .fkc-code__header--window {
+      --_frame-bg: Canvas;
+      --_frame-dot: CanvasText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-code-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-code--block[data-fkc-block] {
+   *   --fkc-code-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-code-fg: var(--fkc-color-text);
+   *   --fkc-code-border: var(--fkc-color-border);
+   *   --fkc-code-title-fg: var(--fkc-color-text-muted);
+   *   --fkc-code-copy-fg: var(--fkc-color-text);
+   *   --fkc-code-copy-bg-hover: var(--fkc-color-secondary-hover);
+   *   --fkc-code-keyword: var(--fkc-color-link);
+   *   --fkc-code-string: var(--fkc-color-success-text);
+   *   --fkc-code-number: var(--fkc-color-warning-text);
+   *   --fkc-code-comment: var(--fkc-color-text-muted);
+   *   --fkc-code-tag: var(--fkc-color-danger-text);
+   *   --fkc-code-attr: var(--fkc-color-info-text);
+   *   --fkc-code-punct: var(--fkc-color-text);
+   *   --fkc-code-fn: var(--fkc-color-info-text);
+   *   --fkc-code-prop: var(--fkc-color-success-text);
+   *   --fkc-code-command: var(--fkc-color-link);
+   *   --fkc-code-flag: var(--fkc-color-warning-text);
+   *   --fkc-code-line-number-fg: var(--fkc-color-text-muted);
+   *   --fkc-code-line-number-width: var(--fkc-space-6);
+   *   --fkc-code-highlight-bg: var(--fkc-color-warning-subtle);
+   *   --fkc-code-frame-bg: var(--fkc-color-surface-raised);
+   *   --fkc-code-frame-dot: var(--fkc-color-text-muted);
+   * }
+   */
+}

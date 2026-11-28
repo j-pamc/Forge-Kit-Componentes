@@ -1,0 +1,102 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A text style for field captions outside a form control.",
+    "behavior": [
+      "Renders a `span.fkc-label` with `data-fkc-size`.",
+      "It is not an HTML `label`: it never associates with a control.",
+      "Long identifiers wrap inside a narrow container (`overflow-wrap: anywhere`)."
+    ],
+    "a11y": [
+      "Use `FormField` or the component `label` prop to name controls; `Label` is visual only."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Medium",
+      "args": {
+        "children": "Project name"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "children": "Project name",
+        "size": "sm"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "children": "Project name",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "children": "Project name",
+            "size": "md"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md'",
+      "required": false,
+      "default": "'md'",
+      "description": "Text size token."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLSpanElement>, LabelPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "span",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md"
+    ],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-size"
+    ],
+    "tokens": [],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Typography.md"
+  }
+}

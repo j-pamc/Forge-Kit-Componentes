@@ -1,0 +1,36 @@
+{
+  "name": "Timeline",
+  "tier": "A",
+  "element": "ol",
+  "parts": ["root", "item", "marker", "connector", "content", "time", "title", "description"],
+  "variants": ["start", "alternate"],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": ["data-fkc-align", "data-fkc-tone", "data-fkc-reverse"],
+  "tokens": [
+    "--fkc-timeline-gap",
+    "--fkc-timeline-marker-size",
+    "--fkc-timeline-connector-width",
+    "--fkc-timeline-marker-bg",
+    "--fkc-timeline-marker-fg",
+    "--fkc-timeline-marker-border",
+    "--fkc-timeline-connector-bg",
+    "--fkc-timeline-title-fg",
+    "--fkc-timeline-time-fg",
+    "--fkc-timeline-description-fg",
+    "--fkc-timeline-radius"
+  ],
+  "texts": ["timeline.label"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Timeline",
+  "specSources": ["WAI-ARIA: list and listitem semantics", "WCAG 1.4.1: use of color", "WCAG 1.3.1: info and relationships"],
+  "spec": "spec/components/Timeline.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"],
+    "assistedBy": null
+  }
+}

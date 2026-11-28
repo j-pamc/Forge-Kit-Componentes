@@ -1,0 +1,35 @@
+{
+  "name": "RadioGroup",
+  "tier": "A",
+  "element": "fieldset",
+  "parts": ["root", "legend", "option", "field", "mark", "label"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus", "invalid", "disabled"],
+  "dataAttributes": ["data-fkc-invalid", "data-fkc-disabled", "data-fkc-size"],
+  "tokens": [
+    "--fkc-radio-size",
+    "--fkc-radio-dot-size",
+    "--fkc-radio-border-color",
+    "--fkc-radio-checked",
+    "--fkc-radio-mark",
+    "--fkc-radio-group-gap",
+    "--fkc-radio-option-gap",
+    "--fkc-radio-label-size",
+    "--fkc-radio-group-fg",
+    "--fkc-radio-group-bg"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": ["PressAndFocus"],
+  "configKey": "components.defaults.RadioGroup",
+  "specSources": ["APG: Radio Group pattern", "WHATWG HTML: radio button state"],
+  "spec": "spec/components/RadioGroup.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/radio/"],
+    "assistedBy": null
+  }
+}

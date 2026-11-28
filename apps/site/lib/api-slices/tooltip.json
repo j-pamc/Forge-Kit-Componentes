@@ -1,0 +1,127 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Short **non-critical** tip about the trigger (never information available only here — WCAG 1.4.10 as well). Tooltip is an **internal building block**: the public API is the `tooltip` prop that every component root accepts through `withTooltip(element, tooltip)` in the shared contract. Plain content is the text; an object adds `placement`, `delay` and `disabled`. An icon-only Button with no `tooltip` uses its `aria-label`, so the control is discoverable without extra code.",
+    "behavior": [
+      "**Opens on:** `pointerenter` with `pointerType !== 'touch'` **and** `focus` of the trigger — both with `delay`.",
+      "**Touch:** a 500ms long press (`pointerdown` with `pointerType === 'touch'`) opens it; release or cancel closes it.",
+      "**Closes on:** `pointerleave` after a **100ms grace period**, so the pointer can travel into the tooltip (WCAG 1.4.13 \"hoverable\"); entering the panel cancels the pending close. `blur` and **Escape** (APG) close at once.",
+      "Registers with the **LayerStack** with `closeOnOutside=false` (outside click does not close — keeps Escape at the top of the stack so the tooltip closes first, not the Popover underneath).",
+      "`aria-describedby` on the trigger **only while open** (tooltip id); `role=\"tooltip\"`.",
+      "Positioning: `createPositioner` with default placement `top`, no arrow, offset 8.",
+      "**Enter and exit** use the shared presence hook (`usePresence`) and the shared pop animation; the panel stays mounted through the exit and carries `data-fkc-state=\"closing\"`.",
+      "`disabled` → never opens.",
+      "Setting `disabled` hides an open tooltip and cancels a pending open or close; a disabled change during a delay never opens it."
+    ],
+    "a11y": [
+      "Non-critical content; trigger focus never hidden by the tooltip.",
+      "Delay ≥ 0; the tooltip's textual content has AA contrast.",
+      "The hoverable grace period and touch long press make the same content available without a mouse hover."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/tooltip.css",
+    "classes": [
+      "fkc-tooltip"
+    ],
+    "tokens": [
+      "--fkc-tooltip-bg",
+      "--fkc-tooltip-fg",
+      "--fkc-tooltip-font-size",
+      "--fkc-tooltip-max-w",
+      "--fkc-tooltip-padding",
+      "--fkc-tooltip-radius"
+    ],
+    "attributes": []
+  },
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "content",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": true,
+      "default": null,
+      "description": "Tooltip text."
+    },
+    {
+      "name": "trigger",
+      "kind": "slot",
+      "type": "ReactElement",
+      "required": true,
+      "default": null,
+      "description": "Element described by the tooltip."
+    },
+    {
+      "name": "placement",
+      "kind": "prop",
+      "type": "Placement",
+      "required": false,
+      "default": "'top'",
+      "description": "Preferred side relative to the trigger."
+    },
+    {
+      "name": "delay",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "300",
+      "description": "Open delay (default 300ms)."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables the component."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-tooltip-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-tooltip-bg`."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'content'>, TooltipPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [],
+    "tokens": [
+      "--fkc-tooltip-bg",
+      "--fkc-tooltip-fg",
+      "--fkc-tooltip-radius",
+      "--fkc-tooltip-padding",
+      "--fkc-tooltip-font-size",
+      "--fkc-tooltip-max-w"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [
+      "LayerStack",
+      "Positioner",
+      "IdGenerator"
+    ],
+    "spec": "spec/components/Tooltip.md"
+  }
+}

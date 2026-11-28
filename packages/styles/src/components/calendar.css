@@ -1,0 +1,356 @@
+/* Calendar — Tier 3 · spec: spec/components/Calendar.md */
+
+@layer fkc.components {
+  .fkc-calendar {
+    /* Private defaults: an ancestor or the inline --fkc-calendar-fg/bg set by
+       colorStyle() wins through the public-token reads below.
+       The date-picker aliases are private defaults read with a public fallback. */
+    --_cell-size: var(--fkc-size-36);
+    --_cell-radius: var(--fkc-radius-md);
+    --_outside-color: var(--fkc-color-text-muted);
+    --_cell-min: var(--fkc-size-36);
+    --_week-size: var(--fkc-size-28);
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface);
+
+    /* The month grid is fluid: one filled row of seven equal columns, each at
+       least --fkc-calendar-cell-min wide. The container query shortens the
+       weekday labels and stacks multiple months when space runs out. */
+    container-type: inline-size;
+    container-name: fkc-calendar;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-2);
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: auto;
+    color: var(--fkc-calendar-fg, var(--_fg));
+    background: var(--fkc-calendar-bg, var(--_bg));
+    font-size: var(--fkc-text-sm);
+  }
+
+  /* Grid toolbar: arrows and the month/year controls share one row; Today
+     moves below them in a narrow container instead of breaking the row. */
+  .fkc-calendar__toolbar {
+    display: grid;
+    grid-template-columns: auto minmax(6rem, 1fr) auto auto auto;
+    grid-template-areas: "prev month year next today";
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  .fkc-calendar__nav[data-fkc-nav] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-space-8);
+    block-size: var(--fkc-space-8);
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--fkc-radius-md);
+    color: var(--fkc-color-text);
+    cursor: pointer;
+  }
+
+  .fkc-calendar__nav[data-fkc-nav="prev"] {
+    grid-area: prev;
+  }
+
+  .fkc-calendar__nav[data-fkc-nav="next"] {
+    grid-area: next;
+  }
+
+  .fkc-calendar__nav:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-calendar__nav:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-calendar__month {
+    flex: 1 1 auto;
+    padding-inline: var(--fkc-space-2);
+    font-weight: var(--fkc-weight-medium, 500);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* T202: the month/year pickers are the library Select and NumberInput. */
+  .fkc-calendar__select {
+    display: inline-flex;
+    grid-area: month;
+    inline-size: 100%;
+    max-inline-size: none;
+    min-inline-size: 0;
+  }
+
+  .fkc-calendar__select .fkc-select {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .fkc-calendar__select .fkc-select__trigger,
+  .fkc-calendar__year .fkc-number-input__control {
+    min-block-size: var(--fkc-control-h-sm);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-calendar__toolbar .fkc-calendar__year {
+    grid-area: year;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-size-80);
+    max-inline-size: var(--fkc-size-80);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-calendar__year .fkc-number-input__control {
+    padding-inline: var(--fkc-space-2);
+  }
+
+  .fkc-calendar__select .fkc-select__trigger:focus-visible,
+  .fkc-calendar__year .fkc-number-input__control:focus-within {
+    outline: none;
+    border-color: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-calendar__today {
+    grid-area: today;
+    justify-self: end;
+    padding-inline: var(--fkc-space-3);
+    padding-block: var(--fkc-space-1);
+    background: none;
+    border: 1px solid var(--fkc-color-border, currentColor);
+    border-radius: var(--fkc-radius-md);
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-xs);
+    cursor: pointer;
+  }
+
+  .fkc-calendar__today:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-calendar__today:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-calendar__today:disabled,
+  .fkc-calendar__today[aria-disabled="true"] {
+    color: var(--fkc-color-text-disabled);
+    border-color: var(--fkc-color-border);
+    cursor: not-allowed;
+  }
+
+  .fkc-calendar__today:disabled:hover,
+  .fkc-calendar__today[aria-disabled="true"]:hover {
+    background: none;
+  }
+
+  .fkc-calendar__months {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--fkc-space-4);
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .fkc-calendar__month-panel {
+    flex: 1 1 calc(7 * var(--fkc-calendar-cell-min, var(--_cell-min)));
+    min-inline-size: 0;
+  }
+
+  .fkc-calendar__header,
+  .fkc-calendar__row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /* the week-number column appears only with showWeekNumbers */
+  .fkc-calendar__header:has(.fkc-calendar__week-spacer),
+  .fkc-calendar__row:has(.fkc-calendar__week) {
+    grid-template-columns: var(--fkc-calendar-week-size, var(--_week-size)) repeat(7, minmax(0, 1fr));
+  }
+
+  .fkc-calendar__columnheader {
+    min-inline-size: 0;
+    padding-block: var(--fkc-space-1);
+    overflow: hidden;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .fkc-calendar__columnheader abbr {
+    text-decoration: none;
+    border: 0;
+  }
+
+  .fkc-calendar__weekday {
+    display: inline-block;
+  }
+
+  .fkc-calendar__weekday--narrow {
+    display: none;
+  }
+
+  .fkc-calendar__week {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-calendar__week-spacer {
+    inline-size: var(--fkc-calendar-week-size, var(--_week-size));
+  }
+
+  /* day cells carry their civil date (spec: data-fkc-day) */
+  .fkc-calendar__day[data-fkc-day] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1 / 1;
+    min-block-size: var(--fkc-calendar-cell-min, var(--_cell-min));
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--fkc-date-picker-cell-radius, var(--_cell-radius));
+    color: var(--fkc-color-text);
+    font-size: var(--fkc-text-sm);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color var(--fkc-duration-fast) var(--fkc-ease-out);
+  }
+
+  .fkc-calendar__day:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-calendar__day:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-calendar__day[aria-selected="true"] {
+    background: var(--fkc-color-primary);
+    color: var(--fkc-color-on-primary);
+    font-weight: var(--fkc-weight-medium, 500);
+  }
+
+  /* Range mode: both endpoints use the selected fill; the span between them is tinted. */
+  .fkc-calendar__day[data-fkc-in-range]:not([aria-selected="true"]),
+  .fkc-calendar__day[data-fkc-range-preview]:not([aria-selected="true"]) {
+    background: color-mix(in srgb, var(--fkc-color-primary) 18%, var(--fkc-color-surface));
+    border-radius: 0;
+  }
+
+  .fkc-calendar__day[data-fkc-range-preview]:not([data-fkc-in-range]) {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-calendar__day[data-fkc-range-start] {
+    border-start-start-radius: var(--fkc-date-picker-cell-radius, var(--_cell-radius));
+    border-end-start-radius: var(--fkc-date-picker-cell-radius, var(--_cell-radius));
+  }
+
+  .fkc-calendar__day[data-fkc-range-end] {
+    border-start-end-radius: var(--fkc-date-picker-cell-radius, var(--_cell-radius));
+    border-end-end-radius: var(--fkc-date-picker-cell-radius, var(--_cell-radius));
+  }
+
+  .fkc-calendar__day[data-fkc-today] {
+    box-shadow: inset 0 0 0 1px var(--fkc-color-primary);
+  }
+
+  .fkc-calendar__day[data-fkc-outside] {
+    color: var(--fkc-date-picker-outside-color, var(--_outside-color));
+  }
+
+  .fkc-calendar__day[aria-disabled="true"] {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-calendar__day[aria-disabled="true"]:hover {
+    background: none;
+  }
+
+  /* Narrow calendars: the toolbar keeps one control row, the weekday names
+     switch to the Intl narrow form and stacked months use the full width. */
+  @container fkc-calendar (max-width: 20rem) {
+    .fkc-calendar__toolbar .fkc-calendar__year {
+      inline-size: var(--fkc-size-64);
+      max-inline-size: var(--fkc-size-64);
+    }
+
+    .fkc-calendar__today {
+      padding-inline: var(--fkc-space-2);
+    }
+  }
+
+  @container fkc-calendar (max-width: 16rem) {
+    .fkc-calendar__toolbar {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        "prev month year next"
+        "today today today today";
+    }
+  }
+
+  @container fkc-calendar (max-width: 24rem) {
+    .fkc-calendar__month-panel {
+      flex-basis: 100%;
+    }
+
+    .fkc-calendar__weekday--short {
+      display: none;
+    }
+
+    .fkc-calendar__weekday--narrow {
+      display: inline-block;
+    }
+  }
+
+  /* High contrast: the selected day keeps a visible fill when the palette is remapped. */
+  @media (forced-colors: active) {
+    .fkc-calendar__day[aria-selected="true"] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  /* firstDayOfWeek = 0 (Sunday start) — no visual change, the attribute is
+     the hook for locale-specific emphasis if a theme needs it. */
+  .fkc-calendar__grid[data-fkc-first-day] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-…-token, var(--_*)); never declared on the component.
+   *
+   * .fkc-calendar {
+   *   --fkc-date-picker-cell-size: var(--fkc-size-36);
+   *   --fkc-date-picker-cell-radius: var(--fkc-radius-md);
+   *   --fkc-date-picker-outside-color: var(--fkc-color-text-muted);
+   *   --fkc-calendar-cell-min: var(--fkc-size-36);
+   *   --fkc-calendar-week-size: var(--fkc-size-28);
+   * }
+   */
+}

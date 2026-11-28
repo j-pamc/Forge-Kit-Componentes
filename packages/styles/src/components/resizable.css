@@ -1,0 +1,115 @@
+/* Resizable — Tier 3 — spec: spec/components/Resizable.md (T8.4) */
+
+@layer fkc.components {
+  .fkc-resizable {
+    --_handle-size: var(--fkc-size-8);
+    --_size: 50%;
+
+    display: flex;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .fkc-resizable[data-fkc-orientation="vertical"] {
+    flex-direction: column;
+  }
+
+  .fkc-resizable__start,
+  .fkc-resizable__end {
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  .fkc-resizable__start {
+    flex: 0 0 var(--fkc-resizable-size, var(--_size));
+  }
+
+  .fkc-resizable__end {
+    flex: 1 1 0;
+  }
+
+  .fkc-resizable__start:focus-visible,
+  .fkc-resizable__end:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: -2px;
+  }
+
+  .fkc-resizable__handle {
+    position: relative;
+    flex: 0 0 var(--fkc-resizable-handle-size, var(--_handle-size));
+    background: var(--fkc-color-border);
+    touch-action: none;
+  }
+
+  .fkc-resizable[data-fkc-orientation="horizontal"] .fkc-resizable__handle {
+    cursor: col-resize;
+  }
+
+  .fkc-resizable[data-fkc-orientation="vertical"] .fkc-resizable__handle {
+    cursor: row-resize;
+  }
+
+  .fkc-resizable__handle::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 2px;
+    block-size: 1.5rem;
+    background: var(--fkc-color-text-muted);
+    border-radius: var(--fkc-radius-sm);
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+  }
+
+  .fkc-resizable[data-fkc-orientation="vertical"] .fkc-resizable__handle::after {
+    inline-size: 1.5rem;
+    block-size: 2px;
+  }
+
+  /* sm viewport: stack the panes and drop the splitter (opt out with responsiveCollapse={false}) */
+  @media (max-width: 40rem) {
+    .fkc-resizable[data-fkc-responsive] {
+      flex-direction: column;
+    }
+
+    .fkc-resizable[data-fkc-responsive] .fkc-resizable__start {
+      flex: 0 0 auto;
+      max-block-size: none;
+      overflow: visible;
+    }
+
+    .fkc-resizable[data-fkc-responsive] .fkc-resizable__end {
+      flex: 1 1 auto;
+      overflow: visible;
+    }
+
+    .fkc-resizable[data-fkc-responsive] .fkc-resizable__handle {
+      display: none;
+    }
+  }
+
+  .fkc-resizable__handle:focus-visible {
+    outline: 2px solid var(--fkc-color-focus);
+    outline-offset: 2px;
+  }
+
+  .fkc-resizable__handle[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-resizable-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-resizable {
+   *   --fkc-resizable-handle-size: var(--fkc-size-8);
+   *   --fkc-resizable-size: 50%;
+   * }
+   */
+}

@@ -1,0 +1,316 @@
+/* ThemeSwitcher — Tier 3 · spec: spec/components/ThemeSwitcher.md */
+
+@layer fkc.components {
+  .fkc-theme-switcher {
+    /* Public tokens are read with a private fallback: defaults,
+       variants, sizes and axes set only --_* tokens, so an ancestor wins. */
+    --_bg: var(--fkc-color-secondary);
+    --_fg: var(--fkc-color-on-secondary);
+    --_border-color: var(--fkc-color-border);
+    --_selected-bg: var(--fkc-color-primary);
+    --_selected-fg: var(--fkc-color-on-primary);
+    --_radius: var(--fkc-radius-full);
+    --_min-h: var(--fkc-control-h-md);
+    --_padding-x: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-sm);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+    padding: var(--fkc-space-1);
+    background: var(--fkc-theme-switcher-bg, var(--_bg));
+    color: var(--fkc-theme-switcher-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-theme-switcher-border-color, var(--_border-color));
+    border-radius: var(--fkc-theme-switcher-radius, var(--_radius));
+  }
+
+  .fkc-theme-switcher[data-fkc-variant="segmented"] {
+    flex-wrap: nowrap;
+  }
+
+  .fkc-theme-switcher[data-fkc-variant="toggle"],
+  .fkc-theme-switcher[data-fkc-variant="menu"] {
+    padding: 0;
+    --_border-color: transparent;
+    --_bg: transparent;
+  }
+
+  .fkc-theme-switcher[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_padding-x: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-theme-switcher[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-control-h-lg);
+    --_padding-x: var(--fkc-space-4);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  .fkc-theme-switcher[data-fkc-contrast="high"] {
+    --_border-color: var(--fkc-color-text);
+  }
+
+  .fkc-theme-switcher[data-fkc-density="compact"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_padding-x: var(--fkc-space-2);
+  }
+
+  /* The active segment is one equal-width slide behind the options. */
+  .fkc-theme-switcher__indicator {
+    position: absolute;
+    inset-block: var(--fkc-space-1);
+    inset-inline-start: calc(
+      var(--fkc-space-1) +
+      var(--fkc-theme-switcher-index) *
+      (100% - 2 * var(--fkc-space-1)) / var(--fkc-theme-switcher-count)
+    );
+    inline-size: calc((100% - 2 * var(--fkc-space-1)) / var(--fkc-theme-switcher-count));
+    border-radius: var(--fkc-theme-switcher-radius, var(--_radius));
+    background: var(--fkc-theme-switcher-selected-bg, var(--_selected-bg));
+    pointer-events: none;
+    transition:
+      inset-inline-start var(--fkc-duration-normal) var(--fkc-ease-spring),
+      inline-size var(--fkc-duration-normal) var(--fkc-ease-spring);
+  }
+
+  .fkc-theme-switcher__option,
+  .fkc-theme-switcher__toggle {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+    min-block-size: var(--fkc-theme-switcher-min-h, var(--_min-h));
+    padding-inline: var(--fkc-theme-switcher-padding-x, var(--_padding-x));
+    border: 0;
+    border-radius: var(--fkc-theme-switcher-radius, var(--_radius));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fkc-theme-switcher-font-size, var(--_font-size));
+    font-weight: var(--fkc-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      transform var(--fkc-duration-fast) var(--fkc-ease-spring);
+  }
+
+  .fkc-theme-switcher__toggle,
+  .fkc-theme-switcher__trigger {
+    flex: 0 0 auto;
+  }
+
+  .fkc-theme-switcher__option[aria-checked="true"] {
+    color: var(--fkc-theme-switcher-selected-fg, var(--_selected-fg));
+  }
+
+  .fkc-theme-switcher__option:hover,
+  .fkc-theme-switcher__toggle:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-theme-switcher__option[aria-checked="true"]:hover {
+    background: transparent;
+  }
+
+  .fkc-theme-switcher__option:hover .fkc-icon,
+  .fkc-theme-switcher__toggle:hover .fkc-icon {
+    scale: 1.08;
+  }
+
+  .fkc-theme-switcher__option:active,
+  .fkc-theme-switcher__toggle:active {
+    transform: scale(0.96);
+  }
+
+  .fkc-theme-switcher__option:active .fkc-icon,
+  .fkc-theme-switcher__toggle:active .fkc-icon {
+    scale: 0.92;
+  }
+
+  .fkc-theme-switcher__option:focus-visible,
+  .fkc-theme-switcher__toggle:focus-visible,
+  .fkc-theme-switcher__trigger:focus-visible {
+    z-index: 2;
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-theme-switcher__option .fkc-icon,
+  .fkc-theme-switcher__toggle .fkc-icon,
+  .fkc-theme-switcher__trigger .fkc-icon {
+    inline-size: var(--fkc-size-16);
+    block-size: var(--fkc-size-16);
+    transition: scale var(--fkc-duration-fast) var(--fkc-ease-spring);
+  }
+
+  /* Segmented options: the active sun turns/expands, the moon rolls in. */
+  .fkc-theme-switcher__option .fkc-theme-switcher__icon {
+    transition:
+      opacity var(--fkc-duration-fast) var(--fkc-ease-standard),
+      transform var(--fkc-duration-normal) var(--fkc-ease-spring),
+      scale var(--fkc-duration-fast) var(--fkc-ease-spring);
+  }
+
+  .fkc-theme-switcher__option:not([aria-checked="true"]) .fkc-theme-switcher__icon--moon {
+    transform: rotate(-45deg) scale(0.8);
+  }
+
+  .fkc-theme-switcher__option[aria-checked="true"] .fkc-theme-switcher__icon--sun {
+    transform: rotate(45deg) scale(1.12);
+  }
+
+  .fkc-theme-switcher__option[aria-checked="true"] .fkc-theme-switcher__icon--moon,
+  .fkc-theme-switcher__option[aria-checked="true"] .fkc-theme-switcher__icon--monitor {
+    transform: rotate(0) scale(1);
+  }
+
+  .fkc-theme-switcher[data-fkc-size="lg"] .fkc-icon {
+    inline-size: var(--fkc-size-20);
+    block-size: var(--fkc-size-20);
+  }
+
+  /* Toggle: both icons share one cell; the active one rotates in, the other fades out. */
+  .fkc-theme-switcher__swap {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--fkc-size-20);
+    block-size: var(--fkc-size-20);
+  }
+
+  .fkc-theme-switcher__icon {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--fkc-duration-fast) var(--fkc-ease-standard),
+      transform var(--fkc-duration-normal) var(--fkc-ease-spring);
+  }
+
+  .fkc-theme-switcher__swap[data-fkc-mode="light"] .fkc-theme-switcher__icon--sun,
+  .fkc-theme-switcher__swap[data-fkc-mode="dark"] .fkc-theme-switcher__icon--moon {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+
+  .fkc-theme-switcher__swap[data-fkc-mode="light"] .fkc-theme-switcher__icon--moon,
+  .fkc-theme-switcher__swap[data-fkc-mode="dark"] .fkc-theme-switcher__icon--sun {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+
+  /* Menu: the mode icon sits beside the label; the active option carries a check. */
+  .fkc-theme-switcher__menu-content {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-theme-switcher__menu-icon,
+  .fkc-theme-switcher__check {
+    flex: 0 0 auto;
+    inline-size: var(--fkc-size-16);
+    block-size: var(--fkc-size-16);
+  }
+
+  .fkc-theme-switcher__check {
+    color: var(--fkc-color-primary-text);
+  }
+
+  /* Page theme change. The new snapshot is revealed as a circle centred on the
+     control that was clicked; the old one stays put underneath. Without the
+     View Transitions API the html element gets a short colour cross-fade. */
+  ::view-transition-old(root) {
+    animation: none;
+  }
+
+  ::view-transition-new(root) {
+    clip-path: circle(150% at var(--fkc-theme-reveal-x, 50%) var(--fkc-theme-reveal-y, 50%));
+    animation: fkc-theme-reveal var(--fkc-duration-normal) var(--fkc-ease-standard) both;
+  }
+
+  html.fkc-theme-transition,
+  html.fkc-theme-transition * {
+    transition:
+      background-color 200ms var(--fkc-ease-standard),
+      color 200ms var(--fkc-ease-standard),
+      border-color 200ms var(--fkc-ease-standard);
+  }
+
+  /* Optional contrast/density axes shown with the menu variant. */
+  .fkc-theme-switcher__axes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    padding-inline-start: var(--fkc-space-2);
+  }
+
+  .fkc-theme-switcher__axis {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    padding: var(--fkc-space-1);
+    border: var(--fkc-stroke-1) solid var(--fkc-theme-switcher-border-color, var(--_border-color));
+    border-radius: var(--fkc-theme-switcher-radius, var(--_radius));
+    background: var(--fkc-theme-switcher-bg, var(--_bg));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-theme-switcher__indicator,
+    .fkc-theme-switcher__icon,
+    .fkc-theme-switcher__option .fkc-icon,
+    .fkc-theme-switcher__option .fkc-theme-switcher__icon,
+    .fkc-theme-switcher__option:not([aria-checked="true"]) .fkc-theme-switcher__icon--moon,
+    .fkc-theme-switcher__option[aria-checked="true"] .fkc-theme-switcher__icon--sun,
+    .fkc-theme-switcher__option:hover .fkc-icon,
+    .fkc-theme-switcher__toggle:hover .fkc-icon,
+    .fkc-theme-switcher__option:active,
+    .fkc-theme-switcher__toggle:active,
+    .fkc-theme-switcher__option:active .fkc-icon,
+    .fkc-theme-switcher__toggle:active .fkc-icon,
+    html.fkc-theme-transition,
+    html.fkc-theme-transition * {
+      transition: none;
+      transform: none;
+      scale: 1;
+    }
+
+    ::view-transition-new(root) {
+      animation: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-theme-switcher-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-theme-switcher {
+   *   --fkc-theme-switcher-bg: var(--fkc-color-secondary);
+   *   --fkc-theme-switcher-fg: var(--fkc-color-on-secondary);
+   *   --fkc-theme-switcher-border-color: var(--fkc-color-border);
+   *   --fkc-theme-switcher-selected-bg: var(--fkc-color-primary);
+   *   --fkc-theme-switcher-selected-fg: var(--fkc-color-on-primary);
+   *   --fkc-theme-switcher-radius: var(--fkc-radius-full);
+   *   --fkc-theme-switcher-min-h: var(--fkc-control-h-md);
+   *   --fkc-theme-switcher-padding-x: var(--fkc-space-3);
+   *   --fkc-theme-switcher-font-size: var(--fkc-text-sm);
+   * }
+   */
+}
+
+@keyframes fkc-theme-reveal {
+  from {
+    clip-path: circle(0 at var(--fkc-theme-reveal-x, 50%) var(--fkc-theme-reveal-y, 50%));
+  }
+  to {
+    clip-path: circle(150% at var(--fkc-theme-reveal-x, 50%) var(--fkc-theme-reveal-y, 50%));
+  }
+}

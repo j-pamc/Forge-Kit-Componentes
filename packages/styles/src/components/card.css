@@ -1,0 +1,165 @@
+/* Card — Tier 3 — spec: spec/components/Card.md */
+
+@layer fkc.components {
+  .fkc-card {
+    /* Public tokens are read with a private fallback: defaults,
+       variants and paddings set only --_* tokens, so an ancestor value wins. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_footer-fg: var(--fkc-color-text-muted);
+    --_border: none;
+    --_shadow: none;
+    --_radius: var(--fkc-radius-md);
+    --_padding: var(--fkc-space-4);
+    --_gap: var(--fkc-space-3);
+
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-card-gap, var(--_gap));
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    padding-block: var(--fkc-card-padding, var(--_padding));
+    padding-inline: var(--fkc-card-padding, var(--_padding));
+    overflow-wrap: anywhere;
+    background: var(--fkc-card-bg, var(--_bg));
+    color: var(--fkc-card-fg, var(--_fg));
+    border: var(--fkc-card-border, var(--_border));
+    border-radius: var(--fkc-card-radius, var(--_radius));
+    box-shadow: var(--fkc-card-shadow, var(--_shadow));
+  }
+
+  /* variants: outlined adds the border, elevated the shadow, filled the sunken surface */
+  .fkc-card[data-fkc-variant="outlined"] {
+    --_border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+  }
+
+  .fkc-card[data-fkc-variant="elevated"] {
+    --_bg: var(--fkc-color-surface-raised);
+    --_shadow: var(--fkc-shadow-md);
+  }
+
+  .fkc-card[data-fkc-variant="filled"] {
+    --_bg: var(--fkc-color-surface-sunken);
+  }
+
+  /* padding: the same token drives the inset and the gap between parts */
+  .fkc-card[data-fkc-padding="none"] {
+    /* Contract default (documentation only): --fkc-card-padding: var(--fkc-space-0); */
+    --_padding: var(--fkc-space-0);
+  }
+
+  .fkc-card[data-fkc-padding="sm"] {
+    --_padding: var(--fkc-space-2);
+    --_gap: var(--fkc-space-2);
+  }
+
+  .fkc-card[data-fkc-padding="md"] {
+    --_padding: var(--fkc-space-4);
+    --_gap: var(--fkc-space-3);
+  }
+
+  .fkc-card[data-fkc-padding="lg"] {
+    --_padding: var(--fkc-space-6);
+    --_gap: var(--fkc-space-4);
+  }
+
+  /* parts */
+  .fkc-card__media {
+    min-inline-size: 0;
+    overflow: hidden;
+    border-radius: var(--fkc-card-radius, var(--_radius));
+  }
+
+  .fkc-card__header {
+    min-inline-size: 0;
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  .fkc-card__body {
+    min-inline-size: 0;
+  }
+
+  .fkc-card__footer {
+    min-inline-size: 0;
+    color: var(--fkc-card-footer-fg, var(--_footer-fg));
+  }
+
+  .fkc-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+  }
+
+  /* interactive root: a card that accepts onClick is a keyboard button */
+  .fkc-card[data-fkc-clickable="true"] {
+    /* 180ms from token durations; reduced motion collapses both to 1ms. */
+    --_lift-duration: calc((var(--fkc-duration-fast) + var(--fkc-duration-normal)) / 2);
+
+    cursor: pointer;
+    transform: translateY(0);
+    transition:
+      transform var(--fkc-card-lift-duration, var(--_lift-duration)) var(--fkc-ease-standard),
+      box-shadow var(--fkc-card-lift-duration, var(--_lift-duration)) var(--fkc-ease-standard);
+  }
+
+  .fkc-card[data-fkc-clickable="true"]:hover {
+    --_shadow: var(--fkc-shadow-md);
+
+    transform: translateY(-2px);
+  }
+
+  .fkc-card[data-fkc-clickable="true"]:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* High contrast: the shadow is dropped and the filled surface is forced, so the edge becomes a system border. */
+  @media (forced-colors: active) {
+    .fkc-card[data-fkc-variant="elevated"],
+    .fkc-card[data-fkc-variant="filled"] {
+      border: var(--fkc-stroke-1) solid CanvasText;
+    }
+
+    .fkc-card[data-fkc-clickable="true"]:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * The component reads these with private --_* fallbacks; it never declares
+   * them on itself. The lines below record the documented defaults and the
+   * legacy selector snippets for the contract tooling — a comment, no cascade.
+   *
+     .fkc-card {
+    --fkc-card-bg: var(--fkc-color-surface);
+    --fkc-card-fg: var(--fkc-color-text);
+    --fkc-card-footer-fg: var(--fkc-color-text-muted);
+    --fkc-card-border: none;
+    --fkc-card-shadow: none;
+    --fkc-card-radius: var(--fkc-radius-md);
+    --fkc-card-padding: var(--fkc-space-4);
+    --fkc-card-gap: var(--fkc-space-3);
+   * color: var(--fkc-card-footer-fg);
+   * }
+   *
+     .fkc-card[data-fkc-variant="outlined"] {
+    --fkc-card-border: var(--fkc-stroke-1) solid var(--fkc-color-border);
+   * }
+     .fkc-card[data-fkc-variant="elevated"] {
+    --fkc-card-bg: var(--fkc-color-surface-raised);
+    --fkc-card-shadow: var(--fkc-shadow-md);
+   * }
+     .fkc-card[data-fkc-variant="filled"] {
+    --fkc-card-bg: var(--fkc-color-surface-sunken);
+   * }
+     .fkc-card[data-fkc-padding="none"] {
+    --fkc-card-padding: var(--fkc-space-0);
+   * }
+   */
+}

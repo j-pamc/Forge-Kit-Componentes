@@ -1,0 +1,24 @@
+{
+  "name": "Link",
+  "tier": "A",
+  "element": "a",
+  "parts": ["root", "external"],
+  "variants": [],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": ["data-fkc-external"],
+  "tokens": [],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Link",
+  "specSources": ["HTML: the a element", "WCAG 2.4.4: link purpose"],
+  "spec": "spec/components/Typography.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element"],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "Textarea",
+  "tier": "A",
+  "element": "textarea",
+  "parts": ["root", "label", "field", "count", "hint", "error"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus", "invalid", "disabled"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-invalid", "data-fkc-disabled"],
+  "tokens": [
+    "--fkc-textarea-bg",
+    "--fkc-textarea-fg",
+    "--fkc-textarea-border-color",
+    "--fkc-textarea-border-color-invalid",
+    "--fkc-textarea-radius",
+    "--fkc-textarea-min-h",
+    "--fkc-textarea-padding-x",
+    "--fkc-textarea-padding-y",
+    "--fkc-textarea-font-size"
+  ],
+  "texts": ["textarea.count"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Textarea",
+  "specSources": ["WHATWG HTML: textarea element"],
+  "spec": "spec/components/Textarea.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://html.spec.whatwg.org/multipage/form-elements.html#the-textarea-element"],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Polite or assertive announcements, hidden unless `visible`.",
+    "behavior": [
+      "`polite` uses `role=\"status\"`; `assertive` uses `role=\"alert\"`; both set `aria-live` and `aria-atomic=\"true\"`.",
+      "`busy` sets `aria-busy`; `visible` sets `data-fkc-visible` (otherwise the region is visually hidden).",
+      "Renders `message`, falling back to `children`.",
+      "A visible region wraps long unbroken messages inside a narrow container."
+    ],
+    "a11y": [
+      "Mount the region before changing its content so the announcement is not missed.",
+      "Prefer `polite`; `assertive` interrupts the user."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Polite",
+      "args": {
+        "message": "Project saved",
+        "visible": true
+      }
+    },
+    {
+      "name": "Assertive",
+      "args": {
+        "politeness": "assertive",
+        "message": "The connection was lost",
+        "visible": true
+      }
+    },
+    {
+      "name": "Busy",
+      "args": {
+        "message": "Loading the workspace…",
+        "busy": true,
+        "visible": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Politeness",
+      "prop": "politeness",
+      "values": [
+        {
+          "label": "polite",
+          "args": {
+            "message": "Project saved",
+            "visible": true,
+            "politeness": "polite"
+          }
+        },
+        {
+          "label": "assertive",
+          "args": {
+            "message": "Project saved",
+            "visible": true,
+            "politeness": "assertive"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Busy",
+          "args": {
+            "message": "Project saved",
+            "visible": true,
+            "busy": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "politeness",
+      "kind": "prop",
+      "type": "'polite' | 'assertive'",
+      "required": false,
+      "default": "'polite'",
+      "description": "`polite` (status) or `assertive` (alert)."
+    },
+    {
+      "name": "message",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Text to announce; falls back to `children`."
+    },
+    {
+      "name": "busy",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Sets `aria-busy` while content is updating."
+    },
+    {
+      "name": "visible",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows the region instead of hiding it visually."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLDivElement>, LiveRegionPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-visible"
+    ],
+    "tokens": [],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/AccessibilityUtilities.md"
+  }
+}

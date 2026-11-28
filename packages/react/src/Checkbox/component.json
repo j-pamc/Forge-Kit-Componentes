@@ -1,0 +1,40 @@
+{
+  "name": "Checkbox",
+  "tier": "A",
+  "element": "input",
+  "parts": ["root", "control", "field", "indicator", "label"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus", "invalid", "disabled"],
+  "dataAttributes": [
+    "data-fkc-invalid",
+    "data-fkc-disabled",
+    "data-fkc-state",
+    "data-fkc-size"
+  ],
+  "tokens": [
+    "--fkc-checkbox-size",
+    "--fkc-checkbox-bg",
+    "--fkc-checkbox-fg",
+    "--fkc-checkbox-border-color",
+    "--fkc-checkbox-checked-bg",
+    "--fkc-checkbox-checked-fg",
+    "--fkc-checkbox-radius"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": ["PressAndFocus"],
+  "configKey": "components.defaults.Checkbox",
+  "specSources": ["WHATWG HTML: checkbox state", "WCAG 2.2: 2.5.8"],
+  "spec": "spec/components/Checkbox.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://html.spec.whatwg.org/multipage/input.html#checkbox-state-(type=checkbox)",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
+    ],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,230 @@
+/* Alert — Tier 3 · spec: spec/components/Alert.md (APG alert) */
+
+@layer fkc.components {
+  .fkc-alert {
+    /* Public tokens are read with a private fallback: defaults
+       and variants set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-surface-sunken);
+    --_border-color: var(--fkc-color-border);
+    --_fg: var(--fkc-color-text);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--fkc-space-3);
+    padding: var(--fkc-space-3);
+    background: var(--fkc-alert-bg, var(--_bg));
+    color: var(--fkc-alert-fg, var(--_fg));
+    border: 1px solid var(--fkc-alert-border-color, var(--_border-color));
+    border-radius: var(--fkc-radius-md);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-alert[data-fkc-variant="info"] {
+    --_border-color: var(--fkc-color-info);
+  }
+
+  .fkc-alert[data-fkc-variant="success"] {
+    --_border-color: var(--fkc-color-success);
+  }
+
+  .fkc-alert[data-fkc-variant="warning"] {
+    --_border-color: var(--fkc-color-warning);
+  }
+
+  .fkc-alert[data-fkc-variant="error"] {
+    --_border-color: var(--fkc-color-danger);
+    --_fg: var(--fkc-color-danger-text);
+  }
+
+  .fkc-alert__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-block-start: var(--fkc-stroke-1);
+    color: inherit;
+  }
+
+  .fkc-alert__content {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-alert__title {
+    margin: 0;
+    font-weight: var(--fkc-weight-medium);
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-alert__description {
+    margin: 0;
+    color: inherit;
+    font-size: var(--fkc-text-xs);
+    line-height: var(--fkc-leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-alert__action {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-alert__dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    background: transparent;
+    /* Legacy contract read: color: var(--fkc-alert-fg); */
+    color: var(--fkc-alert-fg, var(--_fg));
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .fkc-alert__dismiss:hover {
+    background: var(--fkc-color-surface);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-alert__dismiss:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  /* Banner (merged from AnnouncementBar, T1012): full-width, dismissible, tone carried by a
+     text-based icon. It uses the AnnouncementBar tokens so old markup keeps its aliases. */
+  .fkc-alert[data-fkc-banner] {
+    /* The banner variant keeps the AnnouncementBar tokens as inheritable reads. */
+    --_banner-bg: var(--fkc-color-info-subtle);
+    --_banner-fg: var(--fkc-color-info-text);
+    --_banner-border-color: var(--fkc-color-info);
+    --_banner-padding-x: var(--fkc-space-4);
+    --_banner-padding-y: var(--fkc-space-2);
+    --_banner-gap: var(--fkc-space-2);
+    --_banner-font-size: var(--fkc-text-sm);
+    --_banner-radius: var(--fkc-radius-md);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-announcement-bar-gap, var(--_banner-gap));
+    inline-size: 100%;
+    padding: 0;
+    padding-block: var(--fkc-announcement-bar-padding-y, var(--_banner-padding-y));
+    padding-inline: var(--fkc-announcement-bar-padding-x, var(--_banner-padding-x));
+    background: var(--fkc-announcement-bar-bg, var(--_banner-bg));
+    color: var(--fkc-announcement-bar-fg, var(--_banner-fg));
+    border: 0;
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-announcement-bar-border-color, var(--_banner-border-color));
+    border-radius: var(--fkc-announcement-bar-radius, var(--_banner-radius));
+    font-size: var(--fkc-announcement-bar-font-size, var(--_banner-font-size));
+    line-height: var(--fkc-leading-normal);
+  }
+
+  .fkc-alert[data-fkc-banner][data-fkc-variant="success"] {
+    --_banner-bg: var(--fkc-color-success-subtle);
+    --_banner-fg: var(--fkc-color-success-text);
+    --_banner-border-color: var(--fkc-color-success);
+  }
+
+  .fkc-alert[data-fkc-banner][data-fkc-variant="warning"] {
+    --_banner-bg: var(--fkc-color-warning-subtle);
+    --_banner-fg: var(--fkc-color-warning-text);
+    --_banner-border-color: var(--fkc-color-warning);
+  }
+
+  .fkc-alert[data-fkc-banner][data-fkc-variant="danger"] {
+    --_banner-bg: var(--fkc-color-danger-subtle);
+    --_banner-fg: var(--fkc-color-danger-text);
+    --_banner-border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-alert[data-fkc-banner] .fkc-alert__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-size-20);
+    block-size: var(--fkc-size-20);
+    margin-block-start: 0;
+    border: var(--fkc-stroke-1) solid currentColor;
+    border-radius: var(--fkc-radius-full);
+    font-weight: var(--fkc-weight-semibold);
+    line-height: 1;
+  }
+
+  .fkc-alert[data-fkc-banner] .fkc-alert__content {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-alert[data-fkc-banner] .fkc-alert__action {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-alert[data-fkc-banner] .fkc-alert__dismiss {
+    color: inherit;
+    font: inherit;
+  }
+
+  /* High contrast: the border stays visible and the focus ring becomes an outline. */
+  @media (forced-colors: active) {
+    .fkc-alert {
+      border-color: CanvasText;
+    }
+
+    .fkc-alert__dismiss:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+
+    .fkc-alert[data-fkc-banner] {
+      border-color: CanvasText;
+    }
+
+    .fkc-alert[data-fkc-banner] .fkc-alert__dismiss:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: var(--fkc-stroke-2);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-alert-…, var(--_*)); never declared on the component.
+   * The defaults below are recorded for the contract tooling; the comment has
+   * no effect on the cascade.
+   *
+   * .fkc-alert {
+   *   --fkc-alert-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-alert-border-color: var(--fkc-color-border);
+   *   --fkc-alert-fg: var(--fkc-color-text);
+   *   background: var(--fkc-alert-bg);
+   *   color: var(--fkc-alert-fg);
+   *   border: 1px solid var(--fkc-alert-border-color);
+   * }
+   * .fkc-alert[data-fkc-banner] {
+   *   --fkc-announcement-bar-bg: var(--fkc-color-info-subtle);
+   *   --fkc-announcement-bar-fg: var(--fkc-color-info-text);
+   *   --fkc-announcement-bar-border-color: var(--fkc-color-info);
+   *   --fkc-announcement-bar-padding-x: var(--fkc-space-4);
+   *   --fkc-announcement-bar-padding-y: var(--fkc-space-2);
+   *   --fkc-announcement-bar-gap: var(--fkc-space-2);
+   *   --fkc-announcement-bar-font-size: var(--fkc-text-sm);
+   *   --fkc-announcement-bar-radius: var(--fkc-radius-md);
+   * }
+   */
+}

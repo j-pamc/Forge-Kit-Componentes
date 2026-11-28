@@ -1,0 +1,555 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "**Dialog:** modal surface built on the **native `<dialog>` + `showModal()`**: free focus trap, `inert` backdrop and top-layer stacking. **AlertDialog:** same frame with `role=\"alertdialog\"`, initial focus on the **safe** button and confirm/cancel actions — used for confirmations and by the `confirm()` API (slice 2).",
+    "behavior": [
+      "**Native modal:** on `open` the element is modalised (`showModal()` when available, `open` attribute fallback — SSR/jsdom safe) and `aria-modal=\"true\"` + `aria-labelledby` (title) are present; on close the element is dismissed and focus returns (`returnFocus` when given, otherwise the browser's native restoration).",
+      "**Single Escape path:** `cancel` (native) is default-prevented; the layer stack owns Escape — the **top** layer closes (a Popover open inside the dialog closes first, the dialog stays), and the dialog closes only when it is the top layer.",
+      "**Close button** (`dialog.close`) and `onOpenChange(false)` — no dismissal by backdrop click.",
+      "**Dirty:** with `dirty`, a close request does **not** close — an `AlertDialog` prompt appears (`confirm.title` + `dialog.confirmClose` + `confirm.ok`/`confirm.cancel`); cancel returns to the dialog, confirm closes it (`data-fkc-state=\"confirming\"` while up).",
+      "**initialFocus** is focused after opening; **returnFocus** after closing.",
+      "**AlertDialog:** initial focus lands on the **safe** (cancel) button (APG alertdialog); Escape → `onCancel` + close; confirm → `onConfirm` + close; cancel → `onCancel` + close.",
+      "**Size/scroll:** `size` and `scrollBehavior` map to their data attributes; `fullscreen` and all sizes collapse to fullscreen under the `sm` breakpoint.",
+      "**Fixed header/footer:** the body scrolls (`data-fkc-scroll=\"inside\"`), header/footer stay put.",
+      "**Confirm API:** `useConfirm()` shows the `AlertDialog` and settles the promise exactly once (confirm → `true`; cancel/Escape → `false`); without a provider it fails loud in development and resolves `false`.",
+      "While the dirty prompt is up the header, body and footer are all dimmed; closing the dialog from the parent clears the prompt. The footer wraps, the body does not chain its scroll to the page, transitions stop under `prefers-reduced-motion`, and the border stays visible in forced-colors mode. A dialog opened with `useDialog().open()` returns focus to the control that launched it, and unmounting the provider settles pending dialogs with `undefined`."
+    ],
+    "a11y": [
+      "Native focus trap + inert backdrop (free with `showModal`); `aria-modal`, `aria-labelledby` (title or consumer id), and for AlertDialog `aria-describedby` (message). A dialog without a title accepts `aria-label` / `aria-labelledby` and fails loud once in development if unnamed (T1224).",
+      "Alertdialog never relies on colour alone (`tone` also changes the confirm label context); focus order lands on the safe choice first.",
+      "Close button has an accessible name (`dialog.close`)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/dialog.css",
+    "classes": [
+      "fkc-alert-dialog",
+      "fkc-alert-dialog__action",
+      "fkc-alert-dialog__body",
+      "fkc-alert-dialog__error",
+      "fkc-alert-dialog__footer",
+      "fkc-alert-dialog__header",
+      "fkc-alert-dialog__title",
+      "fkc-dialog",
+      "fkc-dialog__action",
+      "fkc-dialog__body",
+      "fkc-dialog__close",
+      "fkc-dialog__error",
+      "fkc-dialog__footer",
+      "fkc-dialog__header",
+      "fkc-dialog__separator",
+      "fkc-dialog__title",
+      "fkc-drawer",
+      "fkc-drawer__body",
+      "fkc-drawer__close",
+      "fkc-drawer__header",
+      "fkc-drawer__separator",
+      "fkc-drawer__title"
+    ],
+    "tokens": [
+      "--fkc-dialog-backdrop-bg",
+      "--fkc-dialog-bg",
+      "--fkc-dialog-fg",
+      "--fkc-dialog-max-w",
+      "--fkc-dialog-min-h",
+      "--fkc-dialog-padding",
+      "--fkc-drawer-backdrop-bg",
+      "--fkc-drawer-padding",
+      "--fkc-drawer-size"
+    ],
+    "attributes": [
+      "data-fkc-action=cancel",
+      "data-fkc-action=confirm",
+      "data-fkc-scroll=outside",
+      "data-fkc-side",
+      "data-fkc-side=bottom",
+      "data-fkc-side=end",
+      "data-fkc-side=start",
+      "data-fkc-side=top",
+      "data-fkc-size=fullscreen",
+      "data-fkc-size=lg",
+      "data-fkc-size=md",
+      "data-fkc-size=sm",
+      "data-fkc-size=xl",
+      "data-fkc-size=xs",
+      "data-fkc-state=confirming",
+      "data-fkc-state=dragging",
+      "data-fkc-tone=danger"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "title": "Edit project",
+        "children": "Change the project name and save."
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "title": "Rename project",
+        "size": "sm",
+        "children": "Enter a short name."
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "title": "Project details",
+        "size": "lg",
+        "children": "Owner, dates and description."
+      }
+    },
+    {
+      "name": "Fullscreen",
+      "args": {
+        "title": "Project brief",
+        "size": "fullscreen",
+        "children": "The full project brief."
+      }
+    },
+    {
+      "name": "Dirty",
+      "args": {
+        "title": "Edit project",
+        "dirty": true,
+        "children": "Closing now asks for confirmation."
+      }
+    },
+    {
+      "name": "WithFooter",
+      "args": {
+        "title": "Edit project",
+        "footer": "Cancel or save your changes.",
+        "children": "Project name and owner."
+      }
+    },
+    {
+      "name": "ScrollOutside",
+      "args": {
+        "title": "Release notes",
+        "scrollBehavior": "outside",
+        "children": "Long release notes scroll with the dialog."
+      }
+    },
+    {
+      "name": "SwipeToClose",
+      "args": {
+        "placement": "end",
+        "title": "Filters",
+        "children": "Narrow the task list.",
+        "swipeToClose": true,
+        "resizable": true,
+        "persist": true
+      }
+    },
+    {
+      "name": "Modal",
+      "args": {
+        "title": "Invite member",
+        "modal": true,
+        "children": "The page behind is inert."
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "title": "Edit Apollo",
+        "size": "lg",
+        "dirty": true,
+        "footer": "Cancel   Save changes",
+        "children": "Project name: Apollo. Owner: Maya Chen. Due: 11 December."
+      }
+    },
+    {
+      "name": "DrawerMode",
+      "args": {
+        "placement": "end",
+        "title": "Filters",
+        "children": "Narrow the task list."
+      }
+    },
+    {
+      "name": "AlertDialogMode",
+      "args": {
+        "role": "alertdialog",
+        "title": "Delete project?",
+        "message": "This cannot be undone.",
+        "tone": "danger",
+        "confirmLabel": "Delete",
+        "cancelLabel": "Cancel"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "xs",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "size": "xs"
+          }
+        },
+        {
+          "label": "sm",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "size": "lg"
+          }
+        },
+        {
+          "label": "xl",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "size": "xl"
+          }
+        },
+        {
+          "label": "fullscreen",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "size": "fullscreen"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Scroll behavior options",
+      "prop": "scrollBehavior",
+      "values": [
+        {
+          "label": "inside",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "scrollBehavior": "inside"
+          }
+        },
+        {
+          "label": "outside",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "scrollBehavior": "outside"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Tones",
+      "prop": "tone",
+      "values": [
+        {
+          "label": "default",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "tone": "default"
+          }
+        },
+        {
+          "label": "danger",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "tone": "danger"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Controlled open state; the dialog is closed until the parent opens it."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the requested open state on close, confirm and dismissal."
+    },
+    {
+      "name": "title",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Heading; also the accessible name. Required unless `aria-label` or `aria-labelledby` names the dialog."
+    },
+    {
+      "name": "placement",
+      "kind": "prop",
+      "type": "DialogPlacement",
+      "required": false,
+      "default": "'center'",
+      "description": "`center` is a modal dialog; the other placements dock to that viewport edge (Drawer, T1016)."
+    },
+    {
+      "name": "role",
+      "kind": "prop",
+      "type": "DialogRole",
+      "required": false,
+      "default": "'dialog'",
+      "description": "`alertdialog` adds the safe-first confirm/cancel actions and `aria-describedby` (T1016)."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "DialogSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Dialog width; `fullscreen` fills the viewport. Side placements use the drawer size table."
+    },
+    {
+      "name": "dirty",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Unsaved changes: closing asks for confirmation first."
+    },
+    {
+      "name": "initialFocus",
+      "kind": "prop",
+      "type": "RefObject<HTMLElement | null>",
+      "required": false,
+      "default": null,
+      "description": "Element focused when the dialog opens (default: the first focusable, or cancel for alertdialog)."
+    },
+    {
+      "name": "returnFocus",
+      "kind": "prop",
+      "type": "RefObject<HTMLElement | null>",
+      "required": false,
+      "default": null,
+      "description": "Element focused on close (default: the opener)."
+    },
+    {
+      "name": "footer",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Actions area, fixed below the scrolling body."
+    },
+    {
+      "name": "scrollBehavior",
+      "kind": "prop",
+      "type": "'inside' | 'outside'",
+      "required": false,
+      "default": "'inside'",
+      "description": "`inside` scrolls the body; `outside` scrolls the whole dialog."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-dialog-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-dialog-bg`."
+    },
+    {
+      "name": "aria-label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name when no visible title is rendered."
+    },
+    {
+      "name": "aria-labelledby",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Id of an external label when no visible title is rendered."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Dialog content, rendered in the scrolling body."
+    },
+    {
+      "name": "modal",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Modal (inert page behind) when true; side placements can stay non-modal."
+    },
+    {
+      "name": "swipeToClose",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Closes with a swipe gesture on touch screens (side placements only)."
+    },
+    {
+      "name": "resizable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Lets the user drag the panel edge to resize it (side placements only)."
+    },
+    {
+      "name": "persist",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Persist the resized size per title in localStorage."
+    },
+    {
+      "name": "message",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Alertdialog body; required with `role=\"alertdialog\"` (aria-describedby)."
+    },
+    {
+      "name": "confirmLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Alertdialog confirm label; defaults to `confirm.ok`."
+    },
+    {
+      "name": "cancelLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Alertdialog cancel label; defaults to `confirm.cancel`."
+    },
+    {
+      "name": "tone",
+      "kind": "prop",
+      "type": "'default' | 'danger'",
+      "required": false,
+      "default": "'default'",
+      "description": "`danger` marks the alertdialog and the confirm button as destructive."
+    },
+    {
+      "name": "onConfirm",
+      "kind": "event",
+      "type": "() => void | Promise<unknown>",
+      "required": false,
+      "default": null,
+      "description": "Alertdialog confirm; a returned promise keeps the dialog busy until it settles."
+    },
+    {
+      "name": "onCancel",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Alertdialog cancel, Escape or dismissal."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "DialogTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the alertdialog texts (provider key: `alertDialog.error`)."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDialogElement>, 'title' | 'role' | 'onCancel'>, DialogPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "dialog",
+    "parts": [
+      "root",
+      "header",
+      "title",
+      "close",
+      "body",
+      "footer",
+      "error",
+      "action",
+      "separator"
+    ],
+    "variants": [],
+    "sizes": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "fullscreen"
+    ],
+    "states": [
+      "confirming"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-scroll",
+      "data-fkc-state"
+    ],
+    "tokens": [
+      "--fkc-dialog-max-w",
+      "--fkc-dialog-min-h",
+      "--fkc-dialog-backdrop-bg"
+    ],
+    "texts": [
+      "dialog.close",
+      "dialog.confirmClose",
+      "confirm.title",
+      "confirm.ok",
+      "confirm.cancel"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "P2 LayerStack"
+    ],
+    "spec": "spec/components/Dialog.md"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "FormField",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "label", "required", "hint", "error"],
+  "variants": [],
+  "sizes": [],
+  "states": ["invalid"],
+  "dataAttributes": ["data-fkc-invalid"],
+  "tokens": [
+    "--fkc-form-field-gap",
+    "--fkc-form-field-label-size",
+    "--fkc-form-field-label-color",
+    "--fkc-form-field-error-color",
+    "--fkc-form-field-fg",
+    "--fkc-form-field-bg"
+  ],
+  "texts": ["form.required"],
+  "shortcuts": [],
+  "primitives": ["IdGenerator"],
+  "configKey": "components.defaults.FormField",
+  "specSources": ["WCAG 2.2: 1.3.1, 3.3.2, 4.1.2"],
+  "spec": "spec/components/FormField.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html",
+      "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
+    ],
+    "assistedBy": null
+  }
+}

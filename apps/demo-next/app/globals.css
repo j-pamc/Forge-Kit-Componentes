@@ -1,0 +1,369 @@
+/* Demo-specific adjustments — the reset and utilities come from @forgekc/styles.
+   TODO T2.1b-pt2: switch to using --fkc-space-* and --fkc-radius-* (already generated). */
+
+body {
+  font-family: var(--fkc-font-sans, system-ui, sans-serif);
+  background: var(--fkc-color-bg);
+  color: var(--fkc-color-text);
+  min-height: 100dvh;
+  line-height: 1.5;
+}
+
+.demo-main {
+  padding: 1.5rem 1.25rem;
+  max-width: 90rem;
+}
+
+a:not([class]) {
+  color: var(--fkc-color-link);
+}
+
+code {
+  font-family: var(--fkc-font-mono, ui-monospace, monospace);
+  font-size: 0.9em;
+  background: var(--fkc-color-surface-sunken);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.demo-toggle {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  min-height: 2.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--fkc-color-control-border);
+  background: var(--fkc-color-surface);
+  color: var(--fkc-color-text);
+  cursor: pointer;
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fkc-space-3);
+}
+
+.demo-field {
+  min-block-size: 2.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--fkc-color-control-border);
+  border-radius: var(--fkc-radius-md);
+  background: var(--fkc-color-surface);
+  color: var(--fkc-color-text);
+}
+
+.demo-toggle:hover {
+  background: var(--fkc-color-surface-sunken);
+}
+
+.demo-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fkc-color-surface), 0 0 0 4px var(--fkc-color-focus);
+}
+
+.demo-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.demo-swatch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.demo-chip {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  border: 1px solid var(--fkc-color-border);
+}
+
+.demo-chip--primary {
+  background: var(--fkc-color-primary);
+}
+.demo-chip--success {
+  background: var(--fkc-color-success);
+}
+.demo-chip--warning {
+  background: var(--fkc-color-warning);
+}
+.demo-chip--danger {
+  background: var(--fkc-color-danger);
+}
+.demo-chip--info {
+  background: var(--fkc-color-info);
+}
+
+/* Showcase (T6.13) */
+.demo-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fkc-space-2, 0.5rem);
+  padding: var(--fkc-space-3, 0.75rem);
+  border: 1px solid var(--fkc-color-border);
+  border-radius: var(--fkc-radius-md, 6px);
+  background: var(--fkc-color-surface);
+}
+
+.demo-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fkc-space-2, 0.5rem);
+  margin: var(--fkc-space-2, 0.5rem) 0;
+  padding-inline-start: var(--fkc-space-4, 1rem);
+}
+
+.demo-drawer-footer {
+  justify-content: space-between;
+  margin-block-start: auto;
+  padding-block-start: var(--fkc-space-3);
+  border-block-start: 1px solid var(--fkc-color-border);
+}
+
+/* Workspace (T8.7, G4) */
+.demo-grid {
+  display: grid;
+  gap: var(--fkc-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  margin-block-start: var(--fkc-space-3);
+}
+
+.demo-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fkc-space-2);
+  padding: var(--fkc-space-2);
+}
+
+/* Front screens (T9.7 preview) */
+.demo-main--centered {
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  margin-inline: auto;
+  max-inline-size: 72rem;
+}
+
+.demo-auth {
+  display: grid;
+  gap: var(--fkc-space-5);
+  inline-size: 100%;
+  max-inline-size: 44rem;
+}
+
+.demo-auth__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fkc-space-2);
+}
+
+.demo-auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fkc-space-3);
+  padding: var(--fkc-space-4);
+  border: 1px solid var(--fkc-color-border);
+  border-radius: var(--fkc-radius-lg);
+  background: var(--fkc-color-surface);
+}
+
+.demo-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fkc-space-2);
+  padding-block: var(--fkc-space-6);
+  text-align: center;
+}
+
+.demo-code {
+  font-family: var(--fkc-font-mono);
+  font-size: var(--fkc-text-3xl);
+  color: var(--fkc-color-text-muted);
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .demo-auth {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    max-inline-size: 56rem;
+  }
+}
+
+/* App shell inner scrolling and the workspace task split. */
+.fkc-app-shell__main {
+  display: flex;
+  flex-direction: column;
+}
+
+.demo-main {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.demo-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fkc-space-2);
+}
+
+.demo-screen--fill {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.demo-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fkc-space-3);
+  flex: 1;
+  min-block-size: 0;
+}
+
+.demo-tasks__split {
+  flex: 1;
+  min-block-size: 0;
+}
+
+/* Login: centre the auth panel in the available shell height. */
+.demo-main--centered {
+  flex: 1;
+  min-block-size: 0;
+  inline-size: 100%;
+  padding-block: var(--fkc-space-6);
+}
+.demo-main--centered {
+  display: grid;
+  place-items: center;
+}
+
+.demo-shell--fill .fkc-app-shell__main {
+  overflow: hidden;
+}
+
+/* Styled scrollbars for the demo. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fkc-color-border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 0.55rem;
+  height: 0.55rem;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--fkc-color-border-strong);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fkc-color-text-muted);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Integrated pane scrollbar + splitter: one visual strip, classic arrows. */
+.demo-tasks__split .fkc-resizable__start,
+.demo-tasks__split .fkc-resizable__end {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fkc-color-border-strong) var(--fkc-color-surface-sunken);
+}
+
+.demo-tasks__split .fkc-resizable__start::-webkit-scrollbar,
+.demo-tasks__split .fkc-resizable__end::-webkit-scrollbar {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.demo-tasks__split .fkc-resizable__start::-webkit-scrollbar-track,
+.demo-tasks__split .fkc-resizable__end::-webkit-scrollbar-track {
+  background: var(--fkc-color-surface-sunken);
+}
+
+.demo-tasks__split .fkc-resizable__start::-webkit-scrollbar-thumb,
+.demo-tasks__split .fkc-resizable__end::-webkit-scrollbar-thumb {
+  min-block-size: 2rem;
+  background: var(--fkc-color-text-muted);
+  border: 2px solid var(--fkc-color-surface-sunken);
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+.demo-tasks__split .fkc-resizable__start::-webkit-scrollbar-thumb:hover,
+.demo-tasks__split .fkc-resizable__end::-webkit-scrollbar-thumb:hover {
+  background: var(--fkc-color-text-muted);
+  border: 2px solid var(--fkc-color-surface-sunken);
+  background-clip: padding-box;
+}
+
+.demo-tasks__split .fkc-resizable__start::-webkit-scrollbar-button,
+.demo-tasks__split .fkc-resizable__end::-webkit-scrollbar-button,
+.demo-tasks__split .fkc-resizable__start::-webkit-scrollbar-button:single-button,
+.demo-tasks__split .fkc-resizable__end::-webkit-scrollbar-button:single-button {
+  display: block;
+  block-size: 0.8rem;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.demo-tasks__split .fkc-resizable__start::-webkit-scrollbar-button:vertical:decrement,
+.demo-tasks__split .fkc-resizable__end::-webkit-scrollbar-button:vertical:decrement,
+.demo-tasks__split .fkc-resizable__start::-webkit-scrollbar-button:single-button:vertical:decrement,
+.demo-tasks__split .fkc-resizable__end::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6'%3E%3Cpath d='M4 0 8 6H0z' fill='%238a8a8a'/%3E%3C/svg%3E");
+}
+
+.demo-tasks__split .fkc-resizable__start::-webkit-scrollbar-button:vertical:increment,
+.demo-tasks__split .fkc-resizable__end::-webkit-scrollbar-button:vertical:increment,
+.demo-tasks__split .fkc-resizable__start::-webkit-scrollbar-button:single-button:vertical:increment,
+.demo-tasks__split .fkc-resizable__end::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6'%3E%3Cpath d='M0 0h8L4 6z' fill='%238a8a8a'/%3E%3C/svg%3E");
+}
+
+.demo-tasks__split .fkc-resizable__handle {
+  flex: 0 0 0.5rem;
+  background: transparent;
+}
+
+.demo-tasks__split .fkc-resizable__handle::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  inline-size: 2px;
+  block-size: 100%;
+  background: var(--fkc-color-border-strong);
+  border-radius: 999px;
+  opacity: 0.9;
+  transform: none;
+  transition:
+    background var(--fkc-duration-fast) var(--fkc-ease-standard),
+    inline-size var(--fkc-duration-fast) var(--fkc-ease-standard);
+}
+
+.demo-tasks__split .fkc-resizable__handle:hover::after,
+.demo-tasks__split .fkc-resizable__handle:focus-visible::after,
+.demo-tasks__split .fkc-resizable__handle[data-fkc-dragging]::after {
+  inline-size: 3px;
+  background: var(--fkc-color-primary);
+}
+
+.demo-tasks__split .fkc-resizable__handle:focus-visible {
+  outline: none;
+}

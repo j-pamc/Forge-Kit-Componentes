@@ -1,0 +1,49 @@
+{
+  "name": "Scrollspy",
+  "tier": "A",
+  "element": "nav",
+  "parts": ["root", "title", "toggle", "chevron", "list", "item", "link"],
+  "variants": [],
+  "sizes": [],
+  "states": ["hover", "focus-visible", "active", "collapsed", "sticky"],
+  "dataAttributes": [
+    "data-fkc-active",
+    "data-fkc-level",
+    "data-fkc-sticky",
+    "data-fkc-collapsible",
+    "data-fkc-expanded"
+  ],
+  "tokens": [
+    "--fkc-scrollspy-gap",
+    "--fkc-scrollspy-font-size",
+    "--fkc-scrollspy-indent",
+    "--fkc-scrollspy-link-padding",
+    "--fkc-scrollspy-radius",
+    "--fkc-scrollspy-fg",
+    "--fkc-scrollspy-active-fg",
+    "--fkc-scrollspy-active-bg",
+    "--fkc-scrollspy-accent",
+    "--fkc-scrollspy-stroke",
+    "--fkc-scrollspy-sticky-top"
+  ],
+  "texts": ["scrollspy.label", "scrollspy.title"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Scrollspy",
+  "specSources": [
+    "WAI-ARIA: aria-current with the location token",
+    "CSSOM View: scrollIntoView and prefers-reduced-motion",
+    "Intersection Observer: section visibility"
+  ],
+  "spec": "spec/components/Scrollspy.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/TR/wai-aria-1.2/#aria-current",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
+    ],
+    "assistedBy": null
+  }
+}

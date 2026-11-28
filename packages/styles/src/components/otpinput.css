@@ -1,0 +1,106 @@
+/* OTPInput — Tier 3 · spec: spec/components/OTPInput.md */
+
+@layer fkc.components {
+  .fkc-otpinput {
+    --_gap: var(--fkc-space-2);
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+    --_border-color-invalid: var(--fkc-color-danger);
+    --_radius: var(--fkc-radius-md);
+    --_box-size: var(--fkc-control-h-md);
+    --_font-size: var(--fkc-text-md);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    max-inline-size: var(--fkc-field-max-w);
+    min-inline-size: 0;
+  }
+
+  .fkc-otpinput[data-fkc-size="sm"] {
+    --_gap: var(--fkc-space-1);
+    --_box-size: var(--fkc-control-h-sm);
+    --_font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-otpinput[data-fkc-size="lg"] {
+    --_gap: var(--fkc-space-3);
+    --_box-size: var(--fkc-control-h-lg);
+    --_font-size: var(--fkc-text-lg);
+  }
+
+  .fkc-otpinput[data-fkc-full] {
+    max-inline-size: none;
+  }
+
+  .fkc-otpinput__label {
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-otpinput__boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fkc-otpinput-gap, var(--_gap));
+    min-inline-size: 0;
+  }
+
+  .fkc-otpinput__box {
+    inline-size: var(--fkc-otpinput-box-size, var(--_box-size));
+    block-size: var(--fkc-otpinput-box-size, var(--_box-size));
+    min-inline-size: var(--fkc-hit-min);
+    padding: 0;
+    border: 1px solid var(--fkc-otpinput-border-color, var(--_border-color));
+    border-radius: var(--fkc-otpinput-radius, var(--_radius));
+    background: var(--fkc-otpinput-bg, var(--_bg));
+    color: var(--fkc-otpinput-fg, var(--_fg));
+    font: inherit;
+    font-size: var(--fkc-otpinput-font-size, var(--_font-size));
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    appearance: none;
+  }
+
+  .fkc-otpinput__box:focus-visible {
+    outline: none;
+    border-color: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-otpinput[data-fkc-invalid] .fkc-otpinput__box {
+    border-color: var(--fkc-otpinput-border-color-invalid, var(--_border-color-invalid));
+  }
+
+  .fkc-otpinput[data-fkc-disabled] .fkc-otpinput__box {
+    background: var(--fkc-color-surface-sunken);
+    border-color: var(--fkc-color-border);
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-otpinput__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-otpinput-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-otpinput {
+   *   --fkc-otpinput-gap: var(--fkc-space-2);
+   *   --fkc-otpinput-bg: var(--fkc-color-surface);
+   *   --fkc-otpinput-fg: var(--fkc-color-text);
+   *   --fkc-otpinput-border-color: var(--fkc-color-control-border);
+   *   --fkc-otpinput-border-color-invalid: var(--fkc-color-danger);
+   *   --fkc-otpinput-radius: var(--fkc-radius-md);
+   *   --fkc-otpinput-box-size: var(--fkc-control-h-md);
+   *   --fkc-otpinput-font-size: var(--fkc-text-md);
+   * }
+   */
+}

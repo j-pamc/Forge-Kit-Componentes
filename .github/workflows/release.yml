@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+# Provenance needs OIDC (id-token). The workflow is tag-driven so a merge to
+# main never publishes by itself (T1.7).
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      NPM_CONFIG_PROVENANCE: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: "Release guard — tag matches the fixed group"
+        run: node scripts/check-release-version.mjs "$GITHUB_REF_NAME"
+
+      - name: Build
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Tests (unit + scripts)
+        run: |
+          pnpm test
+          pnpm test:scripts
+
+      - name: "Shared date vectors in xUnit (T1.10)"
+        run: pnpm test:dotnet
+
+      - name: "Snippet scan (T1.5)"
+        run: |
+          pip install "scancode-toolkit==32.5.0" "pluggy<1.6"
+          node scripts/snippet-scan.mjs --from-git HEAD~1
+
+      - name: "Style lint (T1.3)"
+        run: pnpm lint
+
+      - name: "Zero runtime dependencies (T1.4)"
+        run: pnpm check:deps
+
+      - name: "Runtime vulnerability audit (T1.11)"
+        run: pnpm audit --prod --audit-level high
+
+      - name: "THIRD_PARTY_NOTICES (T1.6)"
+        run: node scripts/generate-notices.mjs
+
+      - name: "SBOM CycloneDX, one per published package (T1.6)"
+        run: >
+          pnpm sbom --split --prod --sbom-format cyclonedx
+          --filter "@forgekc/tokens" --filter "@forgekc/styles"
+          --filter "@forgekc/core" --filter "@forgekc/behaviors"
+          --filter "@forgekc/react"
+          --out "sbom/%s-%v.cdx.json"
+
+      - name: "Publish with provenance (T1.7)"
+        run: pnpm release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: "Attach notices and SBOMs to the GitHub release (T1.6)"
+        run: >
+          gh release create "$GITHUB_REF_NAME"
+          legal/THIRD_PARTY_NOTICES.md sbom/*.cdx.json
+          --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

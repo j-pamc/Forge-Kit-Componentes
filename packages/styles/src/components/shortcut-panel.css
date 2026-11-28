@@ -1,0 +1,173 @@
+/* ShortcutPanel — Tier 3 · spec: spec/components/ShortcutPanel.md */
+
+@layer fkc.components {
+  .fkc-shortcut-panel {
+    --_list-max-h: var(--fkc-size-320);
+    --_row-gap: var(--fkc-space-2);
+    --_row-padding-x: var(--fkc-space-2);
+    --_row-padding-y: var(--fkc-space-1);
+    --_group-gap: var(--fkc-space-3);
+    --_change-radius: var(--fkc-radius-sm);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-2);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--fkc-shortcut-panel-fg, var(--fkc-color-text));
+    background: var(--fkc-shortcut-panel-bg, transparent);
+  }
+
+  /* The search field is the library Input; its frame supplies the border and focus ring. */
+  .fkc-shortcut-panel__search {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .fkc-shortcut-panel__search .fkc-input__wrap {
+    inline-size: 100%;
+    background: var(--fkc-color-surface);
+  }
+
+  .fkc-shortcut-panel__status {
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-shortcut-panel__list {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    max-block-size: var(--fkc-shortcut-panel-list-max-h, var(--_list-max-h));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .fkc-shortcut-panel__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  .fkc-shortcut-panel__group + .fkc-shortcut-panel__group {
+    margin-block-start: var(--fkc-shortcut-panel-group-gap, var(--_group-gap));
+  }
+
+  .fkc-shortcut-panel__grouplabel {
+    margin: 0;
+    padding-inline: var(--fkc-shortcut-panel-row-padding-x, var(--_row-padding-x));
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-shortcut-panel__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-inline-size: 0;
+  }
+
+  .fkc-shortcut-panel__row {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-shortcut-panel-row-gap, var(--_row-gap));
+    min-inline-size: 0;
+    padding-inline: var(--fkc-shortcut-panel-row-padding-x, var(--_row-padding-x));
+    padding-block: var(--fkc-shortcut-panel-row-padding-y, var(--_row-padding-y));
+    border-radius: var(--fkc-radius-md);
+  }
+
+  .fkc-shortcut-panel__row[data-fkc-recording] {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-shortcut-panel__row[data-fkc-conflict] {
+    box-shadow: inset 0 0 0 1px var(--fkc-color-danger);
+  }
+
+  .fkc-shortcut-panel__description {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-shortcut-panel__keys {
+    display: inline-flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-shortcut-panel__recording {
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-shortcut-panel__conflict {
+    flex: 0 0 auto;
+    color: var(--fkc-color-danger-text);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-shortcut-panel__change {
+    flex: 0 0 auto;
+    min-block-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-space-2);
+    padding-block: var(--fkc-space-1);
+    color: var(--fkc-color-primary-text);
+    background: transparent;
+    border: 1px solid var(--fkc-color-control-border);
+    border-radius: var(--fkc-shortcut-panel-change-radius, var(--_change-radius));
+    font: inherit;
+    font-size: var(--fkc-text-xs);
+    cursor: pointer;
+  }
+
+  .fkc-shortcut-panel__change:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-shortcut-panel__change:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-shortcut-panel__change[aria-pressed="true"] {
+    color: var(--fkc-color-on-primary);
+    background: var(--fkc-color-primary);
+  }
+
+  .fkc-shortcut-panel__empty {
+    margin: 0;
+    padding-inline: var(--fkc-shortcut-panel-row-padding-x, var(--_row-padding-x));
+    padding-block: var(--fkc-space-2);
+    color: var(--fkc-color-text-muted);
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-shortcut-panel-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-shortcut-panel {
+   *   --fkc-shortcut-panel-list-max-h: var(--fkc-size-320);
+   *   --fkc-shortcut-panel-row-gap: var(--fkc-space-2);
+   *   --fkc-shortcut-panel-row-padding-x: var(--fkc-space-2);
+   *   --fkc-shortcut-panel-row-padding-y: var(--fkc-space-1);
+   *   --fkc-shortcut-panel-group-gap: var(--fkc-space-3);
+   *   --fkc-shortcut-panel-change-radius: var(--fkc-radius-sm);
+   * }
+   */
+}

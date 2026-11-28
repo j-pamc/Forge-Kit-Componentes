@@ -1,0 +1,36 @@
+{
+  "name": "Chip",
+  "tier": "A",
+  "element": "span",
+  "parts": ["root", "toggle", "icon", "check", "label", "remove"],
+  "variants": ["filled", "outlined"],
+  "sizes": ["sm", "md"],
+  "states": ["hover", "focus-visible", "active", "selected", "disabled"],
+  "dataAttributes": ["data-fkc-selected", "data-fkc-variant", "data-fkc-size", "data-fkc-disabled"],
+  "tokens": [
+    "--fkc-chip-bg",
+    "--fkc-chip-fg",
+    "--fkc-chip-border",
+    "--fkc-chip-radius",
+    "--fkc-chip-font-size",
+    "--fkc-chip-padding-x",
+    "--fkc-chip-min-h",
+    "--fkc-chip-gap"
+  ],
+  "texts": ["chip.remove"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Chip",
+  "specSources": ["WAI-ARIA: button aria-pressed", "WCAG 1.4.1: use of color"],
+  "spec": "spec/components/Chip.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+      "https://www.w3.org/TR/wai-aria-1.2/#aria-pressed"
+    ],
+    "assistedBy": null
+  }
+}

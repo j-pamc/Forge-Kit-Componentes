@@ -1,0 +1,36 @@
+{
+  "name": "CloseButton",
+  "tier": "A",
+  "element": "button",
+  "parts": ["root", "icon"],
+  "variants": [],
+  "sizes": ["sm", "md"],
+  "states": ["hover", "focus-visible", "active", "disabled"],
+  "dataAttributes": ["data-fkc-size"],
+  "tokens": [
+    "--fkc-close-button-size",
+    "--fkc-close-button-color",
+    "--fkc-close-button-bg-hover",
+    "--fkc-close-button-bg-active",
+    "--fkc-close-button-radius"
+  ],
+  "texts": ["closeButton.close", "dialog.close"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.CloseButton",
+  "specSources": [
+    "WAI-ARIA: button pattern",
+    "WCAG 2.5.8: target size (minimum)"
+  ],
+  "spec": "spec/components/CloseButton.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+      "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html"
+    ],
+    "assistedBy": null
+  }
+}

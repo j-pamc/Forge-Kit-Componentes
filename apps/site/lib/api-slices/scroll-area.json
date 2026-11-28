@@ -1,0 +1,225 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A bounded scrolling region with consistent scrollbars and optional edge shadows that keeps native scrolling and keyboard behaviour.",
+    "behavior": [
+      "Renders a `div` with `tabIndex` 0, `role=\"region\"` and `aria-label` from `label`; without `label` no role is set but the element stays focusable. Overflow follows `orientation`; wheel, touch, arrow keys and PageUp/PageDown stay native.",
+      "Scrollbars use `scrollbar-width` and `scrollbar-color` with component tokens; no custom scrolling implementation.",
+      "With `shadows`, `data-fkc-more-start` and `data-fkc-more-end` are updated on scroll and resize (ResizeObserver); CSS paints a gradient on each edge that still has content.",
+      "The region never forces the page to scroll sideways: `min-inline-size: 0` and `max-inline-size: 100%`.",
+      "A caller `tabIndex` replaces the default tab stop; the focus ring keeps an outline in forced-colors mode."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/scroll-area.css",
+    "classes": [
+      "fkc-scroll-area"
+    ],
+    "tokens": [
+      "--fkc-scroll-area-shadow",
+      "--fkc-scroll-area-shadow-size",
+      "--fkc-scroll-area-thumb",
+      "--fkc-scroll-area-track"
+    ],
+    "attributes": [
+      "data-fkc-more-end",
+      "data-fkc-more-start",
+      "data-fkc-orientation=both",
+      "data-fkc-orientation=horizontal",
+      "data-fkc-orientation=vertical"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Vertical",
+      "args": {
+        "children": "ScrollArea content",
+        "maxHeight": "10rem"
+      }
+    },
+    {
+      "name": "Horizontal",
+      "args": {
+        "children": "A long line of content that scrolls sideways.",
+        "maxHeight": "10rem",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "Both",
+      "args": {
+        "children": "Content that can scroll in both directions.",
+        "maxHeight": "10rem",
+        "orientation": "both"
+      }
+    },
+    {
+      "name": "WithShadows",
+      "args": {
+        "children": "Scroll inside to reveal the edge indicators.",
+        "maxHeight": "10rem",
+        "shadows": true
+      }
+    },
+    {
+      "name": "HorizontalWithShadows",
+      "args": {
+        "children": "A long line of content with edge indicators.",
+        "maxHeight": "10rem",
+        "orientation": "horizontal",
+        "shadows": true
+      }
+    },
+    {
+      "name": "ConstrainedWidth",
+      "args": {
+        "children": "Narrow container with its own scrolling.",
+        "maxHeight": "10rem",
+        "maxWidth": "20rem"
+      }
+    },
+    {
+      "name": "Labeled",
+      "args": {
+        "children": "Scrolled activity for this account.",
+        "maxHeight": "10rem",
+        "label": "Activity log"
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "children": "",
+        "maxHeight": "10rem"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "children": "09:20 Contract signed for Acme Corporation. 10:05 Ada added a note to the Q4 renewal. 11:30 Grace changed the stage to Qualified. 14:15 Renewal reminder scheduled for Globex. 16:40 Sam uploaded the revised proposal. 17:05 Deal moved to Negotiation.",
+        "maxHeight": "12rem",
+        "label": "Recent account activity",
+        "orientation": "vertical",
+        "shadows": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "vertical",
+          "args": {
+            "children": "ScrollArea content",
+            "maxHeight": "10rem",
+            "orientation": "vertical"
+          }
+        },
+        {
+          "label": "horizontal",
+          "args": {
+            "children": "ScrollArea content",
+            "maxHeight": "10rem",
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "label": "both",
+          "args": {
+            "children": "ScrollArea content",
+            "maxHeight": "10rem",
+            "orientation": "both"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content that scrolls inside the region."
+    },
+    {
+      "name": "maxHeight",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Maximum block size as a CSS length or percentage; no limit by default."
+    },
+    {
+      "name": "maxWidth",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Maximum inline size as a CSS length or percentage; no limit by default."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "ScrollAreaOrientation",
+      "required": false,
+      "default": "'vertical'",
+      "description": "Axis or axes that can scroll; vertical by default."
+    },
+    {
+      "name": "shadows",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows gradient indicators on the edges that still have content."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the region; without it no role is set."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, ScrollAreaPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root"
+    ],
+    "variants": [
+      "vertical",
+      "horizontal",
+      "both"
+    ],
+    "sizes": [],
+    "states": [
+      "focus-visible",
+      "scrollable"
+    ],
+    "dataAttributes": [
+      "data-fkc-orientation",
+      "data-fkc-more-start",
+      "data-fkc-more-end"
+    ],
+    "tokens": [
+      "--fkc-scroll-area-thumb",
+      "--fkc-scroll-area-track",
+      "--fkc-scroll-area-shadow",
+      "--fkc-scroll-area-shadow-size"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/ScrollArea.md"
+  }
+}

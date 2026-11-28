@@ -1,0 +1,39 @@
+{
+  "name": "Toggler",
+  "tier": "A",
+  "element": "button",
+  "parts": ["root", "label"],
+  "variants": ["outline", "ghost", "filled"],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus-visible", "active", "pressed", "disabled"],
+  "dataAttributes": ["data-fkc-pressed", "data-fkc-variant", "data-fkc-size"],
+  "tokens": [
+    "--fkc-toggler-bg",
+    "--fkc-toggler-bg-hover",
+    "--fkc-toggler-bg-pressed",
+    "--fkc-toggler-fg",
+    "--fkc-toggler-border",
+    "--fkc-toggler-border-strong",
+    "--fkc-toggler-radius",
+    "--fkc-toggler-padding-x",
+    "--fkc-toggler-gap",
+    "--fkc-toggler-font-size",
+    "--fkc-toggler-min-h"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Toggler",
+  "specSources": ["WAI-ARIA: button with aria-pressed", "WCAG 1.4.1: use of color"],
+  "spec": "spec/components/Toggler.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+      "https://www.w3.org/TR/wai-aria-1.2/#aria-pressed"
+    ],
+    "assistedBy": null
+  }
+}

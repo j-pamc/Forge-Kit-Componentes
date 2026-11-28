@@ -1,0 +1,1178 @@
+{
+  "entry": "@forgekc/react/diagrams",
+  "spec": {
+    "purpose": "One component for process diagrams: steps, decisions and the order between them. The same model is shown in two notations (flowchart or BPMN) and can be viewed or edited. Editing is a mode of the component, not another component.",
+    "behavior": [
+      "Edges always end in an arrowhead; a label (or the condition) sits on the edge with a background halo.",
+      "Text never renders below 12 px: \"fit\" scrolls the canvas instead of shrinking the drawing beyond that.",
+      "An edge that skips a layer is routed through a side lane, never over another edge.",
+      "BPMN shapes use real markers: start/end/intermediate events, gateways with ×/+/○ markers, task-type icons",
+      "Edit mode:",
+      "One compact toolbar, styled like the RichTextEditor's: square icon-only tools with accessible names and",
+      "Each node shows four connection ports on hover, focus or selection; drag from a port to another node to",
+      "Inspector panel on the right for the selected node or edge: label, description, kind, an icon picker that",
+      "Delete/Backspace removes the selection; Ctrl+Z / Ctrl+Y undo and redo; every change calls `onChange` once.",
+      "Below 40rem of container width the palette and inspector become a toolbar and a bottom sheet.",
+      "Switching `notation` keeps the model and selection; only shapes change.",
+      "Editing never moves the camera: the view fits once, adding a node or connecting two of them does not refit, and a"
+    ],
+    "a11y": []
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Expense approval",
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Receipt received"
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt"
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?"
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send the payment"
+            },
+            {
+              "id": "reject",
+              "kind": "process",
+              "label": "Ask for a new receipt"
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "e2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "e3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "e4",
+              "from": "ok",
+              "to": "reject",
+              "label": "no"
+            },
+            {
+              "id": "e5",
+              "from": "pay",
+              "to": "end"
+            },
+            {
+              "id": "e6",
+              "from": "reject",
+              "to": "check"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bpmn",
+      "args": {
+        "label": "Order handling",
+        "notation": "bpmn",
+        "source": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"><process id=\"p\" name=\"Order handling\"><startEvent id=\"s\" name=\"Order received\"/><userTask id=\"r\" name=\"Review the order\"/><exclusiveGateway id=\"g\" name=\"In stock?\"/><serviceTask id=\"ship\" name=\"Ship the goods\"/><task id=\"back\" name=\"Create a back order\"/><endEvent id=\"e\" name=\"Order closed\"/><sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"r\"/><sequenceFlow id=\"f2\" sourceRef=\"r\" targetRef=\"g\"/><sequenceFlow id=\"f3\" sourceRef=\"g\" targetRef=\"ship\" name=\"yes\"/><sequenceFlow id=\"f4\" sourceRef=\"g\" targetRef=\"back\" name=\"no\"/><sequenceFlow id=\"f5\" sourceRef=\"back\" targetRef=\"ship\"/><sequenceFlow id=\"f6\" sourceRef=\"ship\" targetRef=\"e\"/></process></definitions>"
+      }
+    },
+    {
+      "name": "Editable",
+      "args": {
+        "label": "Expense approval",
+        "editable": true,
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Receipt received"
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt"
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?"
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send the payment"
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "e2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "e3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "e4",
+              "from": "ok",
+              "to": "end",
+              "label": "no"
+            },
+            {
+              "id": "e5",
+              "from": "pay",
+              "to": "end"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Deal approval",
+        "value": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Deal approval",
+          "nodes": [
+            {
+              "id": "new",
+              "kind": "start",
+              "label": "Deal created"
+            },
+            {
+              "id": "review",
+              "kind": "process",
+              "label": "Review the deal"
+            },
+            {
+              "id": "signed",
+              "kind": "end",
+              "label": "Contract signed"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "new",
+              "to": "review"
+            },
+            {
+              "id": "e2",
+              "from": "review",
+              "to": "signed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Read-only approval flow",
+        "editable": true,
+        "readOnly": true,
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Submitted"
+            },
+            {
+              "id": "review",
+              "kind": "process",
+              "label": "Manager review"
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Approved"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "start",
+              "to": "review"
+            },
+            {
+              "id": "e2",
+              "from": "review",
+              "to": "end"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "WithExecution",
+      "args": {
+        "label": "Approval progress",
+        "execution": {
+          "nodes": {
+            "start": "done",
+            "check": "done",
+            "ok": "active",
+            "pay": "pending",
+            "end": "pending"
+          },
+          "edges": {
+            "e1": "done",
+            "e2": "done",
+            "e3": "pending"
+          }
+        },
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Submitted"
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt"
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "Valid?"
+            },
+            {
+              "id": "pay",
+              "kind": "io",
+              "label": "Send payment"
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "e2",
+              "from": "check",
+              "to": "ok"
+            },
+            {
+              "id": "e3",
+              "from": "ok",
+              "to": "pay",
+              "label": "yes"
+            },
+            {
+              "id": "e4",
+              "from": "pay",
+              "to": "end"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "WithSelection",
+      "args": {
+        "label": "Selected step",
+        "selected": "check",
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Expense approval",
+          "nodes": [
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "Submitted"
+            },
+            {
+              "id": "check",
+              "kind": "process",
+              "label": "Check the receipt"
+            },
+            {
+              "id": "end",
+              "kind": "end",
+              "label": "Done"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "start",
+              "to": "check"
+            },
+            {
+              "id": "e2",
+              "from": "check",
+              "to": "end"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "InvalidSource",
+      "args": {
+        "label": "Broken process",
+        "source": "{ \"version\": 1, \"nodes\": "
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Empty process",
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Empty process",
+          "nodes": [],
+          "edges": []
+        }
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Enterprise deal approval",
+        "notation": "flowchart",
+        "selected": "finance",
+        "execution": {
+          "nodes": {
+            "submitted": "done",
+            "credit": "done",
+            "finance": "active",
+            "signed": "pending"
+          },
+          "edges": {
+            "e1": "done",
+            "e2": "done"
+          }
+        },
+        "validate": true,
+        "defaultValue": {
+          "version": 1,
+          "notation": "flowchart",
+          "name": "Enterprise deal approval",
+          "nodes": [
+            {
+              "id": "submitted",
+              "kind": "start",
+              "label": "Deal submitted"
+            },
+            {
+              "id": "credit",
+              "kind": "process",
+              "label": "Credit check"
+            },
+            {
+              "id": "finance",
+              "kind": "decision",
+              "label": "Over 50,000?"
+            },
+            {
+              "id": "manager",
+              "kind": "process",
+              "label": "Manager approval"
+            },
+            {
+              "id": "signed",
+              "kind": "end",
+              "label": "Contract signed"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "submitted",
+              "to": "credit"
+            },
+            {
+              "id": "e2",
+              "from": "credit",
+              "to": "finance"
+            },
+            {
+              "id": "e3",
+              "from": "finance",
+              "to": "manager",
+              "label": "yes"
+            },
+            {
+              "id": "e4",
+              "from": "manager",
+              "to": "signed"
+            },
+            {
+              "id": "e5",
+              "from": "finance",
+              "to": "signed",
+              "label": "no"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Notation options",
+      "prop": "notation",
+      "values": [
+        {
+          "label": "flowchart",
+          "args": {
+            "label": "Expense approval",
+            "defaultValue": {
+              "version": 1,
+              "notation": "flowchart",
+              "name": "Expense approval",
+              "nodes": [
+                {
+                  "id": "start",
+                  "kind": "start",
+                  "label": "Receipt received"
+                },
+                {
+                  "id": "check",
+                  "kind": "process",
+                  "label": "Check the receipt"
+                },
+                {
+                  "id": "ok",
+                  "kind": "decision",
+                  "label": "Valid?"
+                },
+                {
+                  "id": "pay",
+                  "kind": "io",
+                  "label": "Send the payment"
+                },
+                {
+                  "id": "reject",
+                  "kind": "process",
+                  "label": "Ask for a new receipt"
+                },
+                {
+                  "id": "end",
+                  "kind": "end",
+                  "label": "Done"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e1",
+                  "from": "start",
+                  "to": "check"
+                },
+                {
+                  "id": "e2",
+                  "from": "check",
+                  "to": "ok"
+                },
+                {
+                  "id": "e3",
+                  "from": "ok",
+                  "to": "pay",
+                  "label": "yes"
+                },
+                {
+                  "id": "e4",
+                  "from": "ok",
+                  "to": "reject",
+                  "label": "no"
+                },
+                {
+                  "id": "e5",
+                  "from": "pay",
+                  "to": "end"
+                },
+                {
+                  "id": "e6",
+                  "from": "reject",
+                  "to": "check"
+                }
+              ]
+            },
+            "notation": "flowchart"
+          }
+        },
+        {
+          "label": "bpmn",
+          "args": {
+            "label": "Expense approval",
+            "defaultValue": {
+              "version": 1,
+              "notation": "flowchart",
+              "name": "Expense approval",
+              "nodes": [
+                {
+                  "id": "start",
+                  "kind": "start",
+                  "label": "Receipt received"
+                },
+                {
+                  "id": "check",
+                  "kind": "process",
+                  "label": "Check the receipt"
+                },
+                {
+                  "id": "ok",
+                  "kind": "decision",
+                  "label": "Valid?"
+                },
+                {
+                  "id": "pay",
+                  "kind": "io",
+                  "label": "Send the payment"
+                },
+                {
+                  "id": "reject",
+                  "kind": "process",
+                  "label": "Ask for a new receipt"
+                },
+                {
+                  "id": "end",
+                  "kind": "end",
+                  "label": "Done"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e1",
+                  "from": "start",
+                  "to": "check"
+                },
+                {
+                  "id": "e2",
+                  "from": "check",
+                  "to": "ok"
+                },
+                {
+                  "id": "e3",
+                  "from": "ok",
+                  "to": "pay",
+                  "label": "yes"
+                },
+                {
+                  "id": "e4",
+                  "from": "ok",
+                  "to": "reject",
+                  "label": "no"
+                },
+                {
+                  "id": "e5",
+                  "from": "pay",
+                  "to": "end"
+                },
+                {
+                  "id": "e6",
+                  "from": "reject",
+                  "to": "check"
+                }
+              ]
+            },
+            "notation": "bpmn"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Label namespace options",
+      "prop": "labelNamespace",
+      "values": [
+        {
+          "label": "flowchart",
+          "args": {
+            "label": "Expense approval",
+            "defaultValue": {
+              "version": 1,
+              "notation": "flowchart",
+              "name": "Expense approval",
+              "nodes": [
+                {
+                  "id": "start",
+                  "kind": "start",
+                  "label": "Receipt received"
+                },
+                {
+                  "id": "check",
+                  "kind": "process",
+                  "label": "Check the receipt"
+                },
+                {
+                  "id": "ok",
+                  "kind": "decision",
+                  "label": "Valid?"
+                },
+                {
+                  "id": "pay",
+                  "kind": "io",
+                  "label": "Send the payment"
+                },
+                {
+                  "id": "reject",
+                  "kind": "process",
+                  "label": "Ask for a new receipt"
+                },
+                {
+                  "id": "end",
+                  "kind": "end",
+                  "label": "Done"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e1",
+                  "from": "start",
+                  "to": "check"
+                },
+                {
+                  "id": "e2",
+                  "from": "check",
+                  "to": "ok"
+                },
+                {
+                  "id": "e3",
+                  "from": "ok",
+                  "to": "pay",
+                  "label": "yes"
+                },
+                {
+                  "id": "e4",
+                  "from": "ok",
+                  "to": "reject",
+                  "label": "no"
+                },
+                {
+                  "id": "e5",
+                  "from": "pay",
+                  "to": "end"
+                },
+                {
+                  "id": "e6",
+                  "from": "reject",
+                  "to": "check"
+                }
+              ]
+            },
+            "labelNamespace": "flowchart"
+          }
+        },
+        {
+          "label": "bpmn",
+          "args": {
+            "label": "Expense approval",
+            "defaultValue": {
+              "version": 1,
+              "notation": "flowchart",
+              "name": "Expense approval",
+              "nodes": [
+                {
+                  "id": "start",
+                  "kind": "start",
+                  "label": "Receipt received"
+                },
+                {
+                  "id": "check",
+                  "kind": "process",
+                  "label": "Check the receipt"
+                },
+                {
+                  "id": "ok",
+                  "kind": "decision",
+                  "label": "Valid?"
+                },
+                {
+                  "id": "pay",
+                  "kind": "io",
+                  "label": "Send the payment"
+                },
+                {
+                  "id": "reject",
+                  "kind": "process",
+                  "label": "Ask for a new receipt"
+                },
+                {
+                  "id": "end",
+                  "kind": "end",
+                  "label": "Done"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e1",
+                  "from": "start",
+                  "to": "check"
+                },
+                {
+                  "id": "e2",
+                  "from": "check",
+                  "to": "ok"
+                },
+                {
+                  "id": "e3",
+                  "from": "ok",
+                  "to": "pay",
+                  "label": "yes"
+                },
+                {
+                  "id": "e4",
+                  "from": "ok",
+                  "to": "reject",
+                  "label": "no"
+                },
+                {
+                  "id": "e5",
+                  "from": "pay",
+                  "to": "end"
+                },
+                {
+                  "id": "e6",
+                  "from": "reject",
+                  "to": "check"
+                }
+              ]
+            },
+            "labelNamespace": "bpmn"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Expense approval",
+            "defaultValue": {
+              "version": 1,
+              "notation": "flowchart",
+              "name": "Expense approval",
+              "nodes": [
+                {
+                  "id": "start",
+                  "kind": "start",
+                  "label": "Receipt received"
+                },
+                {
+                  "id": "check",
+                  "kind": "process",
+                  "label": "Check the receipt"
+                },
+                {
+                  "id": "ok",
+                  "kind": "decision",
+                  "label": "Valid?"
+                },
+                {
+                  "id": "pay",
+                  "kind": "io",
+                  "label": "Send the payment"
+                },
+                {
+                  "id": "reject",
+                  "kind": "process",
+                  "label": "Ask for a new receipt"
+                },
+                {
+                  "id": "end",
+                  "kind": "end",
+                  "label": "Done"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e1",
+                  "from": "start",
+                  "to": "check"
+                },
+                {
+                  "id": "e2",
+                  "from": "check",
+                  "to": "ok"
+                },
+                {
+                  "id": "e3",
+                  "from": "ok",
+                  "to": "pay",
+                  "label": "yes"
+                },
+                {
+                  "id": "e4",
+                  "from": "ok",
+                  "to": "reject",
+                  "label": "no"
+                },
+                {
+                  "id": "e5",
+                  "from": "pay",
+                  "to": "end"
+                },
+                {
+                  "id": "e6",
+                  "from": "reject",
+                  "to": "check"
+                }
+              ]
+            },
+            "readOnly": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "FlowModel",
+      "required": false,
+      "default": null,
+      "description": "The model to draw or edit (controlled); wins over `source`."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "FlowModel",
+      "required": false,
+      "default": null,
+      "description": "The model to start from when `value` is not given (uncontrolled); wins over `source`."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(model: FlowModel) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the new model after every edit (only in edit mode)."
+    },
+    {
+      "name": "source",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Alternative input: flow JSON or BPMN XML, detected by the leading `<`; ignored when a model is given."
+    },
+    {
+      "name": "notation",
+      "kind": "prop",
+      "type": "FlowNotation",
+      "required": false,
+      "default": null,
+      "description": "Shapes and markers to draw; the model itself keeps its own notation (default `flowchart`)."
+    },
+    {
+      "name": "editable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Shows the palette, the handles and the inspector (default false)."
+    },
+    {
+      "name": "kinds",
+      "kind": "prop",
+      "type": "FlowKind[]",
+      "required": false,
+      "default": null,
+      "description": "The kinds offered by the palette in edit mode (default every kind of the notation)."
+    },
+    {
+      "name": "execution",
+      "kind": "prop",
+      "type": "FlowExecution",
+      "required": false,
+      "default": null,
+      "description": "State of a run, drawn on the nodes and the lines."
+    },
+    {
+      "name": "validate",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Checks the model and shows the problems (default true)."
+    },
+    {
+      "name": "onIssues",
+      "kind": "event",
+      "type": "(issues: FlowIssue[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the issues when the list changes."
+    },
+    {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Id of the selected node."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string | null) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the id of the selected node, or null when the selection is cleared."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the figure."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables every editing control and the moving of nodes (only in edit mode)."
+    },
+    {
+      "name": "historyLimit",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "How many steps back undo can go (deprecated: kept for the FlowEditor wrapper, defaults to 100)."
+    },
+    {
+      "name": "editor",
+      "kind": "prop",
+      "type": "FlowEditorComponent",
+      "required": false,
+      "default": null,
+      "description": "The editing surface used when `editable` is set. The flow-editor entry supplies it so that this module can stay free of Input, Select and the editing operations. Without one, Flow renders the read-only view."
+    },
+    {
+      "name": "labelNamespace",
+      "kind": "prop",
+      "type": "FlowNotation",
+      "required": false,
+      "default": null,
+      "description": "Which registry namespace supplies the fallback label (defaults to `notation`). @internal"
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit< FlowViewProps, | 'model' | 'errors' | 'warnings' | 'label' | 'execution' | 'onNodeMove' | 'fitKey' | 'selected' | 'onSelect' | 'onChange' | 'defaultValue' >, FlowPartsProps"
+  ],
+  "contract": {
+    "tier": "C",
+    "element": "div",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-notation",
+      "data-fkc-readonly",
+      "data-fkc-connecting",
+      "data-fkc-dropping"
+    ],
+    "tokens": [],
+    "texts": [
+      "flowchart.label",
+      "bpmn.label",
+      "flowchart.pending",
+      "flowchart.active",
+      "flowchart.done",
+      "flowchart.failed",
+      "flowchart.issuesTitle",
+      "flowchart.issuesNone",
+      "flowchart.issuesSummary",
+      "flowchart.severityError",
+      "flowchart.severityWarning",
+      "flowchart.errorsTitle",
+      "flowchart.errorInvalidJson",
+      "flowchart.errorShape",
+      "flowchart.errorVersion",
+      "flowchart.errorXmlInvalid",
+      "flowchart.errorXmlRoot",
+      "flowchart.errorXmlNoProcess",
+      "flowchart.errorNoSource",
+      "flowchart.issueDuplicateId",
+      "flowchart.issueUnknownKind",
+      "flowchart.issueUnknownEndpoint",
+      "flowchart.issueNoStart",
+      "flowchart.issueNoEnd",
+      "flowchart.issueStartIncoming",
+      "flowchart.issueEndOutgoing",
+      "flowchart.issueDeadEnd",
+      "flowchart.issueOrphan",
+      "flowchart.issueUnreachable",
+      "flowchart.issueDecisionBranches",
+      "flowchart.issueBranchUnlabelled",
+      "flowchart.issueSelfLoop",
+      "flowchart.issueEmptyLabel",
+      "flowchart.issueUnsupported",
+      "flowchart.kindStart",
+      "flowchart.kindEnd",
+      "flowchart.kindProcess",
+      "flowchart.kindDecision",
+      "flowchart.kindIo",
+      "flowchart.kindSubprocess",
+      "flowchart.kindConnector",
+      "flowchart.kindStartEvent",
+      "flowchart.kindEndEvent",
+      "flowchart.kindIntermediateEvent",
+      "flowchart.kindTask",
+      "flowchart.kindUserTask",
+      "flowchart.kindServiceTask",
+      "flowchart.kindScriptTask",
+      "flowchart.kindSendTask",
+      "flowchart.kindReceiveTask",
+      "flowchart.kindExclusiveGateway",
+      "flowchart.kindParallelGateway",
+      "flowchart.kindInclusiveGateway",
+      "flowEditor.label",
+      "flowEditor.toolbar",
+      "flowEditor.palette",
+      "flowEditor.markerPicker",
+      "flowEditor.useMarker",
+      "flowEditor.port",
+      "flowEditor.sideTop",
+      "flowEditor.sideRight",
+      "flowEditor.sideBottom",
+      "flowEditor.sideLeft",
+      "flowEditor.add",
+      "flowEditor.connect",
+      "flowEditor.delete",
+      "flowEditor.undo",
+      "flowEditor.redo",
+      "flowEditor.inspector",
+      "flowEditor.nothingSelected",
+      "flowEditor.fieldLabel",
+      "flowEditor.fieldDescription",
+      "flowEditor.fieldKind",
+      "flowEditor.fieldCondition",
+      "flowEditor.connections",
+      "flowEditor.noConnections",
+      "flowEditor.connectTo",
+      "flowEditor.pickTarget",
+      "flowEditor.connectNow",
+      "flowEditor.removeShort",
+      "flowEditor.remove",
+      "flowEditor.connectionLabel",
+      "flowEditor.connectionCondition",
+      "flowEditor.statusAdded",
+      "flowEditor.statusMoved",
+      "flowEditor.statusConnected",
+      "flowEditor.statusDeleted",
+      "flowEditor.statusRemovedConnection",
+      "flowEditor.statusUndone",
+      "flowEditor.statusRedone",
+      "flowEditor.statusRefused",
+      "flowEditor.statusConnecting",
+      "flowEditor.statusConnectTarget",
+      "flowEditor.statusConnectCancelled"
+    ],
+    "shortcuts": [
+      "Arrow keys move to the nearest node",
+      "Arrow keys move between the palette buttons",
+      "Enter or Space activates a node",
+      "Plus, minus and zero zoom and fit",
+      "Alt with an arrow moves the focused node in edit mode",
+      "Delete removes the focused node in edit mode",
+      "Ctrl or Cmd with Z undoes, with Y or Shift and Z redoes",
+      "Connect then arrows choose a target; Enter connects",
+      "Escape cancels connecting or clears the selection"
+    ],
+    "primitives": [
+      "Diagram",
+      "Input",
+      "Select"
+    ],
+    "spec": "spec/components/Flow.md"
+  }
+}

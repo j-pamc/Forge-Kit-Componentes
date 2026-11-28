@@ -1,0 +1,57 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Initial focus, focus return and an optional light trap for custom surfaces.",
+    "behavior": [
+      "On mount, with `autoFocus`, focus moves into the scope (to `initialFocus` or the first tabbable element).",
+      "On unmount, with `restoreFocus`, focus returns to the element that had it before.",
+      "With `trap`, Tab and Shift+Tab cycle inside the scope.",
+      "The trap can be switched on and off while mounted. Focus is returned on unmount only when it entered the scope (`autoFocus` on, or focus already inside); the fallback `tabindex=\"-1\"` that the scope adds to an empty container is removed again on destroy. A consumer `className` merges with `fkc-focus-scope`."
+    ],
+    "a11y": [
+      "Use for surfaces that are not a native `<dialog>`; modal dialogs already have these behaviors.",
+      "A trap must always leave a way out (Escape or a visible close control)."
+    ]
+  },
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "autoFocus",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Move focus into the scope when it mounts (default true)."
+    },
+    {
+      "name": "restoreFocus",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Return focus to the previously focused element on unmount (default true)."
+    },
+    {
+      "name": "trap",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Light trap: Tab and Shift+Tab cycle inside the scope (default false)."
+    },
+    {
+      "name": "initialFocus",
+      "kind": "prop",
+      "type": "FocusScopeOptions['initialFocus']",
+      "required": false,
+      "default": null,
+      "description": "Element focused first; defaults to the first tabbable."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLDivElement>"
+  ],
+  "contract": null
+}

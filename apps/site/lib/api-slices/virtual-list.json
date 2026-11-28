@@ -1,0 +1,197 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A long list that renders only the visible rows, with correct scroll height and keyboard navigation.",
+    "behavior": [
+      "The container is `role=\"list\"` with an accessible name; only the rows in the window plus `overscan` are in the DOM; two spacer elements keep the scrollbar proportional; every rendered row has `aria-setsize` and `aria-posinset`.",
+      "The window maths come from `useVirtualWindow` with the fixed `itemHeight` and `overscan`.",
+      "The container is focusable (`tabIndex={0}`); ArrowDown/ArrowUp move the active row and update `aria-activedescendant`; PageUp/PageDown move by a page; Home/End jump to the first and last rows and scroll them into view with `scrollToIndex`.",
+      "Changing `items` clamps the scroll position; an empty list renders no rows but keeps the label; the component never exceeds its container width.",
+      "An `itemHeight` of 0 or less is measured as 1 px: no division by zero and rows still render.",
+      "**Filtering.** Because rows are opaque, filtering uses the `fields` of the composed `filterBar` element; without a bar (or with an empty field list) the items are untouched. `applyFilters` runs before windowing, so `aria-setsize`, the spacers, the active row and `onActiveChange` all use the filtered indexes. `filters` is controlled, `defaultFilters` seeds the uncontrolled state and `onFiltersChange` receives the complete next state."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/virtual-list.css",
+    "classes": [
+      "fkc-virtual-list",
+      "fkc-virtual-list-container",
+      "fkc-virtual-list__filter-bar",
+      "fkc-virtual-list__item",
+      "fkc-virtual-list__spacer"
+    ],
+    "tokens": [
+      "--fkc-virtual-list-bg",
+      "--fkc-virtual-list-border-color",
+      "--fkc-virtual-list-fg",
+      "--fkc-virtual-list-font-size",
+      "--fkc-virtual-list-item-active-bg",
+      "--fkc-virtual-list-item-active-fg",
+      "--fkc-virtual-list-item-padding-x",
+      "--fkc-virtual-list-radius"
+    ],
+    "attributes": [
+      "data-fkc-active"
+    ]
+  },
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "unknown[]",
+      "required": true,
+      "default": null,
+      "description": "The full ordered list of rows, however long."
+    },
+    {
+      "name": "getKey",
+      "kind": "prop",
+      "type": "(item: unknown, index: number) => string",
+      "required": true,
+      "default": null,
+      "description": "Stable identity of a row, used as the React key."
+    },
+    {
+      "name": "renderItem",
+      "kind": "slot",
+      "type": "(item: unknown, index: number) => ReactNode",
+      "required": true,
+      "default": null,
+      "description": "Content of one row, rendered only while the row is in the window."
+    },
+    {
+      "name": "filterBar",
+      "kind": "slot",
+      "type": "ReactElement<FilterBarProps>",
+      "required": false,
+      "default": null,
+      "description": "A `<FilterBar fields={…} />` element rendered above the list; cloned with `value`, `onChange` and `count`."
+    },
+    {
+      "name": "filters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Controlled filter state."
+    },
+    {
+      "name": "defaultFilters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Initial filter state when uncontrolled."
+    },
+    {
+      "name": "onFiltersChange",
+      "kind": "event",
+      "type": "(state: FilterState) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the complete next filter state on every change."
+    },
+    {
+      "name": "itemHeight",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "40",
+      "description": "Fixed row height in pixels."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "320",
+      "description": "Height of the scrolling viewport in pixels."
+    },
+    {
+      "name": "overscan",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "6",
+      "description": "Rows rendered beyond each edge of the viewport."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the list; defaults to the registry text."
+    },
+    {
+      "name": "onActiveChange",
+      "kind": "event",
+      "type": "(index: number) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the row index whenever the active row moves."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, VirtualListPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "spacer",
+      "item"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "focus-visible",
+      "active"
+    ],
+    "dataAttributes": [
+      "data-fkc-active"
+    ],
+    "tokens": [
+      "--fkc-virtual-list-bg",
+      "--fkc-virtual-list-fg",
+      "--fkc-virtual-list-border-color",
+      "--fkc-virtual-list-radius",
+      "--fkc-virtual-list-item-padding-x",
+      "--fkc-virtual-list-font-size",
+      "--fkc-virtual-list-item-active-bg",
+      "--fkc-virtual-list-item-active-fg"
+    ],
+    "texts": [
+      "virtualList.label"
+    ],
+    "shortcuts": [
+      "ArrowDown/ArrowUp move the active row",
+      "PageUp/PageDown move a page",
+      "Home/End jump to the first and last rows"
+    ],
+    "primitives": [
+      "useVirtualWindow"
+    ],
+    "spec": "spec/components/VirtualList.md"
+  }
+}

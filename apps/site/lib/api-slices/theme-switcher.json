@@ -1,0 +1,536 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Lets the user choose the color mode (light, dark or system) and persists the choice for the next visit. Three presentations share one state machine: a segmented icon pill, a single icon toggle and a header dropdown menu.",
+    "behavior": [
+      "`segmented` is a `role=\"radiogroup\"` of icon-only library Buttons with `role=\"radio\"` and `aria-checked`; sun = light, moon = dark, monitor = system. Arrows (with RTL reversal), Home and End move focus and the selection like native radios. A decorative `.fkc-theme-switcher__indicator` slides behind the active segment and its `data-fkc-index` (also `data-fkc-active-index` on the root) follows the active value. `showLabels` renders the registry text beside each icon.",
+      "`toggle` is one library Button with two stacked icons: a click flips light ↔ dark (rotating the active icon in and fading the other out), while a long press (500 ms) or right-click opens a small library DropdownMenu with a System radio item.",
+      "`menu` is a library Button showing the current mode's icon; it opens the library DropdownMenu with Light, Dark and System as radio items. Contrast and density, when supplied, appear as additional segmented radiogroups inside the variant; selecting an option calls `onContrastChange` / `onDensityChange`.",
+      "Choosing a mode sets `data-mode` on the `html` element to `light` or `dark`; `system` resolves through `prefers-color-scheme` and follows changes. With `persist` it also writes the `fkc-mode` cookie with `path=/` and `samesite=lax`.",
+      "The applied `data-mode` is read in an effect, so the server and the first client output match.",
+      "Mode names, axis names and the next-mode label come from the message registry (`themeSwitcher.*`); a caller `aria-label` names the group in place of the default.",
+      "Only library Button/Icon/DropdownMenu primitives are used — no raw native buttons — and all styling uses design tokens. Motion uses `--fkc-ease-spring` and is disabled under `prefers-reduced-motion: reduce`.",
+      "The segmented indicator slides with the spring easing; the selected sun turns and scales, the moon rotates in, and hovering/pressing the segments gives feedback. The menu items show the same mode icons and a check mark on the active option.",
+      "The page theme change has no harsh flash. When `document.startViewTransition` exists, the new root snapshot is revealed by a circular `clip-path` animation centred on the activated control (coordinates are written on `<html>` as `--fkc-theme-reveal-x/y`). Otherwise a temporary `fkc-theme-transition` class on `<html>` cross-fades `background-color`, `color` and `border-color` for 200 ms and is then removed. Under `prefers-reduced-motion: reduce` or with `animation={false}` both paths are skipped and the switch is instant."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/theme-switcher.css",
+    "classes": [
+      "fkc-icon",
+      "fkc-theme-switcher",
+      "fkc-theme-switcher__axes",
+      "fkc-theme-switcher__axis",
+      "fkc-theme-switcher__check",
+      "fkc-theme-switcher__icon",
+      "fkc-theme-switcher__icon--monitor",
+      "fkc-theme-switcher__icon--moon",
+      "fkc-theme-switcher__icon--sun",
+      "fkc-theme-switcher__indicator",
+      "fkc-theme-switcher__menu-content",
+      "fkc-theme-switcher__menu-icon",
+      "fkc-theme-switcher__option",
+      "fkc-theme-switcher__swap",
+      "fkc-theme-switcher__toggle",
+      "fkc-theme-switcher__trigger",
+      "fkc-theme-transition"
+    ],
+    "tokens": [
+      "--fkc-theme-switcher-bg",
+      "--fkc-theme-switcher-border-color",
+      "--fkc-theme-switcher-fg",
+      "--fkc-theme-switcher-font-size",
+      "--fkc-theme-switcher-min-h",
+      "--fkc-theme-switcher-padding-x",
+      "--fkc-theme-switcher-radius",
+      "--fkc-theme-switcher-selected-bg",
+      "--fkc-theme-switcher-selected-fg"
+    ],
+    "attributes": [
+      "data-fkc-contrast=high",
+      "data-fkc-density=compact",
+      "data-fkc-mode=dark",
+      "data-fkc-mode=light",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-variant=menu",
+      "data-fkc-variant=segmented",
+      "data-fkc-variant=toggle"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Segmented",
+      "args": {
+        "label": "Color mode"
+      }
+    },
+    {
+      "name": "WithLabels",
+      "args": {
+        "label": "Color mode",
+        "showLabels": true
+      }
+    },
+    {
+      "name": "Toggle",
+      "args": {
+        "label": "Color mode",
+        "variant": "toggle"
+      }
+    },
+    {
+      "name": "Menu",
+      "args": {
+        "label": "Color mode",
+        "variant": "menu"
+      }
+    },
+    {
+      "name": "MenuWithAxes",
+      "args": {
+        "label": "Color mode",
+        "variant": "menu",
+        "contrast": "high",
+        "density": "compact"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Color mode",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Color mode",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "LightAndDarkOnly",
+      "args": {
+        "label": "Color mode",
+        "modes": [
+          "light",
+          "dark"
+        ],
+        "defaultValue": "light"
+      }
+    },
+    {
+      "name": "WithoutPersistence",
+      "args": {
+        "label": "Color mode",
+        "persist": false,
+        "variant": "toggle",
+        "defaultValue": "system"
+      }
+    },
+    {
+      "name": "WithoutAnimation",
+      "args": {
+        "label": "Color mode",
+        "animation": false
+      }
+    },
+    {
+      "name": "ToggleWithoutAnimation",
+      "args": {
+        "label": "Color mode",
+        "variant": "toggle",
+        "animation": false
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Value options",
+      "prop": "value",
+      "values": [
+        {
+          "label": "light",
+          "args": {
+            "label": "Color mode",
+            "value": "light"
+          }
+        },
+        {
+          "label": "dark",
+          "args": {
+            "label": "Color mode",
+            "value": "dark"
+          }
+        },
+        {
+          "label": "system",
+          "args": {
+            "label": "Color mode",
+            "value": "system"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Default value options",
+      "prop": "defaultValue",
+      "values": [
+        {
+          "label": "light",
+          "args": {
+            "label": "Color mode",
+            "defaultValue": "light"
+          }
+        },
+        {
+          "label": "dark",
+          "args": {
+            "label": "Color mode",
+            "defaultValue": "dark"
+          }
+        },
+        {
+          "label": "system",
+          "args": {
+            "label": "Color mode",
+            "defaultValue": "system"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "segmented",
+          "args": {
+            "label": "Color mode",
+            "variant": "segmented"
+          }
+        },
+        {
+          "label": "toggle",
+          "args": {
+            "label": "Color mode",
+            "variant": "toggle"
+          }
+        },
+        {
+          "label": "menu",
+          "args": {
+            "label": "Color mode",
+            "variant": "menu"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Contrast options",
+      "prop": "contrast",
+      "values": [
+        {
+          "label": "normal",
+          "args": {
+            "label": "Color mode",
+            "contrast": "normal"
+          }
+        },
+        {
+          "label": "high",
+          "args": {
+            "label": "Color mode",
+            "contrast": "high"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Default contrast options",
+      "prop": "defaultContrast",
+      "values": [
+        {
+          "label": "normal",
+          "args": {
+            "label": "Color mode",
+            "defaultContrast": "normal"
+          }
+        },
+        {
+          "label": "high",
+          "args": {
+            "label": "Color mode",
+            "defaultContrast": "high"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Density options",
+      "prop": "density",
+      "values": [
+        {
+          "label": "comfortable",
+          "args": {
+            "label": "Color mode",
+            "density": "comfortable"
+          }
+        },
+        {
+          "label": "compact",
+          "args": {
+            "label": "Color mode",
+            "density": "compact"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Default density options",
+      "prop": "defaultDensity",
+      "values": [
+        {
+          "label": "comfortable",
+          "args": {
+            "label": "Color mode",
+            "defaultDensity": "comfortable"
+          }
+        },
+        {
+          "label": "compact",
+          "args": {
+            "label": "Color mode",
+            "defaultDensity": "compact"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Color mode",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Color mode",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Color mode",
+            "size": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "modes",
+      "kind": "prop",
+      "type": "ThemeMode[]",
+      "required": false,
+      "default": "ALL_MODES",
+      "description": "Modes offered to the user, in display order."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "ThemeMode",
+      "required": false,
+      "default": null,
+      "description": "Controlled selected mode."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "ThemeMode",
+      "required": false,
+      "default": "'system'",
+      "description": "Initial selected mode when uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(mode: ThemeMode) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the selected mode."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "ThemeSwitcherVariant",
+      "required": false,
+      "default": "'segmented'",
+      "description": "Segmented icons in a pill, a single icon toggle, or a header dropdown menu."
+    },
+    {
+      "name": "showLabels",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Show the mode name next to its icon in the segmented control."
+    },
+    {
+      "name": "contrast",
+      "kind": "prop",
+      "type": "ThemeContrast",
+      "required": false,
+      "default": null,
+      "description": "Optional contrast axis; renders as an extra group in the menu variant."
+    },
+    {
+      "name": "defaultContrast",
+      "kind": "prop",
+      "type": "ThemeContrast",
+      "required": false,
+      "default": "'normal'",
+      "description": "Initial contrast when `contrast` is not used as a controlled value."
+    },
+    {
+      "name": "onContrastChange",
+      "kind": "event",
+      "type": "(contrast: ThemeContrast) => void",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "density",
+      "kind": "prop",
+      "type": "ThemeDensity",
+      "required": false,
+      "default": null,
+      "description": "Optional density axis; renders as an extra group in the menu variant."
+    },
+    {
+      "name": "defaultDensity",
+      "kind": "prop",
+      "type": "ThemeDensity",
+      "required": false,
+      "default": "'comfortable'",
+      "description": "Initial density when `density` is not used as a controlled value."
+    },
+    {
+      "name": "onDensityChange",
+      "kind": "event",
+      "type": "(density: ThemeDensity) => void",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the group or toggle."
+    },
+    {
+      "name": "persist",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Writes data-mode and the fkc-mode cookie when true."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "ThemeSwitcherSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Control height and text token."
+    },
+    {
+      "name": "animation",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Animate the page theme change; set to false for an instant switch."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, ThemeSwitcherPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "option",
+      "toggle"
+    ],
+    "variants": [
+      "segmented",
+      "toggle"
+    ],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "selected"
+    ],
+    "dataAttributes": [
+      "data-fkc-variant",
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-theme-switcher-bg",
+      "--fkc-theme-switcher-fg",
+      "--fkc-theme-switcher-border-color",
+      "--fkc-theme-switcher-selected-bg",
+      "--fkc-theme-switcher-selected-fg",
+      "--fkc-theme-switcher-radius",
+      "--fkc-theme-switcher-min-h",
+      "--fkc-theme-switcher-padding-x",
+      "--fkc-theme-switcher-font-size"
+    ],
+    "texts": [
+      "themeSwitcher.label",
+      "themeSwitcher.light",
+      "themeSwitcher.dark",
+      "themeSwitcher.system",
+      "themeSwitcher.next"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/ThemeSwitcher.md"
+  }
+}

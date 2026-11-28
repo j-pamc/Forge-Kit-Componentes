@@ -1,0 +1,43 @@
+{
+  "name": "@forgekc/behaviors",
+  "version": "0.0.1",
+  "description": "Behavior controllers in pure TypeScript (focus, keyboard, positioning...)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/add-js-extensions.mjs dist",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/j-pamc/Forge-Kit-Componentes.git",
+    "directory": "packages/behaviors"
+  },
+  "homepage": "https://github.com/j-pamc/Forge-Kit-Componentes#readme",
+  "bugs": {
+    "url": "https://github.com/j-pamc/Forge-Kit-Componentes/issues"
+  }
+}

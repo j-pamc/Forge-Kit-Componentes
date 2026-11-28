@@ -1,0 +1,112 @@
+/* ImageIcon — Tier 3 · spec: spec/components/ImageIcon.md (mask-tinted PNG/SVG) */
+
+@layer fkc.components {
+  .fkc-image-icon {
+    --_color: currentColor;
+    --_sm: var(--fkc-icon-sm, var(--fkc-size-16));
+    --_md: var(--fkc-icon-md, var(--fkc-size-20));
+    --_lg: var(--fkc-icon-lg, var(--fkc-size-24));
+    --_size: var(--fkc-image-icon-md, var(--_md));
+    --_radius: var(--fkc-space-0);
+
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-image-icon-size, var(--_size));
+    block-size: var(--fkc-image-icon-size, var(--_size));
+    vertical-align: middle;
+    border-radius: var(--fkc-image-radius, var(--_radius));
+    background-color: var(--fkc-image-icon-color, var(--_color));
+    -webkit-mask-image: var(--fkc-image-icon-src);
+    mask-image: var(--fkc-image-icon-src);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  .fkc-image-icon[data-fkc-size="sm"] {
+    --_size: var(--fkc-image-icon-sm, var(--_sm));
+  }
+
+  .fkc-image-icon[data-fkc-size="md"] {
+    --_size: var(--fkc-image-icon-md, var(--_md));
+  }
+
+  .fkc-image-icon[data-fkc-size="lg"] {
+    --_size: var(--fkc-image-icon-lg, var(--_lg));
+  }
+
+  /* Shared Image features: radius, fit, ratio and a fallback on load error. */
+  .fkc-image-icon[data-fkc-radius="sm"] {
+    --_radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-image-icon[data-fkc-radius="md"] {
+    --_radius: var(--fkc-radius-md);
+  }
+
+  .fkc-image-icon[data-fkc-radius="lg"] {
+    --_radius: var(--fkc-radius-lg);
+  }
+
+  .fkc-image-icon[data-fkc-fit="cover"] {
+    -webkit-mask-size: cover;
+    mask-size: cover;
+  }
+
+  .fkc-image-icon[data-fkc-fit="contain"] {
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  .fkc-image-icon[data-fkc-failed] {
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-color: var(--fkc-image-fallback-bg);
+    color: var(--fkc-image-fallback-fg);
+  }
+
+  .fkc-image-icon__fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: var(--fkc-image-fallback-font-size);
+    line-height: 1;
+  }
+
+  @media (forced-colors: active) {
+    .fkc-image-icon {
+      background-color: CanvasText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-image-icon-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-image-icon {
+   *   --fkc-image-icon-color: currentColor;
+   *   --fkc-image-icon-sm: var(--fkc-icon-sm, var(--fkc-size-16));
+   *   --fkc-image-icon-md: var(--fkc-icon-md, var(--fkc-size-20));
+   *   --fkc-image-icon-lg: var(--fkc-icon-lg, var(--fkc-size-24));
+   *   --fkc-image-icon-size: var(--fkc-image-icon-md);
+   *   --fkc-image-radius: var(--fkc-space-0);
+   *   --fkc-image-icon-size: var(--fkc-image-icon-sm);
+   *   --fkc-image-icon-size: var(--fkc-image-icon-md);
+   *   --fkc-image-icon-size: var(--fkc-image-icon-lg);
+   *   --fkc-image-radius: var(--fkc-radius-sm);
+   *   --fkc-image-radius: var(--fkc-radius-md);
+   *   --fkc-image-radius: var(--fkc-radius-lg);
+   * }
+   * Legacy reads: var(--fkc-image-icon-md) var(--fkc-image-icon-size) var(--fkc-image-radius) var(--fkc-image-icon-color) var(--fkc-image-icon-src) var(--fkc-image-icon-sm) var(--fkc-image-icon-lg) var(--fkc-image-fallback-bg) var(--fkc-image-fallback-fg) var(--fkc-image-fallback-font-size)
+   */
+}

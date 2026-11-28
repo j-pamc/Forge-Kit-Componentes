@@ -1,0 +1,217 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A centered, readable content width with inline padding.",
+    "behavior": [
+      "Maps `size` and `padding` to `data-fkc-size` and `data-fkc-padding`; the widths are tokens, with `max-inline-size` so it never exceeds its parent.",
+      "`full` removes the width cap. The caps are 40, 48, 64 and 80 rem for `sm`, `md`, `lg` and `xl`; `size` and `padding` always win over a `data-fkc-size` or `data-fkc-padding` passed through the props.",
+      "The default cap and gutter are owned by the `data-fkc-size` and `data-fkc-padding` rules only (the props always write both attributes); `padding=\"none\"` is a hard zero.",
+      "A container shrinks inside a narrow parent (`min-inline-size: 0`) and wraps long unbroken content (`overflow-wrap: anywhere`).",
+      "A container that receives focus (a `tabIndex` or an `onClick` on a focusable root) shows the shared focus ring, and an outline in forced-colors mode."
+    ],
+    "a11y": [
+      "Layout only. Use `as=\"main\"` or another landmark element when appropriate."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/container.css",
+    "classes": [
+      "fkc-container"
+    ],
+    "tokens": [],
+    "attributes": [
+      "data-fkc-padding=lg",
+      "data-fkc-padding=md",
+      "data-fkc-padding=none",
+      "data-fkc-padding=sm",
+      "data-fkc-size=full",
+      "data-fkc-size=lg",
+      "data-fkc-size=md",
+      "data-fkc-size=sm",
+      "data-fkc-size=xl"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Base",
+      "args": {
+        "size": "lg",
+        "padding": "md",
+        "children": "Page content"
+      }
+    },
+    {
+      "name": "Narrow",
+      "args": {
+        "size": "sm",
+        "padding": "sm",
+        "children": "Sign-in form"
+      }
+    },
+    {
+      "name": "Full width",
+      "args": {
+        "size": "full",
+        "padding": "lg",
+        "children": "Dashboard content"
+      }
+    },
+    {
+      "name": "Landmark",
+      "args": {
+        "as": "main",
+        "size": "xl",
+        "padding": "md",
+        "children": "Main page content"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "size": "sm",
+            "padding": "md",
+            "children": "Page content"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "size": "md",
+            "padding": "md",
+            "children": "Page content"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "size": "lg",
+            "padding": "md",
+            "children": "Page content"
+          }
+        },
+        {
+          "label": "xl",
+          "args": {
+            "size": "xl",
+            "padding": "md",
+            "children": "Page content"
+          }
+        },
+        {
+          "label": "full",
+          "args": {
+            "size": "full",
+            "padding": "md",
+            "children": "Page content"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Padding",
+      "prop": "padding",
+      "values": [
+        {
+          "label": "none",
+          "args": {
+            "size": "lg",
+            "padding": "none",
+            "children": "Page content"
+          }
+        },
+        {
+          "label": "sm",
+          "args": {
+            "size": "lg",
+            "padding": "sm",
+            "children": "Page content"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "size": "lg",
+            "padding": "md",
+            "children": "Page content"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "size": "lg",
+            "padding": "lg",
+            "children": "Page content"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "as",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "Element to render."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "ContainerSize",
+      "required": false,
+      "default": "'lg'",
+      "description": "Maximum content width token."
+    },
+    {
+      "name": "padding",
+      "kind": "prop",
+      "type": "ContainerPadding",
+      "required": false,
+      "default": "'md'",
+      "description": "Inline padding token."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLElement>, ContainerPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root"
+    ],
+    "variants": [
+      "size"
+    ],
+    "sizes": [
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "full"
+    ],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-padding"
+    ],
+    "tokens": [
+      "--fkc-space-2",
+      "--fkc-space-4",
+      "--fkc-space-6",
+      "--fkc-focus-ring",
+      "--fkc-stroke-2"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Container.md"
+  }
+}

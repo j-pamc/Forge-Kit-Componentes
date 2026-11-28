@@ -1,0 +1,917 @@
+{
+  "entry": "@forgekc/react/diagrams",
+  "spec": {
+    "purpose": "The shared core of the diagram family: draws boxes and the orthogonal lines between them on a canvas that pans and zooms, with a minimap, export and a complete text alternative. The wrappers decide what the nodes and edges mean.",
+    "behavior": [
+      "Renders a `figure` whose plot is an `svg` with `role=\"group\"` named by `label`. Each node is a focusable `g` with an accessible name made of its label, description and badge; it is a `button` when `onSelect` is set and an `img` otherwise. A node of the selected id has `aria-pressed=\"true\"` (button) and `data-fkc-selected`.",
+      "**Layout** comes from GraphLayout: `layered` uses `layoutLayered` over the edges, `tree` uses `layoutTree` over the forest the edges define (each root laid out in turn along the sibling axis), `manual` uses the node coordinates (a missing coordinate is 0). Edges are routed with `routeOrthogonal`; an edge whose target lies before its source on the main axis is routed from the target to the source so the line never doubles back. Unknown endpoints are ignored. `arrows` adds an arrowhead at the target.",
+      "**Text alternative.** A visually hidden list holds one item per node: its label, description and badge, and the `leadsTo` text with the labels of its targets. The drawing, edges and minimap are decoration and `aria-hidden`.",
+      "**Keyboard.** One node is the tab stop. `ArrowLeft/Right/Up/Down` move focus to the nearest node in that physical direction (spatial navigation is not mirrored under `dir=\"rtl\"`); `Home` and `End` go to the first and last node in reading order; `Enter` and `Space` call `onSelect`; the toggle of an expandable node is its own button. `+` and `-` zoom, `0` fits the view, `Shift` with an arrow pans.",
+      "**Pan and zoom** use PanZoom: dragging the background pans after 3 px; `ctrl` with the wheel zooms at the pointer; the controls group offers Zoom in, Zoom out and Fit buttons (when `controls`). The view is fitted when the nodes change and the viewport has a size. Scale stays between 0.1 and 4. The plot is a clipped viewport that never makes the page scroll sideways.",
+      "**Minimap** (with `minimap`): a small svg of every node as a rectangle and the visible area as an outline; clicking it centres the view there. It is `aria-hidden`.",
+      "**Export** (with `export`): a toolbar named by `export` with `svg` (the drawing with computed paint inline, a background rectangle), `png` (the same svg rasterised at twice the size through a canvas) and `json` (`{ nodes, edges, positions }`). The buttons are not shown without nodes.",
+      "**Expand toggles.** A node with `expandable` shows a button inside the node named `Expand {label}` or `Collapse {label}` by `expanded`, with `aria-expanded`; it calls `onNodeToggle` and never `onSelect`.",
+      "**States.** No nodes renders the `empty` text instead of the svg. Nodes carry `data-fkc-tone` (`default`, `info`, `success`, `warning`, `danger`); a tone never carries meaning without the badge or label text.",
+      "**Shapes and states (V4a).** `shape` is `rect` (default), `pill`, `diamond`, `parallelogram`, `ellipse` or `subprocess` and sets `data-fkc-shape` (absent for `rect`); `outline` is `thin` (default), `thick` or `double` and sets `data-fkc-outline` (absent for `thin`, `double` also draws an inner ellipse); `glyph` is one character drawn in the node; `kindLabel` is read in the accessible name and the hidden list after the label and is never drawn; `issue` (`error` or `warning`) sets `data-fkc-issue`, and the meaning must also be in the badge. An edge `state` (`pending`, `active`, `done`, `failed`) sets `data-fkc-state` on its line, drawn dotted, thick, solid and dashed. Shapes other than `rect` and `subprocess` centre their text.",
+      "**Moving nodes (V4b).** With `onNodeMove`, dragging a node (after 3 px) calls it with the new top-left corner in svg units (the pointer distance divided by the scale), and the click that ends a drag does not select; `Alt` with an arrow on a focused node calls it 8 units away, `Alt` with `Shift` 32. The svg gets `data-fkc-movable`. The caller owns the positions (the manual layout) and the drag never pans the view. Without `onNodeMove` none of this exists and `Alt` with an arrow keeps moving the focus. With `fitKey`, the view is fitted again only when that key changes, not on every layout change, so a node that moves does not move the view.",
+      "Under `prefers-reduced-motion: reduce` there is no transition on the view; under `forced-colors: active` nodes and lines use system colours and keep a border."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/diagram.css",
+    "classes": [
+      "fkc-diagram",
+      "fkc-diagram__arrow",
+      "fkc-diagram__badge",
+      "fkc-diagram__bars",
+      "fkc-diagram__box",
+      "fkc-diagram__box-inner",
+      "fkc-diagram__control",
+      "fkc-diagram__controls",
+      "fkc-diagram__description",
+      "fkc-diagram__duration",
+      "fkc-diagram__edge",
+      "fkc-diagram__edgelabel",
+      "fkc-diagram__edgelabel-bg",
+      "fkc-diagram__edges",
+      "fkc-diagram__empty",
+      "fkc-diagram__event",
+      "fkc-diagram__glyph",
+      "fkc-diagram__icon",
+      "fkc-diagram__label",
+      "fkc-diagram__marker",
+      "fkc-diagram__minimap",
+      "fkc-diagram__mininode",
+      "fkc-diagram__miniview",
+      "fkc-diagram__node",
+      "fkc-diagram__plot",
+      "fkc-diagram__svg",
+      "fkc-diagram__toggle",
+      "fkc-diagram__toggle-glyph",
+      "fkc-diagram__toggle-ring",
+      "fkc-diagram__toolbar",
+      "fkc-diagram__view",
+      "fkc-flow"
+    ],
+    "tokens": [
+      "--fkc-diagram-bg",
+      "--fkc-diagram-edge",
+      "--fkc-diagram-height",
+      "--fkc-diagram-minimap-height",
+      "--fkc-diagram-minimap-width",
+      "--fkc-diagram-muted",
+      "--fkc-diagram-node-bg",
+      "--fkc-diagram-node-border",
+      "--fkc-diagram-node-fg",
+      "--fkc-diagram-stroke-strong"
+    ],
+    "attributes": [
+      "data-fkc-direction",
+      "data-fkc-empty",
+      "data-fkc-issue",
+      "data-fkc-issue=error",
+      "data-fkc-issue=warning",
+      "data-fkc-movable",
+      "data-fkc-node",
+      "data-fkc-outline=thick",
+      "data-fkc-selected",
+      "data-fkc-state",
+      "data-fkc-state=active",
+      "data-fkc-state=done",
+      "data-fkc-state=failed",
+      "data-fkc-state=pending",
+      "data-fkc-tone=danger",
+      "data-fkc-tone=info",
+      "data-fkc-tone=success",
+      "data-fkc-tone=warning",
+      "data-fkc-transition",
+      "data-fkc-view"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Layered",
+      "args": {
+        "label": "Release flow",
+        "nodes": [
+          {
+            "id": "plan",
+            "label": "Plan",
+            "description": "Decide scope"
+          },
+          {
+            "id": "build",
+            "label": "Build",
+            "badge": "Running",
+            "tone": "info"
+          },
+          {
+            "id": "docs",
+            "label": "Docs"
+          },
+          {
+            "id": "ship",
+            "label": "Ship"
+          }
+        ],
+        "edges": [
+          {
+            "from": "plan",
+            "to": "build"
+          },
+          {
+            "from": "plan",
+            "to": "docs"
+          },
+          {
+            "from": "build",
+            "to": "ship"
+          },
+          {
+            "from": "docs",
+            "to": "ship"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LeftToRight",
+      "args": {
+        "label": "Release flow",
+        "nodes": [
+          {
+            "id": "plan",
+            "label": "Plan",
+            "description": "Decide scope"
+          },
+          {
+            "id": "build",
+            "label": "Build",
+            "badge": "Running",
+            "tone": "info"
+          },
+          {
+            "id": "docs",
+            "label": "Docs"
+          },
+          {
+            "id": "ship",
+            "label": "Ship"
+          }
+        ],
+        "edges": [
+          {
+            "from": "plan",
+            "to": "build"
+          },
+          {
+            "from": "plan",
+            "to": "docs"
+          },
+          {
+            "from": "build",
+            "to": "ship"
+          },
+          {
+            "from": "docs",
+            "to": "ship"
+          }
+        ],
+        "direction": "right",
+        "arrows": true
+      }
+    },
+    {
+      "name": "Tree",
+      "args": {
+        "label": "Release flow",
+        "nodes": [
+          {
+            "id": "plan",
+            "label": "Plan",
+            "description": "Decide scope"
+          },
+          {
+            "id": "build",
+            "label": "Build",
+            "badge": "Running",
+            "tone": "info"
+          },
+          {
+            "id": "docs",
+            "label": "Docs"
+          },
+          {
+            "id": "ship",
+            "label": "Ship"
+          }
+        ],
+        "edges": [
+          {
+            "from": "plan",
+            "to": "build"
+          },
+          {
+            "from": "plan",
+            "to": "docs"
+          },
+          {
+            "from": "build",
+            "to": "ship"
+          },
+          {
+            "from": "docs",
+            "to": "ship"
+          }
+        ],
+        "layout": "tree"
+      }
+    },
+    {
+      "name": "WithMinimap",
+      "args": {
+        "label": "Release flow",
+        "nodes": [
+          {
+            "id": "plan",
+            "label": "Plan",
+            "description": "Decide scope"
+          },
+          {
+            "id": "build",
+            "label": "Build",
+            "badge": "Running",
+            "tone": "info"
+          },
+          {
+            "id": "docs",
+            "label": "Docs"
+          },
+          {
+            "id": "ship",
+            "label": "Ship"
+          }
+        ],
+        "edges": [
+          {
+            "from": "plan",
+            "to": "build"
+          },
+          {
+            "from": "plan",
+            "to": "docs"
+          },
+          {
+            "from": "build",
+            "to": "ship"
+          },
+          {
+            "from": "docs",
+            "to": "ship"
+          }
+        ],
+        "minimap": true
+      }
+    },
+    {
+      "name": "WithExport",
+      "args": {
+        "label": "Release flow",
+        "nodes": [
+          {
+            "id": "plan",
+            "label": "Plan",
+            "description": "Decide scope"
+          },
+          {
+            "id": "build",
+            "label": "Build",
+            "badge": "Running",
+            "tone": "info"
+          },
+          {
+            "id": "docs",
+            "label": "Docs"
+          },
+          {
+            "id": "ship",
+            "label": "Ship"
+          }
+        ],
+        "edges": [
+          {
+            "from": "plan",
+            "to": "build"
+          },
+          {
+            "from": "plan",
+            "to": "docs"
+          },
+          {
+            "from": "build",
+            "to": "ship"
+          },
+          {
+            "from": "docs",
+            "to": "ship"
+          }
+        ],
+        "export": true
+      }
+    },
+    {
+      "name": "WithEdgeLabels",
+      "args": {
+        "label": "Release flow",
+        "nodes": [
+          {
+            "id": "plan",
+            "label": "Plan",
+            "description": "Decide scope"
+          },
+          {
+            "id": "build",
+            "label": "Build",
+            "badge": "Running",
+            "tone": "info"
+          },
+          {
+            "id": "docs",
+            "label": "Docs"
+          },
+          {
+            "id": "ship",
+            "label": "Ship"
+          }
+        ],
+        "edges": [
+          {
+            "from": "plan",
+            "to": "build",
+            "label": "approved"
+          },
+          {
+            "from": "build",
+            "to": "ship",
+            "label": "green"
+          }
+        ],
+        "direction": "right",
+        "arrows": true
+      }
+    },
+    {
+      "name": "WithoutControls",
+      "args": {
+        "label": "Release flow",
+        "nodes": [
+          {
+            "id": "plan",
+            "label": "Plan",
+            "description": "Decide scope"
+          },
+          {
+            "id": "build",
+            "label": "Build",
+            "badge": "Running",
+            "tone": "info"
+          },
+          {
+            "id": "docs",
+            "label": "Docs"
+          },
+          {
+            "id": "ship",
+            "label": "Ship"
+          }
+        ],
+        "edges": [
+          {
+            "from": "plan",
+            "to": "build"
+          },
+          {
+            "from": "plan",
+            "to": "docs"
+          },
+          {
+            "from": "build",
+            "to": "ship"
+          },
+          {
+            "from": "docs",
+            "to": "ship"
+          }
+        ],
+        "controls": false
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Release flow",
+        "nodes": [],
+        "edges": []
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Layout options",
+      "prop": "layout",
+      "values": [
+        {
+          "label": "layered",
+          "args": {
+            "label": "Release flow",
+            "nodes": [
+              {
+                "id": "plan",
+                "label": "Plan",
+                "description": "Decide scope"
+              },
+              {
+                "id": "build",
+                "label": "Build",
+                "badge": "Running",
+                "tone": "info"
+              },
+              {
+                "id": "docs",
+                "label": "Docs"
+              },
+              {
+                "id": "ship",
+                "label": "Ship"
+              }
+            ],
+            "edges": [
+              {
+                "from": "plan",
+                "to": "build"
+              },
+              {
+                "from": "plan",
+                "to": "docs"
+              },
+              {
+                "from": "build",
+                "to": "ship"
+              },
+              {
+                "from": "docs",
+                "to": "ship"
+              }
+            ],
+            "layout": "layered"
+          }
+        },
+        {
+          "label": "tree",
+          "args": {
+            "label": "Release flow",
+            "nodes": [
+              {
+                "id": "plan",
+                "label": "Plan",
+                "description": "Decide scope"
+              },
+              {
+                "id": "build",
+                "label": "Build",
+                "badge": "Running",
+                "tone": "info"
+              },
+              {
+                "id": "docs",
+                "label": "Docs"
+              },
+              {
+                "id": "ship",
+                "label": "Ship"
+              }
+            ],
+            "edges": [
+              {
+                "from": "plan",
+                "to": "build"
+              },
+              {
+                "from": "plan",
+                "to": "docs"
+              },
+              {
+                "from": "build",
+                "to": "ship"
+              },
+              {
+                "from": "docs",
+                "to": "ship"
+              }
+            ],
+            "layout": "tree"
+          }
+        },
+        {
+          "label": "manual",
+          "args": {
+            "label": "Release flow",
+            "nodes": [
+              {
+                "id": "plan",
+                "label": "Plan",
+                "description": "Decide scope"
+              },
+              {
+                "id": "build",
+                "label": "Build",
+                "badge": "Running",
+                "tone": "info"
+              },
+              {
+                "id": "docs",
+                "label": "Docs"
+              },
+              {
+                "id": "ship",
+                "label": "Ship"
+              }
+            ],
+            "edges": [
+              {
+                "from": "plan",
+                "to": "build"
+              },
+              {
+                "from": "plan",
+                "to": "docs"
+              },
+              {
+                "from": "build",
+                "to": "ship"
+              },
+              {
+                "from": "docs",
+                "to": "ship"
+              }
+            ],
+            "layout": "manual"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Direction",
+      "prop": "direction",
+      "values": [
+        {
+          "label": "down",
+          "args": {
+            "label": "Release flow",
+            "nodes": [
+              {
+                "id": "plan",
+                "label": "Plan",
+                "description": "Decide scope"
+              },
+              {
+                "id": "build",
+                "label": "Build",
+                "badge": "Running",
+                "tone": "info"
+              },
+              {
+                "id": "docs",
+                "label": "Docs"
+              },
+              {
+                "id": "ship",
+                "label": "Ship"
+              }
+            ],
+            "edges": [
+              {
+                "from": "plan",
+                "to": "build"
+              },
+              {
+                "from": "plan",
+                "to": "docs"
+              },
+              {
+                "from": "build",
+                "to": "ship"
+              },
+              {
+                "from": "docs",
+                "to": "ship"
+              }
+            ],
+            "direction": "down"
+          }
+        },
+        {
+          "label": "right",
+          "args": {
+            "label": "Release flow",
+            "nodes": [
+              {
+                "id": "plan",
+                "label": "Plan",
+                "description": "Decide scope"
+              },
+              {
+                "id": "build",
+                "label": "Build",
+                "badge": "Running",
+                "tone": "info"
+              },
+              {
+                "id": "docs",
+                "label": "Docs"
+              },
+              {
+                "id": "ship",
+                "label": "Ship"
+              }
+            ],
+            "edges": [
+              {
+                "from": "plan",
+                "to": "build"
+              },
+              {
+                "from": "plan",
+                "to": "docs"
+              },
+              {
+                "from": "build",
+                "to": "ship"
+              },
+              {
+                "from": "docs",
+                "to": "ship"
+              }
+            ],
+            "direction": "right"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "nodes",
+      "kind": "prop",
+      "type": "DiagramNode[]",
+      "required": true,
+      "default": null,
+      "description": "Boxes to draw."
+    },
+    {
+      "name": "edges",
+      "kind": "prop",
+      "type": "DiagramEdge[]",
+      "required": true,
+      "default": null,
+      "description": "Lines between nodes, by id."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Accessible name of the diagram."
+    },
+    {
+      "name": "layout",
+      "kind": "prop",
+      "type": "DiagramLayout",
+      "required": false,
+      "default": null,
+      "description": "Layout: layered graph, tree (forest) or manual coordinates (default layered)."
+    },
+    {
+      "name": "direction",
+      "kind": "prop",
+      "type": "DiagramDirection",
+      "required": false,
+      "default": null,
+      "description": "Main axis: down or right (default down)."
+    },
+    {
+      "name": "nodeWidth",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Node width in svg units (default 160)."
+    },
+    {
+      "name": "nodeHeight",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Node height in svg units (default 56)."
+    },
+    {
+      "name": "arrows",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Draws an arrowhead at the target of each edge (default true; Hierarchy turns it off)."
+    },
+    {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Id of the selected node."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the node id when a node is activated; makes the nodes buttons."
+    },
+    {
+      "name": "onNodeToggle",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the node id when its expand toggle is activated."
+    },
+    {
+      "name": "onNodeMove",
+      "kind": "event",
+      "type": "(id: string, x: number, y: number) => void",
+      "required": false,
+      "default": null,
+      "description": "Makes the nodes movable: dragging a node, or Alt with an arrow key on a focused one (Alt and Shift move further), calls it with the new top-left corner in svg units. Only meaningful with the manual layout, where the caller owns the positions."
+    },
+    {
+      "name": "fitKey",
+      "kind": "prop",
+      "type": "string | number",
+      "required": false,
+      "default": null,
+      "description": "The view is fitted again only when this changes (default: whenever the layout changes), so a moved node does not move the view."
+    },
+    {
+      "name": "controls",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows the zoom and fit buttons (default true)."
+    },
+    {
+      "name": "minimap",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows a minimap (default false)."
+    },
+    {
+      "name": "export",
+      "kind": "prop",
+      "type": "boolean | DiagramExportFormat[]",
+      "required": false,
+      "default": null,
+      "description": "Download buttons: true for SVG, PNG and JSON, or a list of formats (default false)."
+    },
+    {
+      "name": "exportable",
+      "kind": "prop",
+      "type": "ComponentType<DiagramExportProps>",
+      "required": false,
+      "default": null,
+      "description": "Supplies the toolbar for `export`; pass `DiagramExporter` from `Diagram/export` to enable downloads."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Height of the plot in pixels (default 360)."
+    },
+    {
+      "name": "alternative",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Replaces the default hidden list of nodes (an OrgChart passes its nested hierarchy)."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "DiagramTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the built-in texts."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onSelect'>"
+  ],
+  "contract": {
+    "tier": "C",
+    "element": "figure",
+    "parts": [
+      "root",
+      "plot",
+      "svg",
+      "view",
+      "edges",
+      "edge",
+      "edgelabel",
+      "arrow",
+      "node",
+      "box",
+      "label",
+      "description",
+      "badge",
+      "toggle",
+      "controls",
+      "control",
+      "minimap",
+      "mininode",
+      "miniview",
+      "toolbar",
+      "empty",
+      "box-inner",
+      "bars",
+      "glyph"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "selected",
+      "empty"
+    ],
+    "dataAttributes": [
+      "data-fkc-node",
+      "data-fkc-tone",
+      "data-fkc-selected",
+      "data-fkc-direction",
+      "data-fkc-empty",
+      "data-fkc-view",
+      "data-fkc-shape",
+      "data-fkc-outline",
+      "data-fkc-issue",
+      "data-fkc-state"
+    ],
+    "tokens": [
+      "--fkc-diagram-height",
+      "--fkc-diagram-node-bg",
+      "--fkc-diagram-node-fg",
+      "--fkc-diagram-node-border",
+      "--fkc-diagram-edge",
+      "--fkc-diagram-muted",
+      "--fkc-diagram-bg",
+      "--fkc-diagram-minimap-width",
+      "--fkc-diagram-minimap-height",
+      "--fkc-diagram-stroke-strong"
+    ],
+    "texts": [
+      "diagram.empty",
+      "diagram.zoomIn",
+      "diagram.zoomOut",
+      "diagram.fit",
+      "diagram.leadsTo",
+      "diagram.expand",
+      "diagram.collapse",
+      "diagram.instructions",
+      "diagram.export",
+      "diagram.exportSvg",
+      "diagram.exportPng",
+      "diagram.exportJson",
+      "diagram.controls",
+      "diagram.hiddenCount"
+    ],
+    "shortcuts": [
+      "Arrow keys move between nodes",
+      "+ and - zoom, 0 fits the view",
+      "Shift with an arrow pans",
+      "Enter or Space activates a node"
+    ],
+    "primitives": [
+      "GraphLayout",
+      "PanZoom"
+    ],
+    "spec": "spec/components/Diagram.md"
+  }
+}

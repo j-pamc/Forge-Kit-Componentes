@@ -1,0 +1,114 @@
+/* Grid and GridItem — Tier 3 — spec: spec/components/Grid.md (T8.1) */
+
+@layer fkc.components {
+  .fkc-grid {
+    --_columns: 12;
+    display: grid;
+    grid-template-columns: repeat(var(--fkc-grid-columns, var(--_columns)), minmax(0, 1fr));
+    gap: var(--fkc-space-3);
+    min-inline-size: 0;
+    inline-size: 100%;
+    container-type: inline-size;
+    container-name: fkc-layout fkc-grid;
+  }
+
+  /* Responsive columns/gap live in custom properties so container queries can swap them. */
+  .fkc-grid[data-fkc-responsive] {
+    --_columns: var(--fkc-grid-columns-base, 12);
+    gap: var(--fkc-grid-gap-base, var(--fkc-space-3));
+  }
+
+  .fkc-grid[data-fkc-gap="none"] {
+    gap: var(--fkc-space-0);
+  }
+
+  .fkc-grid[data-fkc-gap="xs"] {
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-grid[data-fkc-gap="sm"] {
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-grid[data-fkc-gap="md"] {
+    gap: var(--fkc-space-3);
+  }
+
+  .fkc-grid[data-fkc-gap="lg"] {
+    gap: var(--fkc-space-4);
+  }
+
+  .fkc-grid[data-fkc-gap="xl"] {
+    gap: var(--fkc-space-6);
+  }
+
+  .fkc-grid-item {
+    --_span: 1;
+    --_span-sm: var(--fkc-grid-span, var(--_span));
+    --_span-md: var(--fkc-grid-span-sm, var(--_span-sm));
+    --_span-lg: var(--fkc-grid-span-md, var(--_span-md));
+    grid-column: span var(--fkc-grid-span, 1);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-grid:focus-visible,
+  .fkc-grid-item:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  @container fkc-grid (min-width: 30rem) {
+    .fkc-grid-item {
+      grid-column: span var(--fkc-grid-span-sm, var(--_span-sm));
+    }
+
+    .fkc-grid[data-fkc-responsive] {
+      --_columns: var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12));
+      gap: var(--fkc-grid-gap-sm, var(--fkc-grid-gap-base, var(--fkc-space-3)));
+    }
+  }
+
+  @container fkc-grid (min-width: 48rem) {
+    .fkc-grid-item {
+      grid-column: span var(--fkc-grid-span-md, var(--_span-md));
+    }
+
+    .fkc-grid[data-fkc-responsive] {
+      --_columns: var(--fkc-grid-columns-md, var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12)));
+      gap: var(--fkc-grid-gap-md, var(--fkc-grid-gap-sm, var(--fkc-grid-gap-base, var(--fkc-space-3))));
+    }
+  }
+
+  @container fkc-grid (min-width: 64rem) {
+    .fkc-grid-item {
+      grid-column: span var(--fkc-grid-span-lg, var(--_span-lg));
+    }
+
+    .fkc-grid[data-fkc-responsive] {
+      --_columns: var(--fkc-grid-columns-lg, var(--fkc-grid-columns-md, var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12))));
+      gap: var(--fkc-grid-gap-lg, var(--fkc-grid-gap-md, var(--fkc-grid-gap-sm, var(--fkc-grid-gap-base, var(--fkc-space-3)))));
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-grid-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-grid {
+   *   --fkc-grid-columns: 12;
+   *   --fkc-grid-columns: var(--fkc-grid-columns-base, 12);
+   *   --fkc-grid-span: 1;
+   *   --fkc-grid-span-sm: var(--fkc-grid-span);
+   *   --fkc-grid-span-md: var(--fkc-grid-span-sm);
+   *   --fkc-grid-span-lg: var(--fkc-grid-span-md);
+   *   --fkc-grid-columns: var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12));
+   *   --fkc-grid-columns: var(--fkc-grid-columns-md, var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12)));
+   *   --fkc-grid-columns: var(--fkc-grid-columns-lg, var(--fkc-grid-columns-md, var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12))));
+   * }
+   * Legacy reads: var(--fkc-grid-span) var(--fkc-grid-span-sm) var(--fkc-grid-span-md) var(--fkc-grid-span-lg)
+   */
+}

@@ -1,0 +1,60 @@
+/* Container — Tier 3 — spec: spec/components/Container.md */
+
+@layer fkc.components {
+  .fkc-container {
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    container-name: fkc-layout;
+  }
+
+  /* A container that receives focus (tabIndex) shows the shared ring. */
+  .fkc-container:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-container[data-fkc-size="sm"] {
+    max-inline-size: 40rem;
+  }
+
+  .fkc-container[data-fkc-size="md"] {
+    max-inline-size: 48rem;
+  }
+
+  .fkc-container[data-fkc-size="lg"] {
+    max-inline-size: 64rem;
+  }
+
+  .fkc-container[data-fkc-size="xl"] {
+    max-inline-size: 80rem;
+  }
+
+  .fkc-container[data-fkc-size="full"] {
+    max-inline-size: none;
+  }
+
+  .fkc-container[data-fkc-padding="none"] {
+    padding-inline: 0;
+  }
+
+  .fkc-container[data-fkc-padding="sm"] {
+    padding-inline: var(--fkc-space-2);
+  }
+
+  .fkc-container[data-fkc-padding="md"] {
+    padding-inline: var(--fkc-space-4);
+  }
+
+  .fkc-container[data-fkc-padding="lg"] {
+    padding-inline: var(--fkc-space-6);
+  }
+
+  @media (forced-colors: active) {
+    .fkc-container:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+}

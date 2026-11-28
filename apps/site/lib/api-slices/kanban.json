@@ -1,0 +1,1254 @@
+{
+  "entry": "@forgekc/react/planning",
+  "spec": {
+    "purpose": "A board of columns holding cards that can be moved between columns by pointer or keyboard, with optional work-in-progress limits.",
+    "behavior": [
+      "The board renders a `region` with an accessible name; each column is a `section` with a heading containing the title and the card count (`n` or `n / limit`) and a `ul` of cards. A column at its limit shows the `Limit reached` text and refuses drops into it.",
+      "Pointer: `pointerdown` starts a drag, `pointermove` tracks the column under the pointer and `pointerup` drops, calling `onMove`. This is a convenience, never the only path.",
+      "Every card has a `Move to` menu button (shared `DropdownMenu`) listing the other columns; choosing one moves the card to the end of the target column. `Alt+ArrowLeft`/`Alt+ArrowRight` move to the neighbouring column (mirrored under `dir=\"rtl\"`); `Alt+ArrowUp`/`Alt+ArrowDown` reorder inside the column.",
+      "Moves and refusals are announced through a polite live region using `texts.moved` and `texts.limitReached`; focus returns to the moved card after the consumer re-renders.",
+      "The board scrolls horizontally inside its own container and never makes the page scroll sideways; columns have a minimum inline size token.",
+      "Repeating the same move is announced again; a cancelled pointer gesture drops the drag; `onMove` absent means no focus is queued for a later unrelated update; the card does not scroll the page on touch drag (`touch-action: none`).",
+      "**DragSession.** Pointer drags use `createDragSession`: a press becomes a drag after 3 px, the cell under the pointer is the target, a drop outside every cell or a pointer cancel leaves the card where it was. The drop index inside the target is the number of cards in that cell whose vertical midpoint is above the pointer, so a card can be dropped between two cards and reordered inside its own column. The session's pickup, over, drop, cancel and refused events are announced through the live region.",
+      "**Swimlanes.** With `lanes`, the board is a grid: one `section` per lane with a heading, and inside it one cell per column. A card belongs to the lane named by `laneId`; a card without a known lane goes to the first lane. A drop into a cell moves the card to that column and lane. The work-in-progress limit counts the cards of a column across all lanes.",
+      "**Optimistic move.** A move shows at once: the board draws the card in the target cell without waiting for the consumer. If `onMove` returns a promise that rejects, the card returns to its place and the `failed` text is announced; if it resolves, the board keeps the move until `cards` changes (the consumer must apply it). A new `cards` array always replaces the optimistic state.",
+      "**Undo.** After an accepted move, an `Undo` button appears next to the live region (unless `undo` is false); it calls `onMove` with the inverse move, announces `undone` and hides. The button is replaced by the next move and disappears when `cards` shows the card somewhere other than where the move put it.",
+      "**`readOnly`** renders no Move to menu, starts no pointer drag and ignores the Alt arrows; the cards stay focusable.",
+      "**`renderCard`** receives the card and replaces the title and description inside the content wrapper; the wrapper, the menu and the keyboard stay.",
+      "**Instructions.** The board has a visually hidden description of the keyboard moves (`instructions` text) referenced by `aria-describedby` on every card. A card whose column is unknown is not rendered and a card of an unknown lane goes to the first lane.",
+      "**Filtering.** `applyFilters` runs before layout, so non-matching cards disappear but every column stays visible; a column with no matching cards shows the `noMatches` hint. `filters` is controlled, `defaultFilters` seeds the uncontrolled state, and `onFiltersChange` receives the complete next state. The board renders only the `filterBar` element it is given (see Filtering), so an external bar can drive the same state. The built-in field set covers `title` and `column`; a consumer needing label or assignee fields passes them through `filterBar`.",
+      "**Card content.** A card shows its title, a description clamped to two lines, and a meta row with the assignee avatar (initials), ISO due date (an overdue date gets the danger colour and an `Overdue` accessible label), a priority icon and one chip per label. Hover lifts the card with the shadow token; `:focus-visible` keeps a focus ring. `density=\"compact\"` tightens the card and column spacing through `data-fkc-density`.",
+      "**Column chrome.** Each heading carries a `color` dot, the title and the count (`n` or `n / limit`); exceeding the limit (not merely reaching it) adds the `WIP limit exceeded` warning and `data-fkc-wip-exceeded`. A native `<details>` collapses a column to a narrow vertical strip, and a `+ Add card` button at the bottom calls `onCardAdd(columnId)`. The board is a scroll-snap container and columns use the `--fkc-kanban-column-inline-size` token.",
+      "**Drag visuals.** During a pointer drag the source card is replaced by a placeholder of its measured height with a drop line at the top. The board scrolls when the pointer approaches either edge. After a drop the card settles with a short animation; `prefers-reduced-motion: reduce` removes the animation, the hover lift and smooth scrolling.",
+      "**Keyboard grab.** Space picks up a focused card, arrows move the target, Space drops it and Escape cancels. Pickup, movement over a column, cancellation and drop are all announced politely. `Alt+arrows` keeps the direct-move shortcut from rule 3; `readOnly` disables both.",
+      "**Empty and loading states.** A column without visible cards shows the `empty` hint (unless filtering, which uses `noMatches`); `loading` replaces the cards with a shimmering skeleton and sets `data-fkc-loading`."
+    ],
+    "a11y": [
+      "Region and section landmarks give the board and each column an accessible name; headings carry the text count, so the limit is never conveyed by color alone.",
+      "Every move is available from the keyboard and from a menu, not only by dragging (WCAG 2.5.7).",
+      "The live region is polite and announces both successful moves and refusals.",
+      "`Alt` plus arrows avoids conflicting with page scrolling and text navigation.",
+      "Undo is a real button after the live region text, so a mistaken move can be reverted without dragging again."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/kanban.css",
+    "classes": [
+      "fkc-kanban",
+      "fkc-kanban__add-card",
+      "fkc-kanban__avatar",
+      "fkc-kanban__board",
+      "fkc-kanban__card",
+      "fkc-kanban__cards",
+      "fkc-kanban__cell",
+      "fkc-kanban__collapse",
+      "fkc-kanban__column",
+      "fkc-kanban__column-body",
+      "fkc-kanban__column-head",
+      "fkc-kanban__columns",
+      "fkc-kanban__content",
+      "fkc-kanban__count",
+      "fkc-kanban__description",
+      "fkc-kanban__dot",
+      "fkc-kanban__drop-line",
+      "fkc-kanban__due",
+      "fkc-kanban__empty",
+      "fkc-kanban__filter-bar",
+      "fkc-kanban__footer",
+      "fkc-kanban__heading",
+      "fkc-kanban__label",
+      "fkc-kanban__lane",
+      "fkc-kanban__lane-cells",
+      "fkc-kanban__lane-title",
+      "fkc-kanban__limit",
+      "fkc-kanban__live",
+      "fkc-kanban__meta",
+      "fkc-kanban__move",
+      "fkc-kanban__no-matches",
+      "fkc-kanban__placeholder",
+      "fkc-kanban__priority",
+      "fkc-kanban__skeleton",
+      "fkc-kanban__title",
+      "fkc-kanban__undo"
+    ],
+    "tokens": [
+      "--fkc-kanban-card-bg",
+      "--fkc-kanban-card-border",
+      "--fkc-kanban-card-min-block-size",
+      "--fkc-kanban-card-padding",
+      "--fkc-kanban-card-radius",
+      "--fkc-kanban-collapsed-inline-size",
+      "--fkc-kanban-column-bg",
+      "--fkc-kanban-column-inline-size",
+      "--fkc-kanban-column-min-inline-size",
+      "--fkc-kanban-column-padding",
+      "--fkc-kanban-column-radius",
+      "--fkc-kanban-columns",
+      "--fkc-kanban-count-fg",
+      "--fkc-kanban-count-font-size",
+      "--fkc-kanban-dot-size",
+      "--fkc-kanban-font-size",
+      "--fkc-kanban-gap",
+      "--fkc-kanban-hover-shadow",
+      "--fkc-kanban-limit-bg",
+      "--fkc-kanban-limit-fg",
+      "--fkc-kanban-live-size",
+      "--fkc-kanban-settle-duration",
+      "--fkc-kanban-skeleton-bg",
+      "--fkc-kanban-title-font-size",
+      "--fkc-kanban-wip-bg",
+      "--fkc-kanban-wip-fg"
+    ],
+    "attributes": [
+      "data-fkc-card-id",
+      "data-fkc-collapsed",
+      "data-fkc-column-id",
+      "data-fkc-density=compact",
+      "data-fkc-dragging",
+      "data-fkc-lane-id",
+      "data-fkc-lanes",
+      "data-fkc-loading",
+      "data-fkc-over-limit",
+      "data-fkc-overdue",
+      "data-fkc-readonly",
+      "data-fkc-settle",
+      "data-fkc-wip",
+      "data-fkc-wip-exceeded"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Sprint board",
+        "columns": [
+          {
+            "id": "todo",
+            "title": "To do"
+          },
+          {
+            "id": "doing",
+            "title": "Doing",
+            "limit": 3
+          },
+          {
+            "id": "review",
+            "title": "Review",
+            "limit": 2
+          },
+          {
+            "id": "done",
+            "title": "Done"
+          }
+        ],
+        "cards": [
+          {
+            "id": "a",
+            "columnId": "todo",
+            "title": "Write onboarding spec",
+            "description": "Cover the keyboard path",
+            "assignee": "Ana Silva",
+            "priority": "medium",
+            "labels": [
+              "docs",
+              "a11y"
+            ]
+          },
+          {
+            "id": "b",
+            "columnId": "doing",
+            "title": "Build signup form",
+            "description": "React implementation",
+            "assignee": "Bruno Costa",
+            "priority": "high",
+            "dueDate": "2027-01-15"
+          },
+          {
+            "id": "c",
+            "columnId": "done",
+            "title": "Set up project board",
+            "assignee": "Carla Dias",
+            "priority": "low"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AtLimit",
+      "args": {
+        "label": "Sprint board",
+        "columns": [
+          {
+            "id": "todo",
+            "title": "To do"
+          },
+          {
+            "id": "doing",
+            "title": "Doing",
+            "limit": 2
+          },
+          {
+            "id": "done",
+            "title": "Done"
+          }
+        ],
+        "cards": [
+          {
+            "id": "a",
+            "columnId": "todo",
+            "title": "Write spec"
+          },
+          {
+            "id": "b",
+            "columnId": "doing",
+            "title": "Build component"
+          },
+          {
+            "id": "c",
+            "columnId": "doing",
+            "title": "Review pull request"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithLanes",
+      "args": {
+        "label": "Sprint board",
+        "columns": [
+          {
+            "id": "todo",
+            "title": "To do"
+          },
+          {
+            "id": "doing",
+            "title": "Doing",
+            "limit": 3
+          },
+          {
+            "id": "review",
+            "title": "Review",
+            "limit": 2
+          },
+          {
+            "id": "done",
+            "title": "Done"
+          }
+        ],
+        "cards": [
+          {
+            "id": "a",
+            "columnId": "todo",
+            "laneId": "web",
+            "title": "Page layout"
+          },
+          {
+            "id": "b",
+            "columnId": "doing",
+            "laneId": "web",
+            "title": "Form validation"
+          },
+          {
+            "id": "c",
+            "columnId": "todo",
+            "laneId": "api",
+            "title": "Endpoint"
+          },
+          {
+            "id": "d",
+            "columnId": "done",
+            "laneId": "api",
+            "title": "Schema"
+          }
+        ],
+        "lanes": [
+          {
+            "id": "web",
+            "title": "Web"
+          },
+          {
+            "id": "api",
+            "title": "API"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Compact",
+      "args": {
+        "label": "Sprint board",
+        "columns": [
+          {
+            "id": "todo",
+            "title": "To do"
+          },
+          {
+            "id": "doing",
+            "title": "Doing",
+            "limit": 3
+          },
+          {
+            "id": "review",
+            "title": "Review",
+            "limit": 2
+          },
+          {
+            "id": "done",
+            "title": "Done"
+          }
+        ],
+        "cards": [
+          {
+            "id": "a",
+            "columnId": "todo",
+            "title": "Write onboarding spec",
+            "description": "Cover the keyboard path",
+            "assignee": "Ana Silva",
+            "priority": "medium",
+            "labels": [
+              "docs",
+              "a11y"
+            ]
+          },
+          {
+            "id": "b",
+            "columnId": "doing",
+            "title": "Build signup form",
+            "description": "React implementation",
+            "assignee": "Bruno Costa",
+            "priority": "high",
+            "dueDate": "2027-01-15"
+          },
+          {
+            "id": "c",
+            "columnId": "done",
+            "title": "Set up project board",
+            "assignee": "Carla Dias",
+            "priority": "low"
+          }
+        ],
+        "density": "compact"
+      }
+    },
+    {
+      "name": "WithCardMeta",
+      "args": {
+        "label": "Sprint board",
+        "columns": [
+          {
+            "id": "todo",
+            "title": "To do"
+          },
+          {
+            "id": "doing",
+            "title": "Doing",
+            "limit": 3
+          },
+          {
+            "id": "review",
+            "title": "Review",
+            "limit": 2
+          },
+          {
+            "id": "done",
+            "title": "Done"
+          }
+        ],
+        "cards": [
+          {
+            "id": "a",
+            "columnId": "todo",
+            "title": "Write spec",
+            "description": "Cover the keyboard path and the drag announcements in the component spec",
+            "assignee": "Ana Silva",
+            "dueDate": "2027-01-01",
+            "priority": "high",
+            "labels": [
+              "docs",
+              "a11y"
+            ]
+          },
+          {
+            "id": "b",
+            "columnId": "doing",
+            "title": "Build component",
+            "priority": "medium",
+            "labels": [
+              "react"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Sprint board",
+        "columns": [
+          {
+            "id": "todo",
+            "title": "To do"
+          },
+          {
+            "id": "doing",
+            "title": "Doing",
+            "limit": 3
+          },
+          {
+            "id": "review",
+            "title": "Review",
+            "limit": 2
+          },
+          {
+            "id": "done",
+            "title": "Done"
+          }
+        ],
+        "cards": []
+      }
+    },
+    {
+      "name": "Loading",
+      "args": {
+        "label": "Sprint board",
+        "columns": [
+          {
+            "id": "todo",
+            "title": "To do"
+          },
+          {
+            "id": "doing",
+            "title": "Doing",
+            "limit": 3
+          },
+          {
+            "id": "review",
+            "title": "Review",
+            "limit": 2
+          },
+          {
+            "id": "done",
+            "title": "Done"
+          }
+        ],
+        "cards": [
+          {
+            "id": "a",
+            "columnId": "todo",
+            "title": "Write onboarding spec",
+            "description": "Cover the keyboard path",
+            "assignee": "Ana Silva",
+            "priority": "medium",
+            "labels": [
+              "docs",
+              "a11y"
+            ]
+          },
+          {
+            "id": "b",
+            "columnId": "doing",
+            "title": "Build signup form",
+            "description": "React implementation",
+            "assignee": "Bruno Costa",
+            "priority": "high",
+            "dueDate": "2027-01-15"
+          },
+          {
+            "id": "c",
+            "columnId": "done",
+            "title": "Set up project board",
+            "assignee": "Carla Dias",
+            "priority": "low"
+          }
+        ],
+        "loading": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Sprint board",
+        "columns": [
+          {
+            "id": "todo",
+            "title": "To do"
+          },
+          {
+            "id": "doing",
+            "title": "Doing",
+            "limit": 3
+          },
+          {
+            "id": "review",
+            "title": "Review",
+            "limit": 2
+          },
+          {
+            "id": "done",
+            "title": "Done"
+          }
+        ],
+        "cards": [
+          {
+            "id": "a",
+            "columnId": "todo",
+            "title": "Write onboarding spec",
+            "description": "Cover the keyboard path",
+            "assignee": "Ana Silva",
+            "priority": "medium",
+            "labels": [
+              "docs",
+              "a11y"
+            ]
+          },
+          {
+            "id": "b",
+            "columnId": "doing",
+            "title": "Build signup form",
+            "description": "React implementation",
+            "assignee": "Bruno Costa",
+            "priority": "high",
+            "dueDate": "2027-01-15"
+          },
+          {
+            "id": "c",
+            "columnId": "done",
+            "title": "Set up project board",
+            "assignee": "Carla Dias",
+            "priority": "low"
+          }
+        ],
+        "readOnly": true
+      }
+    },
+    {
+      "name": "WithoutUndo",
+      "args": {
+        "label": "Sprint board",
+        "columns": [
+          {
+            "id": "todo",
+            "title": "To do"
+          },
+          {
+            "id": "doing",
+            "title": "Doing",
+            "limit": 3
+          },
+          {
+            "id": "review",
+            "title": "Review",
+            "limit": 2
+          },
+          {
+            "id": "done",
+            "title": "Done"
+          }
+        ],
+        "cards": [
+          {
+            "id": "a",
+            "columnId": "todo",
+            "title": "Write onboarding spec",
+            "description": "Cover the keyboard path",
+            "assignee": "Ana Silva",
+            "priority": "medium",
+            "labels": [
+              "docs",
+              "a11y"
+            ]
+          },
+          {
+            "id": "b",
+            "columnId": "doing",
+            "title": "Build signup form",
+            "description": "React implementation",
+            "assignee": "Bruno Costa",
+            "priority": "high",
+            "dueDate": "2027-01-15"
+          },
+          {
+            "id": "c",
+            "columnId": "done",
+            "title": "Set up project board",
+            "assignee": "Carla Dias",
+            "priority": "low"
+          }
+        ],
+        "undo": false
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Sprint 24 — CRM release",
+        "columns": [
+          {
+            "id": "todo",
+            "title": "To do",
+            "color": "#64748b"
+          },
+          {
+            "id": "doing",
+            "title": "Doing",
+            "limit": 3,
+            "color": "#2563eb"
+          },
+          {
+            "id": "review",
+            "title": "Review",
+            "limit": 2,
+            "color": "#d97706"
+          },
+          {
+            "id": "done",
+            "title": "Done",
+            "color": "#16a34a"
+          }
+        ],
+        "cards": [
+          {
+            "id": "t1",
+            "columnId": "todo",
+            "laneId": "web",
+            "title": "Account overview page",
+            "description": "Show the account team and open deals",
+            "assignee": "Ana Silva",
+            "priority": "high",
+            "labels": [
+              "frontend",
+              "crm"
+            ],
+            "dueDate": "2026-12-08"
+          },
+          {
+            "id": "t2",
+            "columnId": "doing",
+            "laneId": "web",
+            "title": "Contact import dialog",
+            "description": "CSV mapping and validation",
+            "assignee": "Bruno Costa",
+            "priority": "urgent",
+            "labels": [
+              "frontend"
+            ],
+            "dueDate": "2026-12-02"
+          },
+          {
+            "id": "t3",
+            "columnId": "doing",
+            "laneId": "api",
+            "title": "Deal search endpoint",
+            "description": "Fuzzy search with paging",
+            "assignee": "Carla Dias",
+            "priority": "medium",
+            "labels": [
+              "backend"
+            ],
+            "dueDate": "2026-12-05"
+          },
+          {
+            "id": "t4",
+            "columnId": "review",
+            "laneId": "api",
+            "title": "Activity timeline",
+            "description": "Return events in chronological order",
+            "assignee": "Diogo Lopes",
+            "priority": "low",
+            "labels": [
+              "backend"
+            ]
+          },
+          {
+            "id": "t5",
+            "columnId": "done",
+            "laneId": "web",
+            "title": "Navigation refresh",
+            "assignee": "Ana Silva",
+            "priority": "medium",
+            "labels": [
+              "frontend"
+            ]
+          }
+        ],
+        "lanes": [
+          {
+            "id": "web",
+            "title": "Web app"
+          },
+          {
+            "id": "api",
+            "title": "API"
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Density options",
+      "prop": "density",
+      "values": [
+        {
+          "label": "comfortable",
+          "args": {
+            "label": "Sprint board",
+            "columns": [
+              {
+                "id": "todo",
+                "title": "To do"
+              },
+              {
+                "id": "doing",
+                "title": "Doing",
+                "limit": 3
+              },
+              {
+                "id": "review",
+                "title": "Review",
+                "limit": 2
+              },
+              {
+                "id": "done",
+                "title": "Done"
+              }
+            ],
+            "cards": [
+              {
+                "id": "a",
+                "columnId": "todo",
+                "title": "Write onboarding spec",
+                "description": "Cover the keyboard path",
+                "assignee": "Ana Silva",
+                "priority": "medium",
+                "labels": [
+                  "docs",
+                  "a11y"
+                ]
+              },
+              {
+                "id": "b",
+                "columnId": "doing",
+                "title": "Build signup form",
+                "description": "React implementation",
+                "assignee": "Bruno Costa",
+                "priority": "high",
+                "dueDate": "2027-01-15"
+              },
+              {
+                "id": "c",
+                "columnId": "done",
+                "title": "Set up project board",
+                "assignee": "Carla Dias",
+                "priority": "low"
+              }
+            ],
+            "density": "comfortable"
+          }
+        },
+        {
+          "label": "compact",
+          "args": {
+            "label": "Sprint board",
+            "columns": [
+              {
+                "id": "todo",
+                "title": "To do"
+              },
+              {
+                "id": "doing",
+                "title": "Doing",
+                "limit": 3
+              },
+              {
+                "id": "review",
+                "title": "Review",
+                "limit": 2
+              },
+              {
+                "id": "done",
+                "title": "Done"
+              }
+            ],
+            "cards": [
+              {
+                "id": "a",
+                "columnId": "todo",
+                "title": "Write onboarding spec",
+                "description": "Cover the keyboard path",
+                "assignee": "Ana Silva",
+                "priority": "medium",
+                "labels": [
+                  "docs",
+                  "a11y"
+                ]
+              },
+              {
+                "id": "b",
+                "columnId": "doing",
+                "title": "Build signup form",
+                "description": "React implementation",
+                "assignee": "Bruno Costa",
+                "priority": "high",
+                "dueDate": "2027-01-15"
+              },
+              {
+                "id": "c",
+                "columnId": "done",
+                "title": "Set up project board",
+                "assignee": "Carla Dias",
+                "priority": "low"
+              }
+            ],
+            "density": "compact"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Sprint board",
+            "columns": [
+              {
+                "id": "todo",
+                "title": "To do"
+              },
+              {
+                "id": "doing",
+                "title": "Doing",
+                "limit": 3
+              },
+              {
+                "id": "review",
+                "title": "Review",
+                "limit": 2
+              },
+              {
+                "id": "done",
+                "title": "Done"
+              }
+            ],
+            "cards": [
+              {
+                "id": "a",
+                "columnId": "todo",
+                "title": "Write onboarding spec",
+                "description": "Cover the keyboard path",
+                "assignee": "Ana Silva",
+                "priority": "medium",
+                "labels": [
+                  "docs",
+                  "a11y"
+                ]
+              },
+              {
+                "id": "b",
+                "columnId": "doing",
+                "title": "Build signup form",
+                "description": "React implementation",
+                "assignee": "Bruno Costa",
+                "priority": "high",
+                "dueDate": "2027-01-15"
+              },
+              {
+                "id": "c",
+                "columnId": "done",
+                "title": "Set up project board",
+                "assignee": "Carla Dias",
+                "priority": "low"
+              }
+            ],
+            "readOnly": true
+          }
+        },
+        {
+          "label": "Loading",
+          "args": {
+            "label": "Sprint board",
+            "columns": [
+              {
+                "id": "todo",
+                "title": "To do"
+              },
+              {
+                "id": "doing",
+                "title": "Doing",
+                "limit": 3
+              },
+              {
+                "id": "review",
+                "title": "Review",
+                "limit": 2
+              },
+              {
+                "id": "done",
+                "title": "Done"
+              }
+            ],
+            "cards": [
+              {
+                "id": "a",
+                "columnId": "todo",
+                "title": "Write onboarding spec",
+                "description": "Cover the keyboard path",
+                "assignee": "Ana Silva",
+                "priority": "medium",
+                "labels": [
+                  "docs",
+                  "a11y"
+                ]
+              },
+              {
+                "id": "b",
+                "columnId": "doing",
+                "title": "Build signup form",
+                "description": "React implementation",
+                "assignee": "Bruno Costa",
+                "priority": "high",
+                "dueDate": "2027-01-15"
+              },
+              {
+                "id": "c",
+                "columnId": "done",
+                "title": "Set up project board",
+                "assignee": "Carla Dias",
+                "priority": "low"
+              }
+            ],
+            "loading": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "columns",
+      "kind": "prop",
+      "type": "KanbanColumn[]",
+      "required": true,
+      "default": null,
+      "description": "Columns of the board, in display order."
+    },
+    {
+      "name": "cards",
+      "kind": "prop",
+      "type": "KanbanCard[]",
+      "required": true,
+      "default": null,
+      "description": "Cards of the board."
+    },
+    {
+      "name": "lanes",
+      "kind": "prop",
+      "type": "KanbanLane[]",
+      "required": false,
+      "default": null,
+      "description": "Swimlanes: rows that each hold one cell per column."
+    },
+    {
+      "name": "onMove",
+      "kind": "event",
+      "type": "(move: KanbanMove) => void | Promise<void>",
+      "required": false,
+      "default": null,
+      "description": "Called with the move, which may return a promise; the consumer applies it to cards."
+    },
+    {
+      "name": "filterBar",
+      "kind": "slot",
+      "type": "ReactElement<FilterBarProps>",
+      "required": false,
+      "default": null,
+      "description": "A `<FilterBar fields={…} />` element rendered above the board; cloned with `value`, `onChange` and `count`."
+    },
+    {
+      "name": "filters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Controlled filter state."
+    },
+    {
+      "name": "defaultFilters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Initial filter state when uncontrolled."
+    },
+    {
+      "name": "onFiltersChange",
+      "kind": "event",
+      "type": "(state: FilterState) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the complete next filter state on every change."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Turns off dragging, the Move to menu and the keyboard moves (default false)."
+    },
+    {
+      "name": "undo",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Offers Undo after a move (default true)."
+    },
+    {
+      "name": "renderCard",
+      "kind": "slot",
+      "type": "(card: KanbanCard) => ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Replaces the title and description inside the card content."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the board region."
+    },
+    {
+      "name": "onCardOpen",
+      "kind": "event",
+      "type": "(cardId: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the card id when the card content is activated."
+    },
+    {
+      "name": "onCardAdd",
+      "kind": "event",
+      "type": "(columnId: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called by the \"+ Add card\" button at the bottom of a column."
+    },
+    {
+      "name": "shortcuts",
+      "kind": "prop",
+      "type": "ComponentShortcutsProp",
+      "required": false,
+      "default": null,
+      "description": "Per-instance shortcut keys by action (`moveCardLeft`, `moveCardRight`, `addCard`); `false` disables one. Alt+Arrow moves stay fixed."
+    },
+    {
+      "name": "density",
+      "kind": "prop",
+      "type": "KanbanDensity",
+      "required": false,
+      "default": "'comfortable'",
+      "description": "`compact` tightens the card and column spacing (default comfortable)."
+    },
+    {
+      "name": "loading",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Replaces cards with a shimmering skeleton while data loads."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-kanban-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-kanban-bg`."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<KanbanPart | 'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names: root, board, column and card."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<KanbanPart | 'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ moveTo?: string; limitReached?: string; moved?: string; cards?: string; undo?: string; undone?: string; failed?: string; instructions?: string; pickup?: string; over?: string; cancelled?: string; noMatches?: string; collapse?: string; expand?: string; addCard?: string; empty?: string; wipExceeded?: string; dropped?: string; priority?: string; overdue?: string; due?: string; loading?: string; grab?: string; }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible and announced texts."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onMove'>, KanbanPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "board",
+      "column",
+      "column-body",
+      "heading",
+      "title",
+      "count",
+      "limit",
+      "cards",
+      "card",
+      "content",
+      "description",
+      "move",
+      "live",
+      "columns",
+      "lane",
+      "cell",
+      "footer",
+      "undo",
+      "dot",
+      "collapse",
+      "add-card",
+      "meta",
+      "avatar",
+      "due",
+      "priority",
+      "label",
+      "empty",
+      "skeleton",
+      "placeholder",
+      "drop-line"
+    ],
+    "variants": [],
+    "sizes": [
+      "comfortable",
+      "compact"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "dragging",
+      "at-limit",
+      "wip-exceeded",
+      "collapsed",
+      "loading",
+      "grabbed",
+      "settling",
+      "overdue"
+    ],
+    "dataAttributes": [
+      "data-fkc-column-id",
+      "data-fkc-over-limit",
+      "data-fkc-dragging",
+      "data-fkc-lane-id",
+      "data-fkc-lanes",
+      "data-fkc-readonly",
+      "data-fkc-card-id",
+      "data-fkc-density",
+      "data-fkc-loading",
+      "data-fkc-collapsed",
+      "data-fkc-wip-exceeded",
+      "data-fkc-overdue",
+      "data-fkc-settle"
+    ],
+    "tokens": [
+      "--fkc-kanban-gap",
+      "--fkc-kanban-column-min-inline-size",
+      "--fkc-kanban-column-padding",
+      "--fkc-kanban-column-bg",
+      "--fkc-kanban-column-radius",
+      "--fkc-kanban-card-bg",
+      "--fkc-kanban-card-border",
+      "--fkc-kanban-card-radius",
+      "--fkc-kanban-card-padding",
+      "--fkc-kanban-card-min-block-size",
+      "--fkc-kanban-font-size",
+      "--fkc-kanban-title-font-size",
+      "--fkc-kanban-count-font-size",
+      "--fkc-kanban-count-fg",
+      "--fkc-kanban-limit-bg",
+      "--fkc-kanban-limit-fg",
+      "--fkc-kanban-live-size",
+      "--fkc-kanban-columns",
+      "--fkc-kanban-column-inline-size",
+      "--fkc-kanban-collapsed-inline-size",
+      "--fkc-kanban-dot-size",
+      "--fkc-kanban-hover-shadow",
+      "--fkc-kanban-settle-duration",
+      "--fkc-kanban-skeleton-bg",
+      "--fkc-kanban-wip-bg",
+      "--fkc-kanban-wip-fg"
+    ],
+    "texts": [
+      "kanban.label",
+      "kanban.moveTo",
+      "kanban.limitReached",
+      "kanban.moved",
+      "kanban.cards",
+      "kanban.undo",
+      "kanban.undone",
+      "kanban.failed",
+      "kanban.instructions",
+      "kanban.pickup",
+      "kanban.over",
+      "kanban.cancelled",
+      "kanban.collapse",
+      "kanban.expand",
+      "kanban.addCard",
+      "kanban.empty",
+      "kanban.wipExceeded",
+      "kanban.dropped",
+      "kanban.priority",
+      "kanban.overdue",
+      "kanban.due",
+      "kanban.loading",
+      "kanban.grab"
+    ],
+    "shortcuts": [
+      "Alt+ArrowLeft",
+      "Alt+ArrowRight",
+      "Alt+ArrowUp",
+      "Alt+ArrowDown",
+      "Space",
+      "Arrow keys",
+      "Escape"
+    ],
+    "primitives": [
+      "DropdownMenu",
+      "DragSession"
+    ],
+    "spec": "spec/components/Kanban.md"
+  }
+}

@@ -1,0 +1,365 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Confirms an action that cannot be undone. Initial focus lands on the safe choice (cancel). `AlertDialog` now maps its props to `Dialog` with `role=\"alertdialog\"`; keep using it only for migration.",
+    "behavior": [
+      "Renders a native modal `<dialog role=\"alertdialog\">` named by its title, or by `aria-label` when that prop is given, and described by the message.",
+      "Initial focus goes to the cancel button unless `initialFocus` is given.",
+      "Escape and the cancel button call `onCancel` and then `onOpenChange(false)`; the confirm button calls `onConfirm` and then `onOpenChange(false)`. When `onConfirm` returns a promise, the dialog closes after it fulfils and stays open when it rejects, so the caller can render the failure.",
+      "`tone=\"danger\"` marks the dialog and the confirm button with `data-fkc-tone=\"danger\"`.",
+      "Text precedence for title and buttons: prop → context texts → default.",
+      "`size=\"fullscreen\"` fills the viewport; every size collapses to fullscreen under the 40rem breakpoint.",
+      "The body scrolls inside the capped dialog (header and footer stay put) and wraps long unbroken text; footer actions wrap onto a new line instead of shrinking.",
+      "A re-render does not pull focus back to `initialFocus` while the dialog stays open.",
+      "On close, focus returns to the opener; when the opener has left the document, focus falls back to the document body."
+    ],
+    "a11y": [
+      "`role=\"alertdialog\"` with `aria-describedby` on the message; the title names it unless `aria-label` overrides the name.",
+      "Danger tone is not conveyed by color alone: the labels must say what will happen.",
+      "Focus returns to the opener on close, or to the document body when the opener is gone.",
+      "Forced-colors mode keeps the action boundary and the focus ring visible."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/alert-dialog.css",
+    "classes": [
+      "fkc-alert-dialog"
+    ],
+    "tokens": [],
+    "attributes": []
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "message": "Archived projects stay readable but cannot be edited.",
+        "title": "Archive this project?",
+        "confirmLabel": "Archive"
+      }
+    },
+    {
+      "name": "Danger",
+      "args": {
+        "message": "The project and its tasks will be removed.",
+        "tone": "danger",
+        "title": "Delete Apollo?",
+        "confirmLabel": "Delete"
+      }
+    },
+    {
+      "name": "CustomLabels",
+      "args": {
+        "message": "Maya Chen will lose access to the workspace.",
+        "title": "Remove member?",
+        "confirmLabel": "Remove",
+        "cancelLabel": "Keep member"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "message": "Your edits will be lost.",
+        "size": "sm",
+        "title": "Discard draft?"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "message": "All projects in the workspace will be removed.",
+        "size": "lg",
+        "title": "Delete workspace?"
+      }
+    },
+    {
+      "name": "WithTexts",
+      "args": {
+        "message": "Archived projects stay readable but cannot be edited.",
+        "title": "Delete project?",
+        "texts": {
+          "error": "Could not delete Apollo. Try again."
+        }
+      }
+    },
+    {
+      "name": "WithAccessibleName",
+      "args": {
+        "message": "This cannot be undone.",
+        "aria-label": "Confirm project deletion"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "message": "12 tasks and 3 documents will be deleted. This cannot be undone.",
+        "title": "Delete Apollo?",
+        "confirmLabel": "Delete project",
+        "cancelLabel": "Keep project",
+        "tone": "danger",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Base",
+      "args": {
+        "title": "Delete project?",
+        "message": "This cannot be undone.",
+        "confirmLabel": "Delete",
+        "tone": "danger"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Tones",
+      "prop": "tone",
+      "values": [
+        {
+          "label": "default",
+          "args": {
+            "message": "Archived projects stay readable but cannot be edited.",
+            "title": "Archive this project?",
+            "confirmLabel": "Archive",
+            "tone": "default"
+          }
+        },
+        {
+          "label": "danger",
+          "args": {
+            "message": "Archived projects stay readable but cannot be edited.",
+            "title": "Archive this project?",
+            "confirmLabel": "Archive",
+            "tone": "danger"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "xs",
+          "args": {
+            "message": "Archived projects stay readable but cannot be edited.",
+            "title": "Archive this project?",
+            "confirmLabel": "Archive",
+            "size": "xs"
+          }
+        },
+        {
+          "label": "sm",
+          "args": {
+            "message": "Archived projects stay readable but cannot be edited.",
+            "title": "Archive this project?",
+            "confirmLabel": "Archive",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "message": "Archived projects stay readable but cannot be edited.",
+            "title": "Archive this project?",
+            "confirmLabel": "Archive",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "message": "Archived projects stay readable but cannot be edited.",
+            "title": "Archive this project?",
+            "confirmLabel": "Archive",
+            "size": "lg"
+          }
+        },
+        {
+          "label": "xl",
+          "args": {
+            "message": "Archived projects stay readable but cannot be edited.",
+            "title": "Archive this project?",
+            "confirmLabel": "Archive",
+            "size": "xl"
+          }
+        },
+        {
+          "label": "fullscreen",
+          "args": {
+            "message": "Archived projects stay readable but cannot be edited.",
+            "title": "Archive this project?",
+            "confirmLabel": "Archive",
+            "size": "fullscreen"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Controlled open state; pair with onOpenChange."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next open state."
+    },
+    {
+      "name": "title",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Defaults to the confirm.title text."
+    },
+    {
+      "name": "message",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": true,
+      "default": null,
+      "description": "Required: what is about to happen (aria-describedby)."
+    },
+    {
+      "name": "confirmLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Defaults to confirm.ok / confirm.cancel."
+    },
+    {
+      "name": "cancelLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text of the cancel button (context `confirm.cancel`)."
+    },
+    {
+      "name": "tone",
+      "kind": "prop",
+      "type": "'default' | 'danger'",
+      "required": false,
+      "default": "'default'",
+      "description": "`danger` marks the dialog and the confirm button as destructive."
+    },
+    {
+      "name": "onConfirm",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Called when the confirm button is activated. A returned promise keeps the dialog busy until it settles."
+    },
+    {
+      "name": "onCancel",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Called on cancel, Escape or dismissal."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "AlertDialogTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides the texts used by this dialog (provider keys: `confirm.*`, `alertDialog.error`)."
+    },
+    {
+      "name": "initialFocus",
+      "kind": "prop",
+      "type": "RefObject<HTMLElement | null>",
+      "required": false,
+      "default": null,
+      "description": "Defaults to the safe (cancel) button — APG alertdialog."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "DialogSize",
+      "required": false,
+      "default": "'sm'",
+      "description": "Dialog width."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "aria-label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name when there is no visible label."
+    }
+  ],
+  "extends": [
+    "AlertDialogPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "dialog",
+    "parts": [
+      "root",
+      "header",
+      "title",
+      "body",
+      "footer",
+      "action"
+    ],
+    "variants": [],
+    "sizes": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "fullscreen"
+    ],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-tone",
+      "data-fkc-action",
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-dialog-max-w",
+      "--fkc-dialog-backdrop-bg"
+    ],
+    "texts": [
+      "confirm.title",
+      "confirm.ok",
+      "confirm.cancel",
+      "alertDialog.error"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "P2 LayerStack"
+    ],
+    "spec": "spec/components/Dialog.md"
+  }
+}

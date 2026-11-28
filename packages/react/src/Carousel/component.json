@@ -1,0 +1,64 @@
+{
+  "name": "Carousel",
+  "tier": "A",
+  "element": "section",
+  "parts": [
+    "root",
+    "viewport",
+    "track",
+    "slide",
+    "content",
+    "caption",
+    "controls",
+    "previous",
+    "next",
+    "play",
+    "fullscreen",
+    "indicators",
+    "indicator",
+    "live",
+    "thumbnails",
+    "thumb",
+    "thumbnail",
+    "caption-row",
+    "counter",
+    "dialog",
+    "fullscreen-content"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": ["auto-playing", "paused", "hover", "focus-visible"],
+  "dataAttributes": [],
+  "tokens": [
+    "--fkc-carousel-gap",
+    "--fkc-carousel-radius",
+    "--fkc-carousel-control-size",
+    "--fkc-carousel-control-bg",
+    "--fkc-carousel-control-fg",
+    "--fkc-carousel-control-border",
+    "--fkc-carousel-indicator-size",
+    "--fkc-carousel-indicator-bg",
+    "--fkc-carousel-indicator-active-bg",
+    "--fkc-carousel-slide-bg"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Carousel",
+  "specSources": [
+    "APG: carousel pattern",
+    "WCAG 2.2.2: pause, stop, hide",
+    "WCAG 1.4.10: reflow"
+  ],
+  "spec": "spec/components/Carousel.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/",
+      "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html"
+    ],
+    "assistedBy": null
+  }
+}

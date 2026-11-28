@@ -1,0 +1,54 @@
+{
+  "name": "NumberInput",
+  "tier": "A",
+  "element": "input",
+  "parts": [
+    "root",
+    "label",
+    "control",
+    "field",
+    "increment",
+    "decrement",
+    "hint",
+    "error"
+  ],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus-visible", "active", "disabled", "invalid"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-full", "data-fkc-invalid", "data-fkc-disabled"],
+  "tokens": [
+    "--fkc-number-input-bg",
+    "--fkc-number-input-fg",
+    "--fkc-number-input-border-color",
+    "--fkc-number-input-border-color-invalid",
+    "--fkc-number-input-radius",
+    "--fkc-number-input-min-h",
+    "--fkc-number-input-padding-x",
+    "--fkc-number-input-font-size",
+    "--fkc-number-input-gap",
+    "--fkc-number-input-button-size",
+    "--fkc-number-input-button-bg",
+    "--fkc-number-input-button-fg",
+    "--fkc-number-input-button-hover-bg",
+    "--fkc-number-input-button-hover-fg"
+  ],
+  "texts": ["numberInput.increment", "numberInput.decrement"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.NumberInput",
+  "specSources": [
+    "WAI-ARIA: spinbutton",
+    "WCAG 2.2: 1.3.1, 2.1.1, 2.5.5, 4.1.2"
+  ],
+  "spec": "spec/components/NumberInput.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/",
+      "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"
+    ],
+    "assistedBy": null
+  }
+}

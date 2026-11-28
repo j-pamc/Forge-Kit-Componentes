@@ -1,0 +1,4 @@
+/* AlertDialog — deprecated compatibility note (T1016).
+   AlertDialog is now a thin wrapper around Dialog with role="alertdialog"; all styling lives in
+   dialog.css. The old `.fkc-alert-dialog*` class names are still rendered as aliases there for one
+   major version, so consumer overrides keep working. */

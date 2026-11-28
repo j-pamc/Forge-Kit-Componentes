@@ -1,0 +1,140 @@
+/* Rating — Tier 3 · spec: spec/components/Rating.md (WCAG 1.4.1: filled vs outline, never colour alone) */
+
+@layer fkc.components {
+  .fkc-rating {
+    --_star-size: var(--fkc-size-20);
+    --_gap: var(--fkc-space-1);
+    --_color: var(--fkc-color-primary);
+    --_empty-color: var(--fkc-color-control-border);
+    --_radius: var(--fkc-radius-sm);
+
+    color: var(--fkc-rating-fg, var(--fkc-color-primary));
+
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-rating-gap, var(--_gap));
+  }
+
+  .fkc-rating > .fkc-field-hint,
+  .fkc-rating > .fkc-field-error {
+    flex: 1 0 100%;
+  }
+
+  .fkc-rating[data-fkc-size="sm"] {
+    --_star-size: var(--fkc-size-16);
+  }
+
+  .fkc-rating[data-fkc-size="md"] {
+    --_star-size: var(--fkc-size-20);
+  }
+
+  .fkc-rating[data-fkc-size="lg"] {
+    --_star-size: var(--fkc-size-24);
+  }
+
+  .fkc-rating__item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--fkc-hit-min);
+    min-block-size: var(--fkc-hit-min);
+    border-radius: var(--fkc-rating-radius, var(--_radius));
+    cursor: pointer;
+  }
+
+  .fkc-rating__input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .fkc-rating__input:focus-visible + .fkc-rating__star {
+    border-radius: var(--fkc-rating-radius, var(--_radius));
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-rating__star {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-rating-star-size, var(--_star-size));
+    block-size: var(--fkc-rating-star-size, var(--_star-size));
+    color: var(--fkc-rating-fg, var(--fkc-rating-empty-color, var(--_empty-color)));
+  }
+
+  /* A half value shows the filled glyph over the empty one (T1254). */
+  .fkc-rating__star-half {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    overflow: hidden;
+    clip-path: inset(0 50% 0 0);
+    color: var(--fkc-rating-fg, var(--fkc-rating-color, var(--_color)));
+  }
+
+  [dir="rtl"] .fkc-rating__star-half {
+    clip-path: inset(0 0 0 50%);
+  }
+
+  .fkc-rating__star svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .fkc-rating__star[data-fkc-filled="true"] {
+    color: var(--fkc-rating-fg, var(--fkc-rating-color, var(--_color)));
+  }
+
+  .fkc-rating__star:not([data-fkc-filled="true"]) svg {
+    fill: none;
+    stroke: currentColor;
+  }
+
+  .fkc-rating__star[data-fkc-filled="true"] svg {
+    fill: currentColor;
+    stroke: currentColor;
+  }
+
+  .fkc-rating__item:hover .fkc-rating__star[data-fkc-filled="true"] {
+    color: var(--fkc-color-primary-hover);
+  }
+
+  .fkc-rating[data-fkc-readonly] {
+    cursor: default;
+  }
+
+  .fkc-rating[data-fkc-disabled] {
+    --_color: var(--fkc-color-text-disabled);
+    --_empty-color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-rating[data-fkc-disabled] .fkc-rating__item {
+    cursor: not-allowed;
+  }
+
+  .fkc-rating__field {
+    display: none;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-rating-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-rating {
+   *   --fkc-rating-star-size: var(--fkc-size-20);
+   *   --fkc-rating-gap: var(--fkc-space-1);
+   *   --fkc-rating-color: var(--fkc-color-primary);
+   *   --fkc-rating-empty-color: var(--fkc-color-control-border);
+   *   --fkc-rating-radius: var(--fkc-radius-sm);
+   * }
+   */
+}

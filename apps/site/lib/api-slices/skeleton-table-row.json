@@ -1,0 +1,65 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Rectangle skeletons laid out for table rows.",
+    "behavior": [
+      "Renders `rows × columns` rectangle skeletons as a fragment; the caller provides the surrounding grid or table cells.",
+      "`rows` is capped at 100 and `columns` at 20; negative or non-finite counts render nothing."
+    ],
+    "a11y": [
+      "Decorative and `aria-hidden`."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "rows": 3,
+        "columns": 4
+      }
+    },
+    {
+      "name": "Compact",
+      "args": {
+        "rows": 2,
+        "columns": 3
+      }
+    },
+    {
+      "name": "Wide",
+      "args": {
+        "rows": 5,
+        "columns": 6
+      }
+    },
+    {
+      "name": "SingleCell",
+      "args": {
+        "rows": 1,
+        "columns": 1
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "rows",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Number of rows."
+    },
+    {
+      "name": "columns",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Number of columns."
+    }
+  ],
+  "extends": [],
+  "contract": null
+}

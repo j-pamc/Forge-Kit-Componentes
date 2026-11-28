@@ -1,0 +1,108 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A grid child whose column span responds to the Grid container width.",
+    "behavior": [
+      "Sets `--fkc-grid-span` and, when given, `--fkc-grid-span-sm|md|lg`; every value is clamped to at least 1.",
+      "The CSS applies the larger spans as the Grid container grows.",
+      "`span`, `spanSm`, `spanMd` and `spanLg` are rounded to whole numbers between 1 and 12, so a fraction never collapses the item and a large span never creates implicit tracks."
+    ],
+    "a11y": [
+      "Layout only; does not change the accessibility tree."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Base",
+      "args": {
+        "span": 4,
+        "children": "Item"
+      }
+    },
+    {
+      "name": "Half width",
+      "args": {
+        "span": 6,
+        "children": "Item"
+      }
+    },
+    {
+      "name": "Responsive span",
+      "args": {
+        "span": 4,
+        "spanSm": 12,
+        "spanMd": 6,
+        "spanLg": 3,
+        "children": "Item"
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "as",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "Element to render."
+    },
+    {
+      "name": "span",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "description": "Columns spanned by default (minimum 1)."
+    },
+    {
+      "name": "spanSm",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Span in a narrow Grid container."
+    },
+    {
+      "name": "spanMd",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Span in a medium Grid container."
+    },
+    {
+      "name": "spanLg",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Span in a wide Grid container."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLElement>, GridItemPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [],
+    "tokens": [
+      "--fkc-grid-span",
+      "--fkc-grid-span-sm",
+      "--fkc-grid-span-md",
+      "--fkc-grid-span-lg"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/GridItem.md"
+  }
+}

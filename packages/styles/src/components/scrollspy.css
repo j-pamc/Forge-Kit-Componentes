@@ -1,0 +1,165 @@
+/* Scrollspy — Tier 3 · spec: spec/components/Scrollspy.md (WAI-ARIA aria-current) */
+
+@layer fkc.components {
+  .fkc-scrollspy {
+    --_max-block-size: 100%;
+    --_gap: var(--fkc-space-1);
+    --_font-size: var(--fkc-text-sm);
+    --_indent: var(--fkc-space-4);
+    --_link-padding: var(--fkc-space-1);
+    --_radius: var(--fkc-radius-sm);
+    --_fg: var(--fkc-color-text-muted);
+    --_active-fg: var(--fkc-color-text);
+    --_active-bg: var(--fkc-color-surface);
+    --_accent: var(--fkc-color-primary);
+    --_stroke: var(--fkc-stroke-2);
+    --_sticky-top: 0;
+
+    container-type: inline-size;
+    container-name: fkc-scrollspy;
+    min-inline-size: 0;
+    color: var(--fkc-scrollspy-fg, var(--_fg));
+    font-size: var(--fkc-scrollspy-font-size, var(--_font-size));
+  }
+
+  .fkc-scrollspy[data-fkc-sticky] {
+    position: sticky;
+    inset-block-start: var(--fkc-scrollspy-sticky-top, var(--_sticky-top));
+    max-block-size: var(--fkc-scrollspy-max-block-size, var(--_max-block-size));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .fkc-scrollspy__title {
+    margin: 0 0 var(--fkc-scrollspy-gap, var(--_gap));
+    color: var(--fkc-scrollspy-active-fg, var(--_active-fg));
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-scrollspy__toggle {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-scrollspy-gap, var(--_gap));
+    inline-size: 100%;
+    padding: var(--fkc-scrollspy-link-padding, var(--_link-padding));
+    border: 0;
+    background: none;
+    color: var(--fkc-scrollspy-active-fg, var(--_active-fg));
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .fkc-scrollspy__toggle:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-scrollspy__toggle-label {
+    min-inline-size: 0;
+  }
+
+  .fkc-scrollspy__chevron {
+    transition: transform 150ms ease;
+  }
+
+  .fkc-scrollspy[data-fkc-collapsible]:not([data-fkc-expanded]) .fkc-scrollspy__chevron {
+    transform: rotate(-90deg);
+  }
+
+  .fkc-scrollspy__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-scrollspy-gap, var(--_gap));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fkc-scrollspy__item {
+    min-inline-size: 0;
+  }
+
+  .fkc-scrollspy__link {
+    display: block;
+    padding-block: var(--fkc-scrollspy-link-padding, var(--_link-padding));
+    padding-inline: var(--fkc-scrollspy-link-padding, var(--_link-padding));
+    border-inline-start: var(--fkc-scrollspy-stroke, var(--_stroke)) solid transparent;
+    border-radius: var(--fkc-scrollspy-radius, var(--_radius));
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-scrollspy__link:hover {
+    color: var(--fkc-scrollspy-active-fg, var(--_active-fg));
+    background: var(--fkc-scrollspy-active-bg, var(--_active-bg));
+  }
+
+  .fkc-scrollspy__link:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-scrollspy__item[data-fkc-level="2"] .fkc-scrollspy__link {
+    padding-inline-start: calc(
+      var(--fkc-scrollspy-link-padding, var(--_link-padding)) + var(--fkc-scrollspy-indent, var(--_indent))
+    );
+  }
+
+  .fkc-scrollspy__item[data-fkc-level="3"] .fkc-scrollspy__link {
+    padding-inline-start: calc(
+      var(--fkc-scrollspy-link-padding, var(--_link-padding)) + 2 * var(--fkc-scrollspy-indent, var(--_indent))
+    );
+  }
+
+  .fkc-scrollspy__link[data-fkc-active] {
+    color: var(--fkc-scrollspy-active-fg, var(--_active-fg));
+    background: var(--fkc-scrollspy-active-bg, var(--_active-bg));
+    border-inline-start-color: var(--fkc-scrollspy-accent, var(--_accent));
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-scrollspy {
+    max-block-size: 100%;
+    overflow-y: auto;
+  }
+
+  /* Narrow container: the heading becomes an "On this page ▾" disclosure. */
+  @container fkc-scrollspy (max-width: 24rem) {
+    .fkc-scrollspy__title {
+      display: none;
+    }
+
+    .fkc-scrollspy__toggle {
+      display: flex;
+    }
+
+    .fkc-scrollspy[data-fkc-collapsible]:not([data-fkc-expanded]) .fkc-scrollspy__list {
+      display: none;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-scrollspy-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-scrollspy {
+   *   --fkc-scrollspy-gap: var(--fkc-space-1);
+   *   --fkc-scrollspy-font-size: var(--fkc-text-sm);
+   *   --fkc-scrollspy-indent: var(--fkc-space-4);
+   *   --fkc-scrollspy-link-padding: var(--fkc-space-1);
+   *   --fkc-scrollspy-radius: var(--fkc-radius-sm);
+   *   --fkc-scrollspy-fg: var(--fkc-color-text-muted);
+   *   --fkc-scrollspy-active-fg: var(--fkc-color-text);
+   *   --fkc-scrollspy-active-bg: var(--fkc-color-surface);
+   *   --fkc-scrollspy-accent: var(--fkc-color-primary);
+   *   --fkc-scrollspy-stroke: var(--fkc-stroke-2);
+   *   --fkc-scrollspy-sticky-top: 0;
+   * }
+   */
+}

@@ -1,0 +1,353 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A bordered surface that groups a header, a body and a footer of related content.",
+    "behavior": [
+      "Root has class `fkc-card`, `data-fkc-variant` and `data-fkc-padding`; header, body and footer are the parts `fkc-card__header`, `fkc-card__body` and `fkc-card__footer`, rendered only when given and not an empty or whitespace-only string.",
+      "The card never sets a fixed width: it fills its container (`inline-size: 100%`), its content can shrink (`min-inline-size: 0`) and long unbroken strings wrap (`overflow-wrap: anywhere`); the header, body and footer can also shrink (`min-inline-size: 0`).",
+      "Elevated uses the shadow token; outlined uses the border token; filled uses the sunken surface token.",
+      "No role is added; the consumer chooses the element with `as`. When `onClick` is given the root becomes a keyboard button: it gets `role=\"button\"` and `tabIndex=0` unless the consumer sets them, Enter and Space trigger the click, and `:focus-visible` draws the focus ring.",
+      "The footer uses the muted text token by default; `color` sets the card text token and the footer follows it, so a custom colour covers the whole card.",
+      "In forced-colors mode elevated and filled cards keep a system border, so the surface edge stays visible when the shadow is dropped; the focus ring becomes an outline.",
+      "`padding=\"none\"` removes the inset with the zero space token but keeps the default gap between parts, so the parts do not touch."
+    ],
+    "a11y": [
+      "The root is a generic container with no implied role; landmarks come from the element the consumer chooses with `as` (`article`, `section`) or from an explicit `role`. A card made clickable with `onClick` becomes a button unless the consumer chooses another role.",
+      "Heading levels inside the header remain the consumer's responsibility; the Card does not invent a heading.",
+      "Border, shadow and filled surfaces are visual only: no information depends on the variant (WCAG 1.4.1), and the border keeps non-text contrast (WCAG 1.4.11).",
+      "A clickable card is reachable and operable from the keyboard (WCAG 2.1.1), and its focus ring stays visible in normal and forced-colors modes (WCAG 2.4.7)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/card.css",
+    "classes": [
+      "fkc-card",
+      "fkc-card__actions",
+      "fkc-card__body",
+      "fkc-card__footer",
+      "fkc-card__header",
+      "fkc-card__media"
+    ],
+    "tokens": [
+      "--fkc-card-bg",
+      "--fkc-card-border",
+      "--fkc-card-fg",
+      "--fkc-card-footer-fg",
+      "--fkc-card-gap",
+      "--fkc-card-padding",
+      "--fkc-card-radius",
+      "--fkc-card-shadow"
+    ],
+    "attributes": [
+      "data-fkc-clickable=true",
+      "data-fkc-padding=lg",
+      "data-fkc-padding=md",
+      "data-fkc-padding=none",
+      "data-fkc-padding=sm",
+      "data-fkc-variant=elevated",
+      "data-fkc-variant=filled",
+      "data-fkc-variant=outlined"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Outlined",
+      "args": {
+        "header": "Project Apollo",
+        "footer": "Updated 2 hours ago",
+        "children": "Three open tasks and one blocked.",
+        "variant": "outlined"
+      }
+    },
+    {
+      "name": "Elevated",
+      "args": {
+        "header": "Project Apollo",
+        "footer": "Updated 2 hours ago",
+        "children": "Three open tasks and one blocked.",
+        "variant": "elevated"
+      }
+    },
+    {
+      "name": "Filled",
+      "args": {
+        "header": "Project Apollo",
+        "footer": "Updated 2 hours ago",
+        "children": "Three open tasks and one blocked.",
+        "variant": "filled"
+      }
+    },
+    {
+      "name": "NoPadding",
+      "args": {
+        "header": "Project Apollo",
+        "footer": "Updated 2 hours ago",
+        "children": "Three open tasks and one blocked.",
+        "padding": "none"
+      }
+    },
+    {
+      "name": "SmallPadding",
+      "args": {
+        "header": "Project Apollo",
+        "footer": "Updated 2 hours ago",
+        "children": "Three open tasks and one blocked.",
+        "padding": "sm"
+      }
+    },
+    {
+      "name": "MediumPadding",
+      "args": {
+        "header": "Project Apollo",
+        "footer": "Updated 2 hours ago",
+        "children": "Three open tasks and one blocked.",
+        "padding": "md"
+      }
+    },
+    {
+      "name": "LargePadding",
+      "args": {
+        "header": "Project Apollo",
+        "footer": "Updated 2 hours ago",
+        "children": "Three open tasks and one blocked.",
+        "padding": "lg"
+      }
+    },
+    {
+      "name": "WithMedia",
+      "args": {
+        "header": "Project Apollo",
+        "footer": "Updated 2 hours ago",
+        "children": "Three open tasks and one blocked.",
+        "media": "Sprint burndown chart"
+      }
+    },
+    {
+      "name": "WithActions",
+      "args": {
+        "header": "Project Apollo",
+        "footer": "Updated 2 hours ago",
+        "children": "Three open tasks and one blocked.",
+        "actions": "Open project"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "header": "Apollo",
+        "footer": "Due 11 December",
+        "children": "Three open tasks and one blocked. Lead: Maya Chen.",
+        "variant": "elevated",
+        "padding": "lg",
+        "actions": "Open project"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "outlined",
+          "args": {
+            "header": "Project Apollo",
+            "footer": "Updated 2 hours ago",
+            "children": "Three open tasks and one blocked.",
+            "variant": "outlined"
+          }
+        },
+        {
+          "label": "elevated",
+          "args": {
+            "header": "Project Apollo",
+            "footer": "Updated 2 hours ago",
+            "children": "Three open tasks and one blocked.",
+            "variant": "elevated"
+          }
+        },
+        {
+          "label": "filled",
+          "args": {
+            "header": "Project Apollo",
+            "footer": "Updated 2 hours ago",
+            "children": "Three open tasks and one blocked.",
+            "variant": "filled"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Padding",
+      "prop": "padding",
+      "values": [
+        {
+          "label": "none",
+          "args": {
+            "header": "Project Apollo",
+            "footer": "Updated 2 hours ago",
+            "children": "Three open tasks and one blocked.",
+            "variant": "outlined",
+            "padding": "none"
+          }
+        },
+        {
+          "label": "sm",
+          "args": {
+            "header": "Project Apollo",
+            "footer": "Updated 2 hours ago",
+            "children": "Three open tasks and one blocked.",
+            "variant": "outlined",
+            "padding": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "header": "Project Apollo",
+            "footer": "Updated 2 hours ago",
+            "children": "Three open tasks and one blocked.",
+            "variant": "outlined",
+            "padding": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "header": "Project Apollo",
+            "footer": "Updated 2 hours ago",
+            "children": "Three open tasks and one blocked.",
+            "variant": "outlined",
+            "padding": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "CardVariant",
+      "required": false,
+      "default": "'outlined'",
+      "description": "Surface treatment."
+    },
+    {
+      "name": "padding",
+      "kind": "prop",
+      "type": "CardPadding",
+      "required": false,
+      "default": "'md'",
+      "description": "Padding token for the whole card."
+    },
+    {
+      "name": "as",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "Element to render (default `div`). No role is added."
+    },
+    {
+      "name": "media",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Media content shown above the header (an image, chart…)."
+    },
+    {
+      "name": "header",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Header content, rendered only when given."
+    },
+    {
+      "name": "footer",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Footer content, rendered only when given."
+    },
+    {
+      "name": "actions",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Actions shown last, below the body/footer."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "The body, rendered only when given."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'children'>, CardPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "header",
+      "body",
+      "footer"
+    ],
+    "variants": [
+      "outlined",
+      "elevated",
+      "filled"
+    ],
+    "sizes": [
+      "none",
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-variant",
+      "data-fkc-padding",
+      "data-fkc-clickable"
+    ],
+    "tokens": [
+      "--fkc-card-bg",
+      "--fkc-card-fg",
+      "--fkc-card-footer-fg",
+      "--fkc-card-border",
+      "--fkc-card-shadow",
+      "--fkc-card-radius",
+      "--fkc-card-padding",
+      "--fkc-card-gap"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Card.md"
+  }
+}

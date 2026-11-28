@@ -1,0 +1,347 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Two panes with a keyboard- and pointer-resizable separator. The splitter follows the APG Window Splitter pattern: a focusable `separator` with value semantics, arrow/Home/End support and a visible focus style. It can keep the last size in local storage until the versioned persistence driver lands.",
+    "behavior": [
+      "**Clamp:** the percentage is clamped to `min…max`; invalid/NaN falls back to `defaultValue`; `min > max` is normalised.",
+      "**Controlled/uncontrolled:** `value` wins (over the deprecated `size`); `onChange` reports every requested value but never mutates it.",
+      "**Keyboard:** focus on the separator; ArrowRight/ArrowUp increase by `step`, ArrowLeft/ArrowDown decrease; Home = min, End = max; RTL swaps only the horizontal arrows.",
+      "**Pointer:** `pointerdown` captures the pointer on the handle, `pointermove` maps the pointer position over the root to a percentage, and `pointerup`/`pointercancel` releases. A double click resets to `defaultValue`.",
+      "**ARIA:** the handle is a focusable `separator` with `aria-orientation` (vertical handle for a horizontal split), `aria-valuemin/max/now` and an accessible name; `disabled` removes it from the tab order and marks `aria-disabled`.",
+      "**Persistence:** with `persist` and uncontrolled state, a stored clamped number initialises the size and successful changes write it; corrupt or missing data falls back to `defaultValue`. Controlled mode never writes.",
+      "**Layout:** panes use `min-inline-size/block-size: 0`, scroll internally and are focusable so keyboard users can scroll their content; logical properties keep RTL correct.",
+      "While the handle is pressed the root carries `data-fkc-dragging`; in right-to-left a drag grows the start pane from the right edge."
+    ],
+    "a11y": [
+      "The separator is the only tab stop and has a visible focus ring.",
+      "Value changes are exposed through `aria-valuenow`; the handle name comes from `resizable.separator`.",
+      "Arrow keys are the keyboard equivalent of dragging (WCAG 2.1.1); double click is optional and never the only path.",
+      "`aria-orientation` describes the separator itself, not the pane flow."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/resizable.css",
+    "classes": [
+      "fkc-resizable",
+      "fkc-resizable__end",
+      "fkc-resizable__handle",
+      "fkc-resizable__start"
+    ],
+    "tokens": [
+      "--fkc-resizable-handle-size",
+      "--fkc-resizable-size"
+    ],
+    "attributes": [
+      "data-fkc-orientation=horizontal",
+      "data-fkc-orientation=vertical",
+      "data-fkc-responsive"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "start": "List pane",
+        "end": "Detail pane",
+        "defaultValue": 40
+      }
+    },
+    {
+      "name": "Vertical",
+      "args": {
+        "orientation": "vertical",
+        "start": "Top pane",
+        "end": "Bottom pane",
+        "defaultValue": 30
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "start": "List pane",
+        "end": "Detail pane",
+        "disabled": true
+      }
+    },
+    {
+      "name": "Controlled",
+      "args": {
+        "start": "List pane",
+        "end": "Detail pane",
+        "value": 60
+      }
+    },
+    {
+      "name": "Constrained",
+      "args": {
+        "start": "List pane",
+        "end": "Detail pane",
+        "min": 25,
+        "max": 75,
+        "step": 5
+      }
+    },
+    {
+      "name": "NoResponsiveCollapse",
+      "args": {
+        "start": "List pane",
+        "end": "Detail pane",
+        "responsiveCollapse": false
+      }
+    },
+    {
+      "name": "WithSeparatorLabel",
+      "args": {
+        "start": "List pane",
+        "end": "Detail pane",
+        "separatorLabel": "Resize the panes"
+      }
+    },
+    {
+      "name": "Persisted",
+      "args": {
+        "start": "List pane",
+        "end": "Detail pane",
+        "persist": "storybook-split"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "start": "Accounts: Acme Corporation · Globex · Initech",
+        "end": "Acme Corporation · 12 contacts · 4 open deals",
+        "defaultValue": 35,
+        "min": 20,
+        "max": 70,
+        "step": 2,
+        "separatorLabel": "Resize the account list",
+        "responsiveCollapse": true
+      }
+    },
+    {
+      "name": "Base",
+      "args": {
+        "start": "Project files",
+        "end": "Preview"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "horizontal",
+          "args": {
+            "start": "List pane",
+            "end": "Detail pane",
+            "defaultValue": 40,
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "start": "List pane",
+            "end": "Detail pane",
+            "defaultValue": 40,
+            "orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Disabled",
+          "args": {
+            "start": "List pane",
+            "end": "Detail pane",
+            "defaultValue": 40,
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "start",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "first pane (left/top)"
+    },
+    {
+      "name": "end",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "second pane"
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "ResizableOrientation",
+      "required": false,
+      "default": "'horizontal'",
+      "description": "horizontal = side-by-side panes"
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Controlled percentage of the start pane."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Initial percentage of the start pane when uncontrolled. Default 50."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: number) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the clamped percentage after a change."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "@deprecated Use `value`."
+    },
+    {
+      "name": "defaultSize",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "50",
+      "description": "@deprecated Use `defaultValue`."
+    },
+    {
+      "name": "onSizeChange",
+      "kind": "event",
+      "type": "(size: number) => void",
+      "required": false,
+      "default": null,
+      "description": "@deprecated Use `onChange`."
+    },
+    {
+      "name": "min",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "10",
+      "description": ""
+    },
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "90",
+      "description": ""
+    },
+    {
+      "name": "step",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "2",
+      "description": "arrow-key step"
+    },
+    {
+      "name": "persist",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "localStorage key for uncontrolled size"
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "no drag/keys, separator not focusable"
+    },
+    {
+      "name": "separatorLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "separator name"
+    },
+    {
+      "name": "responsiveCollapse",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Stack the panes (and hide the splitter) on small viewports. Default true."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "root"
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'>, ResizablePartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "start",
+      "handle",
+      "end"
+    ],
+    "variants": [
+      "orientation"
+    ],
+    "sizes": [],
+    "states": [
+      "dragging",
+      "disabled",
+      "persisted"
+    ],
+    "dataAttributes": [
+      "data-fkc-orientation"
+    ],
+    "tokens": [
+      "--fkc-resizable-handle-size",
+      "--fkc-resizable-size"
+    ],
+    "texts": [
+      "resizable.separator"
+    ],
+    "shortcuts": [
+      "Arrow keys",
+      "Home",
+      "End"
+    ],
+    "primitives": [],
+    "spec": "spec/components/Resizable.md"
+  }
+}

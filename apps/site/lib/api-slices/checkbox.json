@@ -1,0 +1,391 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "**Checkbox:** binary toggle; `indeterminate` for the mixed state (partial select-all). **CheckboxGroup:** set of options with a single label (legend) and aggregated validation.",
+    "behavior": [
+      "`indeterminate` applies the mixed state to the DOM (`input.indeterminate`, a non-serializable attribute) and sets `data-fkc-state=\"indeterminate\"` on the root. The root attribute follows the mixed state the component tracks, so the next change clears it together with the DOM property (a click resolves to normal `checked`); the DOM property is re-applied from that tracked state after every render, so a value cleared outside the component does not leave the box out of sync.",
+      "Space toggles (native `input type=checkbox` — browser behavior, not reimplemented; covered by E2E).",
+      "Group: toggling an option emits the **full array** ordered by `options`.",
+      "`error` → `aria-invalid` on the input (Checkbox) / on the fieldset (Group), `data-fkc-invalid`, and the shared `fkc-field-error` line with an id linked by `aria-describedby`.",
+      "On the Checkbox, an `aria-describedby` set by the caller is kept and merged with the ids of the hint and error lines, in that order.",
+      "`disabled` on the Group disables all options (native disabled fieldset).",
+      "A long unbroken label shrinks and wraps (`min-inline-size: 0` with `overflow-wrap: anywhere`) instead of overflowing a narrow container.",
+      "Indicator, checkmark and mixed bar strokes use `--fkc-stroke-2`; the checkmark sizes derive from `--fkc-checkbox-size`, so the mark scales with the `sm`, `md` and `lg` box.",
+      "In forced-colors mode the checked and mixed marks use the system palette (`Highlight` for the box, `HighlightText` for the mark) so the state stays visible.",
+      "`className`/`style` and the other DOM attributes belong to the root; only the native control attributes (`id`, `name`, `value`, `required`, `autoFocus`, `autoComplete`, `inputMode`, `form`, `aria-*`) are forwarded to the `<input>` the ref points to."
+    ],
+    "a11y": [
+      "Accessible name from the label; `aria-hidden` indicator (the native box is the source of the state).",
+      "`indeterminate` natively exposed to assistive technology (`aria-checked=mixed` comes from the input).",
+      "Checked/white pair contrast checked automatically; target ≥ 24px."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/checkbox.css",
+    "classes": [
+      "fkc-checkbox",
+      "fkc-checkbox-group",
+      "fkc-checkbox-group__legend",
+      "fkc-checkbox__control",
+      "fkc-checkbox__field",
+      "fkc-checkbox__indicator",
+      "fkc-checkbox__label"
+    ],
+    "tokens": [
+      "--fkc-checkbox-bg",
+      "--fkc-checkbox-border-color",
+      "--fkc-checkbox-checked-bg",
+      "--fkc-checkbox-checked-fg",
+      "--fkc-checkbox-draw-duration",
+      "--fkc-checkbox-fg",
+      "--fkc-checkbox-group-gap",
+      "--fkc-checkbox-radius",
+      "--fkc-checkbox-size"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-invalid",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-state=indeterminate"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Send me status notifications"
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Send me status notifications",
+        "defaultChecked": true
+      }
+    },
+    {
+      "name": "Indeterminate",
+      "args": {
+        "label": "Send me status notifications",
+        "indeterminate": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "I accept the terms of service",
+        "error": "Accept the terms to continue"
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Send me status notifications",
+        "required": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Send me status notifications",
+        "disabled": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Send me status notifications",
+        "size": "sm",
+        "defaultChecked": true
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Send me status notifications",
+        "size": "md",
+        "defaultChecked": true
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Send me status notifications",
+        "size": "lg",
+        "defaultChecked": true
+      }
+    },
+    {
+      "name": "WithHint",
+      "args": {
+        "label": "Include diagnostic reports",
+        "hint": "Sent in the weekly digest, at most once a day."
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Notify me when a task is assigned to me",
+        "hint": "Included in the daily workspace digest.",
+        "defaultChecked": true,
+        "required": true,
+        "size": "md"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Send me status notifications",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Send me status notifications",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Send me status notifications",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Checked",
+          "args": {
+            "label": "Send me status notifications",
+            "checked": true
+          }
+        },
+        {
+          "label": "Default checked",
+          "args": {
+            "label": "Send me status notifications",
+            "defaultChecked": true
+          }
+        },
+        {
+          "label": "Indeterminate",
+          "args": {
+            "label": "Send me status notifications",
+            "indeterminate": true
+          }
+        },
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Send me status notifications",
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Send me status notifications",
+            "required": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Send me status notifications",
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color for the label: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color for the box: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "checked",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Checked state (controlled)."
+    },
+    {
+      "name": "defaultChecked",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Initial checked state (uncontrolled)."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(checked: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the boolean, not the event."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Value submitted with the form when checked."
+    },
+    {
+      "name": "indeterminate",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Mixed state; cleared by the next change."
+    },
+    {
+      "name": "label",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Visible label."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Error state or message; a truthy value sets `aria-invalid` on the field."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Explicit error message; overrides a string `error` and is linked by `aria-describedby`."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text linked by `aria-describedby`."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": "'md'",
+      "description": "Control size, exposed as `data-fkc-size` on the root."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name."
+    },
+    {
+      "name": "autoComplete",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Autocomplete hint forwarded to the native control."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks the field as required."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the component."
+    }
+  ],
+  "extends": [
+    "Omit< InputHTMLAttributes<HTMLInputElement>, | 'onChange' | 'checked' | 'defaultChecked' | 'children' | 'color' | 'size' | 'value' >, CheckboxPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "input",
+    "parts": [
+      "root",
+      "control",
+      "field",
+      "indicator",
+      "label"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus",
+      "invalid",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-state",
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-checkbox-size",
+      "--fkc-checkbox-bg",
+      "--fkc-checkbox-fg",
+      "--fkc-checkbox-border-color",
+      "--fkc-checkbox-checked-bg",
+      "--fkc-checkbox-checked-fg",
+      "--fkc-checkbox-radius"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [
+      "PressAndFocus"
+    ],
+    "spec": "spec/components/Checkbox.md"
+  }
+}

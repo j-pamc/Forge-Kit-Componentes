@@ -1,0 +1,6 @@
+{
+  "id": "admin",
+  "title": "Admin starter",
+  "description": "A complete admin site: sidebar shell, dashboard, projects list, order detail, profile, settings, sign in, register, password reset, maintenance and not found. Router-agnostic.",
+  "screens": ["dashboard", "crud-list", "record-detail", "profile", "settings", "error", "login", "register", "forgot-password", "maintenance"]
+}

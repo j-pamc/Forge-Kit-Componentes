@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:x="urn:example:x" id="Definitions_3">
+  <bpmn2:collaboration id="Collab_1"><bpmn2:participant id="Pool_1" processRef="Process_3"/></bpmn2:collaboration>
+  <bpmn2:process id="Process_3">
+    <bpmn2:laneSet id="lanes"/>
+    <bpmn2:startEvent id="s" name="Start"/>
+    <bpmn2:subProcess id="sub" name="Inner work"/>
+    <bpmn2:boundaryEvent id="timer" attachedToRef="sub"/>
+    <bpmn2:scriptTask id="script" name="Run a script"/>
+    <bpmn2:endEvent id="e" name="End"/>
+    <x:vendorThing id="ignored"/>
+    <bpmn2:sequenceFlow id="u1" sourceRef="s" targetRef="e"/>
+  </bpmn2:process>
+  <bpmndi:BPMNDiagram id="Diagram_1"/>
+</bpmn2:definitions>

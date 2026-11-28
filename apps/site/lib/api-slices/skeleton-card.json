@@ -1,0 +1,49 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A card-shaped loading placeholder made of text skeleton lines.",
+    "behavior": [
+      "Renders `lines` text skeletons inside `div.fkc-skeleton__card`.",
+      "A count below 1 renders nothing and a runaway count is capped at 50."
+    ],
+    "a11y": [
+      "Decorative and `aria-hidden`; announce loading with a status text or `aria-busy` on the owner."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "lines": 3
+      }
+    },
+    {
+      "name": "SingleLine",
+      "args": {
+        "lines": 1
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "lines",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Number of skeleton boxes: media + title + (`lines` − 2) text lines."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Extra class on the root element."
+    }
+  ],
+  "extends": [],
+  "contract": null
+}

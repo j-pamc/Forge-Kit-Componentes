@@ -1,0 +1,77 @@
+{
+  "name": "TimePicker",
+  "tier": "B",
+  "element": "div",
+  "parts": [
+    "root",
+    "label",
+    "wrap",
+    "segment",
+    "separator",
+    "actions",
+    "clear",
+    "toggle",
+    "panel",
+    "column",
+    "column-label",
+    "option",
+    "now",
+    "hint",
+    "error"
+  ],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["focus-visible", "disabled", "invalid", "open"],
+  "dataAttributes": [
+    "data-fkc-size",
+    "data-fkc-full",
+    "data-fkc-invalid",
+    "data-fkc-disabled",
+    "data-fkc-readonly",
+    "data-fkc-open"
+  ],
+  "tokens": [
+    "--fkc-time-picker-bg",
+    "--fkc-time-picker-border-color",
+    "--fkc-time-picker-radius",
+    "--fkc-time-picker-min-h",
+    "--fkc-time-picker-padding-x",
+    "--fkc-time-picker-segment-w",
+    "--fkc-time-picker-font-size",
+    "--fkc-time-picker-readonly-bg",
+    "--fkc-time-picker-column-h",
+    "--fkc-time-picker-option-h",
+    "--fkc-time-picker-option-w"
+  ],
+  "texts": [
+    "timePicker.group",
+    "timePicker.hours",
+    "timePicker.minutes",
+    "timePicker.seconds",
+    "timePicker.period",
+    "timePicker.am",
+    "timePicker.pm",
+    "timePicker.placeholderHours",
+    "timePicker.placeholderMinutes",
+    "timePicker.placeholderSeconds",
+    "timePicker.placeholderPeriod",
+    "timePicker.clear",
+    "timePicker.open",
+    "timePicker.now"
+  ],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.TimePicker",
+  "specSources": ["WAI-ARIA: spinbutton role", "APG: Spinbutton pattern", "APG: Listbox pattern"],
+  "spec": "spec/components/TimePicker.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/"
+    ],
+    "assistedBy": null
+  }
+}

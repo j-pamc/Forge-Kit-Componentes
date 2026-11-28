@@ -1,0 +1,277 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Uses a transparent PNG or SVG file as an icon that takes the current text color and a token size, so any icon file can be tinted and resized like the built-in icons.",
+    "behavior": [
+      "Renders a `span.fkc-image-icon` with `role=\"img\"` only when `label` is given; the image is applied with `mask-image` (and `-webkit-mask-image`) from `src` and a `background-color` of the chosen color, so the shape is tinted; `src` is set through an inline custom property `--fkc-image-icon-src` with `url()`.",
+      "`size` comes from the same size tokens as Icon (`sm`, `md`, `lg`) for both `inline-size` and `block-size`; the mask is `no-repeat`, centered and `contain`.",
+      "`color` feeds `--fkc-image-icon-color`; without it the icon follows `currentColor`, so it also follows the theme and forced colors (`forced-colors`: the icon uses `CanvasText`).",
+      "A `src` that is not an http(s), relative or `data:image` URL is ignored (no `javascript:` URLs) and a development `console.error` is logged.",
+      "An invalid `src` is reported once per source, not on every render."
+    ],
+    "a11y": [
+      "Decorative by default (`aria-hidden=\"true\"`); a meaningful icon carries `label`, which becomes `role=\"img\"` plus the accessible name.",
+      "`currentColor` inherits contrast from the surrounding tokens; in forced colors the mask uses `CanvasText`.",
+      "A colored icon is non-text content: its color must reach 3:1 against the adjacent background (WCAG 1.4.11)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/image-icon.css",
+    "classes": [
+      "fkc-image-icon",
+      "fkc-image-icon__fallback"
+    ],
+    "tokens": [
+      "--fkc-image-icon-color",
+      "--fkc-image-icon-lg",
+      "--fkc-image-icon-md",
+      "--fkc-image-icon-size",
+      "--fkc-image-icon-sm",
+      "--fkc-image-radius"
+    ],
+    "attributes": [
+      "data-fkc-failed",
+      "data-fkc-fit=contain",
+      "data-fkc-fit=cover",
+      "data-fkc-radius=lg",
+      "data-fkc-radius=md",
+      "data-fkc-radius=sm",
+      "data-fkc-size=lg",
+      "data-fkc-size=md",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Named",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+        "label": "Launch"
+      }
+    },
+    {
+      "name": "CustomColor",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+        "color": "var(--fkc-color-primary)",
+        "label": "Launch"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Fit options",
+      "prop": "fit",
+      "values": [
+        {
+          "label": "cover",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+            "fit": "cover"
+          }
+        },
+        {
+          "label": "contain",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+            "fit": "contain"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Radius options",
+      "prop": "radius",
+      "values": [
+        {
+          "label": "none",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+            "radius": "none"
+          }
+        },
+        {
+          "label": "sm",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+            "radius": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+            "radius": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9z'/%3E%3C/svg%3E",
+            "radius": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "src",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "URL of a PNG or SVG with a transparent background."
+    },
+    {
+      "name": "alt",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Alternative name; `''` (or no name at all) makes the icon decorative."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": null,
+      "description": "Size token, using the same steps as Icon."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Tint: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name; without it the icon is decorative and aria-hidden."
+    },
+    {
+      "name": "fallback",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content shown when the icon fails to load."
+    },
+    {
+      "name": "ratio",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "CSS aspect ratio applied to the icon box."
+    },
+    {
+      "name": "fit",
+      "kind": "prop",
+      "type": "ImageFit",
+      "required": false,
+      "default": null,
+      "description": "How the icon fills its box."
+    },
+    {
+      "name": "radius",
+      "kind": "prop",
+      "type": "ImageRadius",
+      "required": false,
+      "default": null,
+      "description": "Corner radius token."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Extra class names on the root span."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLSpanElement>, 'color' | 'children'>"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "span",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-image-icon-color",
+      "--fkc-image-icon-sm",
+      "--fkc-image-icon-md",
+      "--fkc-image-icon-lg",
+      "--fkc-image-icon-size"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/ImageIcon.md"
+  }
+}

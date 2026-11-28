@@ -1,0 +1,709 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A table whose rows form a hierarchy that expands and collapses (APG treegrid). **Deprecated:** `TreeTable` is a thin wrapper that maps its `columns`, `rows` and filter props to `<Tree columns={…} nodes={…} />`; the treegrid behaviour, keyboard model, filtering and rendering now live in `Tree` and are tested there. This wrapper keeps the old prop names and the `fkc-tree-table` root class for one major version.",
+    "behavior": [],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/tree-table.css",
+    "classes": [
+      "fkc-tree",
+      "fkc-tree-table",
+      "fkc-tree-table__caption",
+      "fkc-tree-table__cell",
+      "fkc-tree-table__filter-bar",
+      "fkc-tree-table__head",
+      "fkc-tree-table__header",
+      "fkc-tree-table__indent",
+      "fkc-tree-table__lead",
+      "fkc-tree-table__marker",
+      "fkc-tree-table__row",
+      "fkc-tree-table__scroll",
+      "fkc-tree-table__spacer",
+      "fkc-tree-table__sr",
+      "fkc-tree-table__table",
+      "fkc-tree-table__text",
+      "fkc-tree-table__toggle",
+      "fkc-tree__caption",
+      "fkc-tree__cell",
+      "fkc-tree__expand",
+      "fkc-tree__filter-bar",
+      "fkc-tree__gap",
+      "fkc-tree__grid-row",
+      "fkc-tree__head",
+      "fkc-tree__header",
+      "fkc-tree__indent",
+      "fkc-tree__lead",
+      "fkc-tree__marker",
+      "fkc-tree__scroll",
+      "fkc-tree__sr",
+      "fkc-tree__table",
+      "fkc-tree__text"
+    ],
+    "tokens": [
+      "--fkc-tree-table-bg",
+      "--fkc-tree-table-border",
+      "--fkc-tree-table-cell-padding",
+      "--fkc-tree-table-fg",
+      "--fkc-tree-table-font-size",
+      "--fkc-tree-table-header-bg",
+      "--fkc-tree-table-indent",
+      "--fkc-tree-table-marker-fg",
+      "--fkc-tree-table-radius",
+      "--fkc-tree-table-row-hover",
+      "--fkc-tree-table-row-min-h",
+      "--fkc-tree-table-row-selected",
+      "--fkc-tree-table-toggle-fg",
+      "--fkc-tree-table-toggle-size"
+    ],
+    "attributes": [
+      "data-fkc-align=center",
+      "data-fkc-align=end",
+      "data-fkc-layout=grid",
+      "data-fkc-selected"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Budget",
+        "caption": "Q4 budget by department",
+        "columns": [
+          {
+            "id": "name",
+            "header": "Item",
+            "align": "start"
+          },
+          {
+            "id": "owner",
+            "header": "Owner"
+          },
+          {
+            "id": "cost",
+            "header": "Cost",
+            "align": "end"
+          }
+        ],
+        "rows": [
+          {
+            "id": "dev",
+            "cells": {
+              "name": "Development",
+              "owner": "Grace Hopper",
+              "cost": "120"
+            },
+            "children": [
+              {
+                "id": "fe",
+                "cells": {
+                  "name": "Frontend",
+                  "owner": "Ana Silva",
+                  "cost": "70"
+                }
+              },
+              {
+                "id": "be",
+                "cells": {
+                  "name": "Backend",
+                  "owner": "Bruno Costa",
+                  "cost": "50"
+                }
+              }
+            ]
+          },
+          {
+            "id": "ops",
+            "cells": {
+              "name": "Operations",
+              "owner": "Katherine Johnson",
+              "cost": "30"
+            },
+            "children": [
+              {
+                "id": "support",
+                "cells": {
+                  "name": "Support",
+                  "owner": "Carla Dias",
+                  "cost": "30"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Expanded",
+      "args": {
+        "label": "Budget",
+        "caption": "Q4 budget by department",
+        "columns": [
+          {
+            "id": "name",
+            "header": "Item",
+            "align": "start"
+          },
+          {
+            "id": "owner",
+            "header": "Owner"
+          },
+          {
+            "id": "cost",
+            "header": "Cost",
+            "align": "end"
+          }
+        ],
+        "rows": [
+          {
+            "id": "dev",
+            "cells": {
+              "name": "Development",
+              "owner": "Grace Hopper",
+              "cost": "120"
+            },
+            "children": [
+              {
+                "id": "fe",
+                "cells": {
+                  "name": "Frontend",
+                  "owner": "Ana Silva",
+                  "cost": "70"
+                }
+              },
+              {
+                "id": "be",
+                "cells": {
+                  "name": "Backend",
+                  "owner": "Bruno Costa",
+                  "cost": "50"
+                }
+              }
+            ]
+          },
+          {
+            "id": "ops",
+            "cells": {
+              "name": "Operations",
+              "owner": "Katherine Johnson",
+              "cost": "30"
+            },
+            "children": [
+              {
+                "id": "support",
+                "cells": {
+                  "name": "Support",
+                  "owner": "Carla Dias",
+                  "cost": "30"
+                }
+              }
+            ]
+          }
+        ],
+        "defaultExpanded": [
+          "dev"
+        ]
+      }
+    },
+    {
+      "name": "Selected",
+      "args": {
+        "label": "Budget",
+        "caption": "Q4 budget by department",
+        "columns": [
+          {
+            "id": "name",
+            "header": "Item",
+            "align": "start"
+          },
+          {
+            "id": "owner",
+            "header": "Owner"
+          },
+          {
+            "id": "cost",
+            "header": "Cost",
+            "align": "end"
+          }
+        ],
+        "rows": [
+          {
+            "id": "dev",
+            "cells": {
+              "name": "Development",
+              "owner": "Grace Hopper",
+              "cost": "120"
+            },
+            "children": [
+              {
+                "id": "fe",
+                "cells": {
+                  "name": "Frontend",
+                  "owner": "Ana Silva",
+                  "cost": "70"
+                }
+              },
+              {
+                "id": "be",
+                "cells": {
+                  "name": "Backend",
+                  "owner": "Bruno Costa",
+                  "cost": "50"
+                }
+              }
+            ]
+          },
+          {
+            "id": "ops",
+            "cells": {
+              "name": "Operations",
+              "owner": "Katherine Johnson",
+              "cost": "30"
+            },
+            "children": [
+              {
+                "id": "support",
+                "cells": {
+                  "name": "Support",
+                  "owner": "Carla Dias",
+                  "cost": "30"
+                }
+              }
+            ]
+          }
+        ],
+        "defaultExpanded": [
+          "dev"
+        ],
+        "defaultSelected": "fe"
+      }
+    },
+    {
+      "name": "Centered",
+      "args": {
+        "label": "Budget",
+        "caption": "Q4 budget by department",
+        "columns": [
+          {
+            "id": "name",
+            "header": "Item",
+            "align": "start"
+          },
+          {
+            "id": "owner",
+            "header": "Owner",
+            "align": "center"
+          },
+          {
+            "id": "cost",
+            "header": "Cost",
+            "align": "end"
+          }
+        ],
+        "rows": [
+          {
+            "id": "dev",
+            "cells": {
+              "name": "Development",
+              "owner": "Grace Hopper",
+              "cost": "120"
+            },
+            "children": [
+              {
+                "id": "fe",
+                "cells": {
+                  "name": "Frontend",
+                  "owner": "Ana Silva",
+                  "cost": "70"
+                }
+              },
+              {
+                "id": "be",
+                "cells": {
+                  "name": "Backend",
+                  "owner": "Bruno Costa",
+                  "cost": "50"
+                }
+              }
+            ]
+          },
+          {
+            "id": "ops",
+            "cells": {
+              "name": "Operations",
+              "owner": "Katherine Johnson",
+              "cost": "30"
+            },
+            "children": [
+              {
+                "id": "support",
+                "cells": {
+                  "name": "Support",
+                  "owner": "Carla Dias",
+                  "cost": "30"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithCaption",
+      "args": {
+        "label": "Budget",
+        "caption": "Costs in USD thousands, excluding tax",
+        "columns": [
+          {
+            "id": "name",
+            "header": "Item",
+            "align": "start"
+          },
+          {
+            "id": "owner",
+            "header": "Owner"
+          },
+          {
+            "id": "cost",
+            "header": "Cost",
+            "align": "end"
+          }
+        ],
+        "rows": [
+          {
+            "id": "dev",
+            "cells": {
+              "name": "Development",
+              "owner": "Grace Hopper",
+              "cost": "120"
+            },
+            "children": [
+              {
+                "id": "fe",
+                "cells": {
+                  "name": "Frontend",
+                  "owner": "Ana Silva",
+                  "cost": "70"
+                }
+              },
+              {
+                "id": "be",
+                "cells": {
+                  "name": "Backend",
+                  "owner": "Bruno Costa",
+                  "cost": "50"
+                }
+              }
+            ]
+          },
+          {
+            "id": "ops",
+            "cells": {
+              "name": "Operations",
+              "owner": "Katherine Johnson",
+              "cost": "30"
+            },
+            "children": [
+              {
+                "id": "support",
+                "cells": {
+                  "name": "Support",
+                  "owner": "Carla Dias",
+                  "cost": "30"
+                }
+              }
+            ]
+          }
+        ],
+        "defaultExpanded": [
+          "dev"
+        ]
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Pipeline by owner",
+        "caption": "Open deals in USD thousands",
+        "columns": [
+          {
+            "id": "name",
+            "header": "Segment",
+            "align": "start"
+          },
+          {
+            "id": "owner",
+            "header": "Owner"
+          },
+          {
+            "id": "deals",
+            "header": "Deals",
+            "align": "center"
+          },
+          {
+            "id": "value",
+            "header": "Value",
+            "align": "end"
+          }
+        ],
+        "rows": [
+          {
+            "id": "enterprise",
+            "cells": {
+              "name": "Enterprise",
+              "owner": "Ana Silva",
+              "deals": "18",
+              "value": "640"
+            },
+            "children": [
+              {
+                "id": "new",
+                "cells": {
+                  "name": "New business",
+                  "owner": "Ana Silva",
+                  "deals": "11",
+                  "value": "410"
+                }
+              },
+              {
+                "id": "renewal",
+                "cells": {
+                  "name": "Renewals",
+                  "owner": "Bruno Costa",
+                  "deals": "7",
+                  "value": "230"
+                }
+              }
+            ]
+          },
+          {
+            "id": "midmarket",
+            "cells": {
+              "name": "Mid-market",
+              "owner": "Carla Dias",
+              "deals": "24",
+              "value": "280"
+            },
+            "children": [
+              {
+                "id": "expansion",
+                "cells": {
+                  "name": "Expansion",
+                  "owner": "Carla Dias",
+                  "deals": "9",
+                  "value": "120"
+                }
+              }
+            ]
+          }
+        ],
+        "defaultExpanded": [
+          "enterprise"
+        ],
+        "defaultSelected": "renewal"
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "columns",
+      "kind": "prop",
+      "type": "TreeTableColumn[]",
+      "required": true,
+      "default": null,
+      "description": "Columns in display order; the first column holds the expand control."
+    },
+    {
+      "name": "rows",
+      "kind": "prop",
+      "type": "TreeTableRow[]",
+      "required": true,
+      "default": null,
+      "description": "Root rows of the hierarchy, in display order."
+    },
+    {
+      "name": "filterBar",
+      "kind": "slot",
+      "type": "ReactElement<FilterBarProps>",
+      "required": false,
+      "default": null,
+      "description": "A `<FilterBar fields={…} />` element rendered above the table; cloned with `value`, `onChange` and `count`."
+    },
+    {
+      "name": "filters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Controlled filter state."
+    },
+    {
+      "name": "defaultFilters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Initial filter state when uncontrolled."
+    },
+    {
+      "name": "onFiltersChange",
+      "kind": "event",
+      "type": "(state: FilterState) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the complete next filter state on every change."
+    },
+    {
+      "name": "expanded",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Controlled ids of the expanded branches."
+    },
+    {
+      "name": "defaultExpanded",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Initial expanded branch ids when uncontrolled."
+    },
+    {
+      "name": "onExpandedChange",
+      "kind": "event",
+      "type": "(ids: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next expanded ids when a branch opens or closes."
+    },
+    {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Controlled id of the selected row."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial selected id when uncontrolled."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the row id when a row is selected."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the tree grid."
+    },
+    {
+      "name": "caption",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible caption rendered above the column headers."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit< HTMLAttributes<HTMLDivElement>, 'children' | 'onSelect' | 'checked' | 'defaultChecked' | 'selected' | 'onChange' >, TreeTablePartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "scroll",
+      "table",
+      "caption",
+      "head",
+      "header",
+      "row",
+      "cell",
+      "lead",
+      "indent",
+      "toggle",
+      "spacer",
+      "marker",
+      "text",
+      "sr"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "expanded",
+      "selected"
+    ],
+    "dataAttributes": [
+      "data-fkc-align",
+      "data-fkc-selected"
+    ],
+    "tokens": [
+      "--fkc-tree-table-bg",
+      "--fkc-tree-table-fg",
+      "--fkc-tree-table-border",
+      "--fkc-tree-table-header-bg",
+      "--fkc-tree-table-row-hover",
+      "--fkc-tree-table-row-selected",
+      "--fkc-tree-table-marker-fg",
+      "--fkc-tree-table-toggle-fg",
+      "--fkc-tree-table-radius",
+      "--fkc-tree-table-cell-padding",
+      "--fkc-tree-table-row-min-h",
+      "--fkc-tree-table-indent",
+      "--fkc-tree-table-toggle-size",
+      "--fkc-tree-table-font-size"
+    ],
+    "texts": [
+      "treeTable.label",
+      "treeTable.expand",
+      "treeTable.collapse",
+      "treeTable.selected"
+    ],
+    "shortcuts": [
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "Home",
+      "End",
+      "Enter",
+      "Space"
+    ],
+    "primitives": [],
+    "spec": "spec/components/TreeTable.md"
+  }
+}

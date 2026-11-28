@@ -1,0 +1,38 @@
+{
+  "name": "Tabs",
+  "tier": "A",
+  "element": "div",
+  "parts": [
+    "root",
+    "viewport",
+    "scroll",
+    "list",
+    "item",
+    "tab",
+    "icon",
+    "label",
+    "badge",
+    "dirty",
+    "close",
+    "add",
+    "panel"
+  ],
+  "variants": ["line", "pill", "enclosed"],
+  "sizes": [],
+  "states": ["active"],
+  "dataAttributes": ["data-fkc-variant", "data-fkc-orientation", "data-fkc-state"],
+  "tokens": ["--fkc-tabs-indicator-size", "--fkc-tabs-radius"],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Tabs",
+  "specSources": ["APG: tabs pattern", "File 05 A20"],
+  "spec": "spec/components/Tabs.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG tabs pattern description",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/tabs/"],
+    "assistedBy": null
+  }
+}

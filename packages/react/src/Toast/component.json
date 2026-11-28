@@ -1,0 +1,27 @@
+{
+  "name": "Toast",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "icon", "content", "title", "description", "action", "close", "more"],
+  "variants": ["success", "error", "warning", "info", "loading"],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": ["data-fkc-variant", "data-fkc-position"],
+  "tokens": ["--fkc-toast-bg", "--fkc-toast-radius", "--fkc-toast-max-w"],
+  "texts": ["toast.close", "toast.retry", "toast.undo"],
+  "shortcuts": [],
+  "primitives": ["A40 Portal"],
+  "configKey": "components.defaults.Toast",
+  "specSources": ["File 05 A18", "WAI-ARIA: live regions"],
+  "spec": "spec/components/Toast.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the A18 contract and the WAI-ARIA live region practices",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/live-regions/",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/alert/"
+    ],
+    "assistedBy": null
+  }
+}

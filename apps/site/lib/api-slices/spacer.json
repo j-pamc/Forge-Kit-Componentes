@@ -1,0 +1,114 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Empty room between siblings in a flex or grid layout.",
+    "behavior": [
+      "Renders `div.fkc-spacer[aria-hidden=\"true\"]` with `data-fkc-size`.",
+      "A Spacer is `aria-hidden` (covered by a test)."
+    ],
+    "a11y": [
+      "Hidden from assistive technology; never use it to convey structure."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/spacer.css",
+    "classes": [
+      "fkc-spacer"
+    ],
+    "tokens": [
+      "--fkc-spacer-lg",
+      "--fkc-spacer-md",
+      "--fkc-spacer-sm"
+    ],
+    "attributes": [
+      "data-fkc-size=lg",
+      "data-fkc-size=md",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Medium",
+      "args": {
+        "size": "md"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "size": "lg"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "size": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": "'md'",
+      "description": "Amount of room."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, SpacerPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-spacer-sm",
+      "--fkc-spacer-md",
+      "--fkc-spacer-lg"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Divider.md"
+  }
+}

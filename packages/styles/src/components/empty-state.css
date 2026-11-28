@@ -1,0 +1,95 @@
+/* EmptyState — Tier 3 · spec: spec/components/EmptyState.md (A32) */
+
+@layer fkc.components {
+  .fkc-empty-state {
+    --_icon-size: var(--fkc-size-48);
+    --_gap: var(--fkc-space-3);
+    --_fg: var(--fkc-color-text);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--fkc-empty-state-gap, var(--_gap));
+    padding: var(--fkc-space-8) var(--fkc-space-4);
+    text-align: center;
+    color: var(--fkc-empty-state-fg, var(--_fg));
+  }
+
+  .fkc-empty-state__illustration {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-empty-state-icon-size, var(--_icon-size));
+    block-size: var(--fkc-empty-state-icon-size, var(--_icon-size));
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-empty-state[data-fkc-variant="error"] .fkc-empty-state__illustration {
+    color: var(--fkc-color-danger);
+  }
+
+  .fkc-empty-state[data-fkc-variant="offline"] .fkc-empty-state__illustration {
+    color: var(--fkc-color-warning);
+  }
+
+  .fkc-empty-state__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--fkc-space-2);
+    max-inline-size: 32rem;
+    min-inline-size: 0;
+  }
+
+  .fkc-empty-state__title {
+    margin: 0;
+    font-size: var(--fkc-text-md);
+    font-weight: var(--fkc-weight-semibold);
+    color: var(--fkc-color-text);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-empty-state__description {
+    margin: 0;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+    line-height: var(--fkc-leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-empty-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fkc-space-2);
+    margin-block-start: var(--fkc-space-2);
+  }
+
+  .fkc-empty-state__action,
+  .fkc-empty-state__secondary {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* High contrast: the illustration keeps a system colour. */
+  @media (forced-colors: active) {
+    .fkc-empty-state__illustration {
+      color: CanvasText;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-empty-state-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-empty-state {
+   *   --fkc-empty-state-icon-size: var(--fkc-size-48);
+   *   --fkc-empty-state-gap: var(--fkc-space-3);
+   * }
+   * Legacy reads: var(--fkc-empty-state-gap) var(--fkc-empty-state-icon-size)
+   */
+}

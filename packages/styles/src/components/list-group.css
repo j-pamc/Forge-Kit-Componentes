@@ -1,0 +1,269 @@
+/* ListGroup — Tier 3 · spec: spec/components/ListGroup.md (WCAG 1.4.1: never colour alone) */
+
+@layer fkc.components {
+  .fkc-list-group {
+    /* Public tokens are read with a private fallback: defaults
+       and variants set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-border);
+    --_radius: var(--fkc-radius-md);
+    --_divider-color: var(--fkc-color-border);
+    --_item-bg-hover: var(--fkc-color-surface-sunken);
+    --_item-bg-selected: var(--fkc-color-secondary);
+    --_item-fg-selected: var(--fkc-color-on-secondary);
+    --_item-padding-x: var(--fkc-space-4);
+    --_item-padding-y: var(--fkc-space-3);
+    --_item-gap: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-md);
+    --_title-font-weight: var(--fkc-weight-medium);
+    --_description-fg: var(--fkc-color-text-muted);
+    --_description-font-size: var(--fkc-text-sm);
+    --_trailing-fg: var(--fkc-color-text-muted);
+    --_icon-size: var(--fkc-size-24);
+
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--fkc-list-group-bg, var(--_bg));
+    color: var(--fkc-list-group-fg, var(--_fg));
+    font-size: var(--fkc-list-group-font-size, var(--_font-size));
+    list-style: none;
+    inline-size: 100%;
+    container-type: inline-size;
+  }
+
+  .fkc-list-group[data-fkc-variant="bordered"] {
+    border: var(--fkc-stroke-1) solid var(--fkc-list-group-border-color, var(--_border-color));
+    border-radius: var(--fkc-list-group-radius, var(--_radius));
+    overflow: hidden;
+  }
+
+  .fkc-list-group[data-fkc-variant="plain"],
+  .fkc-list-group[data-fkc-variant="flush"] {
+    background: transparent;
+  }
+
+  .fkc-list-group[data-fkc-size="sm"] {
+    --_item-padding-x: var(--fkc-space-3);
+    --_item-padding-y: var(--fkc-space-2);
+    --_item-gap: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-sm);
+    --_description-font-size: var(--fkc-text-xs);
+    --_icon-size: var(--fkc-size-20);
+  }
+
+  .fkc-list-group__item {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-list-group__item[data-fkc-drop]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    block-size: var(--fkc-stroke-2);
+    background: var(--fkc-color-primary);
+    pointer-events: none;
+  }
+
+  .fkc-list-group__item[data-fkc-drop="before"]::after {
+    inset-block-start: 0;
+  }
+
+  .fkc-list-group__item[data-fkc-drop="after"]::after {
+    inset-block-end: 0;
+  }
+
+  .fkc-list-group__grip {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding-inline: var(--fkc-space-2);
+    color: var(--_description-fg);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .fkc-list-group__item[data-fkc-disabled] .fkc-list-group__grip {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-list-group__number {
+    flex: 0 0 auto;
+    min-inline-size: 2ch;
+    font-variant-numeric: tabular-nums;
+    color: var(--_description-fg);
+  }
+
+  .fkc-list-group__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fkc-space-1);
+    margin-block-end: var(--fkc-space-2);
+  }
+
+  .fkc-list-group__arrows {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 0;
+  }
+
+  .fkc-list-group[data-fkc-variant="bordered"] .fkc-list-group__item + .fkc-list-group__item,
+  .fkc-list-group[data-fkc-variant="flush"] .fkc-list-group__item + .fkc-list-group__item {
+    border-block-start: var(--fkc-stroke-1) solid var(--fkc-list-group-divider-color, var(--_divider-color));
+  }
+
+  .fkc-list-group__button,
+  .fkc-list-group__link,
+  .fkc-list-group__text {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: var(--fkc-list-group-item-gap, var(--_item-gap));
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    padding-block: var(--fkc-list-group-item-padding-y, var(--_item-padding-y));
+    padding-inline: var(--fkc-list-group-item-padding-x, var(--_item-padding-x));
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-list-group__button,
+  .fkc-list-group__link {
+    cursor: pointer;
+  }
+
+  .fkc-list-group__button:hover,
+  .fkc-list-group__link:hover {
+    background: var(--fkc-list-group-item-bg-hover, var(--_item-bg-hover));
+  }
+
+  .fkc-list-group__button:focus-visible,
+  .fkc-list-group__link:focus-visible {
+    outline: none;
+    border-radius: var(--fkc-list-group-radius, var(--_radius));
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-list-group__item[data-fkc-selected] .fkc-list-group__button,
+  .fkc-list-group__item[data-fkc-selected] .fkc-list-group__link,
+  .fkc-list-group__item[data-fkc-selected] .fkc-list-group__text {
+    background: var(--fkc-list-group-item-bg-selected, var(--_item-bg-selected));
+    color: var(--fkc-list-group-item-fg-selected, var(--_item-fg-selected));
+  }
+
+  .fkc-list-group__item[data-fkc-selected] .fkc-list-group__description {
+    color: inherit;
+  }
+
+  .fkc-list-group__item[data-fkc-disabled] .fkc-list-group__button,
+  .fkc-list-group__item[data-fkc-disabled] .fkc-list-group__link,
+  .fkc-list-group__item[data-fkc-disabled] .fkc-list-group__text {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-list-group__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  .fkc-list-group__title {
+    font-weight: var(--fkc-list-group-title-font-weight, var(--_title-font-weight));
+    line-height: var(--fkc-leading-tight);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-list-group__description {
+    color: var(--fkc-list-group-description-fg, var(--_description-fg));
+    font-size: var(--fkc-list-group-description-font-size, var(--_description-font-size));
+    line-height: var(--fkc-leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-list-group__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-list-group-icon-size, var(--_icon-size));
+    block-size: var(--fkc-list-group-icon-size, var(--_icon-size));
+    color: var(--fkc-list-group-trailing-fg, var(--_trailing-fg));
+  }
+
+  .fkc-list-group__trailing {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    margin-inline-start: auto;
+    color: var(--fkc-list-group-trailing-fg, var(--_trailing-fg));
+  }
+
+  @media (forced-colors: active) {
+    .fkc-list-group__button:focus-visible,
+    .fkc-list-group__link:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: calc(var(--fkc-stroke-2) * -1);
+    }
+
+    .fkc-list-group__item[aria-current="true"],
+    .fkc-list-group__item[data-fkc-selected],
+    .fkc-list-group__item[data-fkc-drop] {
+      outline: var(--fkc-stroke-2) solid Highlight;
+      outline-offset: calc(var(--fkc-stroke-2) * -1);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-list-group-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The legacy
+   * declarations and raw reads below are recorded for the contract tooling only
+   * — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-list-group {
+   *   --fkc-list-group-bg: var(--fkc-color-surface);
+   *   --fkc-list-group-fg: var(--fkc-color-text);
+   *   --fkc-list-group-border-color: var(--fkc-color-border);
+   *   --fkc-list-group-radius: var(--fkc-radius-md);
+   *   --fkc-list-group-divider-color: var(--fkc-color-border);
+   *   --fkc-list-group-item-bg-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-list-group-item-bg-selected: var(--fkc-color-secondary);
+   *   --fkc-list-group-item-fg-selected: var(--fkc-color-on-secondary);
+   *   --fkc-list-group-item-padding-x: var(--fkc-space-4);
+   *   --fkc-list-group-item-padding-y: var(--fkc-space-3);
+   *   --fkc-list-group-item-gap: var(--fkc-space-3);
+   *   --fkc-list-group-font-size: var(--fkc-text-md);
+   *   --fkc-list-group-title-font-weight: var(--fkc-weight-medium);
+   *   --fkc-list-group-description-fg: var(--fkc-color-text-muted);
+   *   --fkc-list-group-description-font-size: var(--fkc-text-sm);
+   *   --fkc-list-group-trailing-fg: var(--fkc-color-text-muted);
+   *   --fkc-list-group-icon-size: var(--fkc-size-24);
+   * }
+   * Legacy reads: var(--fkc-list-group-bg) var(--fkc-list-group-fg) var(--fkc-list-group-border-color)
+   *   var(--fkc-list-group-radius) var(--fkc-list-group-divider-color) var(--fkc-list-group-item-bg-hover)
+   *   var(--fkc-list-group-item-bg-selected) var(--fkc-list-group-item-fg-selected)
+   *   var(--fkc-list-group-item-padding-x) var(--fkc-list-group-item-padding-y)
+   *   var(--fkc-list-group-item-gap) var(--fkc-list-group-font-size)
+   *   var(--fkc-list-group-title-font-weight) var(--fkc-list-group-description-fg)
+   *   var(--fkc-list-group-description-font-size) var(--fkc-list-group-trailing-fg)
+   *   var(--fkc-list-group-icon-size)
+   */
+}

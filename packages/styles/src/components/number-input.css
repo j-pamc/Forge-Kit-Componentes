@@ -1,0 +1,163 @@
+/* NumberInput — Tier 3 · spec: spec/components/NumberInput.md */
+
+@layer fkc.components {
+  .fkc-number-input {
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+    --_border-color-invalid: var(--fkc-color-danger);
+    --_radius: var(--fkc-radius-md);
+    --_min-h: var(--fkc-control-h-md);
+    --_padding-x: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-sm);
+    --_gap: var(--fkc-space-1);
+    --_button-size: var(--fkc-size-24);
+    --_button-bg: transparent;
+    --_button-fg: var(--fkc-color-text-muted);
+    --_button-hover-bg: var(--fkc-color-secondary);
+    --_button-hover-fg: var(--fkc-color-text);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    max-inline-size: var(--fkc-field-max-w);
+    min-inline-size: 0;
+    color: var(--fkc-number-input-fg, var(--_fg));
+  }
+
+  .fkc-number-input[data-fkc-full] {
+    max-inline-size: none;
+  }
+
+  .fkc-number-input[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_padding-x: var(--fkc-space-2);
+    --_button-size: var(--fkc-size-20);
+  }
+
+  .fkc-number-input[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-control-h-lg);
+    --_padding-x: var(--fkc-space-4);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  .fkc-number-input__label {
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-number-input__control {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-number-input-gap, var(--_gap));
+    min-block-size: max(var(--fkc-number-input-min-h, var(--_min-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-number-input-padding-x, var(--_padding-x));
+    background: var(--fkc-number-input-bg, var(--_bg));
+    border: 1px solid var(--fkc-number-input-border-color, var(--_border-color));
+    border-radius: var(--fkc-number-input-radius, var(--_radius));
+    transition:
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      box-shadow var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-number-input__control:focus-within {
+    border-color: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-number-input[data-fkc-invalid] .fkc-number-input__control {
+    border-color: var(--fkc-number-input-border-color-invalid, var(--_border-color-invalid));
+  }
+
+  .fkc-number-input[data-fkc-disabled] .fkc-number-input__control {
+    background: var(--fkc-color-surface-sunken);
+    border-color: var(--fkc-color-border);
+    color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-number-input__field {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-block: var(--fkc-space-1);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fkc-number-input-font-size, var(--_font-size));
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+
+  .fkc-number-input__increment,
+  .fkc-number-input__decrement {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    inline-size: var(--fkc-number-input-button-size, var(--_button-size));
+    block-size: var(--fkc-number-input-button-size, var(--_button-size));
+    background: var(--fkc-number-input-button-bg, var(--_button-bg));
+    color: var(--fkc-number-input-button-fg, var(--_button-fg));
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .fkc-number-input__increment:hover,
+  .fkc-number-input__decrement:hover {
+    background: var(--fkc-number-input-button-hover-bg, var(--_button-hover-bg));
+    color: var(--fkc-number-input-button-hover-fg, var(--_button-hover-fg));
+  }
+
+  .fkc-number-input__increment:focus-visible,
+  .fkc-number-input__decrement:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-number-input__increment:disabled,
+  .fkc-number-input__decrement:disabled {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-number-input__hint {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-number-input__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-number-input-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-number-input {
+   *   --fkc-number-input-bg: var(--fkc-color-surface);
+   *   --fkc-number-input-fg: var(--fkc-color-text);
+   *   --fkc-number-input-border-color: var(--fkc-color-control-border);
+   *   --fkc-number-input-border-color-invalid: var(--fkc-color-danger);
+   *   --fkc-number-input-radius: var(--fkc-radius-md);
+   *   --fkc-number-input-min-h: var(--fkc-control-h-md);
+   *   --fkc-number-input-padding-x: var(--fkc-space-3);
+   *   --fkc-number-input-font-size: var(--fkc-text-sm);
+   *   --fkc-number-input-gap: var(--fkc-space-1);
+   *   --fkc-number-input-button-size: var(--fkc-size-24);
+   *   --fkc-number-input-button-bg: transparent;
+   *   --fkc-number-input-button-fg: var(--fkc-color-text-muted);
+   *   --fkc-number-input-button-hover-bg: var(--fkc-color-secondary);
+   *   --fkc-number-input-button-hover-fg: var(--fkc-color-text);
+   * }
+   */
+}

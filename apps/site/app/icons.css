@@ -1,0 +1,102 @@
+.icons-panel {
+  display: grid;
+  gap: var(--fkc-space-3);
+  margin-block-start: var(--fkc-space-4);
+}
+
+.icons-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fkc-space-2);
+}
+
+.icons-count,
+.icons-status {
+  margin: 0;
+  font-size: var(--fkc-text-sm);
+  color: var(--fkc-color-text-muted);
+}
+
+.icons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: var(--fkc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icons-grid > li {
+  min-inline-size: 0;
+}
+
+.icons-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--fkc-space-2);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--fkc-space-4) var(--fkc-space-2) var(--fkc-space-3);
+  border: 1px solid var(--fkc-color-border);
+  border-radius: var(--fkc-radius-md);
+  background: var(--fkc-color-surface);
+  color: var(--fkc-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.icons-card:hover {
+  background: var(--fkc-color-surface-sunken);
+}
+
+.icons-card:focus-visible {
+  outline: 2px solid var(--fkc-color-focus);
+  outline-offset: 2px;
+}
+
+.icons-card__name {
+  display: block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--fkc-font-mono);
+  font-size: var(--fkc-text-xs);
+}
+
+.icons-card__badge {
+  position: absolute;
+  inset-block-start: var(--fkc-space-1);
+  inset-inline-end: var(--fkc-space-1);
+  padding-inline: var(--fkc-space-1);
+  border-radius: var(--fkc-radius-sm);
+  background: var(--fkc-color-surface-sunken);
+  color: var(--fkc-color-text-muted);
+  font-size: var(--fkc-text-xs);
+  line-height: 1.5;
+}
+
+.icons-table-wrap {
+  overflow-x: auto;
+}
+
+.icons-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--fkc-text-sm);
+}
+
+.icons-table th,
+.icons-table td {
+  padding: var(--fkc-space-2);
+  border-block-end: 1px solid var(--fkc-color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.icons-table code {
+  font-family: var(--fkc-font-mono);
+  font-size: var(--fkc-text-xs);
+  overflow-wrap: anywhere;
+}

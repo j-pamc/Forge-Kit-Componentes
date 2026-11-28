@@ -1,0 +1,6 @@
+{
+  "id": "forgot-password",
+  "title": "Forgot password",
+  "description": "Email form that ends in a confirmation state, with a way back and a way to try another email.",
+  "components": ["Form", "FormField", "Input", "EmptyState", "Button", "Card"]
+}

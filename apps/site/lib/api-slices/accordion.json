@@ -1,0 +1,451 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Stacked sections; a heading holds the toggle button (APG accordion).",
+    "behavior": [
+      "**Header is a button inside a heading**: `<h{level}><button aria-expanded aria-controls>` — never a clickable div.",
+      "**`type=\"single\"`** opens at most one; with `collapsible` the open one can close; `multiple` allows any number.",
+      "`aria-expanded` follows state; the panel is `hidden` when closed (content unreachable while closed); `data-fkc-open` marks open items.",
+      "`disabled` items render a disabled trigger (never opens).",
+      "Controlled `value` wins over `defaultValue`; `onChange` receives the new open-id list.",
+      "**No loose strings** (chevron is our icon, `aria-hidden`).",
+      "The root is `role=\"group\"`; `label` becomes its accessible name.",
+      "Each trigger carries a unique `id` and its panel is `role=\"region\"` with `aria-labelledby` pointing at that trigger. Ids derived from item ids are normalised to valid DOM ids without whitespace and stay unique even when two items share an id.",
+      "Open ids follow `items`: an id whose item was removed is dropped from state (or from the effective controlled value) and `onChange` receives the reconciled list. With `type=\"single\"`, a controlled value with several ids renders only one open panel."
+    ],
+    "a11y": [
+      "Real headings keep the document outline; the button carries the state; the root is a named `group`; panels are named regions labelled by their trigger (`aria-controls` + `aria-labelledby`).",
+      "Keyboard = native buttons (Tab/Enter/Space) — no custom handler to get wrong."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/accordion.css",
+    "classes": [
+      "fkc-accordion",
+      "fkc-accordion__content",
+      "fkc-accordion__heading",
+      "fkc-accordion__icon",
+      "fkc-accordion__item",
+      "fkc-accordion__panel",
+      "fkc-accordion__title",
+      "fkc-accordion__trigger"
+    ],
+    "tokens": [
+      "--fkc-accordion-bg",
+      "--fkc-accordion-fg",
+      "--fkc-accordion-gap",
+      "--fkc-accordion-radius"
+    ],
+    "attributes": [
+      "data-fkc-open",
+      "data-fkc-type=multiple"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Single",
+      "args": {
+        "label": "Project settings",
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "title": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "members",
+            "title": "Members",
+            "content": "Invite people and set roles."
+          },
+          {
+            "id": "billing",
+            "title": "Billing",
+            "content": "Plan and invoices."
+          }
+        ]
+      }
+    },
+    {
+      "name": "Collapsible",
+      "args": {
+        "label": "Project settings",
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "title": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "members",
+            "title": "Members",
+            "content": "Invite people and set roles."
+          },
+          {
+            "id": "billing",
+            "title": "Billing",
+            "content": "Plan and invoices."
+          }
+        ],
+        "collapsible": true
+      }
+    },
+    {
+      "name": "Multiple",
+      "args": {
+        "label": "Project settings",
+        "defaultValue": [
+          "general",
+          "members"
+        ],
+        "items": [
+          {
+            "id": "general",
+            "title": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "members",
+            "title": "Members",
+            "content": "Invite people and set roles."
+          },
+          {
+            "id": "billing",
+            "title": "Billing",
+            "content": "Plan and invoices."
+          }
+        ],
+        "type": "multiple"
+      }
+    },
+    {
+      "name": "HeadingLevel2",
+      "args": {
+        "label": "Project settings",
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "title": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "members",
+            "title": "Members",
+            "content": "Invite people and set roles."
+          },
+          {
+            "id": "billing",
+            "title": "Billing",
+            "content": "Plan and invoices."
+          }
+        ],
+        "headingLevel": 2
+      }
+    },
+    {
+      "name": "DisabledItem",
+      "args": {
+        "label": "Project settings",
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "title": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "billing",
+            "title": "Billing",
+            "content": "Requires owner access.",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Labeled",
+      "args": {
+        "label": "Apollo settings",
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "title": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "members",
+            "title": "Members",
+            "content": "Invite people and set roles."
+          },
+          {
+            "id": "billing",
+            "title": "Billing",
+            "content": "Plan and invoices."
+          }
+        ]
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Project Apollo settings",
+        "defaultValue": [
+          "general",
+          "members"
+        ],
+        "items": [
+          {
+            "id": "general",
+            "title": "General",
+            "content": "Apollo, UTC+1, English."
+          },
+          {
+            "id": "members",
+            "title": "Members",
+            "content": "Maya Chen (owner), 6 editors."
+          },
+          {
+            "id": "billing",
+            "title": "Billing",
+            "content": "Team plan, renewed 12 January.",
+            "disabled": true
+          }
+        ],
+        "type": "multiple",
+        "headingLevel": 2
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Types",
+      "prop": "type",
+      "values": [
+        {
+          "label": "single",
+          "args": {
+            "label": "Project settings",
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "title": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "members",
+                "title": "Members",
+                "content": "Invite people and set roles."
+              },
+              {
+                "id": "billing",
+                "title": "Billing",
+                "content": "Plan and invoices."
+              }
+            ],
+            "type": "single"
+          }
+        },
+        {
+          "label": "multiple",
+          "args": {
+            "label": "Project settings",
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "title": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "members",
+                "title": "Members",
+                "content": "Invite people and set roles."
+              },
+              {
+                "id": "billing",
+                "title": "Billing",
+                "content": "Plan and invoices."
+              }
+            ],
+            "type": "multiple"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Collapsible",
+          "args": {
+            "label": "Project settings",
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "title": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "members",
+                "title": "Members",
+                "content": "Invite people and set roles."
+              },
+              {
+                "id": "billing",
+                "title": "Billing",
+                "content": "Plan and invoices."
+              }
+            ],
+            "collapsible": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "AccordionItem[]",
+      "required": true,
+      "default": null,
+      "description": "Panels: `{ id, title, content, disabled? }`."
+    },
+    {
+      "name": "type",
+      "kind": "prop",
+      "type": "'single' | 'multiple'",
+      "required": false,
+      "default": "'single'",
+      "description": "`single` keeps one panel open; `multiple` allows several."
+    },
+    {
+      "name": "collapsible",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "single mode: the open item can close itself (default keeps one open)."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string | string[]",
+      "required": false,
+      "default": null,
+      "description": "Ids of the panels open initially (uncontrolled)."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Ids of the open panels (controlled); pair with `onChange`."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(open: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the ids of the open panels."
+    },
+    {
+      "name": "headingLevel",
+      "kind": "prop",
+      "type": "1 | 2 | 3 | 4 | 5 | 6",
+      "required": false,
+      "default": "3",
+      "description": "Heading level that wraps each trigger button (1..6)."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the accordion region."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-accordion-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-accordion-bg`."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<AccordionPart | 'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names: root, item, heading, trigger, title, icon, panel and content."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<AccordionPart | 'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange' | 'defaultValue'>, AccordionPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "item",
+      "heading",
+      "trigger",
+      "title",
+      "icon",
+      "panel",
+      "content"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "open"
+    ],
+    "dataAttributes": [
+      "data-fkc-type",
+      "data-fkc-open"
+    ],
+    "tokens": [
+      "--fkc-accordion-radius",
+      "--fkc-accordion-gap"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Accordion.md"
+  }
+}

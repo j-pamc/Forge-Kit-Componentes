@@ -1,0 +1,203 @@
+/* Tree — Tier 3 · spec: spec/components/Tree.md (APG tree view) */
+
+@layer fkc.components {
+  .fkc-tree {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_radius: var(--fkc-radius-md);
+    --_font-size: var(--fkc-text-md);
+    --_item-gap: var(--fkc-space-2);
+    --_item-padding-x: var(--fkc-space-3);
+    --_item-padding-y: var(--fkc-space-2);
+    --_row-min-h: var(--fkc-size-32);
+    --_toggle-size: var(--fkc-size-20);
+    --_checkbox-size: var(--fkc-size-16);
+    --_checkbox-radius: var(--fkc-radius-sm);
+    --_indent: var(--fkc-space-4);
+    --_item-bg-hover: var(--fkc-color-surface-sunken);
+    --_item-bg-selected: var(--fkc-color-secondary);
+    --_item-fg-selected: var(--fkc-color-on-secondary);
+    --_item-fg-disabled: var(--fkc-color-text-disabled);
+    --_toggle-fg: var(--fkc-color-text-muted);
+    --_guide-color: var(--fkc-color-border);
+    --_checkbox-border: var(--fkc-color-border-strong);
+    --_checkbox-bg: var(--fkc-color-surface);
+    --_checkbox-mark: var(--fkc-color-surface);
+    --_checkbox-checked-bg: var(--fkc-color-primary);
+    --_checkbox-checked-border: var(--fkc-color-primary);
+
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: var(--fkc-space-1);
+    background: var(--fkc-tree-bg, var(--_bg));
+    color: var(--fkc-tree-fg, var(--_fg));
+    border-radius: var(--fkc-tree-radius, var(--_radius));
+    font-size: var(--fkc-tree-font-size, var(--_font-size));
+  }
+
+  .fkc-tree[data-fkc-size="sm"] {
+    --_font-size: var(--fkc-text-sm);
+    --_item-padding-y: var(--fkc-space-1);
+    --_row-min-h: var(--fkc-size-28);
+    --_toggle-size: var(--fkc-size-18);
+    --_checkbox-size: var(--fkc-size-14);
+  }
+
+  .fkc-tree__item {
+    min-inline-size: 0;
+    border-radius: var(--fkc-tree-radius, var(--_radius));
+  }
+
+  .fkc-tree__row {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-tree-item-gap, var(--_item-gap));
+    min-block-size: var(--fkc-tree-row-min-h, var(--_row-min-h));
+    min-inline-size: 0;
+    padding-block: var(--fkc-tree-item-padding-y, var(--_item-padding-y));
+    padding-inline: var(--fkc-tree-item-padding-x, var(--_item-padding-x));
+    border-radius: var(--fkc-tree-radius, var(--_radius));
+    cursor: pointer;
+  }
+
+  .fkc-tree__row:hover {
+    background: var(--fkc-tree-item-bg-hover, var(--_item-bg-hover));
+  }
+
+  .fkc-tree__item[data-fkc-selected] > .fkc-tree__row {
+    background: var(--fkc-tree-item-bg-selected, var(--_item-bg-selected));
+    color: var(--fkc-tree-item-fg-selected, var(--_item-fg-selected));
+  }
+
+  .fkc-tree__item[data-fkc-disabled] > .fkc-tree__row {
+    color: var(--fkc-tree-item-fg-disabled, var(--_item-fg-disabled));
+    cursor: not-allowed;
+  }
+
+  .fkc-tree__item:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-tree__toggle,
+  .fkc-tree__spacer {
+    flex: 0 0 auto;
+    inline-size: var(--fkc-tree-toggle-size, var(--_toggle-size));
+    block-size: var(--fkc-tree-toggle-size, var(--_toggle-size));
+  }
+
+  .fkc-tree__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fkc-tree-toggle-fg, var(--_toggle-fg));
+  }
+
+  .fkc-tree__toggle::before {
+    content: "";
+    inline-size: calc(var(--fkc-tree-toggle-size, var(--_toggle-size)) * 0.35);
+    block-size: calc(var(--fkc-tree-toggle-size, var(--_toggle-size)) * 0.35);
+    border-block-start: var(--fkc-stroke-2) solid currentColor;
+    border-inline-end: var(--fkc-stroke-2) solid currentColor;
+    rotate: 45deg;
+  }
+
+  .fkc-tree__item[data-fkc-expanded="true"] > .fkc-tree__row .fkc-tree__toggle::before {
+    rotate: 135deg;
+  }
+
+  :dir(rtl) .fkc-tree__toggle::before {
+    rotate: -45deg;
+  }
+
+  :dir(rtl) .fkc-tree__item[data-fkc-expanded="true"] > .fkc-tree__row .fkc-tree__toggle::before {
+    rotate: -135deg;
+  }
+
+  .fkc-tree__checkbox {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-tree-checkbox-size, var(--_checkbox-size));
+    block-size: var(--fkc-tree-checkbox-size, var(--_checkbox-size));
+    border: var(--fkc-stroke-1) solid var(--fkc-tree-checkbox-border, var(--_checkbox-border));
+    border-radius: var(--fkc-tree-checkbox-radius, var(--_checkbox-radius));
+    background: var(--fkc-tree-checkbox-bg, var(--_checkbox-bg));
+  }
+
+  .fkc-tree__checkbox::after {
+    content: "";
+    display: none;
+    inline-size: calc(var(--fkc-tree-checkbox-size, var(--_checkbox-size)) * 0.25);
+    block-size: calc(var(--fkc-tree-checkbox-size, var(--_checkbox-size)) * 0.5);
+    border-inline-end: var(--fkc-stroke-2) solid var(--fkc-tree-checkbox-mark, var(--_checkbox-mark));
+    border-block-end: var(--fkc-stroke-2) solid var(--fkc-tree-checkbox-mark, var(--_checkbox-mark));
+    rotate: 45deg;
+  }
+
+  .fkc-tree__item[data-fkc-checked="true"] > .fkc-tree__row > .fkc-tree__checkbox,
+  .fkc-tree__item[data-fkc-checked="mixed"] > .fkc-tree__row > .fkc-tree__checkbox {
+    border-color: var(--fkc-tree-checkbox-checked-border, var(--_checkbox-checked-border));
+    background: var(--fkc-tree-checkbox-checked-bg, var(--_checkbox-checked-bg));
+  }
+
+  .fkc-tree__item[data-fkc-checked="true"] > .fkc-tree__row > .fkc-tree__checkbox::after {
+    display: block;
+  }
+
+  .fkc-tree__item[data-fkc-checked="mixed"] > .fkc-tree__row > .fkc-tree__checkbox::after {
+    display: block;
+    inline-size: 50%;
+    block-size: 0;
+    border-inline-end: 0;
+    border-block-start: var(--fkc-stroke-2) solid var(--fkc-tree-checkbox-mark, var(--_checkbox-mark));
+    rotate: 0deg;
+  }
+
+  .fkc-tree__label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-tree__group {
+    margin-inline-start: calc(var(--fkc-tree-toggle-size, var(--_toggle-size)) / 2);
+    padding-inline-start: var(--fkc-tree-indent, var(--_indent));
+    border-inline-start: var(--fkc-stroke-1) solid var(--fkc-tree-guide-color, var(--_guide-color));
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-tree-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-tree {
+   *   --fkc-tree-bg: var(--fkc-color-surface);
+   *   --fkc-tree-fg: var(--fkc-color-text);
+   *   --fkc-tree-radius: var(--fkc-radius-md);
+   *   --fkc-tree-font-size: var(--fkc-text-md);
+   *   --fkc-tree-item-gap: var(--fkc-space-2);
+   *   --fkc-tree-item-padding-x: var(--fkc-space-3);
+   *   --fkc-tree-item-padding-y: var(--fkc-space-2);
+   *   --fkc-tree-row-min-h: var(--fkc-size-32);
+   *   --fkc-tree-toggle-size: var(--fkc-size-20);
+   *   --fkc-tree-checkbox-size: var(--fkc-size-16);
+   *   --fkc-tree-checkbox-radius: var(--fkc-radius-sm);
+   *   --fkc-tree-indent: var(--fkc-space-4);
+   *   --fkc-tree-item-bg-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-tree-item-bg-selected: var(--fkc-color-secondary);
+   *   --fkc-tree-item-fg-selected: var(--fkc-color-on-secondary);
+   *   --fkc-tree-item-fg-disabled: var(--fkc-color-text-disabled);
+   *   --fkc-tree-toggle-fg: var(--fkc-color-text-muted);
+   *   --fkc-tree-guide-color: var(--fkc-color-border);
+   *   --fkc-tree-checkbox-border: var(--fkc-color-border-strong);
+   *   --fkc-tree-checkbox-bg: var(--fkc-color-surface);
+   *   --fkc-tree-checkbox-mark: var(--fkc-color-surface);
+   *   --fkc-tree-checkbox-checked-bg: var(--fkc-color-primary);
+   *   --fkc-tree-checkbox-checked-border: var(--fkc-color-primary);
+   * }
+   */
+}

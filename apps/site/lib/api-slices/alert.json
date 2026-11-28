@@ -1,0 +1,387 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Inline message next to the content it describes (form summaries, notices) — static, never a popup. `variant=\"banner\"` is the full-width announcement mode that absorbs the former `AnnouncementBar` component (T1012): dismissible with a persistence key, an optional action and a text-based icon per tone.",
+    "behavior": [
+      "**Role mapping:** `error` → `role=\"alert\"` (assertive); `info`/`success`/`warning` → `role=\"status\"` (polite) — the announcement matches the severity.",
+      "**Icon per variant** (own icon set, `aria-hidden`): info → `info`, success → `check`, warning → `alert`, error → `x`.",
+      "**Dismissible** renders the close button named `alert.dismiss`; without `onDismiss` no button appears (a dismiss button that does nothing is worse than none).",
+      "**`action`** renders in `.fkc-alert__action` as consumer content (no copy of ours).",
+      "**No loose strings:** the only copy is `alert.dismiss`.",
+      "**Root attributes:** the root forwards the standard `div` attributes (`id`, `aria-*`, `data-*`), so a form field can point at the summary; the component keeps `role` and `data-fkc-variant`.",
+      "**Severity change:** changing `variant` on a mounted alert replaces the live region node, so the new role and its message are announced again.",
+      "**Focus after dismissal:** activating the dismiss button returns focus to the element that was focused when the alert appeared, when it is still in the document."
+    ],
+    "a11y": [
+      "Announced once via role; icon is decorative (the text carries the meaning — never colour alone).",
+      "The dismiss button is a real button with an accessible name; `description` sits in the same reading order as the title."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/alert.css",
+    "classes": [
+      "fkc-alert",
+      "fkc-alert__action",
+      "fkc-alert__content",
+      "fkc-alert__description",
+      "fkc-alert__dismiss",
+      "fkc-alert__icon",
+      "fkc-alert__title"
+    ],
+    "tokens": [
+      "--fkc-alert-bg",
+      "--fkc-alert-border-color",
+      "--fkc-alert-fg",
+      "--fkc-announcement-bar-bg",
+      "--fkc-announcement-bar-border-color",
+      "--fkc-announcement-bar-fg",
+      "--fkc-announcement-bar-font-size",
+      "--fkc-announcement-bar-gap",
+      "--fkc-announcement-bar-padding-x",
+      "--fkc-announcement-bar-padding-y",
+      "--fkc-announcement-bar-radius"
+    ],
+    "attributes": [
+      "data-fkc-banner",
+      "data-fkc-variant=danger",
+      "data-fkc-variant=error",
+      "data-fkc-variant=info",
+      "data-fkc-variant=success",
+      "data-fkc-variant=warning"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Info",
+      "args": {
+        "variant": "info",
+        "title": "Draft saved",
+        "description": "Your changes are stored until you submit."
+      }
+    },
+    {
+      "name": "Success",
+      "args": {
+        "variant": "success",
+        "title": "Project saved",
+        "description": "All changes are stored."
+      }
+    },
+    {
+      "name": "Warning",
+      "args": {
+        "variant": "warning",
+        "title": "Two tasks are overdue",
+        "description": "Review the workload before Friday."
+      }
+    },
+    {
+      "name": "Error",
+      "args": {
+        "variant": "error",
+        "title": "Could not save",
+        "description": "Check the highlighted fields."
+      }
+    },
+    {
+      "name": "Dismissible",
+      "args": {
+        "variant": "info",
+        "title": "Draft restored",
+        "description": "Your unsaved changes were recovered.",
+        "dismissible": true
+      }
+    },
+    {
+      "name": "Banner",
+      "args": {
+        "variant": "banner",
+        "title": "Apollo 2.0 is available",
+        "description": "See what changed.",
+        "tone": "info"
+      }
+    },
+    {
+      "name": "BannerWarning",
+      "args": {
+        "variant": "banner",
+        "title": "Your trial ends in 3 days",
+        "description": "Add a card to keep the workspace active.",
+        "tone": "warning"
+      }
+    },
+    {
+      "name": "BannerDismissible",
+      "args": {
+        "variant": "banner",
+        "title": "Changes saved",
+        "description": "You can dismiss this notice.",
+        "tone": "success",
+        "dismissible": true,
+        "persist": "save-notice"
+      }
+    },
+    {
+      "name": "WithLabel",
+      "args": {
+        "variant": "banner",
+        "title": "Scheduled maintenance",
+        "description": "The API is read-only from 22:00 to 23:00.",
+        "label": "Workspace announcement"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "variant": "banner",
+        "title": "Trial ends in 3 days",
+        "description": "Add a payment method to keep Apollo active.",
+        "tone": "warning",
+        "dismissible": true,
+        "persist": "apollo-trial",
+        "label": "Billing notice"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "info",
+          "args": {
+            "variant": "info",
+            "title": "Draft saved",
+            "description": "Your changes are stored until you submit."
+          }
+        },
+        {
+          "label": "success",
+          "args": {
+            "variant": "success",
+            "title": "Draft saved",
+            "description": "Your changes are stored until you submit."
+          }
+        },
+        {
+          "label": "warning",
+          "args": {
+            "variant": "warning",
+            "title": "Draft saved",
+            "description": "Your changes are stored until you submit."
+          }
+        },
+        {
+          "label": "error",
+          "args": {
+            "variant": "error",
+            "title": "Draft saved",
+            "description": "Your changes are stored until you submit."
+          }
+        },
+        {
+          "label": "banner",
+          "args": {
+            "variant": "banner",
+            "title": "Draft saved",
+            "description": "Your changes are stored until you submit."
+          }
+        }
+      ]
+    },
+    {
+      "group": "Tones",
+      "prop": "tone",
+      "values": [
+        {
+          "label": "info",
+          "args": {
+            "variant": "info",
+            "title": "Draft saved",
+            "description": "Your changes are stored until you submit.",
+            "tone": "info"
+          }
+        },
+        {
+          "label": "success",
+          "args": {
+            "variant": "info",
+            "title": "Draft saved",
+            "description": "Your changes are stored until you submit.",
+            "tone": "success"
+          }
+        },
+        {
+          "label": "warning",
+          "args": {
+            "variant": "info",
+            "title": "Draft saved",
+            "description": "Your changes are stored until you submit.",
+            "tone": "warning"
+          }
+        },
+        {
+          "label": "error",
+          "args": {
+            "variant": "info",
+            "title": "Draft saved",
+            "description": "Your changes are stored until you submit.",
+            "tone": "error"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Dismissible",
+          "args": {
+            "variant": "info",
+            "title": "Draft saved",
+            "description": "Your changes are stored until you submit.",
+            "dismissible": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "AlertVariant",
+      "required": false,
+      "default": "'info'",
+      "description": "Severity, or `banner` for the full-width announcement mode (merged from AnnouncementBar)."
+    },
+    {
+      "name": "tone",
+      "kind": "prop",
+      "type": "AlertTone",
+      "required": false,
+      "default": "'info'",
+      "description": "Tone of a `banner`, also used to pick its text-based icon."
+    },
+    {
+      "name": "persist",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Storage key that remembers a banner dismissal under `fkc-announcement:<key>`."
+    },
+    {
+      "name": "title",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": true,
+      "default": null,
+      "description": "Short heading of the message."
+    },
+    {
+      "name": "description",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Message body."
+    },
+    {
+      "name": "dismissible",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Renders the dismiss button — for a banner the button also hides it on its own."
+    },
+    {
+      "name": "onDismiss",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Shows a dismiss button and is called when it is activated."
+    },
+    {
+      "name": "action",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Consumer content (e.g. a retry button)."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of a `banner` region; wins over a native `aria-label`."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ dismiss?: string }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the dismiss text."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'title'>, AlertPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "icon",
+      "content",
+      "title",
+      "description",
+      "action",
+      "dismiss"
+    ],
+    "variants": [
+      "info",
+      "success",
+      "warning",
+      "error"
+    ],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-variant"
+    ],
+    "tokens": [
+      "--fkc-alert-bg",
+      "--fkc-alert-border-color",
+      "--fkc-alert-fg"
+    ],
+    "texts": [
+      "alert.dismiss"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Alert.md"
+  }
+}

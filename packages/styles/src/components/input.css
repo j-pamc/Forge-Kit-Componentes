@@ -1,0 +1,410 @@
+/* Input — Tier 3 · spec: spec/components/Input.md */
+
+@layer fkc.components {
+  .fkc-input {
+    /* Public tokens are read with a private fallback: defaults
+       and sizes set only --_* tokens, so an ancestor value is inherited. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+    --_border-color-invalid: var(--fkc-color-danger);
+    --_radius: var(--fkc-radius-md);
+    --_min-h: var(--fkc-control-h-md);
+    --_padding-x: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-sm);
+    --_placeholder-fg: var(--fkc-color-text-muted);
+    --_float-duration: 160ms;
+    --_state-duration: 120ms;
+    --_addon-bg: var(--fkc-color-surface-sunken);
+    --_count-warning: var(--fkc-color-warning-text);
+    --_count-danger: var(--fkc-color-danger-text);
+    --_meter-track: var(--fkc-color-border);
+    --_meter-fill: var(--fkc-color-danger);
+    --_area-min-h: var(--fkc-size-80);
+    --_area-padding-y: var(--fkc-space-2);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    max-inline-size: var(--fkc-field-max-w);
+    min-inline-size: 0;
+  }
+
+  .fkc-input[data-fkc-full] {
+    max-inline-size: none;
+  }
+
+  .fkc-input__label-row {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--fkc-space-1);
+  }
+
+  .fkc-input__label {
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-input .fkc-form-field__required {
+    color: var(--fkc-color-danger-text);
+  }
+
+  .fkc-input__wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    min-block-size: max(var(--fkc-input-min-h, var(--_min-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-input-padding-x, var(--_padding-x));
+    background: var(--fkc-input-bg, var(--_bg));
+    color: var(--fkc-input-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-input-border-color, var(--_border-color));
+    border-radius: var(--fkc-input-radius, var(--_radius));
+    transition:
+      border-color var(--fkc-input-state-duration, var(--_state-duration)) var(--fkc-ease-standard),
+      box-shadow var(--fkc-input-state-duration, var(--_state-duration)) var(--fkc-ease-standard);
+  }
+
+  /* Hover: a slightly stronger edge. Invalid/disabled/focus rules below win by cascade. */
+  .fkc-input__wrap:hover {
+    border-color: var(--fkc-color-border-strong);
+  }
+
+  .fkc-input__wrap:focus-within {
+    border-color: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+    animation: fkc-input-focus-in var(--fkc-input-state-duration, var(--_state-duration)) var(--fkc-ease-out) both;
+  }
+
+  .fkc-input[data-fkc-invalid] .fkc-input__wrap {
+    border-color: var(--fkc-input-border-color-invalid, var(--_border-color-invalid));
+  }
+
+  .fkc-input[data-fkc-disabled] .fkc-input__wrap {
+    background: var(--fkc-color-surface-sunken);
+    border-color: var(--fkc-color-border);
+    color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-input[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_padding-x: var(--fkc-space-2);
+    --_area-min-h: var(--fkc-size-64);
+  }
+
+  .fkc-input[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-control-h-lg);
+    --_padding-x: var(--fkc-space-4);
+    --_font-size: var(--fkc-text-md);
+    --_area-min-h: var(--fkc-size-104);
+  }
+
+  .fkc-input__field {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-block: var(--fkc-space-1);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fkc-input-font-size, var(--_font-size));
+    outline: none;
+  }
+
+  /* The library draws its own clear button: the browser's search "x" would be a second one. */
+  .fkc-input__field::-webkit-search-cancel-button,
+  .fkc-input__field::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  .fkc-input__field::placeholder {
+    color: var(--fkc-input-placeholder-fg, var(--_placeholder-fg));
+    opacity: 1;
+  }
+
+  /* Multi-line mode: the same frame, with a real textarea that can grow. */
+  .fkc-input__field--area {
+    align-self: stretch;
+    min-block-size: var(--fkc-input-area-min-h, var(--_area-min-h));
+    padding-block: var(--fkc-input-area-padding-y, var(--_area-padding-y));
+    line-height: var(--fkc-leading-normal);
+    resize: vertical;
+  }
+
+  .fkc-input__field--area.fkc-input__field--no-resize {
+    resize: none;
+  }
+
+  .fkc-input__field--area.fkc-input__field--auto {
+    overflow-y: auto;
+    resize: none;
+  }
+
+  .fkc-input__hidden {
+    display: none;
+  }
+
+  .fkc-input[data-fkc-state="warning"] .fkc-input__count {
+    color: var(--fkc-input-count-warning, var(--_count-warning));
+  }
+
+  .fkc-input[data-fkc-count] .fkc-input__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Floating label: the label is the placeholder and sits after any prefix icon. */
+  .fkc-input__content {
+    position: relative;
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .fkc-input__content .fkc-input__field {
+    inline-size: 100%;
+  }
+
+  .fkc-input[data-fkc-float] .fkc-input__field {
+    padding-block: var(--fkc-space-3) var(--fkc-space-1);
+  }
+
+  .fkc-input__float-label {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    max-inline-size: 100%;
+    color: var(--fkc-input-placeholder-fg, var(--_placeholder-fg));
+    pointer-events: none;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    transform-origin: inset-inline-start center;
+    transition:
+      transform var(--fkc-input-float-duration, var(--_float-duration)) var(--fkc-ease-standard),
+      color var(--fkc-input-float-duration, var(--_float-duration)) var(--fkc-ease-standard);
+  }
+
+  .fkc-input__float-label .fkc-input__label {
+    color: inherit;
+  }
+
+  .fkc-input__float-label.fkc-input__label--float {
+    color: var(--fkc-color-text);
+    transform: translateY(calc(-50% - var(--fkc-space-3))) scale(.85);
+  }
+
+  .fkc-input__prefix,
+  .fkc-input__suffix {
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-input-font-size, var(--_font-size));
+  }
+
+  /* Attached segments: sunken background and a divider, unlike the inside prefix/suffix. */
+  .fkc-input__addon {
+    display: inline-flex;
+    align-items: center;
+    align-self: stretch;
+    flex: 0 0 auto;
+    padding-inline: var(--fkc-space-2);
+    background: var(--fkc-input-addon-bg, var(--_addon-bg));
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    white-space: nowrap;
+  }
+
+  .fkc-input__addon--before {
+    border-inline-end: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-start-start-radius: calc(var(--fkc-input-radius, var(--_radius)) - var(--fkc-stroke-1));
+    border-end-start-radius: calc(var(--fkc-input-radius, var(--_radius)) - var(--fkc-stroke-1));
+  }
+
+  .fkc-input__addon--after {
+    border-inline-start: var(--fkc-stroke-1) solid var(--fkc-color-border);
+    border-start-end-radius: calc(var(--fkc-input-radius, var(--_radius)) - var(--fkc-stroke-1));
+    border-end-end-radius: calc(var(--fkc-input-radius, var(--_radius)) - var(--fkc-stroke-1));
+  }
+
+  .fkc-input__wrap[data-fkc-addon-before] {
+    padding-inline-start: 0;
+  }
+
+  .fkc-input__wrap[data-fkc-addon-after] {
+    padding-inline-end: 0;
+  }
+
+  .fkc-input__count {
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-input__count[data-fkc-count-state="warning"] {
+    color: var(--fkc-input-count-warning, var(--_count-warning));
+  }
+
+  .fkc-input__count[data-fkc-count-state="danger"] {
+    color: var(--fkc-input-count-danger, var(--_count-danger));
+  }
+
+  .fkc-input__clear,
+  .fkc-input__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    background: transparent;
+    color: var(--fkc-color-text-muted);
+    border-radius: var(--fkc-radius-sm);
+    cursor: pointer;
+  }
+
+  .fkc-input__clear:hover,
+  .fkc-input__toggle:hover {
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-input__clear:focus-visible,
+  .fkc-input__toggle:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-input__toggle:disabled {
+    cursor: not-allowed;
+    color: var(--fkc-color-text-disabled);
+  }
+
+  /* Password strength: five tracks, up to four filled (score 0 leaves all empty). */
+  .fkc-input__feedback {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-input__meter {
+    display: flex;
+    flex: 1 1 auto;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+  }
+
+  .fkc-input__segment {
+    flex: 1 1 0;
+    block-size: var(--fkc-size-8);
+    background: var(--fkc-input-meter-track, var(--_meter-track));
+    border-radius: var(--fkc-radius-full);
+  }
+
+  .fkc-input__segment[data-fkc-active] {
+    background: var(--fkc-input-meter-fill, var(--_meter-fill));
+  }
+
+  .fkc-input[data-fkc-strength="0"],
+  .fkc-input[data-fkc-strength="1"] {
+    --_meter-fill: var(--fkc-color-danger);
+  }
+
+  .fkc-input[data-fkc-strength="2"] {
+    --_meter-fill: var(--fkc-color-warning);
+  }
+
+  .fkc-input[data-fkc-strength="3"],
+  .fkc-input[data-fkc-strength="4"] {
+    --_meter-fill: var(--fkc-color-success);
+  }
+
+  .fkc-input__strength {
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-input__hint {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-input__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+    animation: fkc-input-error-in var(--fkc-input-state-duration, var(--_state-duration)) var(--fkc-ease-out) both;
+  }
+
+  /* A read-only field keeps its text selectable but no longer looks editable. */
+  .fkc-input[data-fkc-readonly] .fkc-input__wrap {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  @keyframes fkc-input-focus-in {
+    from {
+      box-shadow: 0 0 0 0 var(--fkc-color-focus);
+    }
+    to {
+      box-shadow: var(--fkc-focus-ring);
+    }
+  }
+
+  @keyframes fkc-input-error-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--fkc-space-1)));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-input__wrap,
+    .fkc-input__float-label,
+    .fkc-input__error {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-input__wrap:focus-within {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * The component only reads these tokens, with a private --_* fallback, so an
+   * ancestor or inline value is inherited. The defaults below are recorded for
+   * the contract tooling; inside a comment they have no effect on the cascade.
+   *
+   * .fkc-input {
+   *   --fkc-input-bg: var(--fkc-color-surface);
+   *   --fkc-input-fg: var(--fkc-color-text);
+   *   --fkc-input-border-color: var(--fkc-color-control-border);
+   *   --fkc-input-border-color-invalid: var(--fkc-color-danger);
+   *   --fkc-input-radius: var(--fkc-radius-md);
+   *   --fkc-input-min-h: var(--fkc-control-h-md);
+   *   --fkc-input-padding-x: var(--fkc-space-3);
+   *   --fkc-input-font-size: var(--fkc-text-sm);
+   *   --fkc-input-placeholder-fg: var(--fkc-color-text-muted);
+   *   --fkc-input-float-duration: 160ms;
+   *   --fkc-input-state-duration: 120ms;
+   *   --fkc-input-addon-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-input-count-warning: var(--fkc-color-warning-text);
+   *   --fkc-input-count-danger: var(--fkc-color-danger-text);
+   *   --fkc-input-meter-track: var(--fkc-color-border);
+   *   --fkc-input-meter-fill: var(--fkc-color-danger);
+   *   border-color: var(--fkc-input-border-color-invalid);
+   *   color: var(--fkc-input-placeholder-fg);
+   *   transform var(--fkc-input-float-duration);
+   * }
+   */
+}

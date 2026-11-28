@@ -1,0 +1,263 @@
+/* NotificationCenter — Tier 3 · spec: spec/components/NotificationCenter.md (WCAG 1.4.1: never colour alone) */
+
+@layer fkc.components {
+  .fkc-notification-center {
+    /* Private defaults: public tokens are read with these as a fallback. */
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border: var(--fkc-color-border);
+    --_radius: var(--fkc-radius-md);
+    --_padding: var(--fkc-space-4);
+    --_gap: var(--fkc-space-3);
+    --_item-padding: var(--fkc-space-3);
+    --_item-hover: var(--fkc-color-surface-sunken);
+    --_muted: var(--fkc-color-text-muted);
+    --_new-bg: var(--fkc-color-info-subtle);
+    --_new-fg: var(--fkc-color-info-text);
+    --_max-height: none;
+    --_font-size: var(--fkc-text-md);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-notification-center-gap, var(--_gap));
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding: var(--fkc-notification-center-padding, var(--_padding));
+    background: var(--fkc-notification-center-bg, var(--_bg));
+    color: var(--fkc-notification-center-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-notification-center-border, var(--_border));
+    border-radius: var(--fkc-notification-center-radius, var(--_radius));
+    font-size: var(--fkc-notification-center-font-size, var(--_font-size));
+  }
+
+  .fkc-notification-center[data-fkc-size="sm"] {
+    --_padding: var(--fkc-space-3);
+    --_gap: var(--fkc-space-2);
+    --_item-padding: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-notification-center__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fkc-space-2);
+  }
+
+  .fkc-notification-center__count {
+    color: var(--fkc-notification-center-muted, var(--_muted));
+    font-size: var(--fkc-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-notification-center__action {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--fkc-color-link);
+    font: inherit;
+    font-size: var(--fkc-text-sm);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .fkc-notification-center__action:disabled {
+    color: var(--fkc-color-text-disabled);
+    text-decoration: none;
+    cursor: not-allowed;
+  }
+
+  .fkc-notification-center__action:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+    border-radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-notification-center__live {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .fkc-notification-center__list {
+    max-block-size: var(--fkc-notification-center-max-height, var(--_max-height));
+    margin: 0;
+    padding: 0;
+    overflow-block: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+  }
+
+  .fkc-notification-center__list:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+    border-radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-notification-center__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--fkc-space-1);
+    border-block-end: var(--fkc-stroke-1) solid var(--fkc-notification-center-border, var(--_border));
+  }
+
+  .fkc-notification-center__item:last-child {
+    border-block-end: 0;
+  }
+
+  .fkc-notification-center__item[data-fkc-unread] {
+    background: var(--fkc-color-surface-raised);
+  }
+
+  .fkc-notification-center__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    min-inline-size: 0;
+    margin: 0;
+    padding-block: var(--fkc-notification-center-item-padding, var(--_item-padding));
+    padding-inline: var(--fkc-space-2);
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .fkc-notification-center__content:hover {
+    background: var(--fkc-notification-center-item-hover, var(--_item-hover));
+  }
+
+  .fkc-notification-center__content:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-notification-center__title {
+    font-weight: var(--fkc-weight-medium);
+    line-height: var(--fkc-leading-tight);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-notification-center__description {
+    color: var(--fkc-notification-center-muted, var(--_muted));
+    font-size: var(--fkc-text-sm);
+    line-height: var(--fkc-leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-notification-center__time {
+    color: var(--fkc-notification-center-muted, var(--_muted));
+    font-size: var(--fkc-text-xs);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-notification-center__new {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    padding-inline: var(--fkc-space-2);
+    background: var(--fkc-notification-center-new-bg, var(--_new-bg));
+    color: var(--fkc-notification-center-new-fg, var(--_new-fg));
+    border-radius: var(--fkc-radius-full);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    line-height: var(--fkc-leading-tight);
+  }
+
+  .fkc-notification-center__dismiss {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    appearance: none;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    margin-block-start: var(--fkc-space-1);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    color: var(--fkc-notification-center-muted, var(--_muted));
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .fkc-notification-center__dismiss:hover {
+    background: var(--fkc-notification-center-item-hover, var(--_item-hover));
+  }
+
+  .fkc-notification-center__dismiss:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-notification-center__empty {
+    margin: 0;
+    color: var(--fkc-notification-center-muted, var(--_muted));
+    font-size: var(--fkc-text-sm);
+  }
+
+  /* Day groups: the header sticks while its list scrolls inside maxHeight. */
+  .fkc-notification-center__group {
+    list-style: none;
+  }
+
+  .fkc-notification-center__group-label {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: block;
+    padding-block: var(--fkc-space-1);
+    background: var(--fkc-notification-center-bg, var(--_bg));
+    color: var(--fkc-notification-center-muted, var(--_muted));
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-semibold);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  @media (forced-colors: active) {
+    .fkc-notification-center__item[data-fkc-unread] {
+      border-inline-start: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-notification-center-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-notification-center {
+   *   --fkc-notification-center-bg: var(--fkc-color-surface);
+   *   --fkc-notification-center-fg: var(--fkc-color-text);
+   *   --fkc-notification-center-border: var(--fkc-color-border);
+   *   --fkc-notification-center-radius: var(--fkc-radius-md);
+   *   --fkc-notification-center-padding: var(--fkc-space-4);
+   *   --fkc-notification-center-gap: var(--fkc-space-3);
+   *   --fkc-notification-center-item-padding: var(--fkc-space-3);
+   *   --fkc-notification-center-item-hover: var(--fkc-color-surface-sunken);
+   *   --fkc-notification-center-muted: var(--fkc-color-text-muted);
+   *   --fkc-notification-center-new-bg: var(--fkc-color-info-subtle);
+   *   --fkc-notification-center-new-fg: var(--fkc-color-info-text);
+   *   --fkc-notification-center-max-height: none;
+   *   --fkc-notification-center-font-size: var(--fkc-text-md);
+   * }
+   */
+}

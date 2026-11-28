@@ -1,0 +1,753 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Picks several options from a list and keeps the choices visible as removable chips. **Which one to use.** Use `Select multiple`. It covers everything this component did — chips, `+N` overflow, clear-all, select-all, `maxSelections`, hidden inputs, live announcements, grouped options and `renderOption`/`renderValue` — and adds `open`/`defaultOpen`/`onOpenChange` (T1213). This page documents the deprecated wrapper for migration; the behaviour below is implemented by Select.",
+    "behavior": [
+      "Selected values render as `Chip` components before the text input; the input has `role=\"combobox\"`, `aria-expanded`, `aria-controls` and `aria-activedescendant`; the list is a `listbox` with `aria-multiselectable=\"true\"` and every option has `aria-selected`.",
+      "Typing filters the options; ArrowDown/ArrowUp move the active option; Enter or a click toggles it and keeps the list open; Escape closes the list; Backspace in the empty input removes the last chip.",
+      "`maxSelections` disables the remaining options when the limit is reached; `selectAll` adds a first row that selects or clears every enabled option and exposes a mixed state.",
+      "Lists above 100 options use `useVirtualWindow`; the list renders in the shared `Portal` and uses the Combobox positioner so it is never clipped.",
+      "`name` renders one hidden input per selected value for forms; every change is announced through a polite live region.",
+      "The field transition stops under reduced motion and focus keeps an outline in forced-colors mode."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/multi-select.css",
+    "classes": [
+      "fkc-multi-select",
+      "fkc-multi-select__empty",
+      "fkc-multi-select__error",
+      "fkc-multi-select__field",
+      "fkc-multi-select__hint",
+      "fkc-multi-select__label",
+      "fkc-multi-select__list",
+      "fkc-multi-select__live",
+      "fkc-multi-select__option",
+      "fkc-multi-select__selectall",
+      "fkc-multi-select__wrap",
+      "fkc-select"
+    ],
+    "tokens": [
+      "--fkc-multi-select-bg",
+      "--fkc-multi-select-border-color",
+      "--fkc-multi-select-fg",
+      "--fkc-multi-select-font-size",
+      "--fkc-multi-select-gap",
+      "--fkc-multi-select-list-bg",
+      "--fkc-multi-select-list-border-color",
+      "--fkc-multi-select-list-max-h",
+      "--fkc-multi-select-list-radius",
+      "--fkc-multi-select-min-h",
+      "--fkc-multi-select-option-active-bg",
+      "--fkc-multi-select-option-h",
+      "--fkc-multi-select-option-padding-x",
+      "--fkc-multi-select-padding-x",
+      "--fkc-multi-select-padding-y",
+      "--fkc-multi-select-placeholder-fg",
+      "--fkc-multi-select-radius",
+      "--fkc-multi-select-readonly-bg"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-invalid",
+      "data-fkc-mixed",
+      "data-fkc-open",
+      "data-fkc-readonly",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-state=active",
+      "data-fkc-state=loading"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ],
+        "size": "lg"
+      }
+    },
+    {
+      "name": "WithSelection",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ],
+        "defaultValue": [
+          "ada"
+        ]
+      }
+    },
+    {
+      "name": "SelectAll",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ],
+        "selectAll": true,
+        "defaultValue": [
+          "ada",
+          "alan"
+        ]
+      }
+    },
+    {
+      "name": "LimitReached",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ],
+        "maxSelections": 2,
+        "defaultValue": [
+          "ada",
+          "alan"
+        ]
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ],
+        "error": true,
+        "errorMessage": "Choose at least one assignee."
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ],
+        "disabled": true,
+        "defaultValue": [
+          "ada"
+        ]
+      }
+    },
+    {
+      "name": "WithHint",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ],
+        "hint": "Use the arrow keys and Enter to add or remove people."
+      }
+    },
+    {
+      "name": "EmptyResult",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ],
+        "defaultValue": [
+          "grace"
+        ],
+        "placeholder": "Type to filter"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Assignees",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Assignees",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Assignees",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Assignees",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Assignees",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "disabled": true
+          }
+        },
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Assignees",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "fullWidth": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Assignees",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "readOnly": true
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Assignees",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "alan",
+                "label": "Alan Turing"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              }
+            ],
+            "required": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "options",
+      "kind": "prop",
+      "type": "MultiSelectOption[]",
+      "required": true,
+      "default": null,
+      "description": "Options offered by the list."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Controlled selected values."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Initial selected values when the field is uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the next selected values, not the event."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible field label."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text shown below the control."
+    },
+    {
+      "name": "placeholder",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Placeholder for the text input."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the input, the chips and the option list."
+    },
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Fills the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "The selected values can be read, focused and copied but not changed."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks the field as required for assistive technology."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name; one hidden input is rendered per selected value."
+    },
+    {
+      "name": "maxSelections",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Maximum number of selected values; further options become disabled."
+    },
+    {
+      "name": "selectAll",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Adds a first row that selects or clears every enabled option (default false)."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": null,
+      "description": "Control height token."
+    },
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controls whether the list is open, or only its first state."
+    },
+    {
+      "name": "defaultOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Initial open state when uncontrolled."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next open state."
+    },
+    {
+      "name": "renderOption",
+      "kind": "slot",
+      "type": "( option: SelectOption, state: { selected: boolean; active: boolean; disabled: boolean; query?: string } ) => ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Full control over an option row; the row keeps its role, state and click handling."
+    },
+    {
+      "name": "renderValue",
+      "kind": "slot",
+      "type": "(option: SelectOption | undefined) => ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Full control over each chip content; receives the selected option."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ /** Accessible name prefix of each chip remove button. */ remove?: string; /** Message shown when no option matches the query. */ empty?: string; /** Label of the select-all row. */ selectAll?: string; /** Announcement when one option is selected; `{label}` is replaced. */ selected?: string; /** Announcement when one option is removed; `{label}` is replaced. */ removed?: string; /** Announcement after select all; `{count}` is replaced. */ selectedCount?: string; }",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the visible and announced texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, MultiSelectPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "label",
+      "wrap",
+      "field",
+      "list",
+      "option",
+      "selectall",
+      "empty",
+      "hint",
+      "error",
+      "live"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active",
+      "disabled",
+      "open",
+      "invalid",
+      "mixed",
+      "virtual"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-readonly",
+      "data-fkc-open",
+      "data-fkc-state",
+      "data-fkc-virtual",
+      "data-fkc-mixed"
+    ],
+    "tokens": [
+      "--fkc-multi-select-bg",
+      "--fkc-multi-select-fg",
+      "--fkc-multi-select-border-color",
+      "--fkc-multi-select-radius",
+      "--fkc-multi-select-min-h",
+      "--fkc-multi-select-padding-x",
+      "--fkc-multi-select-padding-y",
+      "--fkc-multi-select-font-size",
+      "--fkc-multi-select-gap",
+      "--fkc-multi-select-placeholder-fg",
+      "--fkc-multi-select-readonly-bg",
+      "--fkc-multi-select-list-bg",
+      "--fkc-multi-select-list-border-color",
+      "--fkc-multi-select-list-radius",
+      "--fkc-multi-select-list-max-h",
+      "--fkc-multi-select-option-h",
+      "--fkc-multi-select-option-padding-x",
+      "--fkc-multi-select-option-active-bg"
+    ],
+    "texts": [
+      "multiSelect.remove",
+      "multiSelect.empty",
+      "multiSelect.selectAll",
+      "multiSelect.selected",
+      "multiSelect.removed",
+      "multiSelect.selectedCount"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/MultiSelect.md"
+  }
+}

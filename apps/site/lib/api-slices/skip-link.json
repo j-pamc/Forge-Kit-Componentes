@@ -1,0 +1,56 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "The first focusable control: jumps to the main landmark.",
+    "behavior": [
+      "Renders `a.fkc-skip-link`; it is visible only while focused.",
+      "Text precedence: `label` → context text `appShell.skipToContent` → default.",
+      "An empty `label` falls back to the default text, so the link is never unnamed."
+    ],
+    "a11y": [
+      "Place it first in the DOM; the target must exist and be focusable (`tabindex=\"-1\"` on `main`)."
+    ]
+  },
+  "css": null,
+  "examples": [],
+  "matrix": [],
+  "props": [
+    {
+      "name": "href",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": "'#main'",
+      "description": "Target id of the main landmark."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Link text (context `appShell.skipToContent`)."
+    }
+  ],
+  "extends": [
+    "AnchorHTMLAttributes<HTMLAnchorElement>, SkipLinkPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "a",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [],
+    "tokens": [],
+    "texts": [
+      "appShell.skipToContent"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/AccessibilityUtilities.md"
+  }
+}

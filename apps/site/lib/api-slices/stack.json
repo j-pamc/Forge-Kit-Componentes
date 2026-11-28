@@ -1,0 +1,216 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "One-dimensional flow with token spacing.",
+    "behavior": [
+      "Maps each prop to `data-fkc-direction`, `data-fkc-gap`, `data-fkc-align`, `data-fkc-justify` and `data-fkc-wrap`; spacing comes from `--fkc-space-*` tokens.",
+      "Other attributes are passed to the rendered element.",
+      "Children can shrink: the CSS sets `min-inline-size: 0` so content never forces horizontal scroll.",
+      "The `gap`, `direction`, `align`, `justify` and `wrap` props win over passed data attributes, and children can shrink below their content (`min-inline-size: 0`)."
+    ],
+    "a11y": [
+      "No role is added; choose `as` (for example `ul`) when the content is a list."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/stack.css",
+    "classes": [
+      "fkc-stack"
+    ],
+    "tokens": [],
+    "attributes": [
+      "data-fkc-align=baseline",
+      "data-fkc-align=center",
+      "data-fkc-align=end",
+      "data-fkc-align=start",
+      "data-fkc-align=stretch",
+      "data-fkc-direction=row",
+      "data-fkc-gap=lg",
+      "data-fkc-gap=md",
+      "data-fkc-gap=none",
+      "data-fkc-gap=sm",
+      "data-fkc-gap=xl",
+      "data-fkc-gap=xs",
+      "data-fkc-justify=around",
+      "data-fkc-justify=between",
+      "data-fkc-justify=center",
+      "data-fkc-justify=end",
+      "data-fkc-justify=start",
+      "data-fkc-responsive",
+      "data-fkc-wrap"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Base",
+      "args": {
+        "direction": "column",
+        "gap": "md",
+        "children": "Stack content"
+      }
+    },
+    {
+      "name": "Row between",
+      "args": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center",
+        "justify": "between",
+        "wrap": true,
+        "children": "Stack content"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Justification",
+      "prop": "justify",
+      "values": [
+        {
+          "label": "start",
+          "args": {
+            "direction": "column",
+            "gap": "md",
+            "children": "Stack content",
+            "justify": "start"
+          }
+        },
+        {
+          "label": "center",
+          "args": {
+            "direction": "column",
+            "gap": "md",
+            "children": "Stack content",
+            "justify": "center"
+          }
+        },
+        {
+          "label": "end",
+          "args": {
+            "direction": "column",
+            "gap": "md",
+            "children": "Stack content",
+            "justify": "end"
+          }
+        },
+        {
+          "label": "between",
+          "args": {
+            "direction": "column",
+            "gap": "md",
+            "children": "Stack content",
+            "justify": "between"
+          }
+        },
+        {
+          "label": "around",
+          "args": {
+            "direction": "column",
+            "gap": "md",
+            "children": "Stack content",
+            "justify": "around"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Wrap",
+          "args": {
+            "direction": "column",
+            "gap": "md",
+            "children": "Stack content",
+            "wrap": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "as",
+      "kind": "prop",
+      "type": "ElementType",
+      "required": false,
+      "default": null,
+      "description": "Element to render."
+    },
+    {
+      "name": "direction",
+      "kind": "prop",
+      "type": "Responsive<StackDirection>",
+      "required": false,
+      "default": "'column'",
+      "description": "`column` or `row`; accepts `{ base, sm, md, lg }` overrides."
+    },
+    {
+      "name": "gap",
+      "kind": "prop",
+      "type": "Responsive<StackGap>",
+      "required": false,
+      "default": "'md'",
+      "description": "Gap token; accepts `{ base, sm, md, lg }` overrides."
+    },
+    {
+      "name": "align",
+      "kind": "prop",
+      "type": "Responsive<StackAlign>",
+      "required": false,
+      "default": null,
+      "description": "Cross-axis alignment; accepts `{ base, sm, md, lg }` overrides."
+    },
+    {
+      "name": "justify",
+      "kind": "prop",
+      "type": "StackJustify",
+      "required": false,
+      "default": null,
+      "description": "Main-axis distribution."
+    },
+    {
+      "name": "wrap",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Lets items wrap onto new lines."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLElement>, StackPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root"
+    ],
+    "variants": [
+      "direction"
+    ],
+    "sizes": [],
+    "states": [],
+    "dataAttributes": [
+      "data-fkc-direction",
+      "data-fkc-gap",
+      "data-fkc-align",
+      "data-fkc-justify",
+      "data-fkc-wrap"
+    ],
+    "tokens": [
+      "--fkc-space-0",
+      "--fkc-space-1",
+      "--fkc-space-2",
+      "--fkc-space-3",
+      "--fkc-space-4",
+      "--fkc-space-6"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Layout.md"
+  }
+}

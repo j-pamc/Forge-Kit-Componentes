@@ -1,0 +1,517 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "The single choice-list component. It picks one value from a fixed list; `multiple` picks several values and shows them as chips (with `+N` overflow, clear-all, select-all and a maximum); and `editable` (with `onSearch` and `creatable`) is the free-text field with suggestions, local or loaded as the user types. **Which one to use.** Select with no extra prop replaces the old Select. `Select multiple` replaces MultiSelect; `Select editable` replaces Combobox (add `creatable` to keep free text). All modes share the popup list (`OptionListbox`), the positioning, the windowing of long lists, the `ListOption` model (`description`, `icon`, `group`, `keywords`), `renderOption`/`renderValue`, check marks and grouped options. MultiSelect and Combobox remain exported as deprecated thin wrappers for one major version (decision 2026-11-27, T1021). ## When to use Use Select with `multiple` when the user picks values from a known list, such as team members. Add `creatable` for the occasional new value. | Question | Select `multiple` | TagsInput | | --- | --- | --- | | Free text? | No — picks from the options | Yes — the typed text becomes a tag | | List of options? | Yes — a known list of options | Optional suggestions only | | Validation per tag? | No — the options are already known | Yes — `validate` checks each tag | See [TagsInput](./TagsInput.md) when the user types free text — emails, keywords or labels — and anything typed becomes a tag.",
+    "behavior": [
+      "**Open:** click on trigger toggles; `Alt+ArrowDown`/`Alt+ArrowUp` open; with focus closed, `ArrowDown`/`ArrowUp` open. **`Enter`/`Space` are handled in keydown in both states with `preventDefault`** — deterministic in every environment and immune to the native click double-toggle race (spec amendment during test design, 2026-11-08).",
+      "**While open, focus stays on the trigger** (APG select-only): `aria-activedescendant` points at the active option; the active option renders `data-fkc-state=\"active\"` and is scrolled into view (`scrollIntoView({ block: 'nearest' })`, guarded).",
+      "**Navigation:** `ArrowDown`/`ArrowUp` move the active option **wrapping and skipping disabled**; `Home`/`End` jump to first/last enabled; no enabled option → active stays `-1` (no activedescendant).",
+      "**Typeahead:** printable character (no modifiers) searches the visible option labels; match moves the active option. Alt+Arrows keep their own meaning and never start a search.",
+      "**Select:** `Enter` or `Space` **while open** selects the active option (`preventDefault` first so the button click does not toggle-close without selecting), calls `onChange(value)`, closes, focus remains on the trigger. Clicking an option does the same.",
+      "**Close:** `Escape` (via LayerStack) closes and returns focus to the trigger; outside click closes (LayerStack `contains` = root ∪ list); `Tab`/blur closes **without** selecting.",
+      "**Initial active** when opening: the selected option if present and enabled, else the first enabled option.",
+      "**Display:** selected option's label in `.fkc-select__value`; when `value` is unset or not found → placeholder. `clearable` + value → clear button; clicking calls `onChange(undefined)` and closes.",
+      "**Groups:** `groupBy` labels each `role=\"group\"` with `aria-label`; options keep their render order across groups.",
+      "**Loading:** trigger gets `aria-busy`, list renders with `data-fkc-state=\"loading\"` and **no** \"No options\" message while loading.",
+      "**Empty:** not loading and no options → `.fkc-select__empty` with the `select.noOptions` text.",
+      "**Native path:** `native` renders `<select>` (label `for` association works — native is labelable), same hint/error/size/disabled contract, no portal/keyboard layer.",
+      "**Controlled:** `open`/`value` follow props; `onOpenChange` fires on every transition.",
+      "**Read-only:** `readOnly` keeps the control focusable and shows the value, but click/`ArrowDown`/`ArrowUp`/`Enter`/`Space` never open the list and no option can be chosen, so `onChange` never fires. The control carries `aria-readonly=\"true\"` and the root `data-fkc-readonly`.",
+      "A non-native Select submits its value through hidden input(s) named by `name` — one per value in multiple mode (editable or not), so values are never comma-joined; a single editable Select keeps `name` on its text input. Hidden inputs are disabled when the Select is disabled.",
+      "**Rich rows:** an option may carry `icon`, `description`, `group` and `keywords`; the default row shows the icon, label + muted second-line description and a check icon on the selected option. `renderOption` replaces the row content and receives `{ selected, active, disabled }`.",
+      "**Groups:** `groupBy` wins, otherwise `option.group` groups; the group name is a visible muted header with a separator and the wrapper keeps `role=\"group\"`/`aria-label`.",
+      "**Search:** when `searchable` (default when more than 10 options), click, `Enter` or `ArrowDown` opens the popup immediately with the **full list** and the focus in the search input; typing filters by label, description and keywords, accent- and case-insensitively, and shows the `select.noResults` text when nothing matches. Re-opening starts from an empty query. Closed typeahead keeps working.",
+      "**Trigger value:** the selected option's icon is shown before its label; `renderValue` has full control. `className`, `style`, `id` and other rest attributes land on the root, while the trigger keeps its ARIA wiring.",
+      "**Motion:** the list uses the shared entry animation from the trigger side (`data-fkc-placement`) and animates out (`data-fkc-state=\"closing\"`) before it unmounts.",
+      "**Selection closing:** `closeOnSelect` defaults to `true` in single mode and `false` in multiple mode. With `false` the popup and focus stay in place after a pick; `Escape` or an outside click still closes. `creatable` accepts the typed free value on `Enter` when no option is active and reports it through `onCreate`."
+    ],
+    "a11y": [
+      "Name: `label` (via `aria-labelledby` on the trigger) or consumer's `aria-label`/FormField clone; hint/error wired with `aria-describedby`; `aria-invalid` + `data-fkc-invalid` on error.",
+      "`role=\"combobox\"` + `aria-expanded` + `aria-controls`/`aria-activedescendant` only while open (no dangling ids).",
+      "Options expose `aria-selected`; disabled options `aria-disabled`.",
+      "Targets ≥ 24 px (`--fkc-hit-min`); contrast via tokens."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/select.css",
+    "classes": [
+      "fkc-chip",
+      "fkc-select",
+      "fkc-select__caret",
+      "fkc-select__chip",
+      "fkc-select__chip-label",
+      "fkc-select__chip-remove",
+      "fkc-select__clear",
+      "fkc-select__empty",
+      "fkc-select__error",
+      "fkc-select__field",
+      "fkc-select__group",
+      "fkc-select__group-label",
+      "fkc-select__hint",
+      "fkc-select__label",
+      "fkc-select__list",
+      "fkc-select__live",
+      "fkc-select__loading",
+      "fkc-select__mark",
+      "fkc-select__more",
+      "fkc-select__no-results",
+      "fkc-select__option",
+      "fkc-select__option-check",
+      "fkc-select__option-content",
+      "fkc-select__option-description",
+      "fkc-select__option-icon",
+      "fkc-select__option-label",
+      "fkc-select__search",
+      "fkc-select__search-wrap",
+      "fkc-select__selectall",
+      "fkc-select__trigger",
+      "fkc-select__value",
+      "fkc-select__value-icon",
+      "fkc-select__wrap"
+    ],
+    "tokens": [
+      "--fkc-select-bg",
+      "--fkc-select-border-color",
+      "--fkc-select-fg",
+      "--fkc-select-list-max-h",
+      "--fkc-select-min-h",
+      "--fkc-select-option-bg-active",
+      "--fkc-select-option-bg-hover",
+      "--fkc-select-option-h",
+      "--fkc-select-padding-x",
+      "--fkc-select-placeholder-fg",
+      "--fkc-select-radius",
+      "--fkc-select-readonly-bg"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-editable",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-mixed",
+      "data-fkc-multiple",
+      "data-fkc-open",
+      "data-fkc-placeholder",
+      "data-fkc-readonly",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-state=active",
+      "data-fkc-state=disabled",
+      "data-fkc-state=loading",
+      "data-fkc-virtual"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Priority",
+        "options": [
+          {
+            "value": "low",
+            "label": "Low"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "high",
+            "label": "High",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Priority",
+        "options": [
+          {
+            "value": "low",
+            "label": "Low"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "high",
+            "label": "High",
+            "disabled": true
+          }
+        ],
+        "defaultValue": "medium"
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Priority",
+        "options": [
+          {
+            "value": "low",
+            "label": "Low"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "high",
+            "label": "High",
+            "disabled": true
+          }
+        ],
+        "disabled": true
+      }
+    },
+    {
+      "name": "ReadOnly",
+      "args": {
+        "label": "Priority",
+        "options": [
+          {
+            "value": "low",
+            "label": "Low"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "high",
+            "label": "High",
+            "disabled": true
+          }
+        ],
+        "defaultValue": "low",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Priority",
+        "options": [
+          {
+            "value": "low",
+            "label": "Low"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "high",
+            "label": "High",
+            "disabled": true
+          }
+        ],
+        "error": "Pick a priority"
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Priority",
+        "options": [
+          {
+            "value": "low",
+            "label": "Low"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "high",
+            "label": "High",
+            "disabled": true
+          }
+        ],
+        "required": true
+      }
+    },
+    {
+      "name": "Loading",
+      "args": {
+        "label": "Priority",
+        "options": [
+          {
+            "value": "low",
+            "label": "Low"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "high",
+            "label": "High",
+            "disabled": true
+          }
+        ],
+        "loading": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Priority",
+        "options": [
+          {
+            "value": "low",
+            "label": "Low"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "high",
+            "label": "High",
+            "disabled": true
+          }
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Multiple",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          },
+          {
+            "value": "edsger",
+            "label": "Edsger Dijkstra"
+          }
+        ],
+        "multiple": true,
+        "defaultValue": [
+          "ada",
+          "alan"
+        ]
+      }
+    },
+    {
+      "name": "Editable",
+      "args": {
+        "label": "Assignee",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper"
+          }
+        ],
+        "editable": true,
+        "placeholder": "Search people"
+      }
+    },
+    {
+      "name": "EditableCreatable",
+      "args": {
+        "label": "Tag",
+        "options": [
+          {
+            "value": "design",
+            "label": "Design"
+          },
+          {
+            "value": "engineering",
+            "label": "Engineering"
+          },
+          {
+            "value": "research",
+            "label": "Research"
+          }
+        ],
+        "editable": true,
+        "creatable": true,
+        "placeholder": "Type a tag"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Assignees",
+        "options": [
+          {
+            "value": "ada",
+            "label": "Ada Lovelace",
+            "description": "Engineering",
+            "group": "Core team"
+          },
+          {
+            "value": "alan",
+            "label": "Alan Turing",
+            "description": "Research",
+            "group": "Core team"
+          },
+          {
+            "value": "grace",
+            "label": "Grace Hopper",
+            "description": "Platform",
+            "group": "Delivery"
+          },
+          {
+            "value": "edsger",
+            "label": "Edsger Dijkstra",
+            "description": "Architecture",
+            "group": "Delivery",
+            "disabled": true
+          }
+        ],
+        "multiple": true,
+        "searchable": true,
+        "defaultValue": [
+          "ada",
+          "grace"
+        ],
+        "maxSelections": 3,
+        "hint": "Search by name or team; pick up to three people.",
+        "size": "md"
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color for the trigger value: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color for the trigger: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "label",
+      "wrap",
+      "trigger",
+      "field",
+      "value",
+      "value-icon",
+      "caret",
+      "clear",
+      "list",
+      "search-wrap",
+      "search",
+      "option",
+      "option-icon",
+      "option-content",
+      "option-label",
+      "option-description",
+      "option-check",
+      "group",
+      "group-label",
+      "empty",
+      "no-results",
+      "loading",
+      "mark",
+      "selectall",
+      "live",
+      "more",
+      "chip",
+      "chip-label",
+      "chip-remove",
+      "hint",
+      "error"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus",
+      "invalid",
+      "disabled",
+      "open",
+      "loading"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-readonly",
+      "data-fkc-open",
+      "data-fkc-state",
+      "data-fkc-multiple",
+      "data-fkc-editable"
+    ],
+    "tokens": [
+      "--fkc-select-bg",
+      "--fkc-select-fg",
+      "--fkc-select-border-color",
+      "--fkc-select-radius",
+      "--fkc-select-min-h",
+      "--fkc-select-padding-x",
+      "--fkc-select-list-max-h",
+      "--fkc-select-option-h",
+      "--fkc-select-placeholder-fg",
+      "--fkc-select-readonly-bg"
+    ],
+    "texts": [
+      "select.placeholder",
+      "select.clear",
+      "select.clearAll",
+      "select.noOptions",
+      "select.noResults",
+      "select.search",
+      "select.remove",
+      "select.selectAll",
+      "select.selected",
+      "select.removed",
+      "select.selectedCount",
+      "select.more",
+      "select.loading",
+      "select.searchError",
+      "select.noMatches"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "LayerStack",
+      "Typeahead",
+      "Positioner",
+      "IdGenerator"
+    ],
+    "spec": "spec/components/Select.md"
+  }
+}

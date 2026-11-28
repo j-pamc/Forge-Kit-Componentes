@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#191a47"/><stop offset=".52" stop-color="#b85d78"/><stop offset="1" stop-color="#ffd3a1"/></linearGradient>
+<linearGradient id="far" x2="0" y2="1"><stop stop-color="#9c7398"/><stop offset="1" stop-color="#5f517d"/></linearGradient>
+<linearGradient id="mid" x2="0" y2="1"><stop stop-color="#5a4a74"/><stop offset="1" stop-color="#34365e"/></linearGradient>
+</defs>
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<circle cx="1150" cy="430" r="128" fill="#ffe3b3" opacity=".92"/>
+<path d="M0 720 L260 430 L470 620 L760 330 L1040 690 L1310 470 L1600 730 L1600 1000 L0 1000 Z" fill="url(#far)"/>
+<path d="M760 330 L855 455 L790 445 L742 520 L690 445 Z" fill="#f7d9d0" opacity=".85"/>
+<path d="M0 830 L330 530 L620 770 L900 510 L1240 810 L1600 620 L1600 1000 L0 1000 Z" fill="url(#mid)"/>
+<path d="M900 510 L985 625 L920 610 L875 680 L830 610 Z" fill="#e8d7e4" opacity=".7"/>
+<path d="M0 930 L300 740 L640 910 L980 710 L1330 930 L1600 800 L1600 1000 L0 1000 Z" fill="#1c2547"/>
+</svg>

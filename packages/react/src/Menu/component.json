@@ -1,0 +1,27 @@
+{
+  "name": "Menu",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "item", "label", "shortcut", "separator"],
+  "variants": ["danger"],
+  "sizes": [],
+  "states": ["active", "disabled"],
+  "dataAttributes": ["data-fkc-state", "data-fkc-variant", "data-fkc-placement"],
+  "tokens": ["--fkc-menu-min-w", "--fkc-menu-item-h"],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": ["P2 LayerStack", "P6 Typeahead", "P7 Positioner"],
+  "configKey": "components.defaults.Menu",
+  "specSources": ["APG: menu pattern", "File 05 A16"],
+  "spec": "spec/components/Menu.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG menu button pattern description and our own P2/P6/P7 primitives",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/menu/",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/"
+    ],
+    "assistedBy": null
+  }
+}

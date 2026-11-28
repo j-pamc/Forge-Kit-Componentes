@@ -1,0 +1,42 @@
+export const texts = {
+  en: {
+    role: 'Product designer',
+    location: 'Lisbon, Portugal',
+    edit: 'Edit profile',
+    message: 'Message',
+    about: 'About',
+    aboutBody: 'Designs calm, accessible interfaces and keeps design systems honest.',
+    details: 'Details',
+    email: 'Email',
+    team: 'Team',
+    joined: 'Joined',
+    skills: 'Skills',
+    activity: 'Recent activity',
+    activity1: 'Published the new button guidelines',
+    activity2: 'Reviewed 4 pull requests',
+    activity3: 'Joined the design system team',
+    today: 'Today',
+    yesterday: 'Yesterday',
+    lastMonth: 'Last month'
+  },
+  pt: {
+    role: 'Designer de produto',
+    location: 'Lisboa, Portugal',
+    edit: 'Editar perfil',
+    message: 'Mensagem',
+    about: 'Sobre',
+    aboutBody: 'Desenha interfaces calmas e acessíveis e mantém os sistemas de design honestos.',
+    details: 'Detalhes',
+    email: 'Email',
+    team: 'Equipa',
+    joined: 'Entrou em',
+    skills: 'Competências',
+    activity: 'Atividade recente',
+    activity1: 'Publicou as novas diretrizes dos botões',
+    activity2: 'Reviu 4 pull requests',
+    activity3: 'Juntou-se à equipa do sistema de design',
+    today: 'Hoje',
+    yesterday: 'Ontem',
+    lastMonth: 'Mês passado'
+  }
+} as const;

@@ -1,0 +1,1265 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "The filter bar shared by every data component (DataTable, TreeTable, Kanban, Gantt, lists and galleries). It is always visible above the data, so filters are never hidden behind a toggle.",
+    "behavior": [
+      "The search field is always visible, uses `Input size=\"sm\"` with the search icon and the",
+      "Active filters render as chips. A chip shows `Field: value` (for example `Status: Done`) and a",
+      "The operator options follow the field type: text (`contains`, `is`, `is-not`, `starts-with`,",
+      "The \"+ Filter\" ghost button opens a field menu containing only fields that are not already used.",
+      "`Clear all` is a link button shown only when the search or at least one filter is active. It",
+      "`count` drives a reserved `aria-live=\"polite\"` slot (`24 results`); omitting it leaves the slot",
+      "`quickFilters` render as toggle chips before the active filters. Selecting one replaces the whole",
+      "`value`/`defaultValue`/`onChange` follow the controlled/uncontrolled contract. A controlled bar",
+      "The bar wraps on narrow widths: search, quick filters, chips and actions are independent flex",
+      "`useFilteredData(rows, fields, state)` is the memoised React binding of `applyFilters` for",
+      "A chip shows `Field: value` (`Status: Done`), followed by a separate operator badge whenever",
+      "Selecting a `presets` entry replaces the whole state and reports it through `onChange`.",
+      "`variant=\"panel\"` renders one labelled control per field in a grid (one column on mobile,",
+      "External state changes refresh the panel form defaults; its own commits keep focus and typing."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/filter-bar.css",
+    "classes": [
+      "fkc-filter-bar",
+      "fkc-filter-bar--panel",
+      "fkc-filter-bar__actions",
+      "fkc-filter-bar__active-count",
+      "fkc-filter-bar__badge",
+      "fkc-filter-bar__bar",
+      "fkc-filter-bar__chip",
+      "fkc-filter-bar__chip--removing",
+      "fkc-filter-bar__chip-edit",
+      "fkc-filter-bar__chip-label",
+      "fkc-filter-bar__chip-remove",
+      "fkc-filter-bar__chips",
+      "fkc-filter-bar__clear",
+      "fkc-filter-bar__count",
+      "fkc-filter-bar__editor",
+      "fkc-filter-bar__field",
+      "fkc-filter-bar__field-menu",
+      "fkc-filter-bar__field-menu-empty",
+      "fkc-filter-bar__field-menu-item",
+      "fkc-filter-bar__field-menu-list",
+      "fkc-filter-bar__field-search",
+      "fkc-filter-bar__grid",
+      "fkc-filter-bar__panel",
+      "fkc-filter-bar__panel-actions",
+      "fkc-filter-bar__panel-form",
+      "fkc-filter-bar__panel-head",
+      "fkc-filter-bar__quick-filter",
+      "fkc-filter-bar__quick-filters",
+      "fkc-filter-bar__search",
+      "fkc-filter-bar__summary",
+      "fkc-filter-bar__toggle",
+      "fkc-filter-bar__value",
+      "fkc-filter-bar__value--range"
+    ],
+    "tokens": [
+      "--fkc-filter-bar-bg",
+      "--fkc-filter-bar-border",
+      "--fkc-filter-bar-chip-bg",
+      "--fkc-filter-bar-chip-border",
+      "--fkc-filter-bar-count-fg",
+      "--fkc-filter-bar-gap",
+      "--fkc-filter-bar-padding",
+      "--fkc-filter-bar-radius",
+      "--fkc-filter-bar-search-min-w"
+    ],
+    "attributes": [
+      "data-fkc-active",
+      "data-fkc-variant=panel"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "fields": [
+          {
+            "id": "task",
+            "label": "Task",
+            "type": "text"
+          },
+          {
+            "id": "status",
+            "label": "Status",
+            "type": "select",
+            "options": [
+              {
+                "value": "todo",
+                "label": "To do"
+              },
+              {
+                "value": "doing",
+                "label": "In progress"
+              },
+              {
+                "value": "done",
+                "label": "Done"
+              }
+            ]
+          },
+          {
+            "id": "assignee",
+            "label": "Assignee",
+            "type": "select",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              },
+              {
+                "value": "sam",
+                "label": "Sam Okafor"
+              }
+            ]
+          },
+          {
+            "id": "points",
+            "label": "Points",
+            "type": "number"
+          },
+          {
+            "id": "due",
+            "label": "Due date",
+            "type": "date"
+          },
+          {
+            "id": "active",
+            "label": "Active",
+            "type": "boolean"
+          }
+        ],
+        "count": 24
+      }
+    },
+    {
+      "name": "WithActiveFilters",
+      "args": {
+        "fields": [
+          {
+            "id": "task",
+            "label": "Task",
+            "type": "text"
+          },
+          {
+            "id": "status",
+            "label": "Status",
+            "type": "select",
+            "options": [
+              {
+                "value": "todo",
+                "label": "To do"
+              },
+              {
+                "value": "doing",
+                "label": "In progress"
+              },
+              {
+                "value": "done",
+                "label": "Done"
+              }
+            ]
+          },
+          {
+            "id": "assignee",
+            "label": "Assignee",
+            "type": "select",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              },
+              {
+                "value": "sam",
+                "label": "Sam Okafor"
+              }
+            ]
+          },
+          {
+            "id": "points",
+            "label": "Points",
+            "type": "number"
+          },
+          {
+            "id": "due",
+            "label": "Due date",
+            "type": "date"
+          },
+          {
+            "id": "active",
+            "label": "Active",
+            "type": "boolean"
+          }
+        ],
+        "count": 7,
+        "defaultValue": {
+          "search": "apollo",
+          "filters": [
+            {
+              "field": "status",
+              "operator": "is",
+              "value": "doing"
+            },
+            {
+              "field": "points",
+              "operator": "gte",
+              "value": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "QuickFilters",
+      "args": {
+        "fields": [
+          {
+            "id": "task",
+            "label": "Task",
+            "type": "text"
+          },
+          {
+            "id": "status",
+            "label": "Status",
+            "type": "select",
+            "options": [
+              {
+                "value": "todo",
+                "label": "To do"
+              },
+              {
+                "value": "doing",
+                "label": "In progress"
+              },
+              {
+                "value": "done",
+                "label": "Done"
+              }
+            ]
+          },
+          {
+            "id": "assignee",
+            "label": "Assignee",
+            "type": "select",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              },
+              {
+                "value": "sam",
+                "label": "Sam Okafor"
+              }
+            ]
+          },
+          {
+            "id": "points",
+            "label": "Points",
+            "type": "number"
+          },
+          {
+            "id": "due",
+            "label": "Due date",
+            "type": "date"
+          },
+          {
+            "id": "active",
+            "label": "Active",
+            "type": "boolean"
+          }
+        ],
+        "count": 24,
+        "quickFilters": [
+          {
+            "label": "My tasks",
+            "state": {
+              "filters": [
+                {
+                  "field": "assignee",
+                  "operator": "is",
+                  "value": "ada"
+                }
+              ]
+            }
+          },
+          {
+            "label": "Due this week",
+            "state": {
+              "filters": [
+                {
+                  "field": "status",
+                  "operator": "is",
+                  "value": "todo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithPresets",
+      "args": {
+        "fields": [
+          {
+            "id": "task",
+            "label": "Task",
+            "type": "text"
+          },
+          {
+            "id": "status",
+            "label": "Status",
+            "type": "select",
+            "options": [
+              {
+                "value": "todo",
+                "label": "To do"
+              },
+              {
+                "value": "doing",
+                "label": "In progress"
+              },
+              {
+                "value": "done",
+                "label": "Done"
+              }
+            ]
+          },
+          {
+            "id": "assignee",
+            "label": "Assignee",
+            "type": "select",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              },
+              {
+                "value": "sam",
+                "label": "Sam Okafor"
+              }
+            ]
+          },
+          {
+            "id": "points",
+            "label": "Points",
+            "type": "number"
+          },
+          {
+            "id": "due",
+            "label": "Due date",
+            "type": "date"
+          },
+          {
+            "id": "active",
+            "label": "Active",
+            "type": "boolean"
+          }
+        ],
+        "count": 24,
+        "presets": [
+          {
+            "name": "My open tasks",
+            "state": {
+              "filters": [
+                {
+                  "field": "assignee",
+                  "operator": "is",
+                  "value": "ada"
+                }
+              ]
+            }
+          },
+          {
+            "name": "This month",
+            "state": {
+              "search": "",
+              "filters": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Panel",
+      "args": {
+        "fields": [
+          {
+            "id": "task",
+            "label": "Task",
+            "type": "text"
+          },
+          {
+            "id": "status",
+            "label": "Status",
+            "type": "select",
+            "options": [
+              {
+                "value": "todo",
+                "label": "To do"
+              },
+              {
+                "value": "doing",
+                "label": "In progress"
+              },
+              {
+                "value": "done",
+                "label": "Done"
+              }
+            ]
+          },
+          {
+            "id": "assignee",
+            "label": "Assignee",
+            "type": "select",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              },
+              {
+                "value": "sam",
+                "label": "Sam Okafor"
+              }
+            ]
+          },
+          {
+            "id": "points",
+            "label": "Points",
+            "type": "number"
+          },
+          {
+            "id": "due",
+            "label": "Due date",
+            "type": "date"
+          },
+          {
+            "id": "active",
+            "label": "Active",
+            "type": "boolean"
+          }
+        ],
+        "count": 24,
+        "variant": "panel",
+        "defaultValue": {
+          "search": "apollo",
+          "filters": [
+            {
+              "field": "status",
+              "operator": "is",
+              "value": "doing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "PanelCollapsed",
+      "args": {
+        "fields": [
+          {
+            "id": "task",
+            "label": "Task",
+            "type": "text"
+          },
+          {
+            "id": "status",
+            "label": "Status",
+            "type": "select",
+            "options": [
+              {
+                "value": "todo",
+                "label": "To do"
+              },
+              {
+                "value": "doing",
+                "label": "In progress"
+              },
+              {
+                "value": "done",
+                "label": "Done"
+              }
+            ]
+          },
+          {
+            "id": "assignee",
+            "label": "Assignee",
+            "type": "select",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              },
+              {
+                "value": "sam",
+                "label": "Sam Okafor"
+              }
+            ]
+          },
+          {
+            "id": "points",
+            "label": "Points",
+            "type": "number"
+          },
+          {
+            "id": "due",
+            "label": "Due date",
+            "type": "date"
+          },
+          {
+            "id": "active",
+            "label": "Active",
+            "type": "boolean"
+          }
+        ],
+        "count": 24,
+        "variant": "panel",
+        "defaultCollapsed": true
+      }
+    },
+    {
+      "name": "PanelLive",
+      "args": {
+        "fields": [
+          {
+            "id": "task",
+            "label": "Task",
+            "type": "text"
+          },
+          {
+            "id": "status",
+            "label": "Status",
+            "type": "select",
+            "options": [
+              {
+                "value": "todo",
+                "label": "To do"
+              },
+              {
+                "value": "doing",
+                "label": "In progress"
+              },
+              {
+                "value": "done",
+                "label": "Done"
+              }
+            ]
+          },
+          {
+            "id": "assignee",
+            "label": "Assignee",
+            "type": "select",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              },
+              {
+                "value": "sam",
+                "label": "Sam Okafor"
+              }
+            ]
+          },
+          {
+            "id": "points",
+            "label": "Points",
+            "type": "number"
+          },
+          {
+            "id": "due",
+            "label": "Due date",
+            "type": "date"
+          },
+          {
+            "id": "active",
+            "label": "Active",
+            "type": "boolean"
+          }
+        ],
+        "count": 24,
+        "variant": "panel",
+        "applyOnChange": true
+      }
+    },
+    {
+      "name": "NoResults",
+      "args": {
+        "fields": [
+          {
+            "id": "task",
+            "label": "Task",
+            "type": "text"
+          },
+          {
+            "id": "status",
+            "label": "Status",
+            "type": "select",
+            "options": [
+              {
+                "value": "todo",
+                "label": "To do"
+              },
+              {
+                "value": "doing",
+                "label": "In progress"
+              },
+              {
+                "value": "done",
+                "label": "Done"
+              }
+            ]
+          },
+          {
+            "id": "assignee",
+            "label": "Assignee",
+            "type": "select",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "grace",
+                "label": "Grace Hopper"
+              },
+              {
+                "value": "sam",
+                "label": "Sam Okafor"
+              }
+            ]
+          },
+          {
+            "id": "points",
+            "label": "Points",
+            "type": "number"
+          },
+          {
+            "id": "due",
+            "label": "Due date",
+            "type": "date"
+          },
+          {
+            "id": "active",
+            "label": "Active",
+            "type": "boolean"
+          }
+        ],
+        "count": 0,
+        "defaultValue": {
+          "search": "nothing-matches",
+          "filters": []
+        }
+      }
+    },
+    {
+      "name": "EmptyFields",
+      "args": {
+        "fields": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "fields": [
+          {
+            "id": "account",
+            "label": "Account",
+            "type": "text"
+          },
+          {
+            "id": "stage",
+            "label": "Stage",
+            "type": "select",
+            "options": [
+              {
+                "value": "new",
+                "label": "New"
+              },
+              {
+                "value": "qualified",
+                "label": "Qualified"
+              },
+              {
+                "value": "won",
+                "label": "Won"
+              }
+            ]
+          },
+          {
+            "id": "owner",
+            "label": "Owner",
+            "type": "select",
+            "options": [
+              {
+                "value": "ada",
+                "label": "Ada Lovelace"
+              },
+              {
+                "value": "sam",
+                "label": "Sam Okafor"
+              }
+            ]
+          },
+          {
+            "id": "value",
+            "label": "Deal value",
+            "type": "number"
+          },
+          {
+            "id": "renewal",
+            "label": "Renewal date",
+            "type": "date"
+          }
+        ],
+        "count": 18,
+        "variant": "panel",
+        "aria-label": "Filter accounts",
+        "defaultValue": {
+          "search": "acme",
+          "filters": [
+            {
+              "field": "stage",
+              "operator": "is",
+              "value": "qualified"
+            }
+          ]
+        },
+        "quickFilters": [
+          {
+            "label": "My accounts",
+            "state": {
+              "filters": [
+                {
+                  "field": "owner",
+                  "operator": "is",
+                  "value": "ada"
+                }
+              ]
+            }
+          },
+          {
+            "label": "Closing soon",
+            "state": {
+              "filters": [
+                {
+                  "field": "stage",
+                  "operator": "is",
+                  "value": "qualified"
+                }
+              ]
+            }
+          }
+        ],
+        "presets": [
+          {
+            "name": "Enterprise pipeline",
+            "state": {
+              "filters": [
+                {
+                  "field": "value",
+                  "operator": "gte",
+                  "value": 50000
+                }
+              ]
+            }
+          }
+        ],
+        "texts": {
+          "search": "Search accounts",
+          "add": "Add filter",
+          "results": "{count} accounts",
+          "apply": "Apply"
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "chips",
+          "args": {
+            "fields": [
+              {
+                "id": "task",
+                "label": "Task",
+                "type": "text"
+              },
+              {
+                "id": "status",
+                "label": "Status",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "todo",
+                    "label": "To do"
+                  },
+                  {
+                    "value": "doing",
+                    "label": "In progress"
+                  },
+                  {
+                    "value": "done",
+                    "label": "Done"
+                  }
+                ]
+              },
+              {
+                "id": "assignee",
+                "label": "Assignee",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "ada",
+                    "label": "Ada Lovelace"
+                  },
+                  {
+                    "value": "grace",
+                    "label": "Grace Hopper"
+                  },
+                  {
+                    "value": "sam",
+                    "label": "Sam Okafor"
+                  }
+                ]
+              },
+              {
+                "id": "points",
+                "label": "Points",
+                "type": "number"
+              },
+              {
+                "id": "due",
+                "label": "Due date",
+                "type": "date"
+              },
+              {
+                "id": "active",
+                "label": "Active",
+                "type": "boolean"
+              }
+            ],
+            "count": 24,
+            "variant": "chips"
+          }
+        },
+        {
+          "label": "panel",
+          "args": {
+            "fields": [
+              {
+                "id": "task",
+                "label": "Task",
+                "type": "text"
+              },
+              {
+                "id": "status",
+                "label": "Status",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "todo",
+                    "label": "To do"
+                  },
+                  {
+                    "value": "doing",
+                    "label": "In progress"
+                  },
+                  {
+                    "value": "done",
+                    "label": "Done"
+                  }
+                ]
+              },
+              {
+                "id": "assignee",
+                "label": "Assignee",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "ada",
+                    "label": "Ada Lovelace"
+                  },
+                  {
+                    "value": "grace",
+                    "label": "Grace Hopper"
+                  },
+                  {
+                    "value": "sam",
+                    "label": "Sam Okafor"
+                  }
+                ]
+              },
+              {
+                "id": "points",
+                "label": "Points",
+                "type": "number"
+              },
+              {
+                "id": "due",
+                "label": "Due date",
+                "type": "date"
+              },
+              {
+                "id": "active",
+                "label": "Active",
+                "type": "boolean"
+              }
+            ],
+            "count": 24,
+            "variant": "panel"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Default collapsed",
+          "args": {
+            "fields": [
+              {
+                "id": "task",
+                "label": "Task",
+                "type": "text"
+              },
+              {
+                "id": "status",
+                "label": "Status",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "todo",
+                    "label": "To do"
+                  },
+                  {
+                    "value": "doing",
+                    "label": "In progress"
+                  },
+                  {
+                    "value": "done",
+                    "label": "Done"
+                  }
+                ]
+              },
+              {
+                "id": "assignee",
+                "label": "Assignee",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "ada",
+                    "label": "Ada Lovelace"
+                  },
+                  {
+                    "value": "grace",
+                    "label": "Grace Hopper"
+                  },
+                  {
+                    "value": "sam",
+                    "label": "Sam Okafor"
+                  }
+                ]
+              },
+              {
+                "id": "points",
+                "label": "Points",
+                "type": "number"
+              },
+              {
+                "id": "due",
+                "label": "Due date",
+                "type": "date"
+              },
+              {
+                "id": "active",
+                "label": "Active",
+                "type": "boolean"
+              }
+            ],
+            "count": 24,
+            "defaultCollapsed": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "fields",
+      "kind": "prop",
+      "type": "FilterField[]",
+      "required": true,
+      "default": null,
+      "description": "Filterable fields; each one can be used once."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Controlled state."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Initial state when uncontrolled."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(state: FilterState) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the complete next state on every change."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "FilterBarVariant",
+      "required": false,
+      "default": "'chips'",
+      "description": "`chips` (default) or the traditional `panel` form; both use the same state."
+    },
+    {
+      "name": "applyOnChange",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Panel only: commit changes immediately instead of waiting for Apply."
+    },
+    {
+      "name": "presets",
+      "kind": "prop",
+      "type": "FilterPreset[]",
+      "required": false,
+      "default": null,
+      "description": "Saved states selectable from the saved-filters menu."
+    },
+    {
+      "name": "defaultCollapsed",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Panel only: start collapsed."
+    },
+    {
+      "name": "quickFilters",
+      "kind": "prop",
+      "type": "QuickFilter[]",
+      "required": false,
+      "default": null,
+      "description": "One-click states rendered before the filters."
+    },
+    {
+      "name": "count",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Result count rendered in the reserved slot; omit to hide it."
+    },
+    {
+      "name": "leading",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Replaces the search and quick filters, e.g. a selection bar."
+    },
+    {
+      "name": "end",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Right end of the bar row, after the Filter button."
+    },
+    {
+      "name": "sorts",
+      "kind": "prop",
+      "type": "FilterSortChip[]",
+      "required": false,
+      "default": null,
+      "description": "Sort chips shown in the active row next to the filter chips."
+    },
+    {
+      "name": "onSortRemove",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onClearAll",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Replaces the default Clear all, which only clears the search and filters."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "FilterBarTexts",
+      "required": false,
+      "default": null,
+      "description": "Per-instance text overrides; context texts and built-in defaults apply to the keys you omit."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text colour, token name or CSS colour; feeds `--fkc-filter-bar-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface colour, token name or CSS colour; feeds `--fkc-filter-bar-bg`."
+    },
+    {
+      "name": "aria-label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name when there is no visible label."
+    }
+  ],
+  "extends": [
+    "PartsProps<FilterBarPart>"
+  ],
+  "contract": {
+    "tier": "B",
+    "element": "div",
+    "parts": [
+      "root",
+      "search",
+      "chips",
+      "chip",
+      "chip-edit",
+      "chip-label",
+      "chip-remove",
+      "actions",
+      "field-menu",
+      "field-menu-item",
+      "field-menu-empty",
+      "field-search",
+      "field-menu-list",
+      "editor",
+      "value",
+      "quick-filters",
+      "quick-filter",
+      "panel-form",
+      "panel-head",
+      "toggle",
+      "panel",
+      "grid",
+      "field",
+      "panel-actions",
+      "active-count",
+      "count",
+      "clear"
+    ],
+    "variants": [
+      "chips",
+      "panel"
+    ],
+    "sizes": [
+      "sm"
+    ],
+    "states": [
+      "active",
+      "open"
+    ],
+    "dataAttributes": [
+      "data-fkc-active",
+      "data-fkc-variant"
+    ],
+    "tokens": [
+      "--fkc-filter-bar-gap",
+      "--fkc-filter-bar-bg",
+      "--fkc-filter-bar-border",
+      "--fkc-filter-bar-radius",
+      "--fkc-filter-bar-padding",
+      "--fkc-filter-bar-chip-bg",
+      "--fkc-filter-bar-chip-border",
+      "--fkc-filter-bar-count-fg",
+      "--fkc-filter-bar-search-min-w"
+    ],
+    "texts": [
+      "filterBar.search",
+      "filterBar.add",
+      "filterBar.clearAll",
+      "filterBar.results",
+      "filterBar.remove",
+      "filterBar.edit",
+      "filterBar.operator",
+      "filterBar.value",
+      "filterBar.fields",
+      "filterBar.from",
+      "filterBar.to",
+      "filterBar.noFields",
+      "filterBar.apply",
+      "filterBar.reset",
+      "filterBar.presets",
+      "filterBar.searchFields",
+      "filterBar.active",
+      "filterBar.filters"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "P7 Positioner"
+    ],
+    "spec": "spec/components/FilterBar.md"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "Container",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root"],
+  "variants": ["size"],
+  "sizes": ["sm", "md", "lg", "xl", "full"],
+  "states": [],
+  "dataAttributes": ["data-fkc-size", "data-fkc-padding"],
+  "tokens": [
+    "--fkc-space-2",
+    "--fkc-space-4",
+    "--fkc-space-6",
+    "--fkc-focus-ring",
+    "--fkc-stroke-2"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Container",
+  "specSources": ["File 05 A35", "CSS Box Sizing"],
+  "spec": "spec/components/Container.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-10",
+    "declaration": "No third-party source code consulted or copied; implemented from the project's own inventory and standard CSS.",
+    "referencesConsulted": ["https://www.w3.org/TR/css-sizing-3/"],
+    "assistedBy": null
+  }
+}

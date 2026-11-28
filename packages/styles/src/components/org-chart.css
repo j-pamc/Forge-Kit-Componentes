@@ -1,0 +1,12 @@
+/* OrgChart — Tier 2 · spec: spec/components/OrgChart.md; drawn by Diagram (diagram.css) */
+
+@layer fkc.components {
+  .fkc-org-chart {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .fkc-org-chart[data-fkc-orientation="horizontal"] .fkc-diagram__plot {
+    min-block-size: var(--fkc-size-160);
+  }
+}

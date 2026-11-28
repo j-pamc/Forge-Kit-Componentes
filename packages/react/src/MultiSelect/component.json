@@ -1,0 +1,84 @@
+{
+  "name": "MultiSelect",
+  "tier": "A",
+  "element": "div",
+  "parts": [
+    "root",
+    "label",
+    "wrap",
+    "field",
+    "list",
+    "option",
+    "selectall",
+    "empty",
+    "hint",
+    "error",
+    "live"
+  ],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": [
+    "hover",
+    "focus-visible",
+    "active",
+    "disabled",
+    "open",
+    "invalid",
+    "mixed",
+    "virtual"
+  ],
+  "dataAttributes": [
+    "data-fkc-size",
+    "data-fkc-full",
+    "data-fkc-invalid",
+    "data-fkc-disabled",
+    "data-fkc-readonly",
+    "data-fkc-open",
+    "data-fkc-state",
+    "data-fkc-virtual",
+    "data-fkc-mixed"
+  ],
+  "tokens": [
+    "--fkc-multi-select-bg",
+    "--fkc-multi-select-fg",
+    "--fkc-multi-select-border-color",
+    "--fkc-multi-select-radius",
+    "--fkc-multi-select-min-h",
+    "--fkc-multi-select-padding-x",
+    "--fkc-multi-select-padding-y",
+    "--fkc-multi-select-font-size",
+    "--fkc-multi-select-gap",
+    "--fkc-multi-select-placeholder-fg",
+    "--fkc-multi-select-readonly-bg",
+    "--fkc-multi-select-list-bg",
+    "--fkc-multi-select-list-border-color",
+    "--fkc-multi-select-list-radius",
+    "--fkc-multi-select-list-max-h",
+    "--fkc-multi-select-option-h",
+    "--fkc-multi-select-option-padding-x",
+    "--fkc-multi-select-option-active-bg"
+  ],
+  "texts": [
+    "multiSelect.remove",
+    "multiSelect.empty",
+    "multiSelect.selectAll",
+    "multiSelect.selected",
+    "multiSelect.removed",
+    "multiSelect.selectedCount"
+  ],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.MultiSelect",
+  "specSources": [
+    "WAI-ARIA: combobox with a multi-select listbox",
+    "WCAG 1.3.1: structure and relationships"
+  ],
+  "spec": "spec/components/MultiSelect.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "name": "ShortcutPanel",
+  "tier": "A",
+  "element": "div",
+  "parts": [
+    "root",
+    "search",
+    "status",
+    "list",
+    "group",
+    "grouplabel",
+    "row",
+    "description",
+    "keys",
+    "change",
+    "recording",
+    "conflict",
+    "empty"
+  ],
+  "variants": [],
+  "sizes": [],
+  "states": ["recording", "conflict"],
+  "dataAttributes": ["data-fkc-recording", "data-fkc-conflict"],
+  "tokens": [
+    "--fkc-shortcut-panel-list-max-h",
+    "--fkc-shortcut-panel-row-gap",
+    "--fkc-shortcut-panel-row-padding-x",
+    "--fkc-shortcut-panel-row-padding-y",
+    "--fkc-shortcut-panel-group-gap",
+    "--fkc-shortcut-panel-change-radius"
+  ],
+  "texts": [
+    "shortcutPanel.title",
+    "shortcutPanel.search",
+    "shortcutPanel.empty",
+    "shortcutPanel.change",
+    "shortcutPanel.recording",
+    "shortcutPanel.conflict",
+    "shortcutPanel.results",
+    "shortcutPanel.scopeGlobal",
+    "shortcutPanel.scopePage",
+    "shortcutPanel.scopeComponent"
+  ],
+  "shortcuts": [],
+  "primitives": ["shortcut-engine", "layer-stack"],
+  "configKey": "components.defaults.ShortcutPanel",
+  "specSources": [
+    "WAI-ARIA: modal dialog pattern",
+    "WCAG 2.2: keyboard shortcuts (2.1.4)"
+  ],
+  "spec": "spec/components/ShortcutPanel.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+      "https://www.w3.org/TR/WCAG22/#keyboard-shortcuts"
+    ],
+    "assistedBy": null
+  }
+}

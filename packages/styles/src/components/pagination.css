@@ -1,0 +1,141 @@
+/* Pagination — Tier 3 · spec: spec/components/Pagination.md */
+
+@layer fkc.components {
+  .fkc-pagination {
+    --_gap: var(--fkc-space-1);
+    --_page-size: var(--fkc-space-8);
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--fkc-pagination-gap, var(--_gap));
+    color: var(--fkc-pagination-fg, var(--fkc-color-text));
+    background: var(--fkc-pagination-bg, transparent);
+    font-size: var(--fkc-text-sm);
+  }
+
+  .fkc-pagination__list {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-pagination-gap, var(--_gap));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fkc-pagination__item {
+    display: inline-flex;
+  }
+
+  .fkc-pagination__page,
+  .fkc-pagination__prev,
+  .fkc-pagination__next {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--fkc-pagination-page-size, var(--_page-size));
+    min-block-size: var(--fkc-pagination-page-size, var(--_page-size));
+    padding-inline: var(--fkc-space-2);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--fkc-radius-md);
+    color: var(--fkc-pagination-fg, var(--fkc-color-text));
+    background-color: var(--fkc-pagination-bg, transparent);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-pagination__page:hover,
+  .fkc-pagination__prev:hover,
+  .fkc-pagination__next:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-pagination__page:focus-visible,
+  .fkc-pagination__prev:focus-visible,
+  .fkc-pagination__next:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-pagination__prev:disabled,
+  .fkc-pagination__next:disabled {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+    background: transparent;
+  }
+
+  .fkc-pagination__page[aria-current="page"] {
+    background: var(--fkc-color-primary);
+    border-color: var(--fkc-color-primary);
+    color: var(--fkc-color-on-primary);
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-pagination__ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--fkc-space-6);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-pagination .fkc-pagination__size {
+    flex: none;
+    align-self: center;
+    inline-size: auto;
+    min-inline-size: 5rem;
+  }
+
+  .fkc-pagination__total {
+    color: var(--fkc-color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* announced, never seen */
+  .fkc-pagination__status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* compact prop and the automatic sm container collapse (A23) */
+  .fkc-pagination[data-fkc-compact] .fkc-pagination__page:not([aria-current]) {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    .fkc-pagination__page:not([aria-current]) {
+      display: none;
+    }
+
+    .fkc-pagination__total {
+      inline-size: 100%;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-pagination-* tokens are read with a private --_* fallback and are never
+   * declared by the library on the component. The declarations below record the
+   * documented defaults for the contract tooling; being inside a comment, they
+   * have no effect on the cascade.
+   *
+   * .fkc-pagination {
+   *   --fkc-pagination-gap: var(--fkc-space-1);
+   *   --fkc-pagination-page-size: var(--fkc-space-8);
+   * }
+   */
+}

@@ -1,0 +1,42 @@
+{
+  "name": "MaskedInput",
+  "tier": "A",
+  "element": "input",
+  "parts": ["root", "label", "wrap", "field", "hidden", "hint", "error"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["hover", "focus", "invalid", "disabled"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-full", "data-fkc-invalid", "data-fkc-disabled", "data-fkc-readonly"],
+  "tokens": [
+    "--fkc-masked-input-bg",
+    "--fkc-masked-input-fg",
+    "--fkc-masked-input-border-color",
+    "--fkc-masked-input-border-color-invalid",
+    "--fkc-masked-input-radius",
+    "--fkc-masked-input-min-h",
+    "--fkc-masked-input-padding-x",
+    "--fkc-masked-input-font-size",
+    "--fkc-masked-input-placeholder-fg",
+    "--fkc-masked-input-readonly-bg"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.MaskedInput",
+  "specSources": [
+    "WHATWG HTML: input element",
+    "WAI-ARIA APG: text inputs",
+    "WCAG 2.2: 3.3.1, 4.1.2"
+  ],
+  "spec": "spec/components/MaskedInput.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://html.spec.whatwg.org/multipage/input.html",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/textbox/"
+    ],
+    "assistedBy": null
+  }
+}

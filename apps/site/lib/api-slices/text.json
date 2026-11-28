@@ -1,0 +1,274 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Body copy with token-based size and semantic color. Text also renders a safe HTML subset and a small Markdown dialect, so content from a CMS or an editor can be shown without `dangerouslySetInnerHTML`.",
+    "behavior": [
+      "Renders the `as` element (default `p`) with `fkc-text` and `data-fkc-size`.",
+      "`color=\"default\"` sets no attribute; other values set `data-fkc-color`.",
+      "`truncate` sets `data-fkc-truncate` (single line with ellipsis in CSS).",
+      "`lines` is a whole number (2.5 reads as 2); 0, negatives and NaN mean not set; the text can shrink in a flex row and wraps long words.",
+      "`html` renders only `b`, `strong`, `i`, `em`, `u`, `s`, `del`, `mark`, `code`, `kbd`, `a`, `br`, `sub`, `sup`, `small` and `span`. Other elements are unwrapped and their text kept; `script`, `style`, `iframe`, `object`, `embed`, `template`, `noscript`, `textarea` and `title` are removed with their content.",
+      "HTML attributes other than `href`, `target` and `title` are dropped, including every `on*` handler. Links accept `http(s)`, `mailto` and relative URLs; `javascript:` and other schemes lose the anchor and keep the label. `target=\"_blank\"` always adds `rel=\"noopener noreferrer\"`.",
+      "The browser parses HTML with `DOMParser`; the server uses a small tokenizer. Both build React elements directly — never unsanitized `dangerouslySetInnerHTML`.",
+      "`markdown` supports inline `**bold**`, `*italic*` / `_italic_`, `~~strike~~`, `` `code` `` and `[label](url)` with the same link rules. Blocks are paragraphs (blank line), `- ` / `* ` bullets, `1. ` ordered lists, `> ` quotes and `#`–`###` headings rendered with the library Heading. Two trailing spaces become a line break.",
+      "`- [ ]` and `- [x]` task items render as read-only checkmarks (`input[type=checkbox]` disabled) and expose `data-fkc-task` / `data-fkc-checked` on the item.",
+      "Block content from `html`/`markdown` renders a `div.fkc-text--prose` (even when `as` is `p` or `span`); inline content keeps the `as` element. Prose spacing, list indentation, quote border, code background and mark colour live in `typography.css`.",
+      "`html` and `markdown` win over `children`. A development warning is emitted when both rich props are given or when either is given alongside `children`; `html` wins over `markdown`."
+    ],
+    "a11y": [
+      "Color never carries meaning alone: pair `danger`/`success` text with words or an icon.",
+      "Prose quotes keep a visible inline-start border; task checkboxes are disabled (read-only) so they are announced as state, not controls.",
+      "Links keep their visible text when an unsafe URL is dropped, so no information disappears."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "Body",
+      "args": {
+        "children": "The quick brown fox jumps over the lazy dog."
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "children": "The quick brown fox jumps over the lazy dog.",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "SizeLarge",
+      "args": {
+        "children": "A larger lead paragraph.",
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Danger",
+      "args": {
+        "children": "Could not save the changes.",
+        "color": "danger"
+      }
+    },
+    {
+      "name": "Success",
+      "args": {
+        "children": "The deal was marked as won.",
+        "color": "success"
+      }
+    },
+    {
+      "name": "Muted",
+      "args": {
+        "children": "The quick brown fox jumps over the lazy dog.",
+        "color": "muted"
+      }
+    },
+    {
+      "name": "Truncated",
+      "args": {
+        "children": "A very long line that must not wrap and keeps going and going.",
+        "truncate": true
+      }
+    },
+    {
+      "name": "Clamped",
+      "args": {
+        "children": "A long description that is cut after two lines with an ellipsis. Everything after the second line stays in the DOM, so screen readers still read the full text and the layout keeps a stable height. Use lines for card descriptions and list previews, and truncate when one line is enough.",
+        "lines": 2
+      }
+    },
+    {
+      "name": "AsSpan",
+      "args": {
+        "children": "Inline text",
+        "as": "span"
+      }
+    },
+    {
+      "name": "Html",
+      "args": {
+        "children": null,
+        "html": "Save your <u>draft</u> with <kbd>Ctrl</kbd>+<kbd>S</kbd>. Use <mark>caution</mark> when you <s>overwrite</s> replace a file."
+      }
+    },
+    {
+      "name": "Markdown",
+      "args": {
+        "children": null,
+        "markdown": "# Release notes\n\nThe **editor** now understands *Markdown* and `inline code`.\n\n- Bullet lists\n- [x] Read-only task items\n- [ ] Remaining work\n\n> Content from a CMS no longer needs unsafe HTML."
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "children": "Acme Corporation is renewing its enterprise plan on 15 December. The account owner is Ada Lovelace and there are four open opportunities, two of which close this month.",
+        "lines": 2,
+        "color": "muted"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "xs",
+          "args": {
+            "children": "The quick brown fox jumps over the lazy dog.",
+            "size": "xs"
+          }
+        },
+        {
+          "label": "sm",
+          "args": {
+            "children": "The quick brown fox jumps over the lazy dog.",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "children": "The quick brown fox jumps over the lazy dog.",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "children": "The quick brown fox jumps over the lazy dog.",
+            "size": "lg"
+          }
+        },
+        {
+          "label": "xl",
+          "args": {
+            "children": "The quick brown fox jumps over the lazy dog.",
+            "size": "xl"
+          }
+        },
+        {
+          "label": "2xl",
+          "args": {
+            "children": "The quick brown fox jumps over the lazy dog.",
+            "size": "2xl"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Truncate",
+          "args": {
+            "children": "The quick brown fox jumps over the lazy dog.",
+            "truncate": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'",
+      "required": false,
+      "default": "'md'",
+      "description": "Font size token."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "TextColor | string",
+      "required": false,
+      "default": "'default'",
+      "description": "Semantic color, or a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "truncate",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Single line with an ellipsis."
+    },
+    {
+      "name": "lines",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Clamp to this many lines with an ellipsis (wins over truncate)."
+    },
+    {
+      "name": "as",
+      "kind": "prop",
+      "type": "'p' | 'span' | 'div'",
+      "required": false,
+      "default": null,
+      "description": "Element to render."
+    },
+    {
+      "name": "html",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Sanitised HTML subset (b, strong, i, em, u, s, del, mark, code, kbd, a, br, sub, sup, small, span)."
+    },
+    {
+      "name": "markdown",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Inline and block Markdown: bold, italic, strike, code, links, lists, tasks, quotes and headings."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content of the component."
+    }
+  ],
+  "extends": [
+    "HTMLAttributes<HTMLElement>, TextPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "p",
+    "parts": [
+      "root"
+    ],
+    "variants": [],
+    "sizes": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl"
+    ],
+    "states": [
+      "truncate",
+      "clamped"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-color",
+      "data-fkc-truncate",
+      "data-fkc-lines"
+    ],
+    "tokens": [],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Typography.md"
+  }
+}

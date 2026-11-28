@@ -1,0 +1,43 @@
+{
+  "name": "Nav",
+  "tier": "A",
+  "element": "nav",
+  "parts": ["root", "list", "item", "link", "button", "more", "more-menu", "more-item"],
+  "variants": ["plain", "tabs", "pills"],
+  "sizes": [],
+  "states": ["hover", "focus-visible", "current", "disabled"],
+  "dataAttributes": ["data-fkc-orientation", "data-fkc-variant", "data-fkc-overflow"],
+  "tokens": [
+    "--fkc-nav-gap",
+    "--fkc-nav-radius",
+    "--fkc-nav-font-size",
+    "--fkc-nav-item-padding-x",
+    "--fkc-nav-item-padding-y",
+    "--fkc-nav-fg",
+    "--fkc-nav-current-fg",
+    "--fkc-nav-current-bg",
+    "--fkc-nav-accent",
+    "--fkc-nav-on-accent",
+    "--fkc-nav-stroke"
+  ],
+  "texts": ["nav.label", "nav.more"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Nav",
+  "specSources": [
+    "WAI-ARIA: navigation landmark and aria-current",
+    "WCAG 1.4.10: reflow without widening the page",
+    "WCAG 2.1.1: keyboard access to every link"
+  ],
+  "spec": "spec/components/Nav.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/examples/navigation.html",
+      "https://www.w3.org/TR/wai-aria-1.2/#aria-current"
+    ],
+    "assistedBy": null
+  }
+}

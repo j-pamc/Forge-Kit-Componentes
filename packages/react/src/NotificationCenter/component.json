@@ -1,0 +1,68 @@
+{
+  "name": "NotificationCenter",
+  "tier": "B",
+  "element": "section",
+  "parts": [
+    "root",
+    "header",
+    "count",
+    "action",
+    "list",
+    "item",
+    "content",
+    "title",
+    "description",
+    "time",
+    "new",
+    "dismiss",
+    "empty",
+    "live"
+  ],
+  "variants": [],
+  "sizes": ["sm", "md"],
+  "states": ["hover", "focus-visible", "unread", "read", "empty", "scroll"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-unread"],
+  "tokens": [
+    "--fkc-notification-center-bg",
+    "--fkc-notification-center-fg",
+    "--fkc-notification-center-border",
+    "--fkc-notification-center-radius",
+    "--fkc-notification-center-padding",
+    "--fkc-notification-center-gap",
+    "--fkc-notification-center-item-padding",
+    "--fkc-notification-center-item-hover",
+    "--fkc-notification-center-muted",
+    "--fkc-notification-center-new-bg",
+    "--fkc-notification-center-new-fg",
+    "--fkc-notification-center-max-height",
+    "--fkc-notification-center-font-size"
+  ],
+  "texts": [
+    "notificationCenter.label",
+    "notificationCenter.unread",
+    "notificationCenter.markAllRead",
+    "notificationCenter.new",
+    "notificationCenter.dismiss",
+    "notificationCenter.empty",
+    "notificationCenter.added"
+  ],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.NotificationCenter",
+  "specSources": [
+    "WAI-ARIA: region and live region semantics",
+    "WCAG 1.4.1: use of color",
+    "WCAG 2.4.7: focus visible"
+  ],
+  "spec": "spec/components/NotificationCenter.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/",
+      "https://www.w3.org/TR/wai-aria-1.2/#aria-live"
+    ],
+    "assistedBy": null
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "Form",
+  "tier": "A",
+  "element": "form",
+  "parts": ["root", "summary"],
+  "variants": [],
+  "sizes": [],
+  "states": ["invalid", "dirty"],
+  "dataAttributes": ["data-fkc-dirty", "data-fkc-invalid"],
+  "tokens": [
+    "--fkc-form-gap",
+    "--fkc-form-summary-bg",
+    "--fkc-form-summary-fg",
+    "--fkc-form-summary-border"
+  ],
+  "texts": ["form.errorSummary"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Form",
+  "specSources": ["WCAG 2.2: 3.3.1, 3.3.3", "WHATWG HTML: form submission"],
+  "spec": "spec/components/Form.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html",
+      "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html"
+    ],
+    "assistedBy": null
+  }
+}

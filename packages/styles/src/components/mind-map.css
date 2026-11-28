@@ -1,0 +1,8 @@
+/* MindMap — Tier C · spec: spec/components/MindMap.md; drawn by Diagram (diagram.css) */
+
+@layer fkc.components {
+  .fkc-mind-map {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}

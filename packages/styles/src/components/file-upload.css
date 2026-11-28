@@ -1,0 +1,288 @@
+/* FileUpload — Tier 3 · spec: spec/components/FileUpload.md */
+
+@layer fkc.components {
+  .fkc-file-upload {
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+    --_border-color-invalid: var(--fkc-color-danger);
+    --_radius: var(--fkc-radius-md);
+    --_zone-bg: var(--fkc-color-surface-sunken);
+    --_zone-bg-dragging: var(--fkc-color-secondary);
+    --_zone-border-dragging: var(--fkc-color-focus);
+    --_padding: var(--fkc-space-6);
+    --_gap: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-sm);
+    --_min-h: var(--fkc-size-104);
+    --_item-bg: var(--fkc-color-secondary);
+    --_item-fg: var(--fkc-color-on-secondary);
+    --_item-radius: var(--fkc-radius-sm);
+    --_muted-fg: var(--fkc-color-text-muted);
+    --_progress-h: var(--fkc-size-8);
+    --_progress-bg: var(--fkc-color-surface-sunken);
+    --_progress-fg: var(--fkc-color-primary);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    max-inline-size: var(--fkc-field-max-w);
+    color: var(--fkc-file-upload-fg, var(--_fg));
+  }
+
+  .fkc-file-upload[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_padding: var(--fkc-space-4);
+    --_font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-file-upload[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-control-h-lg);
+    --_padding: var(--fkc-space-8);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  .fkc-file-upload[data-fkc-invalid] .fkc-file-upload__zone {
+    border-color: var(--fkc-file-upload-border-color-invalid, var(--_border-color-invalid));
+  }
+
+  .fkc-file-upload[data-fkc-disabled] {
+    color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-file-upload__label {
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: inherit;
+  }
+
+  .fkc-file-upload__zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fkc-file-upload-gap, var(--_gap));
+    min-block-size: var(--fkc-file-upload-min-h, var(--_min-h));
+    padding-block: var(--fkc-file-upload-padding, var(--_padding));
+    padding-inline: var(--fkc-file-upload-padding, var(--_padding));
+    background: var(--fkc-file-upload-zone-bg, var(--_zone-bg));
+    border: var(--fkc-stroke-2) dashed var(--fkc-file-upload-border-color, var(--_border-color));
+    border-radius: var(--fkc-file-upload-radius, var(--_radius));
+    text-align: center;
+    transition:
+      background-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  /* Dragging is not communicated by color alone: the border changes style too. */
+  .fkc-file-upload__zone[data-fkc-dragging] {
+    background: var(--fkc-file-upload-zone-bg-dragging, var(--_zone-bg-dragging));
+    border-color: var(--fkc-file-upload-zone-border-dragging, var(--_zone-border-dragging));
+    border-style: double;
+  }
+
+  .fkc-file-upload[data-fkc-disabled] .fkc-file-upload__zone {
+    background: var(--fkc-file-upload-bg, var(--_bg));
+    border-color: var(--fkc-color-border);
+    cursor: not-allowed;
+  }
+
+  .fkc-file-upload__input {
+    cursor: pointer;
+  }
+
+  .fkc-file-upload__prompt {
+    font-size: var(--fkc-file-upload-font-size, var(--_font-size));
+    color: var(--fkc-file-upload-muted-fg, var(--_muted-fg));
+  }
+
+  .fkc-file-upload__browse {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-space-3);
+    background: var(--fkc-file-upload-bg, var(--_bg));
+    color: var(--fkc-file-upload-fg, var(--_fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-file-upload-border-color, var(--_border-color));
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    font-size: var(--fkc-file-upload-font-size, var(--_font-size));
+    line-height: var(--fkc-leading-tight);
+    cursor: pointer;
+  }
+
+  .fkc-file-upload__browse:hover:not(:disabled) {
+    background: var(--fkc-color-secondary);
+  }
+
+  .fkc-file-upload__browse:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-file-upload__browse:disabled {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-file-upload__list,
+  .fkc-file-upload__rejections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-block-size: var(--fkc-size-320);
+    overflow-y: auto;
+  }
+
+  .fkc-file-upload__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-file-upload-gap, var(--_gap));
+    min-block-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-space-2);
+    padding-block: var(--fkc-space-1);
+    background: var(--fkc-file-upload-item-bg, var(--_item-bg));
+    color: var(--fkc-file-upload-item-fg, var(--_item-fg));
+    border-radius: var(--fkc-file-upload-item-radius, var(--_item-radius));
+    font-size: var(--fkc-file-upload-font-size, var(--_font-size));
+  }
+
+  .fkc-file-upload__name {
+    overflow-wrap: anywhere;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-file-upload__size {
+    flex: 0 0 auto;
+    color: var(--fkc-file-upload-muted-fg, var(--_muted-fg));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fkc-file-upload__progress {
+    display: block;
+    flex: 1 1 100%;
+    block-size: var(--fkc-file-upload-progress-h, var(--_progress-h));
+    overflow: hidden;
+    background: var(--fkc-file-upload-progress-bg, var(--_progress-bg));
+    border-radius: var(--fkc-radius-full);
+  }
+
+  .fkc-file-upload__fill {
+    display: block;
+    block-size: 100%;
+    background: var(--fkc-file-upload-progress-fg, var(--_progress-fg));
+    border-radius: inherit;
+  }
+
+  .fkc-file-upload__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-hit-min);
+    block-size: var(--fkc-hit-min);
+    margin-inline-end: calc(var(--fkc-space-1) * -1);
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    border-radius: var(--fkc-radius-sm);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .fkc-file-upload__remove:hover:not(:disabled) {
+    background: var(--fkc-color-border);
+  }
+
+  .fkc-file-upload__remove:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-file-upload__remove:disabled {
+    color: var(--fkc-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .fkc-file-upload__rejection {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+  }
+
+  .fkc-file-upload__hint {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-file-upload__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+  }
+
+  .fkc-file-upload__live {
+    font-size: var(--fkc-text-xs);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-file-upload__zone {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-file-upload__zone {
+      border-color: CanvasText;
+    }
+
+    .fkc-file-upload__zone[data-fkc-dragging] {
+      border-color: Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-file-upload-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-file-upload {
+   *   --fkc-file-upload-bg: var(--fkc-color-surface);
+   *   --fkc-file-upload-fg: var(--fkc-color-text);
+   *   --fkc-file-upload-border-color: var(--fkc-color-control-border);
+   *   --fkc-file-upload-border-color-invalid: var(--fkc-color-danger);
+   *   --fkc-file-upload-radius: var(--fkc-radius-md);
+   *   --fkc-file-upload-zone-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-file-upload-zone-bg-dragging: var(--fkc-color-secondary);
+   *   --fkc-file-upload-zone-border-dragging: var(--fkc-color-focus);
+   *   --fkc-file-upload-padding: var(--fkc-space-6);
+   *   --fkc-file-upload-gap: var(--fkc-space-2);
+   *   --fkc-file-upload-font-size: var(--fkc-text-sm);
+   *   --fkc-file-upload-min-h: var(--fkc-size-104);
+   *   --fkc-file-upload-item-bg: var(--fkc-color-secondary);
+   *   --fkc-file-upload-item-fg: var(--fkc-color-on-secondary);
+   *   --fkc-file-upload-item-radius: var(--fkc-radius-sm);
+   *   --fkc-file-upload-muted-fg: var(--fkc-color-text-muted);
+   *   --fkc-file-upload-progress-h: var(--fkc-size-8);
+   *   --fkc-file-upload-progress-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-file-upload-progress-fg: var(--fkc-color-primary);
+   *   --fkc-file-upload-min-h: var(--fkc-control-h-sm);
+   *   --fkc-file-upload-padding: var(--fkc-space-4);
+   *   --fkc-file-upload-font-size: var(--fkc-text-xs);
+   *   --fkc-file-upload-min-h: var(--fkc-control-h-lg);
+   *   --fkc-file-upload-padding: var(--fkc-space-8);
+   *   --fkc-file-upload-font-size: var(--fkc-text-md);
+   * }
+   * Legacy reads: var(--fkc-file-upload-fg) var(--fkc-file-upload-border-color-invalid) var(--fkc-file-upload-gap) var(--fkc-file-upload-min-h) var(--fkc-file-upload-padding) var(--fkc-file-upload-zone-bg) var(--fkc-file-upload-border-color) var(--fkc-file-upload-radius) var(--fkc-file-upload-zone-bg-dragging) var(--fkc-file-upload-zone-border-dragging) var(--fkc-file-upload-bg) var(--fkc-file-upload-font-size) var(--fkc-file-upload-muted-fg) var(--fkc-file-upload-item-bg) var(--fkc-file-upload-item-fg) var(--fkc-file-upload-item-radius) var(--fkc-file-upload-progress-h) var(--fkc-file-upload-progress-bg) var(--fkc-file-upload-progress-fg)
+   */
+}

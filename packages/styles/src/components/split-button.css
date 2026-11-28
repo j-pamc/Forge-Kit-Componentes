@@ -1,0 +1,75 @@
+/* SplitButton — Tier 3 · spec: spec/components/SplitButton.md (APG menu button) */
+
+@layer fkc.components {
+  .fkc-split-button {
+    /* Public tokens are read with a private fallback: only --_*
+       tokens hold the defaults, so an ancestor value is inherited. */
+    --_radius: var(--fkc-radius-md);
+    --_menu-padding-x: var(--fkc-space-2);
+    --_caret-size: var(--fkc-size-8);
+
+    color: var(--fkc-split-button-fg, var(--fkc-color-text));
+    background: var(--fkc-split-button-bg, transparent);
+
+    display: inline-flex;
+    max-inline-size: 100%;
+  }
+
+  .fkc-split-button[data-fkc-size="sm"] {
+    --_radius: var(--fkc-radius-sm);
+  }
+
+  .fkc-split-button[data-fkc-size="lg"] {
+    --_radius: var(--fkc-radius-lg);
+  }
+
+  .fkc-split-button__action {
+    flex: 1 1 auto;
+  }
+
+  .fkc-split-button > .fkc-split-button__action {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .fkc-split-button__menu {
+    display: inline-flex;
+    align-items: stretch;
+    border-start-end-radius: var(--fkc-split-button-radius, var(--_radius));
+    border-end-end-radius: var(--fkc-split-button-radius, var(--_radius));
+  }
+
+  .fkc-split-button__menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fkc-split-button__menu .fkc-button {
+    padding-inline: var(--fkc-split-button-menu-padding-x, var(--_menu-padding-x));
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: var(--fkc-split-button-radius, var(--_radius));
+    border-end-end-radius: var(--fkc-split-button-radius, var(--_radius));
+  }
+
+  .fkc-split-button__caret {
+    display: block;
+    inline-size: var(--fkc-split-button-caret-size, var(--_caret-size));
+    block-size: var(--fkc-split-button-caret-size, var(--_caret-size));
+    border-inline-end: var(--fkc-stroke-1) solid currentColor;
+    border-block-end: var(--fkc-stroke-1) solid currentColor;
+    rotate: 45deg;
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-split-button-…, var(--_*)); never declared on the component.
+   *
+   * .fkc-split-button {
+   *   --fkc-split-button-radius: var(--fkc-radius-md);
+   *   --fkc-split-button-menu-padding-x: var(--fkc-space-2);
+   *   --fkc-split-button-caret-size: var(--fkc-size-8);
+   * }
+   */
+}

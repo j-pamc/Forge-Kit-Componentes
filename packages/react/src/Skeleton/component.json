@@ -1,0 +1,30 @@
+{
+  "name": "Skeleton",
+  "tier": "A",
+  "element": "span",
+  "parts": ["root", "card", "list", "row", "lines", "line", "title", "media", "avatar", "cell"],
+  "variants": ["text", "circle", "rect", "card", "list", "table-row"],
+  "sizes": [],
+  "states": ["static"],
+  "dataAttributes": ["data-fkc-variant", "data-fkc-static", "data-fkc-preset"],
+  "tokens": [
+    "--fkc-skeleton-bg",
+    "--fkc-skeleton-h",
+    "--fkc-skeleton-radius",
+    "--fkc-skeleton-shimmer",
+    "--fkc-skeleton-duration"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Skeleton",
+  "specSources": ["WCAG 2.2: status messages", "File 06: loading UX thresholds"],
+  "spec": "spec/components/Skeleton.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"],
+    "assistedBy": null
+  }
+}

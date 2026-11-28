@@ -1,0 +1,24 @@
+{
+  "name": "Spacer",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": [],
+  "dataAttributes": ["data-fkc-size"],
+  "tokens": ["--fkc-spacer-sm", "--fkc-spacer-md", "--fkc-spacer-lg"],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Spacer",
+  "specSources": ["Flexbox layout (CSS Flexible Box Layout Module)"],
+  "spec": "spec/components/Divider.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-08",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/TR/css-flexbox-1/"],
+    "assistedBy": null
+  }
+}

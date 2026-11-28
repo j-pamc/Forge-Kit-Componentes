@@ -1,0 +1,53 @@
+{
+  "name": "Code",
+  "tier": "A",
+  "element": "code",
+  "parts": ["root", "header", "title", "copy", "body", "line"],
+  "variants": ["block"],
+  "sizes": [],
+  "states": ["copied"],
+  "dataAttributes": [
+    "data-fkc-block",
+    "data-fkc-line-numbers",
+    "data-fkc-wrap",
+    "data-fkc-highlight"
+  ],
+  "tokens": [
+    "--fkc-code-bg",
+    "--fkc-code-fg",
+    "--fkc-code-border",
+    "--fkc-code-title-fg",
+    "--fkc-code-copy-fg",
+    "--fkc-code-copy-bg-hover",
+    "--fkc-code-keyword",
+    "--fkc-code-string",
+    "--fkc-code-number",
+    "--fkc-code-comment",
+    "--fkc-code-tag",
+    "--fkc-code-attr",
+    "--fkc-code-punct",
+    "--fkc-code-fn",
+    "--fkc-code-prop",
+    "--fkc-code-command",
+    "--fkc-code-flag",
+    "--fkc-code-line-number-fg",
+    "--fkc-code-line-number-width",
+    "--fkc-code-highlight-bg"
+  ],
+  "texts": ["code.copy", "code.copied"],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Code",
+  "specSources": ["HTML: code element", "APG: tabs pattern"],
+  "spec": "spec/components/Code.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-27",
+    "declaration": "No third-party source code consulted or copied; the tokenizer adapts the repository's own site highlighter",
+    "referencesConsulted": [
+      "https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-code-element",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/"
+    ],
+    "assistedBy": null
+  }
+}

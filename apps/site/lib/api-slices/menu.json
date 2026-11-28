@@ -1,0 +1,455 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "One menu engine, one public component: **Surface** — `Menu` with no `trigger` is the bare `role=\"menu\"` surface (items, roving focus, keyboard, submenus); exported so B19 (Menubar) reuses it. **Click** — `Menu` with `trigger={<Button>…</Button>}` renders a trigger and anchors the menu to it (the former `DropdownMenu`). **Context menu** — `Menu` with `trigger=\"contextmenu\"` wraps an area opened from right-click / long-press / Shift+F10 at the cursor (the former `ContextMenu`). `DropdownMenu` and `ContextMenu` remain as thin deprecated wrappers that render `Menu` with the matching `trigger`, so existing callers keep working for one major version.",
+    "behavior": [
+      "**Trigger:** `aria-haspopup=\"menu\"` + `aria-expanded` + `aria-controls`; opens on click, `Enter`, `Space`, `ArrowDown` (first item) and `ArrowUp` (**last** item) — APG menu button.",
+      "**Roving focus:** exactly one item with `tabindex=\"0\"` (the active one); focus follows keyboard moves; the menu is a single tab stop.",
+      "**Movement:** `ArrowDown`/`ArrowUp` wrap and skip `disabled`; `Home`/`End` jump to first/last; **typeahead** via P6 (prefix jump, skips disabled, 500ms buffer). A node label is matched through `textValue`.",
+      "**Activate:** `Enter`/`Space` on an action item → `onSelect(id)` → close → focus returns to the trigger (WCAG 2.4.3).",
+      "**Submenu:** a submenu item renders a directional chevron; `ArrowRight`/`Enter` opens it (parent `aria-expanded=\"true\"`, focus its first item); `ArrowLeft` or `Escape` closes **only** the submenu and returns focus to the parent item; a second `Escape` closes the whole menu.",
+      "**Tab** closes the menu without preventDefault (focus continues naturally).",
+      "**checkbox/radio:** `role=\"menuitemcheckbox\"`/`menuitemradio` + `aria-checked`; `Enter`/`Space` fires `onChange` and the menu **stays open**; action items close.",
+      "**`hidden`** items are not rendered; **`disabled`** items render `aria-disabled`, are skipped by arrows/typeahead, and activation is a no-op.",
+      "**`variant: 'danger'`** → `data-fkc-variant=\"danger\"` (a style hook only — the label carries the meaning, never colour alone); `shortcut` renders in `.fkc-menu__shortcut`.",
+      "**LayerStack:** the menu tree is one layer — `Escape` and outside `pointerdown` close it and return focus to the trigger; while a submenu is open `Escape` closes the submenu first (propagation stopped at the menu).",
+      "**Positioning:** `placement` default `bottom-start`, offset 4; the surface flips/shifts inside the viewport; the menu portals into an open `<dialog>`.",
+      "**ContextMenu triggers:** `contextmenu` (right click, default prevented), **500ms touch long-press** (cancelled by movement >10px or pointerup before the threshold), `Shift+F10` and the `ContextMenu` key.",
+      "**Cursor anchoring:** a zero-size fixed anchor at the pointer coordinates (keyboard: at the focused element) positions the menu below-right of the cursor; P7 flips it when it would leave the viewport.",
+      "**`open` / `defaultOpen` / `onOpenChange`** work in both trigger modes; `onOpenChange` fires on every open/close. A controlled menu stays where its owner puts it.",
+      "**No loose strings:** all visible text is item content from the consumer; no copy of ours (no new message keys).",
+      "**Wrapper contract:** `DropdownMenu` and `ContextMenu` are deprecated thin wrappers with unchanged exported prop types (plus `defaultOpen`/`open` where they were missing); they render the matching mode of the same Menu engine (`MenuButton`/`MenuContext`).",
+      "**Native attributes:** in context mode `className`, `style` and the remaining `<div>` attributes land on the listening area. In click mode they land on the wrapper root.",
+      "**Never the only path:** a context menu is additive — the same `items` must be renderable as a visible menu by the consumer, and keyboard invocation (Shift+F10 / ContextMenu key) is supported inside the component. The spec forbids relying on the context menu alone for an action (usage rule, documented).",
+      "**Context-menu edge cases:** a right click is handled by the innermost context menu only (the event does not propagate to an outer one); the click that ends a touch long-press is swallowed so it does not activate the control under the menu (a new pointerdown clears the flag, so a suppressed browser click cannot eat the next real click); keyboard invocation with no focused child anchors to the wrapper's first child (the wrapper has no box); setting `disabled` closes an open menu and drops a pending long-press; closing returns focus to the control focused before opening and never to `<body>`.",
+      "**Focus cue:** the trigger shows the focus ring only on `:focus-visible`; opening with the mouse must not paint a ring. `user-select: none` applies to the listening area only while a touch long-press is pending (`data-fkc-long-press`), not for the whole open state.",
+      "**Click-mode details:** the layer calls the latest `onOpenChange`; Escape returns focus to the trigger, an outside press does not (focus stays where the user clicked). Menus are capped at 60 dvh and borders use the stroke token.",
+      "A shrinking item list re-clamps the roving index; menus stop colour transitions under reduced motion and keep the active row and border visible in forced-colors mode. Menubar follows its list: a removed id leaves one roving tab stop and a removed open menu closes its layer."
+    ],
+    "a11y": [
+      "Menu button pattern: `aria-haspopup`, `aria-expanded`, `aria-controls`; menu labelled by the trigger (or `label`).",
+      "Single tab stop, real focus on the active item, disabled items announced via `aria-disabled`.",
+      "Checkbox/radio states exposed with `aria-checked`; separators are `role=\"separator\"` (not focusable).",
+      "Keyboard path for context menus (Shift+F10) so pointer users are never privileged.",
+      "The submenu chevron is decorative (`aria-hidden`): `aria-haspopup`/`aria-expanded` carry the meaning."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/menu.css",
+    "classes": [
+      "fkc-context-menu",
+      "fkc-context-menu__anchor",
+      "fkc-dropdown-menu",
+      "fkc-dropdown-menu__surface",
+      "fkc-dropdown-menu__trigger",
+      "fkc-menu",
+      "fkc-menu-anchor",
+      "fkc-menu-presence",
+      "fkc-menu-root",
+      "fkc-menu-trigger",
+      "fkc-menu__chevron",
+      "fkc-menu__item",
+      "fkc-menu__label",
+      "fkc-menu__separator",
+      "fkc-menu__shortcut"
+    ],
+    "tokens": [
+      "--fkc-menu-bg",
+      "--fkc-menu-fg",
+      "--fkc-menu-item-bg-active",
+      "--fkc-menu-item-bg-hover",
+      "--fkc-menu-item-h",
+      "--fkc-menu-min-w"
+    ],
+    "attributes": [
+      "data-fkc-long-press",
+      "data-fkc-open",
+      "data-fkc-placement=right-start",
+      "data-fkc-state=active",
+      "data-fkc-state=closing",
+      "data-fkc-trigger=contextmenu",
+      "data-fkc-variant=danger"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "items": [
+          {
+            "id": "rename",
+            "label": "Rename",
+            "shortcut": "R"
+          },
+          {
+            "id": "duplicate",
+            "label": "Duplicate",
+            "shortcut": "D"
+          },
+          {
+            "type": "separator",
+            "id": "sep-1"
+          },
+          {
+            "id": "archive",
+            "label": "Archive"
+          },
+          {
+            "id": "delete",
+            "label": "Delete",
+            "variant": "danger",
+            "shortcut": "Del"
+          }
+        ],
+        "label": "Project actions"
+      }
+    },
+    {
+      "name": "TriggerBase",
+      "args": {
+        "items": [
+          {
+            "id": "edit",
+            "label": "Edit project",
+            "shortcut": "E"
+          },
+          {
+            "id": "duplicate",
+            "label": "Duplicate"
+          },
+          {
+            "type": "separator",
+            "id": "sep-trigger"
+          },
+          {
+            "id": "delete",
+            "label": "Delete project",
+            "variant": "danger"
+          }
+        ],
+        "label": "Project actions"
+      }
+    },
+    {
+      "name": "ContextTrigger",
+      "args": {
+        "items": [
+          {
+            "id": "copy",
+            "label": "Copy link"
+          },
+          {
+            "id": "pin",
+            "label": "Pin to top"
+          },
+          {
+            "id": "archive",
+            "label": "Archive",
+            "variant": "danger"
+          }
+        ],
+        "label": "Project actions",
+        "trigger": "contextmenu",
+        "children": "Right-click here (or press Shift+F10) for the context menu."
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Initial focus options",
+      "prop": "initialFocus",
+      "values": [
+        {
+          "label": "first",
+          "args": {
+            "items": [
+              {
+                "id": "rename",
+                "label": "Rename",
+                "shortcut": "R"
+              },
+              {
+                "id": "duplicate",
+                "label": "Duplicate",
+                "shortcut": "D"
+              },
+              {
+                "type": "separator",
+                "id": "sep-1"
+              },
+              {
+                "id": "archive",
+                "label": "Archive"
+              },
+              {
+                "id": "delete",
+                "label": "Delete",
+                "variant": "danger",
+                "shortcut": "Del"
+              }
+            ],
+            "label": "Project actions",
+            "initialFocus": "first"
+          }
+        },
+        {
+          "label": "last",
+          "args": {
+            "items": [
+              {
+                "id": "rename",
+                "label": "Rename",
+                "shortcut": "R"
+              },
+              {
+                "id": "duplicate",
+                "label": "Duplicate",
+                "shortcut": "D"
+              },
+              {
+                "type": "separator",
+                "id": "sep-1"
+              },
+              {
+                "id": "archive",
+                "label": "Archive"
+              },
+              {
+                "id": "delete",
+                "label": "Delete",
+                "variant": "danger",
+                "shortcut": "Del"
+              }
+            ],
+            "label": "Project actions",
+            "initialFocus": "last"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Disabled",
+          "args": {
+            "items": [
+              {
+                "id": "rename",
+                "label": "Rename",
+                "shortcut": "R"
+              },
+              {
+                "id": "duplicate",
+                "label": "Duplicate",
+                "shortcut": "D"
+              },
+              {
+                "type": "separator",
+                "id": "sep-1"
+              },
+              {
+                "id": "archive",
+                "label": "Archive"
+              },
+              {
+                "id": "delete",
+                "label": "Delete",
+                "variant": "danger",
+                "shortcut": "Del"
+              }
+            ],
+            "label": "Project actions",
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "MenuItem[]",
+      "required": true,
+      "default": null,
+      "description": "Menu entries."
+    },
+    {
+      "name": "trigger",
+      "kind": "prop",
+      "type": "MenuTrigger",
+      "required": false,
+      "default": null,
+      "description": "What opens the menu. Omit it for the bare `role=\"menu\"` surface (Menubar and submenus); pass an element for the click/default mode; pass `\"contextmenu\"` to wrap an area opened by right-click, long-press or Shift+F10."
+    },
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled open state for the trigger modes."
+    },
+    {
+      "name": "defaultOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Initial open state for the trigger modes."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Fires on every open/close in the trigger modes."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Turns off the context-menu trigger without unmounting the area."
+    },
+    {
+      "name": "id",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Id of the menu element (for `aria-controls`)."
+    },
+    {
+      "name": "labelledBy",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Names the menu by another element (the trigger)…"
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "…or directly (the context-menu surface)."
+    },
+    {
+      "name": "anchor",
+      "kind": "prop",
+      "type": "HTMLElement | null",
+      "required": false,
+      "default": null,
+      "description": "Positioning anchor; submenus anchor to their parent item instead."
+    },
+    {
+      "name": "placement",
+      "kind": "prop",
+      "type": "Placement",
+      "required": false,
+      "default": null,
+      "description": "Placement relative to the anchor."
+    },
+    {
+      "name": "initialFocus",
+      "kind": "prop",
+      "type": "'first' | 'last'",
+      "required": false,
+      "default": null,
+      "description": "Which item receives focus when the menu opens."
+    },
+    {
+      "name": "onClose",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Close the whole menu system (activation / Tab at the top level)."
+    },
+    {
+      "name": "onCloseSubmenu",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Close only this submenu (ArrowLeft / Escape) — focus returns to the parent item."
+    },
+    {
+      "name": "isSubmenu",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Renders as a submenu of another menu."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "The area that listens in `trigger=\"contextmenu\"` mode."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'children' | 'onClose'>, MenuPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "item",
+      "label",
+      "shortcut",
+      "separator"
+    ],
+    "variants": [
+      "danger"
+    ],
+    "sizes": [],
+    "states": [
+      "active",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-state",
+      "data-fkc-variant",
+      "data-fkc-placement"
+    ],
+    "tokens": [
+      "--fkc-menu-min-w",
+      "--fkc-menu-item-h"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [
+      "P2 LayerStack",
+      "P6 Typeahead",
+      "P7 Positioner"
+    ],
+    "spec": "spec/components/Menu.md"
+  }
+}

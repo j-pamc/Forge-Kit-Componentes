@@ -1,0 +1,31 @@
+{
+  "name": "Tooltip",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root"],
+  "variants": [],
+  "sizes": [],
+  "states": [],
+  "dataAttributes": [],
+  "tokens": [
+    "--fkc-tooltip-bg",
+    "--fkc-tooltip-fg",
+    "--fkc-tooltip-radius",
+    "--fkc-tooltip-padding",
+    "--fkc-tooltip-font-size",
+    "--fkc-tooltip-max-w"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": ["LayerStack", "Positioner", "IdGenerator"],
+  "configKey": "components.defaults.Tooltip",
+  "specSources": ["APG: Tooltip pattern", "WCAG 1.4.13 (hoverable)"],
+  "spec": "spec/components/Tooltip.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-07",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/"],
+    "assistedBy": null
+  }
+}

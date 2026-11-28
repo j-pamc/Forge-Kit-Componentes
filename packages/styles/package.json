@@ -1,0 +1,45 @@
+{
+  "name": "@forgekc/styles",
+  "version": "0.0.1",
+  "description": "ForgeKC CSS: fkc.* layers, reset, base and print",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/forgekc.css"
+    },
+    "./forgekc.css": "./dist/forgekc.css",
+    "./base.css": "./dist/base.css",
+    "./components/*.css": "./dist/components/*.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "lint": "node scripts/lint.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@forgekc/tokens": "workspace:*",
+    "vitest": "5.1.0",
+    "typescript": "7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/j-pamc/Forge-Kit-Componentes.git",
+    "directory": "packages/styles"
+  },
+  "homepage": "https://github.com/j-pamc/Forge-Kit-Componentes#readme",
+  "bugs": {
+    "url": "https://github.com/j-pamc/Forge-Kit-Componentes/issues"
+  }
+}

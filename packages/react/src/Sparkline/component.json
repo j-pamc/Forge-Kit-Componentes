@@ -1,0 +1,57 @@
+{
+  "name": "Sparkline",
+  "tier": "B",
+  "element": "svg",
+  "parts": [
+    "root",
+    "line",
+    "area",
+    "bar",
+    "zero",
+    "end",
+    "empty"
+  ],
+  "variants": [
+    "line",
+    "area",
+    "bar"
+  ],
+  "sizes": [],
+  "states": [
+    "empty"
+  ],
+  "dataAttributes": [
+    "data-fkc-type"
+  ],
+  "tokens": [
+    "--fkc-sparkline-width",
+    "--fkc-sparkline-height",
+    "--fkc-sparkline-color"
+  ],
+  "texts": [
+    "charts.empty",
+    "charts.sparkline"
+  ],
+  "shortcuts": [],
+  "primitives": [
+    "Scale"
+  ],
+  "configKey": "components.defaults.Sparkline",
+  "specSources": [
+    "WAI-ARIA: img role with an accessible name",
+    "WCAG 1.1.1: text alternative for data",
+    "WCAG 1.4.1: use of colour"
+  ],
+  "spec": "spec/components/Sparkline.md",
+  "provenance": {
+    "authors": [
+      "j-pamc"
+    ],
+    "date": "2026-11-17",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/"
+    ],
+    "assistedBy": null
+  }
+}

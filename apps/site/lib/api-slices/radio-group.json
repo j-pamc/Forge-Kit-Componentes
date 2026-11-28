@@ -1,0 +1,664 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A single choice among a few options, with a group label.",
+    "behavior": [
+      "**Native by principle**: `type=radio` inputs with a shared `name` — the browser gives a single Tab stop for the group, arrows move **and** select (including RTL), with no code of ours. No roving focus reimplemented.",
+      "`checked` controls the selection; clicking an option emits `onChange(value)`.",
+      "`disabled` on the group (disabled fieldset) disables everything; `disabled` on an option disables only that one.",
+      "`error` → `aria-invalid` on the fieldset + `data-fkc-invalid` + linked `error` part (the radiogroup announces the group).",
+      "A caller `aria-describedby` is kept next to the generated ids; an option disabled on its own looks disabled; unchecked options have a hover border; the mark border uses the stroke token.",
+      "`required` adds the shared `RequiredMark` (visible asterisk plus the hidden \"(required)\" word) and `aria-required` to the fieldset. The fieldset provides the group semantics natively, so no redundant `role=\"radiogroup\"` is set.",
+      "`label` and each option `label` accept a `ReactNode`, like the Checkbox label."
+    ],
+    "a11y": [
+      "`fieldset`/`legend` provide the group name (1.3.1).",
+      "State never color alone: the center mark grows + text weight.",
+      "Checked/white contrast checked automatically; target ≥ 24px (2.5.8)."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/radio-group.css",
+    "classes": [
+      "fkc-field-error",
+      "fkc-field-hint",
+      "fkc-radio",
+      "fkc-radio-group",
+      "fkc-radio-group__field",
+      "fkc-radio-group__label",
+      "fkc-radio-group__legend",
+      "fkc-radio-group__mark",
+      "fkc-radio-group__option",
+      "fkc-radio__control",
+      "fkc-radio__indicator",
+      "fkc-radio__label"
+    ],
+    "tokens": [
+      "--fkc-radio-border-color",
+      "--fkc-radio-checked",
+      "--fkc-radio-dot-size",
+      "--fkc-radio-group-bg",
+      "--fkc-radio-group-fg",
+      "--fkc-radio-group-gap",
+      "--fkc-radio-label-size",
+      "--fkc-radio-mark",
+      "--fkc-radio-option-gap",
+      "--fkc-radio-size"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-invalid",
+      "data-fkc-orientation=horizontal",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Plan",
+        "defaultValue": "basic",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "pro",
+            "label": "Pro"
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithValue",
+      "args": {
+        "label": "Plan",
+        "defaultValue": "pro",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "pro",
+            "label": "Pro"
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Plan",
+        "defaultValue": "basic",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "pro",
+            "label": "Pro"
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "disabled": true
+          }
+        ],
+        "error": "Pick a plan"
+      }
+    },
+    {
+      "name": "Required",
+      "args": {
+        "label": "Plan",
+        "defaultValue": "basic",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "pro",
+            "label": "Pro"
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "disabled": true
+          }
+        ],
+        "required": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Plan",
+        "defaultValue": "basic",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "pro",
+            "label": "Pro"
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "disabled": true
+          }
+        ],
+        "disabled": true
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Plan",
+        "defaultValue": "basic",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "pro",
+            "label": "Pro"
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "disabled": true
+          }
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "label": "Plan",
+        "defaultValue": "basic",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "pro",
+            "label": "Pro"
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "disabled": true
+          }
+        ],
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "label": "Plan",
+        "defaultValue": "basic",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "pro",
+            "label": "Pro"
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "disabled": true
+          }
+        ],
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Horizontal",
+      "args": {
+        "label": "Plan",
+        "defaultValue": "basic",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "pro",
+            "label": "Pro"
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "disabled": true
+          }
+        ],
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Billing plan",
+        "defaultValue": "pro",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic — up to 3 projects"
+          },
+          {
+            "value": "pro",
+            "label": "Pro — unlimited projects"
+          },
+          {
+            "value": "team",
+            "label": "Team — shared workspaces",
+            "disabled": true
+          }
+        ],
+        "hint": "You can change the plan later in project settings.",
+        "required": true,
+        "size": "md"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Plan",
+            "defaultValue": "basic",
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team",
+                "disabled": true
+              }
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Plan",
+            "defaultValue": "basic",
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team",
+                "disabled": true
+              }
+            ],
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Plan",
+            "defaultValue": "basic",
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team",
+                "disabled": true
+              }
+            ],
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Plan",
+            "defaultValue": "basic",
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team",
+                "disabled": true
+              }
+            ],
+            "orientation": "vertical"
+          }
+        },
+        {
+          "label": "horizontal",
+          "args": {
+            "label": "Plan",
+            "defaultValue": "basic",
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team",
+                "disabled": true
+              }
+            ],
+            "orientation": "horizontal"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Plan",
+            "defaultValue": "basic",
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team",
+                "disabled": true
+              }
+            ],
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Plan",
+            "defaultValue": "basic",
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team",
+                "disabled": true
+              }
+            ],
+            "required": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Plan",
+            "defaultValue": "basic",
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team",
+                "disabled": true
+              }
+            ],
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "options",
+      "kind": "prop",
+      "type": "RadioOption[]",
+      "required": true,
+      "default": null,
+      "description": "Choices: `{ value, label, disabled? }`."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Selected value (controlled)."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initially selected value (uncontrolled)."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the value, not the event."
+    },
+    {
+      "name": "label",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Legend of the fieldset; plain text or any node, like the Checkbox label."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the group invalid; a string also becomes the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Message shown when invalid; takes precedence over a string `error`."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text linked by `aria-describedby`."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks the group as required (`aria-required`) and shows the shared required marker."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": "'md'",
+      "description": "Radio size, exposed as `data-fkc-size` on the root."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the component."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name shared by the radios."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "'vertical' | 'horizontal'",
+      "required": false,
+      "default": "'vertical'",
+      "description": "Layout of the options: stacked (vertical, default) or a wrapping row (horizontal)."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLFieldSetElement>, 'onChange' | 'defaultValue'>, RadioGroupPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "fieldset",
+    "parts": [
+      "root",
+      "legend",
+      "option",
+      "field",
+      "mark",
+      "label"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus",
+      "invalid",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-invalid",
+      "data-fkc-disabled",
+      "data-fkc-size"
+    ],
+    "tokens": [
+      "--fkc-radio-size",
+      "--fkc-radio-dot-size",
+      "--fkc-radio-border-color",
+      "--fkc-radio-checked",
+      "--fkc-radio-mark",
+      "--fkc-radio-group-gap",
+      "--fkc-radio-option-gap",
+      "--fkc-radio-label-size",
+      "--fkc-radio-group-fg",
+      "--fkc-radio-group-bg"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [
+      "PressAndFocus"
+    ],
+    "spec": "spec/components/RadioGroup.md"
+  }
+}

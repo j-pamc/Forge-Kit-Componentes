@@ -1,0 +1,77 @@
+/* CheckboxGroup orientation — Tier 3 · spec: spec/components/Checkbox.md */
+
+@layer fkc.components {
+  .fkc-checkbox-group {
+    /* Public tokens are read with a private fallback; the
+       sizes below set only --_* tokens, so an ancestor value is inherited. */
+    --_fg: var(--fkc-color-text);
+    --_bg: transparent;
+
+    color: var(--fkc-checkbox-group-fg, var(--_fg));
+    background: var(--fkc-checkbox-group-bg, var(--_bg));
+  }
+
+  .fkc-checkbox-group[data-fkc-size="sm"] {
+    --_gap: var(--fkc-space-1);
+  }
+
+  .fkc-checkbox-group[data-fkc-size="sm"] > .fkc-checkbox-group__legend {
+    margin-block-end: var(--fkc-space-1);
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-checkbox-group[data-fkc-size="lg"] {
+    --_gap: var(--fkc-space-3);
+  }
+
+  .fkc-checkbox-group[data-fkc-size="lg"] > .fkc-checkbox-group__legend {
+    margin-block-end: var(--fkc-space-2);
+    font-size: var(--fkc-text-md);
+  }
+
+  .fkc-checkbox-group[data-fkc-orientation="horizontal"] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .fkc-checkbox-group[data-fkc-orientation="horizontal"] > .fkc-checkbox-group__legend,
+  .fkc-checkbox-group[data-fkc-orientation="horizontal"] > .fkc-field-hint,
+  .fkc-checkbox-group[data-fkc-orientation="horizontal"] > .fkc-field-error {
+    flex-basis: 100%;
+  }
+
+  .fkc-checkbox-group[data-fkc-orientation="horizontal"] .fkc-checkbox {
+    max-inline-size: 100%;
+  }
+
+  .fkc-checkbox-group[data-fkc-orientation="horizontal"] .fkc-checkbox__label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* High contrast: the error line carries meaning beyond its colour. */
+  @media (forced-colors: active) {
+    .fkc-checkbox-group > .fkc-field-error {
+      border-inline-start: var(--fkc-stroke-2) solid CanvasText;
+      padding-inline-start: var(--fkc-space-1);
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * Read via var(--fkc-checkbox-group-…, var(--_*)); never declared on the
+   * component. The gap defaults belong to the size variants.
+   *
+   * .fkc-checkbox-group {
+   *   --fkc-checkbox-group-fg: var(--fkc-color-text);
+   *   --fkc-checkbox-group-bg: transparent;
+   * }
+   * .fkc-checkbox-group[data-fkc-size="sm"] {
+   *   --fkc-checkbox-group-gap: var(--fkc-space-1);
+   * }
+   * .fkc-checkbox-group[data-fkc-size="lg"] {
+   *   --fkc-checkbox-group-gap: var(--fkc-space-3);
+   * }
+   */
+}

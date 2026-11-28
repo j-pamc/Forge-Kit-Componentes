@@ -1,0 +1,30 @@
+{
+  "name": "Logo",
+  "tier": "A",
+  "element": "span",
+  "parts": ["root", "link", "light", "dark"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg", "xl"],
+  "states": ["hover", "focus-visible"],
+  "dataAttributes": ["data-fkc-height"],
+  "tokens": [
+    "--fkc-logo-height",
+    "--fkc-logo-height-sm",
+    "--fkc-logo-height-md",
+    "--fkc-logo-height-lg",
+    "--fkc-logo-height-xl"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Logo",
+  "specSources": ["W3C HTML: img alt", "WCAG 1.4.10: reflow"],
+  "spec": "spec/components/Logo.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": ["https://html.spec.whatwg.org/multipage/images.html#alt"],
+    "assistedBy": null
+  }
+}

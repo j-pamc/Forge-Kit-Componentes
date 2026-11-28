@@ -1,0 +1,176 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Multi-line text with label, hint, error, counter, and auto-growth. `Textarea` is now a thin `@deprecated` wrapper around `<Input multiline />`: it keeps the `fkc-textarea` class on the root for styling compatibility and forwards the ref to the `<textarea>` inside the Input frame.",
+    "behavior": [
+      "**autoResize:** after each change, height = `min(scrollHeight, maxRows * lineHeight)`; when `maxRows` is reached, `overflow-y: auto`.",
+      "**Counter:** shows `n/max`; with maxLength, `data-fkc-count` and a state transition (at the limit, `data-fkc-state=\"warning\"`).",
+      "Error/aria: identical to Input (`aria-invalid`, `aria-describedby`, `data-fkc-invalid`).",
+      "A caller `aria-describedby` is kept next to the generated ids; a read-only field carries `data-fkc-readonly` and a sunken background."
+    ],
+    "a11y": [
+      "Accessible name via label; the counter is never the only path (DOM maxLength).",
+      "Target and contrast as in Input."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/textarea.css",
+    "classes": [
+      "fkc-input__field",
+      "fkc-textarea",
+      "fkc-textarea--auto",
+      "fkc-textarea--no-resize",
+      "fkc-textarea__count",
+      "fkc-textarea__error",
+      "fkc-textarea__field",
+      "fkc-textarea__hint",
+      "fkc-textarea__label"
+    ],
+    "tokens": [
+      "--fkc-textarea-bg",
+      "--fkc-textarea-border-color",
+      "--fkc-textarea-border-color-invalid",
+      "--fkc-textarea-fg",
+      "--fkc-textarea-font-size",
+      "--fkc-textarea-min-h",
+      "--fkc-textarea-padding-x",
+      "--fkc-textarea-padding-y",
+      "--fkc-textarea-radius"
+    ],
+    "attributes": [
+      "data-fkc-disabled",
+      "data-fkc-full",
+      "data-fkc-invalid",
+      "data-fkc-readonly",
+      "data-fkc-size=lg",
+      "data-fkc-size=sm",
+      "data-fkc-state=warning"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Description",
+        "rows": 4
+      }
+    },
+    {
+      "name": "WithCount",
+      "args": {
+        "label": "Description",
+        "rows": 4,
+        "maxLength": 120,
+        "showCount": true
+      }
+    },
+    {
+      "name": "WithError",
+      "args": {
+        "label": "Description",
+        "rows": 4,
+        "error": "Describe the change first"
+      }
+    },
+    {
+      "name": "AutoResize",
+      "args": {
+        "label": "Description",
+        "rows": 3,
+        "autoResize": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Description",
+        "rows": 4,
+        "disabled": true
+      }
+    }
+  ],
+  "matrix": [],
+  "props": [
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "TextareaSize",
+      "required": false,
+      "default": null,
+      "description": "Control height token."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ count?: string }",
+      "required": false,
+      "default": null,
+      "description": "Counter template, as in the old Textarea."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit< InputProps, 'type' | 'multiline' | 'texts' | 'size' | 'mask' | 'unmask' | 'classNames' | 'styles' >, TextareaPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "textarea",
+    "parts": [
+      "root",
+      "label",
+      "field",
+      "count",
+      "hint",
+      "error"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "states": [
+      "hover",
+      "focus",
+      "invalid",
+      "disabled"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-invalid",
+      "data-fkc-disabled"
+    ],
+    "tokens": [
+      "--fkc-textarea-bg",
+      "--fkc-textarea-fg",
+      "--fkc-textarea-border-color",
+      "--fkc-textarea-border-color-invalid",
+      "--fkc-textarea-radius",
+      "--fkc-textarea-min-h",
+      "--fkc-textarea-padding-x",
+      "--fkc-textarea-padding-y",
+      "--fkc-textarea-font-size"
+    ],
+    "texts": [
+      "textarea.count"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Textarea.md"
+  }
+}

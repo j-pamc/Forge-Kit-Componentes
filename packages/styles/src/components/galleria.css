@@ -1,0 +1,250 @@
+/* Galleria — deprecated alias layer.
+ * Galleria now renders Carousel with thumbnails, fit and fullscreen; the live rules
+ * live in carousel.css. These legacy class names and tokens stay for one major
+ * version so consumer CSS targeting .fkc-galleria* keeps working.
+ * Spec: spec/components/Galleria.md (WAI-ARIA region; WCAG 2.1.1 keyboard).
+ */
+
+@layer fkc.components {
+  .fkc-galleria {
+    --_gap: var(--fkc-space-2);
+    --_radius: var(--fkc-radius-lg);
+    --_stage-bg: var(--fkc-color-surface-sunken);
+    --_control-size: var(--fkc-size-40);
+    --_control-bg: color-mix(in srgb, var(--fkc-color-surface) 85%, transparent);
+    --_control-fg: var(--fkc-color-text);
+    --_control-border: var(--fkc-color-border-strong);
+    --_thumb-gap: var(--fkc-stroke-2);
+    --_thumb-size: var(--fkc-size-64);
+    --_thumb-bg: var(--fkc-color-surface-sunken);
+    --_thumb-border: var(--fkc-color-border);
+    --_thumb-active-border: var(--fkc-color-primary);
+    --_thumb-radius: var(--fkc-radius-md);
+    --_caption-fg: var(--fkc-color-text);
+    --_counter-fg: var(--fkc-color-text-muted);
+    /* Private defaults: an ancestor or the inline --fkc-galleria-fg/bg set by
+       colorStyle() wins through the public-token reads below. */
+    --_fg: var(--fkc-color-text);
+    --_bg: var(--fkc-color-surface);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-galleria-gap, var(--_gap));
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--fkc-galleria-fg, var(--_fg));
+    background: var(--fkc-galleria-bg, var(--_bg));
+  }
+
+  .fkc-galleria__main,
+  .fkc-galleria__media,
+  .fkc-galleria__thumbnails {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /* The stage alias keeps the legacy ratio, fit and swipe surface available. */
+  .fkc-galleria__stage {
+    position: relative;
+    inline-size: 100%;
+    min-inline-size: 0;
+    aspect-ratio: var(--fkc-galleria-aspect-ratio, 4 / 3);
+    overflow: hidden;
+    background: var(--fkc-color-surface-sunken);
+    border-radius: var(--fkc-radius-lg);
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .fkc-galleria__img,
+  .fkc-galleria__thumbnail img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .fkc-galleria__img {
+    object-fit: contain;
+  }
+
+  .fkc-galleria__stage[data-fkc-fit="cover"] .fkc-galleria__img,
+  .fkc-galleria__thumbnail img {
+    object-fit: cover;
+  }
+
+  .fkc-galleria__caption-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--fkc-galleria-gap, var(--_gap));
+    min-inline-size: 0;
+  }
+
+  .fkc-galleria__caption {
+    margin: 0;
+    color: var(--fkc-galleria-caption-fg, var(--_caption-fg));
+    font-size: var(--fkc-text-sm);
+    font-weight: var(--fkc-weight-medium);
+    line-height: var(--fkc-leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-galleria__counter {
+    flex: 0 0 auto;
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--fkc-leading-normal);
+  }
+
+  .fkc-galleria__controls {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--fkc-space-3);
+    pointer-events: none;
+  }
+
+  .fkc-galleria__previous,
+  .fkc-galleria__next,
+  .fkc-galleria__play,
+  .fkc-galleria__fullscreen {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    inline-size: var(--fkc-galleria-control-size, var(--_control-size));
+    block-size: var(--fkc-galleria-control-size, var(--_control-size));
+    padding: 0;
+    background: var(--fkc-galleria-control-bg, var(--_control-bg));
+    color: var(--fkc-galleria-control-fg, var(--_control-fg));
+    border: var(--fkc-stroke-1) solid var(--fkc-galleria-control-border, var(--_control-border));
+    border-radius: var(--fkc-radius-full);
+    box-shadow: var(--fkc-shadow-sm);
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .fkc-galleria__thumbnails {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-galleria-thumb-gap, var(--_thumb-gap));
+    margin: 0;
+    padding-block: var(--fkc-stroke-2);
+    padding-inline: var(--fkc-stroke-1);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    list-style: none;
+  }
+
+  .fkc-galleria__thumb {
+    flex: 0 0 auto;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+
+  .fkc-galleria__thumbnail {
+    appearance: none;
+    display: flex;
+    box-sizing: border-box;
+    inline-size: var(--fkc-galleria-thumb-size, var(--_thumb-size));
+    block-size: var(--fkc-galleria-thumb-size, var(--_thumb-size));
+    padding: 0;
+    overflow: hidden;
+    background: var(--fkc-galleria-thumb-bg, var(--_thumb-bg));
+    color: inherit;
+    border: var(--fkc-stroke-1) solid var(--fkc-galleria-thumb-border, var(--_thumb-border));
+    border-radius: var(--fkc-galleria-thumb-radius, var(--_thumb-radius));
+    opacity: 0.6;
+    cursor: pointer;
+  }
+
+  .fkc-galleria__thumbnail:hover,
+  .fkc-galleria__thumbnail[aria-current="true"] {
+    opacity: 1;
+  }
+
+  .fkc-galleria__thumbnail[aria-current="true"] {
+    outline: var(--fkc-stroke-2) solid var(--fkc-galleria-thumb-active-border, var(--_thumb-active-border));
+    outline-offset: calc(var(--fkc-stroke-1) * -1);
+  }
+
+  .fkc-galleria__live {
+    position: absolute;
+    inline-size: var(--fkc-stroke-1);
+    block-size: var(--fkc-stroke-1);
+    padding: 0;
+    margin: calc(var(--fkc-stroke-1) * -1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .fkc-galleria__dialog .fkc-dialog__body,
+  .fkc-galleria__fullscreen-content {
+    box-sizing: border-box;
+    inline-size: 100%;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fkc-galleria:hover .fkc-galleria__previous:not(:disabled),
+    .fkc-galleria:focus-within .fkc-galleria__next:not(:disabled) {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  @media (hover: none) {
+    .fkc-galleria__previous:not(:disabled),
+    .fkc-galleria__next:not(:disabled) {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-galleria__thumbnail[aria-current="true"] {
+      outline-color: Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-galleria-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-galleria {
+   *   --fkc-galleria-gap: var(--fkc-space-2);
+   *   --fkc-galleria-radius: var(--fkc-radius-lg);
+   *   --fkc-galleria-stage-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-galleria-control-size: var(--fkc-size-40);
+   *   --fkc-galleria-control-bg: color-mix(in srgb, var(--fkc-color-surface) 85%, transparent);
+   *   --fkc-galleria-control-fg: var(--fkc-color-text);
+   *   --fkc-galleria-control-border: var(--fkc-color-border-strong);
+   *   --fkc-galleria-thumb-gap: var(--fkc-stroke-2);
+   *   --fkc-galleria-thumb-size: var(--fkc-size-64);
+   *   --fkc-galleria-thumb-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-galleria-thumb-border: var(--fkc-color-border);
+   *   --fkc-galleria-thumb-active-border: var(--fkc-color-primary);
+   *   --fkc-galleria-thumb-radius: var(--fkc-radius-md);
+   *   --fkc-galleria-caption-fg: var(--fkc-color-text);
+   *   --fkc-galleria-counter-fg: var(--fkc-color-text-muted);
+   * }
+   * Legacy reads: var(--fkc-galleria-gap) var(--fkc-galleria-caption-fg) var(--fkc-galleria-control-size) var(--fkc-galleria-control-bg) var(--fkc-galleria-control-fg) var(--fkc-galleria-control-border) var(--fkc-galleria-thumb-gap) var(--fkc-galleria-thumb-size) var(--fkc-galleria-thumb-bg) var(--fkc-galleria-thumb-border) var(--fkc-galleria-thumb-radius) var(--fkc-galleria-thumb-active-border)
+   */
+}

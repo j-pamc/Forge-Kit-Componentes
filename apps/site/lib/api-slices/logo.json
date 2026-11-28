@@ -1,0 +1,320 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Shows a brand logo (PNG, SVG or any image) that switches automatically with the light and dark theme and never overflows its container.",
+    "behavior": [
+      "Renders both images only when `srcDark` is given, inside a span with class `fkc-logo`; CSS shows the light one by default and the dark one under `[data-mode=\"dark\"]` and under `prefers-color-scheme: dark` when the root has no `data-mode` (same rules as the tokens); the hidden one has `display: none`, so it is not announced.",
+      "Only one image is exposed to assistive technology at a time; the exposed image carries the `alt` text.",
+      "Height comes from size tokens (`--fkc-logo-height-*`); `max-inline-size: 100%` and `object-fit: contain` keep the logo inside its container; loading is lazy (no `priority` prop).",
+      "With `href` the images are wrapped in an anchor; the anchor's name comes from the `alt`.",
+      "The link focus ring keeps an outline in forced-colors mode."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/logo.css",
+    "classes": [
+      "fkc-logo",
+      "fkc-logo__dark",
+      "fkc-logo__fallback",
+      "fkc-logo__img",
+      "fkc-logo__light",
+      "fkc-logo__link"
+    ],
+    "tokens": [
+      "--fkc-image-radius",
+      "--fkc-logo-height",
+      "--fkc-logo-height-lg",
+      "--fkc-logo-height-md",
+      "--fkc-logo-height-sm",
+      "--fkc-logo-height-xl"
+    ],
+    "attributes": [
+      "data-fkc-fit=cover",
+      "data-fkc-height=lg",
+      "data-fkc-height=md",
+      "data-fkc-height=sm",
+      "data-fkc-height=xl",
+      "data-fkc-radius",
+      "data-fkc-radius=lg",
+      "data-fkc-radius=md",
+      "data-fkc-radius=sm"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Medium",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+        "alt": "ForgeKC"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+        "alt": "ForgeKC",
+        "height": "sm"
+      }
+    },
+    {
+      "name": "Large",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+        "alt": "ForgeKC",
+        "height": "lg"
+      }
+    },
+    {
+      "name": "ExtraLarge",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+        "alt": "ForgeKC",
+        "height": "xl"
+      }
+    },
+    {
+      "name": "Linked",
+      "args": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+        "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+        "alt": "ForgeKC",
+        "href": "/"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Height options",
+      "prop": "height",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+            "alt": "ForgeKC",
+            "height": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+            "alt": "ForgeKC",
+            "height": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+            "alt": "ForgeKC",
+            "height": "lg"
+          }
+        },
+        {
+          "label": "xl",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+            "alt": "ForgeKC",
+            "height": "xl"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Fit options",
+      "prop": "fit",
+      "values": [
+        {
+          "label": "cover",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+            "alt": "ForgeKC",
+            "fit": "cover"
+          }
+        },
+        {
+          "label": "contain",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+            "alt": "ForgeKC",
+            "fit": "contain"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Radius options",
+      "prop": "radius",
+      "values": [
+        {
+          "label": "none",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+            "alt": "ForgeKC",
+            "radius": "none"
+          }
+        },
+        {
+          "label": "sm",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+            "alt": "ForgeKC",
+            "radius": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+            "alt": "ForgeKC",
+            "radius": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%234f46e5'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%234f46e5'/%3E%3C/svg%3E",
+            "srcDark": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 160 40'%3E%3Crect x='2' y='6' width='28' height='28' rx='7' fill='%23a5b4fc'/%3E%3Cpath d='M10 26V14h10M10 20h8' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='14' width='78' height='12' rx='6' fill='%23e2e8f0'/%3E%3C/svg%3E",
+            "alt": "ForgeKC",
+            "radius": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "src",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Logo used in the light theme."
+    },
+    {
+      "name": "srcDark",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Logo used in the dark theme; when missing, `src` is used in both."
+    },
+    {
+      "name": "alt",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Accessible name of the logo, also used as the link name."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg' | 'xl'",
+      "required": false,
+      "default": null,
+      "description": "Height token; the width follows the image aspect ratio."
+    },
+    {
+      "name": "href",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "When set, the logo is wrapped in a link to this URL."
+    },
+    {
+      "name": "fallback",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Content shown when the logo fails to load."
+    },
+    {
+      "name": "ratio",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "CSS aspect ratio applied to the logo box."
+    },
+    {
+      "name": "fit",
+      "kind": "prop",
+      "type": "ImageFit",
+      "required": false,
+      "default": null,
+      "description": "How the logo fills its box."
+    },
+    {
+      "name": "radius",
+      "kind": "prop",
+      "type": "ImageRadius",
+      "required": false,
+      "default": null,
+      "description": "Corner radius token."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Extra class names on the root span."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "span",
+    "parts": [
+      "root",
+      "link",
+      "light",
+      "dark"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md",
+      "lg",
+      "xl"
+    ],
+    "states": [
+      "hover",
+      "focus-visible"
+    ],
+    "dataAttributes": [
+      "data-fkc-height"
+    ],
+    "tokens": [
+      "--fkc-logo-height",
+      "--fkc-logo-height-sm",
+      "--fkc-logo-height-md",
+      "--fkc-logo-height-lg",
+      "--fkc-logo-height-xl"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Logo.md"
+  }
+}

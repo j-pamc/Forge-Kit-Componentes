@@ -1,0 +1,6 @@
+{
+  "id": "profile",
+  "title": "Profile",
+  "description": "Public profile with header, about, details, skills and a recent activity timeline.",
+  "components": ["Avatar", "Card", "Badge", "Timeline", "Grid", "Button"]
+}

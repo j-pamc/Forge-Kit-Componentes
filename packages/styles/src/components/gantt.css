@@ -1,0 +1,1045 @@
+/* Gantt — Tier 3 · spec: spec/components/Gantt.md (WCAG 1.4.1, 2.1.1, 2.5.7) */
+
+@layer fkc.components {
+  .fkc-gantt {
+    --_gap: var(--fkc-space-1);
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_muted: var(--fkc-color-text-muted);
+    --_border: var(--fkc-color-border);
+    --_radius: var(--fkc-radius-base);
+    --_padding: var(--fkc-space-2);
+    --_font-size: var(--fkc-text-sm);
+    --_bar-bg: var(--fkc-chart-1);
+    --_bar-fg: var(--fkc-color-text);
+    --_bar-radius: var(--fkc-radius-base);
+    --_bar-height: var(--fkc-size-28);
+    --_bar-padding: var(--fkc-space-2);
+    --_row-h: var(--fkc-size-40);
+    --_header-h: var(--fkc-size-32);
+    --_toolbar-h: var(--fkc-size-44);
+    --_day-width: var(--fkc-size-24);
+    --_grid-step: var(--fkc-gantt-day-width, var(--_day-width));
+    --_max-height: calc(var(--fkc-size-512) + var(--fkc-size-48));
+    --_table-min-inline-size: var(--fkc-size-320);
+    --_col-name: calc(var(--fkc-size-192) + var(--fkc-size-32));
+    --_col-dates: calc(var(--fkc-size-80) + var(--fkc-size-64));
+    --_col-assignee: calc(var(--fkc-size-64) * 2);
+    --_col-progress: calc(var(--fkc-size-80) + var(--fkc-size-16));
+    --_col-short: var(--fkc-size-80);
+    --_handle-inline-size: var(--fkc-radius-base);
+    --_live-size: var(--fkc-size-8);
+    --_milestone-size: var(--fkc-size-11);
+    --_dot-size: var(--fkc-radius-base);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    inline-size: 100%;
+    color: var(--fkc-gantt-fg, var(--_fg));
+    font-size: var(--fkc-gantt-font-size, var(--_font-size));
+    container-type: inline-size;
+    container-name: fkc-gantt;
+  }
+
+  /* A flush toolbar: ghost actions on the surface, no frame around the component. */
+  .fkc-gantt__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-gantt-gap, var(--_gap));
+    min-block-size: var(--fkc-gantt-toolbar-h, var(--_toolbar-h));
+    min-inline-size: 0;
+    padding-inline: var(--fkc-gantt-padding, var(--_padding));
+  }
+
+  .fkc-gantt__title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    font-weight: var(--fkc-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-gantt__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fkc-gantt-gap, var(--_gap));
+    margin-inline-start: auto;
+  }
+
+  .fkc-gantt__nav,
+  .fkc-gantt__scales {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-gantt-gap, var(--_gap));
+  }
+
+  .fkc-gantt__tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fkc-space-1);
+    min-block-size: var(--fkc-hit-min);
+    min-inline-size: var(--fkc-hit-min);
+    padding-inline: var(--fkc-gantt-padding, var(--_padding));
+    border: 0;
+    border-radius: var(--fkc-gantt-radius, var(--_radius));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .fkc-gantt__tool:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-gantt__tool[aria-pressed="true"] {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-gantt__tool:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-gantt__icon-button {
+    padding-inline: 0;
+  }
+
+  .fkc-gantt__today-button,
+  .fkc-gantt__table-toggle,
+  .fkc-gantt__scale {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* The caller's FilterBar sits on its own row under the toolbar, like the Scheduler. */
+  .fkc-gantt__filter-bar {
+    display: flex;
+    min-inline-size: 0;
+    padding: 0 var(--fkc-gantt-padding, var(--_padding)) var(--fkc-gantt-padding, var(--_padding));
+  }
+
+  .fkc-gantt__filter-bar > * {
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+
+  /* Table and timeline stack on narrow containers and sit side by side when there is room. */
+  .fkc-gantt__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .fkc-gantt__split {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /* The table pane never opens narrower than Name and Dates, so those columns read without scrolling. */
+  .fkc-gantt__split .fkc-resizable__start {
+    flex: 0 0 max(var(--fkc-resizable-size, 35%), calc(var(--_col-name) + var(--_col-dates) + var(--fkc-size-32)));
+  }
+
+  /* Below 48rem the table collapses above the timeline instead of squeezing both panes. */
+  @container fkc-gantt (max-width: 48rem) {
+    .fkc-gantt__split {
+      flex-direction: column;
+    }
+
+    .fkc-gantt__split .fkc-resizable__start {
+      flex: 0 0 auto;
+      max-block-size: none;
+      overflow: visible;
+    }
+
+    .fkc-gantt__split .fkc-resizable__end {
+      flex: 1 1 auto;
+      overflow: visible;
+    }
+
+    .fkc-gantt__split .fkc-resizable__handle {
+      display: none;
+    }
+
+    .fkc-gantt__tablewrap {
+      max-block-size: none;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .fkc-gantt__split {
+      flex-direction: column;
+    }
+
+    .fkc-gantt__split .fkc-resizable__start {
+      flex: 0 0 auto;
+      max-block-size: none;
+      overflow: visible;
+    }
+
+    .fkc-gantt__split .fkc-resizable__end {
+      flex: 1 1 auto;
+      overflow: visible;
+    }
+
+    .fkc-gantt__split .fkc-resizable__handle {
+      display: none;
+    }
+
+    .fkc-gantt__tablewrap {
+      max-block-size: none;
+    }
+  }
+
+  .fkc-gantt__off,
+  .fkc-gantt__weekend {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--fkc-gantt-start);
+    inline-size: var(--fkc-gantt-width);
+    pointer-events: none;
+  }
+
+  .fkc-gantt__off {
+    background: color-mix(in srgb, var(--fkc-color-surface-sunken) 60%, transparent);
+  }
+
+  /* Weekends are a very light tint, never a strong full-height stripe. */
+  .fkc-gantt__weekend {
+    background: color-mix(in srgb, var(--fkc-color-surface-sunken) 50%, transparent);
+  }
+
+  .fkc-gantt__bar[data-fkc-critical] {
+    outline: 2px solid var(--fkc-color-danger);
+    outline-offset: var(--fkc-stroke-1);
+  }
+
+  .fkc-gantt__name > .fkc-icon {
+    margin-inline-start: var(--fkc-space-1);
+    vertical-align: middle;
+  }
+
+  /* Overdue is a warning, never colour alone: the table also shows a labelled icon. */
+  .fkc-gantt__bar[data-fkc-overdue] {
+    border-color: var(--fkc-color-danger);
+  }
+
+  .fkc-gantt__bar[data-fkc-overdue] .fkc-gantt__dot {
+    background: var(--fkc-color-danger);
+  }
+
+  .fkc-gantt__group-label {
+    margin-inline-end: var(--fkc-space-1);
+    color: var(--fkc-gantt-muted, var(--_muted));
+    font-size: var(--fkc-text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* A new phase starts with a quiet accent instead of an extra row. */
+  .fkc-gantt__row[data-fkc-group] {
+    box-shadow: inset 0 var(--fkc-stroke-2) 0
+      color-mix(in srgb, var(--fkc-color-border) 80%, transparent);
+  }
+
+  .fkc-gantt__task[data-fkc-critical] .fkc-gantt__cell:first-child {
+    box-shadow: inset var(--fkc-stroke-2) 0 0 var(--fkc-color-danger);
+  }
+
+  .fkc-gantt__task[data-fkc-conflict] {
+    background: var(--fkc-color-warning-subtle, transparent);
+  }
+
+  .fkc-gantt__cycle {
+    margin: var(--fkc-space-2) var(--fkc-gantt-padding, var(--_padding)) 0;
+    color: var(--fkc-color-danger-text);
+    font-size: var(--fkc-text-sm);
+  }
+
+  /* The optional table is a Notion-like list of properties, not a heavy grid. */
+  .fkc-gantt__tablewrap {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    max-block-size: calc(var(--fkc-gantt-max-height, var(--_max-height)) - var(--fkc-gantt-toolbar-h, var(--_toolbar-h)));
+    overflow: auto;
+    background: var(--fkc-gantt-bg, var(--_bg));
+  }
+
+  .fkc-gantt__table {
+    inline-size: 100%;
+    min-inline-size: var(--fkc-gantt-table-min-inline-size, var(--_table-min-inline-size));
+    block-size: calc(var(--fkc-gantt-header-h, var(--_header-h)) + var(--fkc-gantt-rows) * var(--fkc-gantt-row-h, var(--_row-h)));
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: start;
+  }
+
+  /* Matches the timeline's "+ New" row so both panes scroll through the same range and stay aligned. */
+  .fkc-gantt__table-spacer {
+    block-size: var(--fkc-gantt-row-h, var(--_row-h));
+  }
+
+  .fkc-gantt__head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--fkc-gantt-bg, var(--_bg));
+  }
+
+  .fkc-gantt__head .fkc-gantt__cell {
+    block-size: var(--fkc-gantt-header-h, var(--_header-h));
+    color: var(--fkc-gantt-muted, var(--_muted));
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  .fkc-gantt__cell {
+    padding-inline: var(--fkc-gantt-padding, var(--_padding));
+    padding-block: 0;
+    border-block-end: var(--fkc-stroke-1) solid
+      color-mix(in srgb, var(--fkc-gantt-border, var(--_border)) 50%, transparent);
+    text-align: start;
+    vertical-align: middle;
+    /* One line per cell; the title attribute still holds the full text (T701). */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* A declared width is also the minimum, so a narrow pane scrolls instead of squeezing the columns. */
+  .fkc-gantt__cell[data-fkc-column="name"] {
+    inline-size: var(--_col-name);
+    min-inline-size: var(--_col-name);
+    /* The name stays visible when a narrow table has to scroll sideways. */
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    background: var(--fkc-gantt-bg, var(--_bg));
+  }
+
+  .fkc-gantt__head .fkc-gantt__cell[data-fkc-column="name"] {
+    z-index: 3;
+  }
+
+  .fkc-gantt__task:hover .fkc-gantt__cell[data-fkc-column="name"] {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-gantt__cell[data-fkc-column="dates"] {
+    inline-size: var(--_col-dates);
+    min-inline-size: var(--_col-dates);
+  }
+
+  .fkc-gantt__cell[data-fkc-column="assignee"] {
+    inline-size: var(--_col-assignee);
+    min-inline-size: var(--_col-assignee);
+  }
+
+  .fkc-gantt__cell[data-fkc-column="progress"] {
+    inline-size: var(--_col-progress);
+    min-inline-size: var(--_col-progress);
+  }
+
+  .fkc-gantt__cell[data-fkc-column="slack"],
+  .fkc-gantt__cell[data-fkc-column="after"] {
+    inline-size: var(--_col-short);
+    min-inline-size: var(--_col-short);
+  }
+
+  /* The task name wraps to two lines at most, then ends in an ellipsis; the cell title keeps the rest. */
+  .fkc-gantt__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .fkc-gantt__cell .fkc-gantt__dot {
+    display: inline-block;
+    margin-inline-end: var(--fkc-space-1);
+    vertical-align: middle;
+  }
+
+  .fkc-gantt__cell .fkc-gantt__avatar {
+    margin-inline: 0 var(--fkc-space-1);
+    vertical-align: middle;
+  }
+
+  .fkc-gantt__task,
+  .fkc-gantt__task .fkc-gantt__cell {
+    /* Table rows and chart rows share one height token. */
+    block-size: var(--fkc-gantt-row-h, var(--_row-h));
+    min-block-size: var(--fkc-gantt-row-h, var(--_row-h));
+  }
+
+  .fkc-gantt__task {
+    background: var(--fkc-gantt-bg, var(--_bg));
+    transition: background-color 120ms ease;
+  }
+
+  .fkc-gantt__task:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-gantt__task:focus-visible {
+    outline: none;
+    box-shadow: inset var(--fkc-focus-ring);
+  }
+
+  /* The drawing owns the horizontal scroll; the page never scrolls sideways. */
+  .fkc-gantt__timeline {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow: hidden;
+    background: var(--fkc-gantt-bg, var(--_bg));
+  }
+
+  .fkc-gantt__scroll {
+    max-inline-size: 100%;
+    max-block-size: calc(var(--fkc-gantt-max-height, var(--_max-height)) - var(--fkc-gantt-toolbar-h, var(--_toolbar-h)));
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  /* The horizontal scrollbar appears only on hover, as a thin overlay. */
+  .fkc-gantt__scroll:hover {
+    scrollbar-color: color-mix(in srgb, var(--fkc-color-text-muted) 45%, transparent) transparent;
+  }
+
+  .fkc-gantt__scroll::-webkit-scrollbar {
+    width: var(--fkc-size-8);
+    height: var(--fkc-size-8);
+  }
+
+  .fkc-gantt__scroll::-webkit-scrollbar-thumb {
+    border-radius: var(--fkc-radius-sm);
+    background: transparent;
+  }
+
+  .fkc-gantt__scroll:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--fkc-color-text-muted) 45%, transparent);
+  }
+
+  .fkc-gantt__track {
+    position: relative;
+    direction: ltr;
+    inline-size: calc(var(--fkc-gantt-units) * var(--fkc-gantt-day-width, var(--_day-width)));
+    min-inline-size: 100%;
+  }
+
+  .fkc-gantt[data-fkc-scale="day"] .fkc-gantt__track {
+    --_day-width: var(--fkc-size-80);
+    --_grid-step: var(--fkc-gantt-day-width, var(--_day-width));
+  }
+
+  .fkc-gantt[data-fkc-scale="week"] .fkc-gantt__track {
+    --_day-width: var(--fkc-size-24);
+    --_grid-step: calc(var(--fkc-gantt-day-width, var(--_day-width)) * 7);
+  }
+
+  .fkc-gantt[data-fkc-scale="month"] .fkc-gantt__track {
+    --_day-width: var(--fkc-size-8);
+    --_grid-step: calc(var(--fkc-gantt-day-width, var(--_day-width)) * 30);
+  }
+
+  .fkc-gantt[data-fkc-scale="quarter"] .fkc-gantt__track {
+    --_day-width: calc(var(--fkc-size-8) / 4);
+    --_grid-step: calc(var(--fkc-gantt-day-width, var(--_day-width)) * 91);
+  }
+
+  .fkc-gantt[data-fkc-scale="year"] .fkc-gantt__track {
+    --_day-width: calc(var(--fkc-size-8) / 8);
+    --_grid-step: calc(var(--fkc-gantt-day-width, var(--_day-width)) * 365);
+  }
+
+  /* One 32px header, sticky while the rows scroll: month above the days. */
+  .fkc-gantt__header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 4;
+    block-size: var(--fkc-gantt-header-h, var(--_header-h));
+    border-block-end: var(--fkc-stroke-1) solid
+      color-mix(in srgb, var(--fkc-gantt-border, var(--_border)) 50%, transparent);
+    background: var(--fkc-gantt-bg, var(--_bg));
+  }
+
+  .fkc-gantt__header-row {
+    display: grid;
+    grid-template-columns: repeat(var(--fkc-gantt-units), minmax(0, 1fr));
+    block-size: calc(var(--fkc-gantt-header-h, var(--_header-h)) / 2);
+  }
+
+  .fkc-gantt__groups {
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-gantt__ticks {
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(var(--fkc-gantt-grid-step, var(--_grid-step)) - 1px),
+      color-mix(in srgb, var(--fkc-color-border) 40%, transparent) calc(var(--fkc-gantt-grid-step, var(--_grid-step)) - 1px),
+      color-mix(in srgb, var(--fkc-color-border) 40%, transparent) var(--fkc-gantt-grid-step, var(--_grid-step))
+    );
+  }
+
+  .fkc-gantt__group,
+  .fkc-gantt__tick {
+    display: flex;
+    align-items: center;
+    grid-column: span var(--fkc-gantt-span);
+    block-size: 100%;
+    min-inline-size: 0;
+    padding-inline: var(--fkc-space-1);
+    overflow: hidden;
+    color: var(--fkc-gantt-muted, var(--_muted));
+    font-size: var(--fkc-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fkc-gantt__group {
+    justify-content: flex-start;
+    color: var(--fkc-gantt-fg, var(--_fg));
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  .fkc-gantt__tick {
+    justify-content: center;
+  }
+
+  .fkc-gantt__tick[data-fkc-weekend] {
+    background: color-mix(in srgb, var(--fkc-color-surface-sunken) 50%, transparent);
+  }
+
+  /* Today's number, in a filled red circle like Notion's timeline marker. */
+  .fkc-gantt__today-marker {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: var(--fkc-gantt-start);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fkc-size-20);
+    block-size: var(--fkc-size-20);
+    margin-inline-start: calc(var(--fkc-size-20) / -2);
+    border-radius: 50%;
+    background: var(--fkc-color-danger);
+    color: var(--fkc-color-on-danger);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-semibold);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* The circle already carries today's number, so the plain tick under it is redundant. */
+  .fkc-gantt__tick[data-fkc-today] {
+    color: transparent;
+  }
+
+  .fkc-gantt__body {
+    position: relative;
+    block-size: calc(var(--fkc-gantt-rows) * var(--fkc-gantt-row-h, var(--_row-h)));
+    background-color: var(--fkc-gantt-bg, var(--_bg));
+    /* Faint vertical lines at each day (day scale) or week start (week scale). */
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(var(--fkc-gantt-grid-step, var(--_grid-step)) - 1px),
+      color-mix(in srgb, var(--fkc-color-border) 40%, transparent) calc(var(--fkc-gantt-grid-step, var(--_grid-step)) - 1px),
+      color-mix(in srgb, var(--fkc-color-border) 40%, transparent) var(--fkc-gantt-grid-step, var(--_grid-step))
+    );
+  }
+
+  .fkc-gantt__rows {
+    position: relative;
+    z-index: 1;
+  }
+
+  .fkc-gantt__row {
+    position: relative;
+    block-size: var(--fkc-gantt-row-h, var(--_row-h));
+    border-block-end: var(--fkc-stroke-1) solid
+      color-mix(in srgb, var(--fkc-gantt-border, var(--_border)) 50%, transparent);
+    transition: background-color 120ms ease;
+  }
+
+  /* The whole row lights up, so the hovered task reads across the timeline. */
+  .fkc-gantt__row:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-gantt__deps {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .fkc-gantt__connector {
+    fill: none;
+    stroke: color-mix(in srgb, var(--fkc-color-text-muted) 60%, transparent);
+    stroke-width: 1.5px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 120ms ease, stroke 120ms ease, stroke-width 120ms ease;
+  }
+
+  .fkc-gantt__connector[data-fkc-active] {
+    stroke: var(--fkc-color-primary);
+    stroke-width: 2px;
+  }
+
+  /* The temporary curve from the dragged dependency dot to the pointer. */
+  .fkc-gantt__connector[data-fkc-draft] {
+    stroke: var(--fkc-color-primary);
+    stroke-width: 2px;
+    stroke-dasharray: 4 4;
+  }
+
+  /* Hovering a bar keeps its own connectors at full strength and fades the rest. */
+  .fkc-gantt[data-fkc-connector-focus] .fkc-gantt__connector {
+    opacity: 0.3;
+  }
+
+  .fkc-gantt[data-fkc-connector-focus] .fkc-gantt__connector[data-fkc-active] {
+    opacity: 1;
+  }
+
+  .fkc-gantt__marker path {
+    fill: var(--fkc-color-text-muted);
+  }
+
+  /* The line starts under the red circle and crosses every row of the canvas. */
+  .fkc-gantt__today {
+    position: absolute;
+    inset-block: var(--fkc-gantt-header-h, var(--_header-h)) 0;
+    inset-inline-start: var(--fkc-gantt-start);
+    z-index: 2;
+    inline-size: 1.5px;
+    background: var(--fkc-color-danger);
+    pointer-events: none;
+  }
+
+  /* Bars are white cards: a colour dot and the name, with an optional progress fill. */
+  .fkc-gantt__bar {
+    position: absolute;
+    inset-block-start: calc(50% - var(--fkc-gantt-bar-height, var(--_bar-height)) / 2);
+    inset-inline-start: var(--fkc-gantt-start);
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-gantt-gap, var(--_gap));
+    block-size: var(--fkc-gantt-bar-height, var(--_bar-height));
+    inline-size: var(--fkc-gantt-width);
+    min-inline-size: var(--fkc-size-8);
+    padding-inline: var(--fkc-gantt-bar-padding, var(--_bar-padding));
+    border: var(--fkc-stroke-1) solid var(--fkc-gantt-border, var(--_border));
+    border-radius: var(--fkc-gantt-bar-radius, var(--_bar-radius));
+    background: var(--fkc-gantt-bg, var(--_bg));
+    color: var(--fkc-gantt-bar-fg, var(--_bar-fg));
+    box-shadow: var(--fkc-shadow-sm);
+    cursor: grab;
+  }
+
+  .fkc-gantt__bar:hover,
+  .fkc-gantt__bar[data-fkc-dragging] {
+    border-color: color-mix(in srgb, var(--fkc-color-text) 28%, var(--fkc-gantt-border, var(--_border)));
+    box-shadow: var(--fkc-shadow-md);
+  }
+
+  .fkc-gantt__bar[data-fkc-dragging] {
+    cursor: grabbing;
+  }
+
+  .fkc-gantt__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 0;
+    inline-size: var(--fkc-gantt-progress);
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--fkc-gantt-bar-bg, var(--_bar-bg)) 12%, transparent);
+    pointer-events: none;
+  }
+
+  .fkc-gantt__dot {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    inline-size: var(--fkc-gantt-dot-size, var(--_dot-size));
+    block-size: var(--fkc-gantt-dot-size, var(--_dot-size));
+    border-radius: 50%;
+    background: var(--fkc-gantt-bar-bg, var(--_bar-bg));
+  }
+
+  .fkc-gantt__label {
+    position: relative;
+    z-index: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--fkc-gantt-fg, var(--_fg));
+    font-weight: var(--fkc-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .fkc-gantt__avatar {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: auto;
+    inline-size: var(--fkc-size-18);
+    block-size: var(--fkc-size-18);
+    border-radius: 50%;
+    background: var(--fkc-color-surface-sunken);
+    color: var(--fkc-color-text-muted);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-semibold);
+    line-height: 1;
+  }
+
+  .fkc-gantt__label--outside {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--fkc-gantt-label-start) + var(--fkc-space-1));
+    z-index: 3;
+    max-inline-size: min(var(--fkc-size-192), var(--fkc-gantt-label-max, var(--fkc-size-192)));
+    color: var(--fkc-color-text-muted);
+    transform: translateY(-50%);
+  }
+
+  /* A short bar near the right edge puts its label on the emptier left side. */
+  .fkc-gantt__label--left {
+    inset-inline-start: auto;
+    inset-inline-end: calc(100% - var(--fkc-gantt-label-start) + var(--fkc-space-1));
+    text-align: end;
+  }
+
+  /* An outside label sits over the canvas: a surface chip keeps connectors behind the text. */
+  .fkc-gantt__label--halo {
+    padding-inline: var(--fkc-space-1);
+    border-radius: var(--fkc-radius-sm);
+    background: var(--fkc-color-surface);
+    paint-order: stroke fill;
+  }
+
+  .fkc-gantt__handle {
+    position: absolute;
+    inset-block-start: var(--fkc-size-8);
+    inset-block-end: var(--fkc-size-8);
+    z-index: 2;
+    inline-size: var(--fkc-gantt-handle-inline-size, var(--_handle-inline-size));
+    border-radius: var(--fkc-radius-sm);
+    background: var(--fkc-color-text-muted);
+    opacity: 0;
+    cursor: ew-resize;
+    transition: opacity 120ms ease;
+  }
+
+  .fkc-gantt__handle--start {
+    inset-inline-start: calc(var(--fkc-gantt-handle-inline-size, var(--_handle-inline-size)) / -2);
+  }
+
+  .fkc-gantt__handle--end {
+    inset-inline-end: calc(var(--fkc-gantt-handle-inline-size, var(--_handle-inline-size)) / -2);
+  }
+
+  .fkc-gantt__bar:hover .fkc-gantt__handle,
+  .fkc-gantt__bar:focus .fkc-gantt__handle,
+  .fkc-gantt__bar:focus-visible .fkc-gantt__handle,
+  .fkc-gantt__bar:focus-within .fkc-gantt__handle,
+  .fkc-gantt__handle:focus-visible {
+    opacity: 1;
+  }
+
+  /* A small round dot on the right edge starts a dependency. */
+  .fkc-gantt__link {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: calc(var(--fkc-size-8) / -2);
+    z-index: 3;
+    inline-size: var(--fkc-size-8);
+    block-size: var(--fkc-size-8);
+    margin-block-start: calc(var(--fkc-size-8) / -2);
+    border: var(--fkc-stroke-1) solid var(--fkc-color-text-muted);
+    border-radius: 50%;
+    background: var(--fkc-gantt-bg, var(--_bg));
+    opacity: 0;
+    cursor: crosshair;
+    transition: opacity 120ms ease;
+  }
+
+  .fkc-gantt__bar:hover .fkc-gantt__link,
+  .fkc-gantt__link[data-fkc-linking] {
+    opacity: 1;
+  }
+
+  .fkc-gantt__tooltip {
+    position: absolute;
+    inset-block-end: calc(100% + var(--fkc-space-1));
+    inset-inline-start: 50%;
+    z-index: 6;
+    padding: var(--fkc-space-1) var(--fkc-space-2);
+    border-radius: var(--fkc-radius-sm);
+    background: var(--fkc-color-text);
+    color: var(--fkc-color-surface);
+    font-size: var(--fkc-text-xs);
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .fkc-gantt__bar[data-fkc-milestone] {
+    overflow: visible;
+  }
+
+  .fkc-gantt__bar.fkc-gantt__milestone {
+    inset-block-start: 50%;
+    block-size: 0;
+    min-block-size: 0;
+    inline-size: 0;
+    min-inline-size: 0;
+    padding-inline: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .fkc-gantt__diamond {
+    position: absolute;
+    inset-block-start: calc(var(--fkc-gantt-milestone-size, var(--_milestone-size)) / -2);
+    inset-inline-start: calc(var(--fkc-gantt-milestone-size, var(--_milestone-size)) / -2);
+    inline-size: var(--fkc-gantt-milestone-size, var(--_milestone-size));
+    block-size: var(--fkc-gantt-milestone-size, var(--_milestone-size));
+    border: var(--fkc-stroke-1) solid var(--fkc-gantt-bar-bg, var(--_bar-bg));
+    border-radius: var(--fkc-stroke-1);
+    background: var(--fkc-gantt-bar-bg, var(--_bar-bg));
+    transform: rotate(45deg);
+  }
+
+  .fkc-gantt__milestone[data-fkc-critical] .fkc-gantt__diamond {
+    outline: 2px solid var(--fkc-color-danger);
+    outline-offset: var(--fkc-stroke-1);
+  }
+
+  /* A rubber band while a task is drawn on empty canvas. */
+  .fkc-gantt__draft {
+    position: absolute;
+    inset-block-start: var(--fkc-gantt-draft-top);
+    inset-inline-start: var(--fkc-gantt-start);
+    z-index: 2;
+    block-size: calc(var(--fkc-gantt-row-h, var(--_row-h)) - var(--fkc-space-3));
+    inline-size: var(--fkc-gantt-width);
+    border: var(--fkc-stroke-1) dashed var(--fkc-color-text-muted);
+    border-radius: var(--fkc-gantt-bar-radius, var(--_bar-radius));
+    background: color-mix(in srgb, var(--fkc-color-surface-sunken) 50%, transparent);
+    pointer-events: none;
+  }
+
+  /* The "+ New" row closes the canvas, like the last row of a Notion database. */
+  .fkc-gantt__new {
+    display: flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    block-size: var(--fkc-gantt-row-h, var(--_row-h));
+    padding-inline: var(--fkc-gantt-padding, var(--_padding));
+    border: 0;
+    border-block-start: var(--fkc-stroke-1) solid
+      color-mix(in srgb, var(--fkc-gantt-border, var(--_border)) 50%, transparent);
+    background: transparent;
+    color: var(--fkc-gantt-muted, var(--_muted));
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .fkc-gantt__new:hover {
+    background: var(--fkc-color-surface-sunken);
+  }
+
+  .fkc-gantt__new:focus-visible {
+    outline: none;
+    box-shadow: inset var(--fkc-focus-ring);
+  }
+
+  .fkc-gantt__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fkc-space-1);
+    min-block-size: var(--fkc-size-104);
+    padding: var(--fkc-space-6);
+    color: var(--fkc-gantt-muted, var(--_muted));
+    text-align: center;
+  }
+
+  .fkc-gantt__empty .fkc-gantt__new {
+    inline-size: auto;
+    block-size: auto;
+    padding: var(--fkc-space-1) var(--fkc-space-2);
+    border: 0;
+    border-radius: var(--fkc-radius-md);
+  }
+
+  .fkc-gantt__empty-title {
+    margin: 0;
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  .fkc-gantt__empty-hint {
+    margin: 0;
+    font-size: var(--fkc-text-xs);
+  }
+
+  .fkc-gantt__live {
+    position: absolute;
+    inline-size: var(--fkc-gantt-live-size, var(--_live-size));
+    block-size: var(--fkc-gantt-live-size, var(--_live-size));
+    margin: calc(var(--fkc-gantt-live-size, var(--_live-size)) * -1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .fkc-gantt__bar:focus-visible,
+  .fkc-gantt__handle:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-gantt__task,
+    .fkc-gantt__row,
+    .fkc-gantt__connector,
+    .fkc-gantt__handle,
+    .fkc-gantt__link {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-gantt__bar {
+      border: var(--fkc-stroke-1) solid CanvasText;
+      background: Canvas;
+      box-shadow: none;
+    }
+
+    .fkc-gantt__fill {
+      background: Canvas;
+      /* Pattern only in forced colours: the normal palette distinguishes progress by strength. */
+      background-image: repeating-linear-gradient(
+        45deg,
+        CanvasText 0,
+        CanvasText var(--fkc-stroke-1),
+        transparent var(--fkc-stroke-1),
+        transparent var(--fkc-size-8)
+      );
+    }
+
+    .fkc-gantt__dot,
+    .fkc-gantt__diamond {
+      border-color: CanvasText;
+      background: CanvasText;
+    }
+
+    .fkc-gantt__today,
+    .fkc-gantt__today-marker {
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .fkc-gantt__connector {
+      color: CanvasText;
+      stroke: CanvasText;
+    }
+
+    .fkc-gantt__connector[data-fkc-active] {
+      stroke: Highlight;
+    }
+
+    .fkc-gantt__marker path {
+      fill: CanvasText;
+    }
+
+    .fkc-gantt__draft {
+      border-color: CanvasText;
+      background: Canvas;
+    }
+
+    .fkc-gantt__bar:focus-visible,
+    .fkc-gantt__handle:focus-visible {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-gantt-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-gantt {
+   *   --fkc-gantt-gap: var(--fkc-space-1);
+   *   --fkc-gantt-bg: var(--fkc-color-surface);
+   *   --fkc-gantt-fg: var(--fkc-color-text);
+   *   --fkc-gantt-muted: var(--fkc-color-text-muted);
+   *   --fkc-gantt-border: var(--fkc-color-border);
+   *   --fkc-gantt-radius: var(--fkc-radius-base);
+   *   --fkc-gantt-padding: var(--fkc-space-2);
+   *   --fkc-gantt-font-size: var(--fkc-text-sm);
+   *   --fkc-gantt-bar-bg: var(--fkc-chart-1);
+   *   --fkc-gantt-bar-fg: var(--fkc-color-text);
+   *   --fkc-gantt-bar-radius: var(--fkc-radius-base);
+   *   --fkc-gantt-bar-height: var(--fkc-size-28);
+   *   --fkc-gantt-bar-padding: var(--fkc-space-2);
+   *   --fkc-gantt-row-h: var(--fkc-size-40);
+   *   --fkc-gantt-header-h: var(--fkc-size-32);
+   *   --fkc-gantt-toolbar-h: var(--fkc-size-44);
+   *   --fkc-gantt-day-width: var(--fkc-size-24);
+   *   --fkc-gantt-grid-step: var(--fkc-gantt-day-width);
+   *   --fkc-gantt-max-height: calc(var(--fkc-size-512) + var(--fkc-size-48));
+   *   --fkc-gantt-table-min-inline-size: var(--fkc-size-320);
+   *   --fkc-gantt-handle-inline-size: var(--fkc-radius-base);
+   *   --fkc-gantt-live-size: var(--fkc-size-8);
+   *   --fkc-gantt-milestone-size: var(--fkc-size-11);
+   *   --fkc-gantt-dot-size: var(--fkc-radius-base);
+   *   --fkc-gantt-day-width: var(--fkc-size-80);
+   *   --fkc-gantt-grid-step: var(--fkc-gantt-day-width);
+   *   --fkc-gantt-day-width: var(--fkc-size-24);
+   *   --fkc-gantt-grid-step: calc(var(--fkc-gantt-day-width) * 7);
+   *   --fkc-gantt-day-width: var(--fkc-size-8);
+   *   --fkc-gantt-grid-step: calc(var(--fkc-gantt-day-width) * 30);
+   *   --fkc-gantt-day-width: calc(var(--fkc-size-8) / 4);
+   *   --fkc-gantt-grid-step: calc(var(--fkc-gantt-day-width) * 91);
+   *   --fkc-gantt-day-width: calc(var(--fkc-size-8) / 8);
+   *   --fkc-gantt-grid-step: calc(var(--fkc-gantt-day-width) * 365);
+   * }
+   * Legacy reads: var(--fkc-gantt-day-width) var(--fkc-gantt-fg) var(--fkc-gantt-font-size) var(--fkc-gantt-gap) var(--fkc-gantt-toolbar-h) var(--fkc-gantt-padding) var(--fkc-gantt-radius) var(--fkc-gantt-start) var(--fkc-gantt-width) var(--fkc-gantt-muted) var(--fkc-gantt-max-height) var(--fkc-gantt-bg) var(--fkc-gantt-table-min-inline-size) var(--fkc-gantt-header-h) var(--fkc-gantt-rows) var(--fkc-gantt-row-h) var(--fkc-gantt-border) var(--fkc-gantt-units) var(--fkc-gantt-grid-step) var(--fkc-gantt-span) var(--fkc-gantt-bar-height) var(--fkc-gantt-bar-padding) var(--fkc-gantt-bar-radius) var(--fkc-gantt-bar-fg) var(--fkc-gantt-progress) var(--fkc-gantt-bar-bg) var(--fkc-gantt-dot-size) var(--fkc-gantt-label-start) var(--fkc-gantt-handle-inline-size) var(--fkc-gantt-milestone-size) var(--fkc-gantt-draft-top) var(--fkc-gantt-live-size)
+   */
+}

@@ -1,0 +1,29 @@
+{
+  "name": "AutoBreadcrumb",
+  "tier": "A",
+  "element": "nav",
+  "parts": [],
+  "variants": [],
+  "sizes": [],
+  "states": ["collapsed"],
+  "dataAttributes": ["data-fkc-collapsed"],
+  "tokens": [],
+  "texts": [
+    "autoBreadcrumb.home",
+    "breadcrumb.label",
+    "breadcrumb.expand",
+    "breadcrumb.collapse"
+  ],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.AutoBreadcrumb",
+  "specSources": ["File 05 A22", "W3C ARIA APG: Breadcrumb"],
+  "spec": "spec/components/AutoBreadcrumb.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-10",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG breadcrumb pattern and the project's own breadcrumb component.",
+    "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/"],
+    "assistedBy": null
+  }
+}

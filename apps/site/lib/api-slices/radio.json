@@ -1,0 +1,129 @@
+{
+  "entry": "@forgekc/react",
+  "spec": null,
+  "css": null,
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Pro plan",
+        "name": "plan",
+        "value": "pro"
+      }
+    },
+    {
+      "name": "Checked",
+      "args": {
+        "label": "Pro plan",
+        "name": "plan",
+        "value": "pro",
+        "checked": true
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Pro plan",
+        "name": "plan",
+        "value": "pro",
+        "disabled": true
+      }
+    },
+    {
+      "name": "DisabledChecked",
+      "args": {
+        "label": "Pro plan",
+        "name": "plan",
+        "value": "pro",
+        "checked": true,
+        "disabled": true
+      }
+    },
+    {
+      "name": "WithAriaLabel",
+      "args": {
+        "label": "",
+        "name": "plan",
+        "value": "pro",
+        "aria-label": "Pro plan",
+        "checked": true
+      }
+    },
+    {
+      "name": "Invalid",
+      "args": {
+        "label": "Pro plan",
+        "name": "plan",
+        "value": "pro",
+        "checked": false,
+        "aria-invalid": "true"
+      }
+    },
+    {
+      "name": "WithTooltip",
+      "args": {
+        "label": "Pro plan",
+        "name": "plan",
+        "value": "pro",
+        "tooltip": "Unlimited projects and shared workspaces"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Team plan — shared workspaces, 10 seats",
+        "name": "billingPlan",
+        "value": "team",
+        "checked": true,
+        "tooltip": "Recommended for teams with more than 10 collaborators."
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Checked",
+          "args": {
+            "label": "Pro plan",
+            "name": "plan",
+            "value": "pro",
+            "checked": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "checked",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Checked state (controlled)."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(checked: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the boolean, not the event."
+    },
+    {
+      "name": "label",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Visible label; the wrapping `<label>` also labels the native control."
+    }
+  ],
+  "extends": [
+    "Omit< InputHTMLAttributes<HTMLInputElement>, 'checked' | 'defaultChecked' | 'onChange' | 'children' | 'color' | 'size' >, RadioPartsProps"
+  ],
+  "contract": null
+}

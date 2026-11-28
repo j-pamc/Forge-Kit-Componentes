@@ -1,0 +1,452 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "A persistent list of notifications with read and unread state, a count badge and a mark-all-as-read action.",
+    "behavior": [
+      "The root is a named region with a header showing the unread count and a Mark all as read button, and a `ul` list. Unread items carry `data-fkc-unread` and a visible `New` text, so state is never colour alone.",
+      "Activating an item calls `onRead(id)`. Items with `href` render a link, otherwise a button. When `onDismiss` is provided every item has a dismiss button named from the registry.",
+      "Only items added after the first render are announced through an `aria-live=\"polite\"` region; the initial list is not announced.",
+      "With no items the empty text is shown. When `maxHeight` is set, the list scrolls and becomes keyboard focusable (`tabIndex=0`).",
+      "Dismissing hands focus to a neighbouring notification; a re-render without new items keeps the current announcement; a modified or non-primary click on a link is not reported as read; unread rows keep a marker in forced-colors mode."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/notification-center.css",
+    "classes": [
+      "fkc-notification-center",
+      "fkc-notification-center__action",
+      "fkc-notification-center__content",
+      "fkc-notification-center__count",
+      "fkc-notification-center__description",
+      "fkc-notification-center__dismiss",
+      "fkc-notification-center__empty",
+      "fkc-notification-center__group",
+      "fkc-notification-center__group-label",
+      "fkc-notification-center__header",
+      "fkc-notification-center__item",
+      "fkc-notification-center__list",
+      "fkc-notification-center__live",
+      "fkc-notification-center__new",
+      "fkc-notification-center__time",
+      "fkc-notification-center__title"
+    ],
+    "tokens": [
+      "--fkc-notification-center-bg",
+      "--fkc-notification-center-border",
+      "--fkc-notification-center-fg",
+      "--fkc-notification-center-font-size",
+      "--fkc-notification-center-gap",
+      "--fkc-notification-center-item-hover",
+      "--fkc-notification-center-item-padding",
+      "--fkc-notification-center-max-height",
+      "--fkc-notification-center-muted",
+      "--fkc-notification-center-new-bg",
+      "--fkc-notification-center-new-fg",
+      "--fkc-notification-center-padding",
+      "--fkc-notification-center-radius"
+    ],
+    "attributes": [
+      "data-fkc-size=sm",
+      "data-fkc-unread"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "label": "Notifications",
+        "items": [
+          {
+            "id": "1",
+            "title": "Build finished",
+            "time": "Just now"
+          },
+          {
+            "id": "2",
+            "title": "New comment",
+            "description": "Ada replied on T-101",
+            "read": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "UnreadAndRead",
+      "args": {
+        "label": "Notifications",
+        "items": [
+          {
+            "id": "1",
+            "title": "Build finished",
+            "time": "Just now"
+          },
+          {
+            "id": "2",
+            "title": "Deploy started",
+            "time": "2 minutes ago"
+          },
+          {
+            "id": "3",
+            "title": "New comment",
+            "description": "Ada replied on T-101",
+            "read": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Empty",
+      "args": {
+        "label": "Notifications",
+        "items": []
+      }
+    },
+    {
+      "name": "CustomEmptyText",
+      "args": {
+        "label": "Notifications",
+        "items": [],
+        "emptyText": "You are all caught up on account activity."
+      }
+    },
+    {
+      "name": "Scrolling",
+      "args": {
+        "label": "Notifications",
+        "items": [
+          {
+            "id": "1",
+            "title": "Build finished",
+            "time": "Just now"
+          },
+          {
+            "id": "2",
+            "title": "Deploy started",
+            "time": "2 minutes ago"
+          },
+          {
+            "id": "3",
+            "title": "Trace uploaded",
+            "time": "4 minutes ago"
+          },
+          {
+            "id": "4",
+            "title": "New comment",
+            "description": "Ada replied on T-101",
+            "read": true
+          },
+          {
+            "id": "5",
+            "title": "Review requested",
+            "time": "Yesterday"
+          }
+        ],
+        "maxHeight": "10rem"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "label": "Notifications",
+        "items": [
+          {
+            "id": "1",
+            "title": "Build finished",
+            "time": "Just now"
+          },
+          {
+            "id": "2",
+            "title": "New comment",
+            "description": "Ada replied on T-101",
+            "read": true
+          }
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "name": "WithLinks",
+      "args": {
+        "label": "Notifications",
+        "items": [
+          {
+            "id": "1",
+            "title": "Deal won",
+            "href": "#deals/apollo",
+            "time": "Just now"
+          },
+          {
+            "id": "2",
+            "title": "Renewal due",
+            "href": "#accounts/acme",
+            "description": "Acme Corporation",
+            "read": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "GroupedByDay",
+      "args": {
+        "label": "Notifications",
+        "items": [
+          {
+            "id": "1",
+            "title": "Contract signed",
+            "time": "09:20",
+            "date": "2026-11-27T09:20:00Z"
+          },
+          {
+            "id": "2",
+            "title": "Approval requested",
+            "time": "16:05",
+            "date": "2026-11-26T16:05:00Z"
+          },
+          {
+            "id": "3",
+            "title": "Note added",
+            "time": "11:30",
+            "date": "2026-11-20T11:30:00Z",
+            "read": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Account activity",
+        "items": [
+          {
+            "id": "n1",
+            "title": "Ada mentioned you",
+            "description": "In the Q4 renewal deal",
+            "time": "Just now",
+            "href": "#deals/q4-renewal"
+          },
+          {
+            "id": "n2",
+            "title": "Contract signed",
+            "description": "Acme Corporation",
+            "time": "10:15"
+          },
+          {
+            "id": "n3",
+            "title": "Renewal reminder sent",
+            "description": "Globex renewal in 14 days",
+            "time": "Yesterday",
+            "read": true,
+            "href": "#accounts/globex"
+          },
+          {
+            "id": "n4",
+            "title": "New contact added",
+            "description": "Grace Hopper · Tooling",
+            "time": "Yesterday",
+            "read": true
+          }
+        ],
+        "maxHeight": "14rem",
+        "size": "md"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Notifications",
+            "items": [
+              {
+                "id": "1",
+                "title": "Build finished",
+                "time": "Just now"
+              },
+              {
+                "id": "2",
+                "title": "New comment",
+                "description": "Ada replied on T-101",
+                "read": true
+              }
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Notifications",
+            "items": [
+              {
+                "id": "1",
+                "title": "Build finished",
+                "time": "Just now"
+              },
+              {
+                "id": "2",
+                "title": "New comment",
+                "description": "Ada replied on T-101",
+                "read": true
+              }
+            ],
+            "size": "md"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "NotificationCenterItem[]",
+      "required": true,
+      "default": null,
+      "description": "Notifications shown in the list, newest first."
+    },
+    {
+      "name": "onRead",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the item id when the notification is activated."
+    },
+    {
+      "name": "onReadAll",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Called when the mark-all-as-read action is activated."
+    },
+    {
+      "name": "onDismiss",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the item id when its dismiss button is activated."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Accessible name of the notifications region."
+    },
+    {
+      "name": "emptyText",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text shown when the list has no items."
+    },
+    {
+      "name": "maxHeight",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Maximum block size of the list; the list scrolls inside when set."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "NotificationCenterSize",
+      "required": false,
+      "default": null,
+      "description": "Spacing and text size token."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onChange'>, NotificationCenterPartsProps"
+  ],
+  "contract": {
+    "tier": "B",
+    "element": "section",
+    "parts": [
+      "root",
+      "header",
+      "count",
+      "action",
+      "list",
+      "item",
+      "content",
+      "title",
+      "description",
+      "time",
+      "new",
+      "dismiss",
+      "empty",
+      "live"
+    ],
+    "variants": [],
+    "sizes": [
+      "sm",
+      "md"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "unread",
+      "read",
+      "empty",
+      "scroll"
+    ],
+    "dataAttributes": [
+      "data-fkc-size",
+      "data-fkc-unread"
+    ],
+    "tokens": [
+      "--fkc-notification-center-bg",
+      "--fkc-notification-center-fg",
+      "--fkc-notification-center-border",
+      "--fkc-notification-center-radius",
+      "--fkc-notification-center-padding",
+      "--fkc-notification-center-gap",
+      "--fkc-notification-center-item-padding",
+      "--fkc-notification-center-item-hover",
+      "--fkc-notification-center-muted",
+      "--fkc-notification-center-new-bg",
+      "--fkc-notification-center-new-fg",
+      "--fkc-notification-center-max-height",
+      "--fkc-notification-center-font-size"
+    ],
+    "texts": [
+      "notificationCenter.label",
+      "notificationCenter.unread",
+      "notificationCenter.markAllRead",
+      "notificationCenter.new",
+      "notificationCenter.dismiss",
+      "notificationCenter.empty",
+      "notificationCenter.added"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/NotificationCenter.md"
+  }
+}

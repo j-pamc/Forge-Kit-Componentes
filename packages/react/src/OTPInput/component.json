@@ -1,0 +1,39 @@
+{
+  "name": "OTPInput",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "label", "boxes", "box", "error"],
+  "variants": [],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["focus-visible", "invalid", "disabled"],
+  "dataAttributes": ["data-fkc-size", "data-fkc-full", "data-fkc-invalid", "data-fkc-disabled"],
+  "tokens": [
+    "--fkc-otpinput-gap",
+    "--fkc-otpinput-bg",
+    "--fkc-otpinput-fg",
+    "--fkc-otpinput-border-color",
+    "--fkc-otpinput-border-color-invalid",
+    "--fkc-otpinput-radius",
+    "--fkc-otpinput-box-size",
+    "--fkc-otpinput-font-size"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.OTPInput",
+  "specSources": [
+    "WHATWG HTML: autocomplete one-time-code",
+    "WAI-ARIA: group"
+  ],
+  "spec": "spec/components/OTPInput.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://html.spec.whatwg.org/multipage/input.html",
+      "https://www.w3.org/TR/wai-aria-1.2/#group"
+    ],
+    "assistedBy": null
+  }
+}

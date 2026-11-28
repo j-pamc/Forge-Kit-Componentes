@@ -1,0 +1,39 @@
+{
+  "name": "Card",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "header", "body", "footer"],
+  "variants": ["outlined", "elevated", "filled"],
+  "sizes": ["none", "sm", "md", "lg"],
+  "states": [],
+  "dataAttributes": ["data-fkc-variant", "data-fkc-padding", "data-fkc-clickable"],
+  "tokens": [
+    "--fkc-card-bg",
+    "--fkc-card-fg",
+    "--fkc-card-footer-fg",
+    "--fkc-card-border",
+    "--fkc-card-shadow",
+    "--fkc-card-radius",
+    "--fkc-card-padding",
+    "--fkc-card-gap"
+  ],
+  "texts": [],
+  "shortcuts": [],
+  "primitives": [],
+  "configKey": "components.defaults.Card",
+  "specSources": [
+    "WAI-ARIA: no role on a generic container",
+    "WCAG 2.2 1.4.11: non-text contrast"
+  ],
+  "spec": "spec/components/Card.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-13",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/TR/wai-aria-1.2/#generic",
+      "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+    ],
+    "assistedBy": null
+  }
+}

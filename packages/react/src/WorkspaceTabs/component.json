@@ -1,0 +1,52 @@
+{
+  "name": "WorkspaceTabs",
+  "tier": "A",
+  "element": "div",
+  "parts": ["root", "strip", "item", "tab", "label", "dirty", "close", "add"],
+  "variants": [],
+  "sizes": [],
+  "states": ["hover", "focus-visible", "active", "dirty", "closed"],
+  "dataAttributes": ["data-fkc-state", "data-fkc-dirty"],
+  "tokens": [
+    "--fkc-workspace-tabs-bg",
+    "--fkc-workspace-tabs-fg",
+    "--fkc-workspace-tabs-active-fg",
+    "--fkc-workspace-tabs-border",
+    "--fkc-workspace-tabs-gap",
+    "--fkc-workspace-tabs-font-size",
+    "--fkc-workspace-tabs-radius",
+    "--fkc-workspace-tabs-padding-x",
+    "--fkc-workspace-tabs-min-h",
+    "--fkc-workspace-tabs-dirty-fg",
+    "--fkc-workspace-tabs-dirty-bg"
+  ],
+  "texts": [
+    "workspaceTabs.label",
+    "workspaceTabs.close",
+    "workspaceTabs.add",
+    "workspaceTabs.moveLeft",
+    "workspaceTabs.moveRight",
+    "workspaceTabs.unsaved",
+    "workspaceTabs.reordered"
+  ],
+  "shortcuts": ["Delete", "Ctrl+W", "Alt+ArrowLeft", "Alt+ArrowRight"],
+  "primitives": [],
+  "configKey": "components.defaults.WorkspaceTabs",
+  "specSources": [
+    "WAI-ARIA: tablist, tab and roving tabindex",
+    "WCAG 1.4.1: use of color",
+    "WAI-ARIA: aria-live polite announcements"
+  ],
+  "spec": "spec/components/WorkspaceTabs.md",
+  "provenance": {
+    "authors": ["j-pamc"],
+    "date": "2026-11-14",
+    "declaration": "No third-party source code consulted or copied",
+    "referencesConsulted": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+      "https://www.w3.org/TR/wai-aria-1.2/#tablist",
+      "https://www.w3.org/TR/wai-aria-1.2/#aria-live"
+    ],
+    "assistedBy": null
+  }
+}

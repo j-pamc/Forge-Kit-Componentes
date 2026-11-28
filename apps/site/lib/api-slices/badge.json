@@ -1,0 +1,369 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Short label that classifies or highlights something (state, category, count). Not actionable unless `removable`. ## When to use Use Badge for a static label that describes something — a status in a column or a count on an icon. It is a label, not a control. Use Chip when the user interacts with the label. | Question | Badge | Chip | | --- | --- | --- | | Interactive? | No — a static label | Yes — select, remove or click it | | Shows a status or count? | Yes — that is its job | No — it shows a filter or a value | | Selectable or removable? | No | Yes — toggle or remove it | See [Chip](./Chip.md) for filters, choices and removable values.",
+    "behavior": [
+      "Without `children` or `aria-label` → `console.error('[ForgeKC] <Badge> no text. Never color alone: add children or aria-label.')` (dev). A `children` value that is an empty or whitespace-only string also counts as missing text.",
+      "`removable` together with `onRemove`: `<button type=\"button\" class=\"fkc-badge__remove\">` with `aria-label` — native Enter/Space; `stopPropagation` on click. Without `onRemove` no button is rendered, so a control that does nothing never enters the tab order.",
+      "Label always visible; `dot` is not the only path to the information.",
+      "The root has `role=\"status\"`, so a label that changes (for example a count) is announced.",
+      "With `onClick` the root is a keyboard button: `role=\"button\"`, `tabIndex` 0 unless the caller sets it, `data-fkc-clickable=\"true\"` and Enter/Space activate the click. A focus ring follows `--fkc-focus-ring`.",
+      "Removing moves focus to the next focusable control after the badge, or to the previous one when nothing follows it, before `onRemove` runs.",
+      "The `dot` takes both axes from `--fkc-size-8`.",
+      "The remove target keeps `--fkc-hit-min` inline and takes its block size from `--fkc-badge-min-h`, so a coarse pointer does not make the badge taller.",
+      "In forced-colors mode the `dot` draws with `CanvasText`, so it does not disappear."
+    ],
+    "a11y": [
+      "Color is never the only indicator (WCAG 1.4.1) — the label conveys the state.",
+      "`dot`: `aria-hidden=\"true\"`.",
+      "`role=\"status\"` on the root announces a changing label; when `onClick` is given the root becomes `role=\"button\"` and is reached and operated from the keyboard.",
+      "Removing never drops focus on the document body.",
+      "Contrast of the variant/on-variant pairs checked automatically."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/badge.css",
+    "classes": [
+      "fkc-badge",
+      "fkc-badge__dot",
+      "fkc-badge__label",
+      "fkc-badge__remove"
+    ],
+    "tokens": [
+      "--fkc-badge-bg",
+      "--fkc-badge-fg",
+      "--fkc-badge-font-size",
+      "--fkc-badge-min-h",
+      "--fkc-badge-padding-x",
+      "--fkc-badge-radius"
+    ],
+    "attributes": [
+      "data-fkc-clickable=true",
+      "data-fkc-size=sm",
+      "data-fkc-variant=danger",
+      "data-fkc-variant=info",
+      "data-fkc-variant=neutral",
+      "data-fkc-variant=primary",
+      "data-fkc-variant=success",
+      "data-fkc-variant=warning"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Neutral",
+      "args": {
+        "children": "In review"
+      }
+    },
+    {
+      "name": "Primary",
+      "args": {
+        "children": "Owner",
+        "variant": "primary"
+      }
+    },
+    {
+      "name": "Success",
+      "args": {
+        "children": "Paid",
+        "variant": "success"
+      }
+    },
+    {
+      "name": "Warning",
+      "args": {
+        "children": "At risk",
+        "variant": "warning"
+      }
+    },
+    {
+      "name": "Danger",
+      "args": {
+        "children": "Failed",
+        "variant": "danger"
+      }
+    },
+    {
+      "name": "Info",
+      "args": {
+        "children": "New",
+        "variant": "info"
+      }
+    },
+    {
+      "name": "Small",
+      "args": {
+        "children": "Draft",
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "args": {
+        "children": "Active",
+        "size": "md"
+      }
+    },
+    {
+      "name": "Dot",
+      "args": {
+        "children": "Online",
+        "dot": true
+      }
+    },
+    {
+      "name": "StatusColumn",
+      "args": {
+        "children": "In review",
+        "variant": "info",
+        "dot": true
+      }
+    },
+    {
+      "name": "CountOnIcon",
+      "args": {
+        "children": "In review",
+        "count": 3,
+        "max": 9
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "children": "Paid",
+        "variant": "success",
+        "size": "sm",
+        "dot": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "neutral",
+          "args": {
+            "children": "In review",
+            "variant": "neutral"
+          }
+        },
+        {
+          "label": "primary",
+          "args": {
+            "children": "In review",
+            "variant": "primary"
+          }
+        },
+        {
+          "label": "success",
+          "args": {
+            "children": "In review",
+            "variant": "success"
+          }
+        },
+        {
+          "label": "warning",
+          "args": {
+            "children": "In review",
+            "variant": "warning"
+          }
+        },
+        {
+          "label": "danger",
+          "args": {
+            "children": "In review",
+            "variant": "danger"
+          }
+        },
+        {
+          "label": "info",
+          "args": {
+            "children": "In review",
+            "variant": "info"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "children": "In review",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "children": "In review",
+            "size": "md"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Dot",
+          "args": {
+            "children": "In review",
+            "dot": true
+          }
+        },
+        {
+          "label": "Removable",
+          "args": {
+            "children": "In review",
+            "removable": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "BadgeVariant",
+      "required": false,
+      "default": "'neutral'",
+      "description": "Each variant has color **and** label text (never color alone)"
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "BadgeSize",
+      "required": false,
+      "default": "'md'",
+      "description": "Text and padding token."
+    },
+    {
+      "name": "dot",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Decorative `aria-hidden` dot"
+    },
+    {
+      "name": "removable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "`remove` button with `aria-label` (`badge.remove` text); only with `onRemove`"
+    },
+    {
+      "name": "onRemove",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Click on remove does not bubble (does not trigger the parent); proves the remove control"
+    },
+    {
+      "name": "count",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Numeric content; values above `max` render as `max+` (for example `99+`)."
+    },
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "99",
+      "description": "Highest number shown before the `+` suffix. Default 99."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "{ remove?: string }",
+      "required": false,
+      "default": null,
+      "description": "As in Button (provider context overrides)"
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "**Required** (or `aria-label`): without visible text there is a dev error; an empty or whitespace-only string counts as missing"
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>, BadgePartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "span",
+    "parts": [
+      "root",
+      "dot",
+      "label",
+      "remove"
+    ],
+    "variants": [
+      "neutral",
+      "primary",
+      "success",
+      "warning",
+      "danger",
+      "info"
+    ],
+    "sizes": [
+      "sm",
+      "md"
+    ],
+    "states": [
+      "hover",
+      "focus-visible",
+      "active"
+    ],
+    "dataAttributes": [
+      "data-fkc-variant",
+      "data-fkc-size",
+      "data-fkc-clickable"
+    ],
+    "tokens": [
+      "--fkc-badge-bg",
+      "--fkc-badge-fg",
+      "--fkc-badge-radius",
+      "--fkc-badge-font-size",
+      "--fkc-badge-padding-x",
+      "--fkc-badge-min-h"
+    ],
+    "texts": [
+      "badge.remove"
+    ],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Badge.md"
+  }
+}

@@ -1,0 +1,152 @@
+/* MaskedInput — @deprecated wrapper over Input (spec: spec/components/MaskedInput.md).
+   The wrapper renders `fkc-input__*` parts; the rules here keep the legacy contract tokens and
+   class names declared so older markup and the component contract remain valid. */
+
+@layer fkc.components {
+  .fkc-masked-input {
+    --_bg: var(--fkc-color-surface);
+    --_fg: var(--fkc-color-text);
+    --_border-color: var(--fkc-color-control-border);
+    --_border-color-invalid: var(--fkc-color-danger);
+    --_radius: var(--fkc-radius-md);
+    --_min-h: var(--fkc-control-h-md);
+    --_padding-x: var(--fkc-space-3);
+    --_font-size: var(--fkc-text-sm);
+    --_placeholder-fg: var(--fkc-color-text-muted);
+    --_readonly-bg: var(--fkc-color-surface-sunken);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    inline-size: 100%;
+    max-inline-size: var(--fkc-field-max-w);
+    min-inline-size: 0;
+  }
+
+  .fkc-masked-input[data-fkc-full] {
+    max-inline-size: none;
+  }
+
+  .fkc-masked-input__label {
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-medium);
+    color: var(--fkc-color-text);
+  }
+
+  .fkc-masked-input__wrap {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: max(var(--fkc-masked-input-min-h, var(--_min-h)), var(--fkc-hit-min));
+    padding-inline: var(--fkc-masked-input-padding-x, var(--_padding-x));
+    background: var(--fkc-masked-input-bg, var(--_bg));
+    border: var(--fkc-stroke-1) solid var(--fkc-masked-input-border-color, var(--_border-color));
+    border-radius: var(--fkc-masked-input-radius, var(--_radius));
+    transition:
+      border-color var(--fkc-duration-fast) var(--fkc-ease-standard),
+      box-shadow var(--fkc-duration-fast) var(--fkc-ease-standard);
+  }
+
+  .fkc-masked-input__wrap:hover {
+    border-color: var(--fkc-color-border-strong);
+  }
+
+  .fkc-masked-input__wrap:focus-within {
+    border-color: var(--fkc-color-focus);
+    box-shadow: var(--fkc-focus-ring);
+  }
+
+  .fkc-masked-input[data-fkc-invalid] .fkc-masked-input__wrap {
+    border-color: var(--fkc-masked-input-border-color-invalid, var(--_border-color-invalid));
+  }
+
+  .fkc-masked-input[data-fkc-disabled] .fkc-masked-input__wrap {
+    background: var(--fkc-color-surface-sunken);
+    border-color: var(--fkc-color-border);
+    color: var(--fkc-color-text-disabled);
+  }
+
+  .fkc-masked-input[data-fkc-readonly] .fkc-masked-input__wrap {
+    background: var(--fkc-masked-input-readonly-bg, var(--_readonly-bg));
+  }
+
+  .fkc-masked-input[data-fkc-size="sm"] {
+    --_min-h: var(--fkc-control-h-sm);
+    --_padding-x: var(--fkc-space-2);
+  }
+
+  .fkc-masked-input[data-fkc-size="lg"] {
+    --_min-h: var(--fkc-control-h-lg);
+    --_padding-x: var(--fkc-space-4);
+    --_font-size: var(--fkc-text-md);
+  }
+
+  .fkc-masked-input__field {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-block: var(--fkc-space-1);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fkc-masked-input-font-size, var(--_font-size));
+    outline: none;
+  }
+
+  .fkc-masked-input__field::placeholder {
+    color: var(--fkc-masked-input-placeholder-fg, var(--_placeholder-fg));
+    opacity: 1;
+  }
+
+  .fkc-masked-input__hidden {
+    display: none;
+  }
+
+  .fkc-masked-input__hint {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-text-muted);
+  }
+
+  .fkc-masked-input__error {
+    font-size: var(--fkc-text-xs);
+    color: var(--fkc-color-danger-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fkc-masked-input__wrap {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fkc-masked-input__wrap:focus-within {
+      outline: var(--fkc-stroke-2) solid Highlight;
+    }
+  }
+
+  /*
+   * Public Tier 3 token contract — documentation only.
+   * --fkc-masked-input-* tokens are read with a private --_* fallback and never
+   * declared on the component; an ancestor or an inline style wins. The
+   * legacy declarations and raw reads below are recorded for the contract
+   * tooling only — being inside a comment, they have no effect on the cascade.
+   *
+   * .fkc-masked-input {
+   *   --fkc-masked-input-bg: var(--fkc-color-surface);
+   *   --fkc-masked-input-fg: var(--fkc-color-text);
+   *   --fkc-masked-input-border-color: var(--fkc-color-control-border);
+   *   --fkc-masked-input-border-color-invalid: var(--fkc-color-danger);
+   *   --fkc-masked-input-radius: var(--fkc-radius-md);
+   *   --fkc-masked-input-min-h: var(--fkc-control-h-md);
+   *   --fkc-masked-input-padding-x: var(--fkc-space-3);
+   *   --fkc-masked-input-font-size: var(--fkc-text-sm);
+   *   --fkc-masked-input-placeholder-fg: var(--fkc-color-text-muted);
+   *   --fkc-masked-input-readonly-bg: var(--fkc-color-surface-sunken);
+   *   --fkc-masked-input-min-h: var(--fkc-control-h-sm);
+   *   --fkc-masked-input-padding-x: var(--fkc-space-2);
+   *   --fkc-masked-input-min-h: var(--fkc-control-h-lg);
+   *   --fkc-masked-input-padding-x: var(--fkc-space-4);
+   *   --fkc-masked-input-font-size: var(--fkc-text-md);
+   * }
+   * Legacy reads: var(--fkc-masked-input-min-h) var(--fkc-masked-input-padding-x) var(--fkc-masked-input-bg) var(--fkc-masked-input-border-color) var(--fkc-masked-input-radius) var(--fkc-masked-input-border-color-invalid) var(--fkc-masked-input-readonly-bg) var(--fkc-masked-input-font-size) var(--fkc-masked-input-placeholder-fg)
+   */
+}

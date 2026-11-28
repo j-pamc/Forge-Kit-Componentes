@@ -1,0 +1,76 @@
+/* Hierarchy — Tier C · spec: spec/components/Hierarchy.md; drawn by Diagram (diagram.css) */
+
+@layer fkc.components {
+  .fkc-hierarchy {
+    /* Hierarchies are drawn by Diagram; these tokens cascade into it. */
+    color: var(--fkc-hierarchy-fg, var(--fkc-color-text));
+    background: var(--fkc-hierarchy-bg, transparent);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .fkc-hierarchy[data-fkc-layout="org"][data-fkc-orientation="horizontal"] .fkc-diagram__plot {
+    min-block-size: var(--fkc-size-160);
+  }
+
+  /* Org: cards with an avatar, a medium name and a muted role; the root is emphasised. */
+  .fkc-hierarchy[data-fkc-layout="org"] .fkc-diagram__label {
+    font-weight: var(--fkc-weight-medium);
+  }
+
+  .fkc-hierarchy[data-fkc-layout="org"] .fkc-diagram__node[data-fkc-root] .fkc-diagram__box {
+    stroke: var(--fkc-color-primary);
+    stroke-width: var(--fkc-stroke-2);
+  }
+
+  .fkc-diagram__avatar-image {
+    clip-path: circle(50%);
+  }
+
+  .fkc-diagram__avatar-bg {
+    fill: var(--fkc-color-surface-sunken);
+    stroke: var(--fkc-color-border);
+    stroke-width: var(--fkc-stroke-1);
+  }
+
+  .fkc-diagram__initials {
+    fill: var(--fkc-diagram-node-fg);
+    font-size: var(--fkc-text-xs);
+    font-weight: var(--fkc-weight-semibold);
+  }
+
+  /* Mind: the centre is a primary pill; each branch tints its nodes and edge. */
+  .fkc-hierarchy[data-fkc-layout="mind"] .fkc-diagram__node[data-fkc-root] .fkc-diagram__box {
+    fill: color-mix(in srgb, var(--fkc-color-primary) 12%, var(--fkc-color-surface));
+    stroke: color-mix(in srgb, var(--fkc-color-primary) 45%, transparent);
+  }
+
+  .fkc-hierarchy[data-fkc-layout="mind"] .fkc-diagram__node[data-fkc-root] .fkc-diagram__label {
+    fill: var(--fkc-color-primary);
+  }
+
+  .fkc-hierarchy[data-fkc-layout="mind"] .fkc-diagram__node[data-fkc-branch] .fkc-diagram__box {
+    fill: color-mix(in srgb, var(--fkc-branch-color) 12%, transparent);
+    stroke: none;
+  }
+
+  .fkc-hierarchy[data-fkc-layout="mind"] .fkc-diagram__node[data-fkc-branch] .fkc-diagram__label {
+    fill: var(--fkc-branch-color);
+  }
+
+  .fkc-hierarchy[data-fkc-layout="mind"] .fkc-diagram__badge {
+    fill: var(--fkc-branch-color, var(--fkc-diagram-muted));
+  }
+
+  @media (forced-colors: active) {
+    .fkc-hierarchy[data-fkc-layout="mind"] .fkc-diagram__box,
+    .fkc-hierarchy[data-fkc-layout="org"] .fkc-diagram__node[data-fkc-root] .fkc-diagram__box {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .fkc-hierarchy[data-fkc-layout="mind"] .fkc-diagram__label {
+      fill: CanvasText;
+    }
+  }
+}

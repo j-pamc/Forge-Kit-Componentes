@@ -1,0 +1,429 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Deprecated alias for `<Menu items={items} trigger=\"contextmenu\">{area}</Menu>`. New code must use `Menu` directly. The wrapper maps the old props and keeps the old `fkc-context-menu` class names as aliases for one major version. A menu opened by right-click, touch long-press or Shift+F10 is additive: never the only path to an action.",
+    "behavior": [
+      "`contextmenu` is prevented and the menu opens at the pointer; the anchor is a zero-size fixed element.",
+      "Touch: a press held for 500 ms opens it; moving more than 10 px before that cancels it.",
+      "Keyboard: Shift+F10 or the ContextMenu key opens it below the focused element (or the area itself).",
+      "The menu is one layer in the stack: Escape or an outside click closes it and focus returns to the element that was focused before.",
+      "Inside a `<dialog>` the menu portals into that dialog so it stays in the top layer.",
+      "`className`, `style` and the remaining native attributes belong to the listening area.",
+      "`user-select: none` applies only while a long-press is pending, not for the whole open state."
+    ],
+    "a11y": [
+      "Same menu semantics and arrow-key navigation as `Menu`; initial focus is the first item.",
+      "Because a long press and a right-click are not discoverable, every action must also exist as a visible control."
+    ]
+  },
+  "css": null,
+  "examples": [
+    {
+      "name": "OnACard",
+      "args": {
+        "label": "Card actions",
+        "children": "Right-click this card, or focus it and press Shift+F10, to open its actions.",
+        "items": [
+          {
+            "id": "open",
+            "label": "Open project",
+            "shortcut": "O"
+          },
+          {
+            "id": "copy",
+            "label": "Copy link",
+            "shortcut": "C"
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "archive",
+            "label": "Archive project",
+            "variant": "danger"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Disabled",
+      "args": {
+        "label": "Card actions",
+        "children": "Right-click this card, or focus it and press Shift+F10, to open its actions.",
+        "items": [
+          {
+            "id": "open",
+            "label": "Open project",
+            "shortcut": "O"
+          },
+          {
+            "id": "copy",
+            "label": "Copy link",
+            "shortcut": "C"
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "archive",
+            "label": "Archive project",
+            "variant": "danger"
+          }
+        ],
+        "disabled": true
+      }
+    },
+    {
+      "name": "TopPlacement",
+      "args": {
+        "label": "Card actions",
+        "children": "Right-click this card, or focus it and press Shift+F10, to open its actions.",
+        "items": [
+          {
+            "id": "open",
+            "label": "Open project",
+            "shortcut": "O"
+          },
+          {
+            "id": "copy",
+            "label": "Copy link",
+            "shortcut": "C"
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "archive",
+            "label": "Archive project",
+            "variant": "danger"
+          }
+        ],
+        "placement": "top-start"
+      }
+    },
+    {
+      "name": "WithToggles",
+      "args": {
+        "label": "Card actions",
+        "children": "Right-click this card, or focus it and press Shift+F10, to open its actions.",
+        "items": [
+          {
+            "type": "checkbox",
+            "id": "compact",
+            "label": "Compact rows",
+            "checked": true
+          },
+          {
+            "type": "radio",
+            "id": "list",
+            "label": "List view",
+            "checked": true
+          },
+          {
+            "type": "radio",
+            "id": "grid",
+            "label": "Grid view",
+            "checked": false
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "reset",
+            "label": "Reset view"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DisabledItem",
+      "args": {
+        "label": "Card actions",
+        "children": "Right-click this card, or focus it and press Shift+F10, to open its actions.",
+        "items": [
+          {
+            "id": "edit",
+            "label": "Edit deal"
+          },
+          {
+            "id": "approve",
+            "label": "Approve deal",
+            "disabled": true
+          },
+          {
+            "id": "details",
+            "label": "View details"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Shortcuts",
+      "args": {
+        "label": "Card actions",
+        "children": "Right-click this card, or focus it and press Shift+F10, to open its actions.",
+        "items": [
+          {
+            "id": "new",
+            "label": "New deal",
+            "shortcut": "Mod+N"
+          },
+          {
+            "id": "search",
+            "label": "Search deals",
+            "shortcut": "Mod+K"
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "delete",
+            "label": "Delete deal",
+            "variant": "danger",
+            "shortcut": "Del"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Open",
+      "args": {
+        "label": "Card actions",
+        "children": "Right-click this card, or focus it and press Shift+F10, to open its actions.",
+        "items": [
+          {
+            "id": "open",
+            "label": "Open project",
+            "shortcut": "O"
+          },
+          {
+            "id": "copy",
+            "label": "Copy link",
+            "shortcut": "C"
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "id": "archive",
+            "label": "Archive project",
+            "variant": "danger"
+          }
+        ],
+        "defaultOpen": true
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "label": "Deal actions",
+        "children": "Deal: Acme renewal — right-click for actions.",
+        "items": [
+          {
+            "id": "open",
+            "label": "Open deal",
+            "shortcut": "O"
+          },
+          {
+            "id": "duplicate",
+            "label": "Duplicate deal",
+            "shortcut": "D"
+          },
+          {
+            "type": "submenu",
+            "id": "move",
+            "label": "Move to stage",
+            "items": [
+              {
+                "id": "qualify",
+                "label": "Qualified"
+              },
+              {
+                "id": "proposal",
+                "label": "Proposal"
+              },
+              {
+                "id": "closed",
+                "label": "Closed won"
+              }
+            ]
+          },
+          {
+            "type": "separator",
+            "id": "sep"
+          },
+          {
+            "type": "checkbox",
+            "id": "watch",
+            "label": "Watch deal",
+            "checked": true
+          },
+          {
+            "type": "separator",
+            "id": "sep2"
+          },
+          {
+            "id": "archive",
+            "label": "Archive deal",
+            "variant": "danger"
+          }
+        ],
+        "placement": "bottom-start"
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Card actions",
+            "children": "Right-click this card, or focus it and press Shift+F10, to open its actions.",
+            "items": [
+              {
+                "id": "open",
+                "label": "Open project",
+                "shortcut": "O"
+              },
+              {
+                "id": "copy",
+                "label": "Copy link",
+                "shortcut": "C"
+              },
+              {
+                "type": "separator",
+                "id": "sep"
+              },
+              {
+                "id": "archive",
+                "label": "Archive project",
+                "variant": "danger"
+              }
+            ],
+            "disabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "MenuItem[]",
+      "required": true,
+      "default": null,
+      "description": "Menu entries."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Direct name for the menu (defaults to the surface default)."
+    },
+    {
+      "name": "placement",
+      "kind": "prop",
+      "type": "Placement",
+      "required": false,
+      "default": null,
+      "description": "Placement of the menu relative to the pointer."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the component."
+    },
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled open state."
+    },
+    {
+      "name": "defaultOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Initial open state when uncontrolled."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next open state."
+    },
+    {
+      "name": "children",
+      "kind": "slot",
+      "type": "ReactNode",
+      "required": false,
+      "default": null,
+      "description": "The area that listens for right-click, long-press and Shift+F10."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onClose'>, ContextMenuPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "anchor"
+    ],
+    "variants": [],
+    "sizes": [],
+    "states": [
+      "open"
+    ],
+    "dataAttributes": [
+      "data-fkc-open"
+    ],
+    "tokens": [
+      "--fkc-menu-min-w"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [
+      "P2 LayerStack",
+      "P7 Positioner"
+    ],
+    "spec": "spec/components/Menu.md"
+  }
+}

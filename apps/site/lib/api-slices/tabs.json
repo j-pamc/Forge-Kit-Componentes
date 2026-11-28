@@ -1,0 +1,820 @@
+{
+  "entry": "@forgekc/react",
+  "spec": {
+    "purpose": "Tabbed panels with the APG keyboard map; items model (`label`, `badge`, `content`) so badges and lazy panels are first-class. The `document` variant is the editor-style strip (close, add, reorder) that replaces WorkspaceTabs; panels are optional, so it can be used as a strip only.",
+    "behavior": [
+      "**Roving tabindex:** one tab stop — the selected tab has `tabindex=\"0\"`, the others `-1`; the panel is the next tab stop (`tabindex=\"0\"`), so **Tab leaves the tablist for the panel** (APG).",
+      "**Keyboard:** arrows move focus (Left/Right horizontal — **swapped under `[dir=\"rtl\"]`** — Up/Down vertical), Home/End jump to first/last enabled; disabled tabs are skipped.",
+      "**Activation:** `auto` (default) selects on focus movement; `manual` moves focus only and needs `Enter`/`Space`.",
+      "**Panels:** `lazy` (default) renders only the selected panel; `keepMounted` renders every panel and hides the inactive ones with `hidden` (never `display:none` on the active one).",
+      "**`value`** controlled, `defaultValue` initial; `onChange` fires on every selection (never for disabled tabs).",
+      "**Badge** is content in `.fkc-tabs__badge` (no copy of ours); **scrollable** lists scroll horizontally with the focused tab scrolled into view (`scrollIntoView({ block: 'nearest', inline: 'nearest' })`).",
+      "**No loose strings.**",
+      "The roving tab stop follows the selected tab when a controlled `value` changes or the list changes.",
+      "A `value` that is not among the items selects the first item, so the strip is never left with no selection.",
+      "With `onClose`, a closable item shows a close button; closing the active tab activates its neighbour (right, else left). `Delete` and `Mod+W` close the focused closable tab, and middle click closes it too.",
+      "`onAdd` shows a \"+\" button at the end of the strip. A `dirty` item shows the unsaved text and a dot; `icon` is rendered before the label.",
+      "`onReorder` enables `Alt+Arrow` reordering with a polite announcement; `reorderable` additionally enables pointer drag with a drop indicator (`before`/`after`). Both paths call `onReorder` with the ordered ids.",
+      "When the tabs do not fit, the viewport scrolls and shows fade edges plus start/end scroll buttons; the focused tab is scrolled into view."
+    ],
+    "a11y": [
+      "`role=\"tablist\"/\"tab\"/\"tabpanel\"` with `aria-selected`, `aria-controls`/`aria-labelledby`, `aria-orientation`.",
+      "Panel is focusable (tabindex 0) so its content is reachable right after the tablist.",
+      "Selection never relies on colour alone: `aria-selected` + `data-fkc-state`.",
+      "Close and add controls have accessible names from the text registry; the unsaved marker is text plus a dot.",
+      "Reordering is keyboard reachable; pointer drag is never the only path. The reorder announcement is polite."
+    ]
+  },
+  "css": {
+    "file": "packages/styles/src/components/tabs.css",
+    "classes": [
+      "fkc-tabs",
+      "fkc-tabs__add",
+      "fkc-tabs__badge",
+      "fkc-tabs__close",
+      "fkc-tabs__dirty",
+      "fkc-tabs__icon",
+      "fkc-tabs__item",
+      "fkc-tabs__label",
+      "fkc-tabs__list",
+      "fkc-tabs__panel",
+      "fkc-tabs__scroll",
+      "fkc-tabs__tab",
+      "fkc-tabs__viewport"
+    ],
+    "tokens": [
+      "--fkc-tabs-bg",
+      "--fkc-tabs-fg",
+      "--fkc-tabs-indicator-size",
+      "--fkc-tabs-radius"
+    ],
+    "attributes": [
+      "data-fkc-dragging",
+      "data-fkc-drop",
+      "data-fkc-drop=after",
+      "data-fkc-drop=before",
+      "data-fkc-orientation=vertical",
+      "data-fkc-overflow-end",
+      "data-fkc-overflow-start",
+      "data-fkc-state=active",
+      "data-fkc-variant=document",
+      "data-fkc-variant=enclosed",
+      "data-fkc-variant=line",
+      "data-fkc-variant=pill"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Line",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "label": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "privacy",
+            "label": "Privacy",
+            "badge": 3,
+            "content": "Privacy settings."
+          },
+          {
+            "id": "advanced",
+            "label": "Advanced",
+            "disabled": true,
+            "content": "Advanced settings."
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pill",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "label": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "privacy",
+            "label": "Privacy",
+            "badge": 3,
+            "content": "Privacy settings."
+          },
+          {
+            "id": "advanced",
+            "label": "Advanced",
+            "disabled": true,
+            "content": "Advanced settings."
+          }
+        ],
+        "variant": "pill"
+      }
+    },
+    {
+      "name": "Enclosed",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "label": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "privacy",
+            "label": "Privacy",
+            "badge": 3,
+            "content": "Privacy settings."
+          },
+          {
+            "id": "advanced",
+            "label": "Advanced",
+            "disabled": true,
+            "content": "Advanced settings."
+          }
+        ],
+        "variant": "enclosed"
+      }
+    },
+    {
+      "name": "Vertical",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "label": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "privacy",
+            "label": "Privacy",
+            "badge": 3,
+            "content": "Privacy settings."
+          },
+          {
+            "id": "advanced",
+            "label": "Advanced",
+            "disabled": true,
+            "content": "Advanced settings."
+          }
+        ],
+        "orientation": "vertical"
+      }
+    },
+    {
+      "name": "ManualActivation",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "label": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "privacy",
+            "label": "Privacy",
+            "badge": 3,
+            "content": "Privacy settings."
+          },
+          {
+            "id": "advanced",
+            "label": "Advanced",
+            "disabled": true,
+            "content": "Advanced settings."
+          }
+        ],
+        "activation": "manual"
+      }
+    },
+    {
+      "name": "KeepMounted",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "label": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "privacy",
+            "label": "Privacy",
+            "badge": 3,
+            "content": "Privacy settings."
+          },
+          {
+            "id": "advanced",
+            "label": "Advanced",
+            "disabled": true,
+            "content": "Advanced settings."
+          }
+        ],
+        "keepMounted": true
+      }
+    },
+    {
+      "name": "DisabledItem",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "label": "General",
+            "content": "Workspace name."
+          },
+          {
+            "id": "billing",
+            "label": "Billing",
+            "disabled": true,
+            "content": "Billing is unavailable."
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithBadge",
+      "args": {
+        "defaultValue": "activity",
+        "items": [
+          {
+            "id": "details",
+            "label": "Details",
+            "content": "Project details."
+          },
+          {
+            "id": "activity",
+            "label": "Activity",
+            "badge": 12,
+            "content": "Recent activity."
+          }
+        ]
+      }
+    },
+    {
+      "name": "Scrollable",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "label": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "privacy",
+            "label": "Privacy",
+            "badge": 3,
+            "content": "Privacy settings."
+          },
+          {
+            "id": "advanced",
+            "label": "Advanced",
+            "disabled": true,
+            "content": "Advanced settings."
+          }
+        ],
+        "scrollable": true
+      }
+    },
+    {
+      "name": "WithTexts",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "general",
+            "label": "General",
+            "content": "Workspace name and locale."
+          },
+          {
+            "id": "privacy",
+            "label": "Privacy",
+            "badge": 3,
+            "content": "Privacy settings."
+          },
+          {
+            "id": "advanced",
+            "label": "Advanced",
+            "disabled": true,
+            "content": "Advanced settings."
+          }
+        ],
+        "label": "Project sections",
+        "texts": {
+          "unsaved": "Unsaved changes",
+          "add": "Add section"
+        }
+      }
+    },
+    {
+      "name": "DocumentMode",
+      "args": {
+        "defaultValue": "general",
+        "items": [
+          {
+            "id": "app",
+            "label": "app.tsx",
+            "closable": true,
+            "dirty": true,
+            "content": "app.tsx"
+          },
+          {
+            "id": "index",
+            "label": "index.ts",
+            "closable": true,
+            "content": "index.ts"
+          },
+          {
+            "id": "styles",
+            "label": "styles.css",
+            "closable": true,
+            "content": "styles.css"
+          }
+        ],
+        "variant": "document",
+        "label": "Open files"
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "defaultValue": "brief",
+        "items": [
+          {
+            "id": "brief",
+            "label": "Project brief",
+            "icon": "file",
+            "closable": true,
+            "dirty": true,
+            "content": "Project brief."
+          },
+          {
+            "id": "budget",
+            "label": "Budget.xlsx",
+            "icon": "chart",
+            "closable": true,
+            "content": "Budget."
+          },
+          {
+            "id": "archive",
+            "label": "Archive",
+            "disabled": true,
+            "content": "Archived documents."
+          }
+        ],
+        "variant": "document",
+        "label": "Open documents",
+        "scrollable": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Variants",
+      "prop": "variant",
+      "values": [
+        {
+          "label": "line",
+          "args": {
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "label": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "privacy",
+                "label": "Privacy",
+                "badge": 3,
+                "content": "Privacy settings."
+              },
+              {
+                "id": "advanced",
+                "label": "Advanced",
+                "disabled": true,
+                "content": "Advanced settings."
+              }
+            ],
+            "variant": "line"
+          }
+        },
+        {
+          "label": "pill",
+          "args": {
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "label": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "privacy",
+                "label": "Privacy",
+                "badge": 3,
+                "content": "Privacy settings."
+              },
+              {
+                "id": "advanced",
+                "label": "Advanced",
+                "disabled": true,
+                "content": "Advanced settings."
+              }
+            ],
+            "variant": "pill"
+          }
+        },
+        {
+          "label": "enclosed",
+          "args": {
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "label": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "privacy",
+                "label": "Privacy",
+                "badge": 3,
+                "content": "Privacy settings."
+              },
+              {
+                "id": "advanced",
+                "label": "Advanced",
+                "disabled": true,
+                "content": "Advanced settings."
+              }
+            ],
+            "variant": "enclosed"
+          }
+        },
+        {
+          "label": "document",
+          "args": {
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "label": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "privacy",
+                "label": "Privacy",
+                "badge": 3,
+                "content": "Privacy settings."
+              },
+              {
+                "id": "advanced",
+                "label": "Advanced",
+                "disabled": true,
+                "content": "Advanced settings."
+              }
+            ],
+            "variant": "document"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Orientation",
+      "prop": "orientation",
+      "values": [
+        {
+          "label": "horizontal",
+          "args": {
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "label": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "privacy",
+                "label": "Privacy",
+                "badge": 3,
+                "content": "Privacy settings."
+              },
+              {
+                "id": "advanced",
+                "label": "Advanced",
+                "disabled": true,
+                "content": "Advanced settings."
+              }
+            ],
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "label": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "privacy",
+                "label": "Privacy",
+                "badge": 3,
+                "content": "Privacy settings."
+              },
+              {
+                "id": "advanced",
+                "label": "Advanced",
+                "disabled": true,
+                "content": "Advanced settings."
+              }
+            ],
+            "orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "group": "Activation options",
+      "prop": "activation",
+      "values": [
+        {
+          "label": "auto",
+          "args": {
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "label": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "privacy",
+                "label": "Privacy",
+                "badge": 3,
+                "content": "Privacy settings."
+              },
+              {
+                "id": "advanced",
+                "label": "Advanced",
+                "disabled": true,
+                "content": "Advanced settings."
+              }
+            ],
+            "activation": "auto"
+          }
+        },
+        {
+          "label": "manual",
+          "args": {
+            "defaultValue": "general",
+            "items": [
+              {
+                "id": "general",
+                "label": "General",
+                "content": "Workspace name and locale."
+              },
+              {
+                "id": "privacy",
+                "label": "Privacy",
+                "badge": 3,
+                "content": "Privacy settings."
+              },
+              {
+                "id": "advanced",
+                "label": "Advanced",
+                "disabled": true,
+                "content": "Advanced settings."
+              }
+            ],
+            "activation": "manual"
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "kind": "prop",
+      "type": "TabItem[]",
+      "required": true,
+      "default": null,
+      "description": "Tabs: `{ id, label, content?, badge?, disabled?, closable?, icon?, dirty? }`."
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Id of the selected tab (controlled). An unknown id selects the first item."
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Id of the initially selected tab (uncontrolled)."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the id of the newly selected tab."
+    },
+    {
+      "name": "variant",
+      "kind": "prop",
+      "type": "'line' | 'pill' | 'enclosed' | 'document'",
+      "required": false,
+      "default": "'line'",
+      "description": "Visual style. `document` is the editor-style strip (formerly WorkspaceTabs)."
+    },
+    {
+      "name": "orientation",
+      "kind": "prop",
+      "type": "'horizontal' | 'vertical'",
+      "required": false,
+      "default": "'horizontal'",
+      "description": "`horizontal` or `vertical` (changes the arrow keys)."
+    },
+    {
+      "name": "activation",
+      "kind": "prop",
+      "type": "'auto' | 'manual'",
+      "required": false,
+      "default": "'auto'",
+      "description": "'auto' selects while moving focus; 'manual' needs Enter/Space."
+    },
+    {
+      "name": "lazy",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Render only the selected panel (default)."
+    },
+    {
+      "name": "keepMounted",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Render every panel, hiding the inactive ones with `hidden`."
+    },
+    {
+      "name": "scrollable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Scroll the focused tab into view when the list scrolls."
+    },
+    {
+      "name": "onClose",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called when a closable tab is closed; the active tab moves to its neighbour."
+    },
+    {
+      "name": "onAdd",
+      "kind": "event",
+      "type": "() => void",
+      "required": false,
+      "default": null,
+      "description": "Shows the \"+\" button at the end of the strip."
+    },
+    {
+      "name": "reorderable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Enables pointer drag reordering (keyboard reordering follows `onReorder`)."
+    },
+    {
+      "name": "onReorder",
+      "kind": "event",
+      "type": "(ids: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the ordered ids after a keyboard or pointer reorder."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Names the tablist when it needs one."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "TabsTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the close, add, unsaved, move and reorder texts."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color, feeding `--fkc-tabs-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color, feeding `--fkc-tabs-bg`."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<TabsPart | 'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names: root, viewport, list, scroll, tab, icon, label, badge, dirty, close, item, panel and add."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<TabsPart | 'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange' | 'defaultValue'>, TabsPartsProps"
+  ],
+  "contract": {
+    "tier": "A",
+    "element": "div",
+    "parts": [
+      "root",
+      "viewport",
+      "scroll",
+      "list",
+      "item",
+      "tab",
+      "icon",
+      "label",
+      "badge",
+      "dirty",
+      "close",
+      "add",
+      "panel"
+    ],
+    "variants": [
+      "line",
+      "pill",
+      "enclosed"
+    ],
+    "sizes": [],
+    "states": [
+      "active"
+    ],
+    "dataAttributes": [
+      "data-fkc-variant",
+      "data-fkc-orientation",
+      "data-fkc-state"
+    ],
+    "tokens": [
+      "--fkc-tabs-indicator-size",
+      "--fkc-tabs-radius"
+    ],
+    "texts": [],
+    "shortcuts": [],
+    "primitives": [],
+    "spec": "spec/components/Tabs.md"
+  }
+}

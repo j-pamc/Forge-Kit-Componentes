@@ -1,0 +1,1408 @@
+{
+  "entry": "@forgekc/react/charts",
+  "spec": {
+    "purpose": "Own SVG charts (bar, line, area, pie, donut, scatter and combo) over a table of rows, with a data table alternative, loading and error states, CSV and SVG export, and no chart library.",
+    "behavior": [
+      "Renders a `figure` with an `svg` that has `role=\"group\"`, `aria-labelledby` pointing at the title and `aria-describedby` at the description; each mark is an image with its own accessible label. Series use the tokens `--fkc-chart-series-1` to `-8` and distinct marker shapes or fill patterns, so colour is never the only cue.",
+      "The series are the `y` fields in order, labelled by `series[].label` or the field name. Row values that are not finite numbers are skipped: the mark is not drawn and the table cell is empty.",
+      "A data table lists every drawn value by category and series. It is visually hidden by default and visible with `showTable`. A pie or donut draws the first series only and the table lists that same series, so assistive technology never receives values the chart does not draw.",
+      "Axes use Scale. The value axis comes from `niceTicks` over the data (bars and areas always include zero), widened by `axes.y.min` and `axes.y.max` when given; `axes.y.ticks` is the requested tick count (default 4). Negative values are drawn below the zero line and reported with their sign in marks, tooltip, legend and table. A pie or donut ignores values below zero. A scatter also scales its x axis with `niceTicks`.",
+      "The svg uses a `viewBox` and `width=\"100%\"`, never overflows and respects `height`; the first and last category labels of a line or area chart are anchored inward so a long label stays inside the drawing. `axes.x.label` and `axes.y.label` are drawn as axis titles.",
+      "A donut is a pie with a hole; its legend carries values and percentages like the pie. A combo draws bars and lines on the same category axis and the same value axis; a scatter draws one marker per row with the shape of its series.",
+      "Hovering or focusing a data point writes its value into a `role=\"status\"` tooltip text region, and focus shows the same text as hover. A chart is a single tab stop: arrow keys move between marks, Home and End jump to the first and last mark, and a mark without a value (a zero pie slice) is not focusable. The tooltip clears when the data changes.",
+      "`maxPoints`: when a line, area, scatter or combo has more rows than `maxPoints`, the first series is reduced with `lttb` and every series draws the rows that survive. The chart then exposes `data-fkc-sampled` and shows the text `charts.sampled` (\"Showing {shown} of {total} points\"); the table lists the drawn rows and CSV export always contains every row. Bar, pie and donut are never reduced.",
+      "`states.loading` shows the `charts.loading` text with `aria-busy=\"true\"` instead of the svg; `states.error` shows its message (`true` shows `charts.error`) in a `role=\"alert\"` instead of the svg; error wins over loading, and both win over empty. Empty data (no rows, no series, or a pie with no positive value) renders the `charts.empty` text instead of an svg.",
+      "`export` renders a toolbar named by `charts.export` with one button per format: `csv` downloads the rows with a header line of the series labels, escaping quotes, commas and line breaks and prefixing cells that start with `=`, `+`, `-` or `@` with a single quote; `svg` downloads the drawn svg. The buttons are not shown in the loading, error and empty states.",
+      "Under `prefers-reduced-motion: reduce` the entry animation is off. Under `forced-colors: active` the pattern detail is painted with system colours (`CanvasText` on `Canvas`) so series stay apart when the palette is remapped."
+    ],
+    "a11y": []
+  },
+  "css": {
+    "file": "packages/styles/src/components/charts.css",
+    "classes": [
+      "fkc-charts",
+      "fkc-charts__area",
+      "fkc-charts__axis",
+      "fkc-charts__axistitle",
+      "fkc-charts__band",
+      "fkc-charts__bar",
+      "fkc-charts__center",
+      "fkc-charts__center-label",
+      "fkc-charts__center-percent",
+      "fkc-charts__center-value",
+      "fkc-charts__crosshair",
+      "fkc-charts__description",
+      "fkc-charts__dot",
+      "fkc-charts__empty",
+      "fkc-charts__grid",
+      "fkc-charts__hit",
+      "fkc-charts__hit-area",
+      "fkc-charts__hole",
+      "fkc-charts__item",
+      "fkc-charts__item-percent",
+      "fkc-charts__item-value",
+      "fkc-charts__legend",
+      "fkc-charts__legend-button",
+      "fkc-charts__line",
+      "fkc-charts__mark",
+      "fkc-charts__menu",
+      "fkc-charts__menu-item",
+      "fkc-charts__plot",
+      "fkc-charts__point",
+      "fkc-charts__point--last",
+      "fkc-charts__point--marker",
+      "fkc-charts__point-mark",
+      "fkc-charts__series",
+      "fkc-charts__slice",
+      "fkc-charts__status",
+      "fkc-charts__svg",
+      "fkc-charts__swatch",
+      "fkc-charts__table",
+      "fkc-charts__table-wrap",
+      "fkc-charts__tick",
+      "fkc-charts__title",
+      "fkc-charts__toolbar",
+      "fkc-charts__tooltip",
+      "fkc-charts__tooltip-list",
+      "fkc-charts__tooltip-name",
+      "fkc-charts__tooltip-row",
+      "fkc-charts__tooltip-swatch",
+      "fkc-charts__tooltip-title",
+      "fkc-charts__tooltip-total",
+      "fkc-charts__tooltip-value",
+      "fkc-charts__zero"
+    ],
+    "tokens": [
+      "--fkc-chart-series-1",
+      "--fkc-chart-series-2",
+      "--fkc-chart-series-3",
+      "--fkc-chart-series-4",
+      "--fkc-chart-series-5",
+      "--fkc-chart-series-6",
+      "--fkc-chart-series-7",
+      "--fkc-chart-series-8",
+      "--fkc-chart-stack-gap",
+      "--fkc-charts-axis",
+      "--fkc-charts-grid",
+      "--fkc-charts-height",
+      "--fkc-charts-series-color",
+      "--fkc-charts-text"
+    ],
+    "attributes": [
+      "data-fkc-active",
+      "data-fkc-axis=x",
+      "data-fkc-dim=category",
+      "data-fkc-dim=legend",
+      "data-fkc-dim=series",
+      "data-fkc-dim=slice",
+      "data-fkc-empty",
+      "data-fkc-export",
+      "data-fkc-negative",
+      "data-fkc-sampled",
+      "data-fkc-series=1",
+      "data-fkc-series=2",
+      "data-fkc-series=3",
+      "data-fkc-series=4",
+      "data-fkc-series=5",
+      "data-fkc-series=6",
+      "data-fkc-series=7",
+      "data-fkc-series=8",
+      "data-fkc-shape",
+      "data-fkc-stacked",
+      "data-fkc-type=pie",
+      "data-fkc-visible"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Default",
+      "args": {
+        "title": "Revenue by week",
+        "description": "Weekly revenue against the sales target for Q4.",
+        "data": [
+          {
+            "week": "W1",
+            "revenue": 42,
+            "target": 50
+          },
+          {
+            "week": "W2",
+            "revenue": 58,
+            "target": 55
+          },
+          {
+            "week": "W3",
+            "revenue": 51,
+            "target": 60
+          },
+          {
+            "week": "W4",
+            "revenue": 73,
+            "target": 65
+          },
+          {
+            "week": "W5",
+            "revenue": 68,
+            "target": 70
+          }
+        ],
+        "x": "week",
+        "y": [
+          "revenue",
+          "target"
+        ],
+        "type": "line",
+        "series": [
+          {
+            "key": "revenue",
+            "label": "Revenue"
+          },
+          {
+            "key": "target",
+            "label": "Target"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bar",
+      "args": {
+        "title": "Revenue by week",
+        "description": "Weekly revenue against the sales target for Q4.",
+        "data": [
+          {
+            "week": "W1",
+            "revenue": 42,
+            "target": 50
+          },
+          {
+            "week": "W2",
+            "revenue": 58,
+            "target": 55
+          },
+          {
+            "week": "W3",
+            "revenue": 51,
+            "target": 60
+          },
+          {
+            "week": "W4",
+            "revenue": 73,
+            "target": 65
+          },
+          {
+            "week": "W5",
+            "revenue": 68,
+            "target": 70
+          }
+        ],
+        "x": "week",
+        "y": "revenue",
+        "type": "bar"
+      }
+    },
+    {
+      "name": "Line",
+      "args": {
+        "title": "Revenue by week",
+        "description": "Weekly revenue against the sales target for Q4.",
+        "data": [
+          {
+            "week": "W1",
+            "revenue": 42,
+            "target": 50
+          },
+          {
+            "week": "W2",
+            "revenue": 58,
+            "target": 55
+          },
+          {
+            "week": "W3",
+            "revenue": 51,
+            "target": 60
+          },
+          {
+            "week": "W4",
+            "revenue": 73,
+            "target": 65
+          },
+          {
+            "week": "W5",
+            "revenue": 68,
+            "target": 70
+          }
+        ],
+        "x": "week",
+        "y": "revenue",
+        "type": "line"
+      }
+    },
+    {
+      "name": "Area",
+      "args": {
+        "title": "Revenue by week",
+        "description": "Weekly revenue against the sales target for Q4.",
+        "data": [
+          {
+            "week": "W1",
+            "revenue": 42,
+            "target": 50
+          },
+          {
+            "week": "W2",
+            "revenue": 58,
+            "target": 55
+          },
+          {
+            "week": "W3",
+            "revenue": 51,
+            "target": 60
+          },
+          {
+            "week": "W4",
+            "revenue": 73,
+            "target": 65
+          },
+          {
+            "week": "W5",
+            "revenue": 68,
+            "target": 70
+          }
+        ],
+        "x": "week",
+        "y": "revenue",
+        "type": "area"
+      }
+    },
+    {
+      "name": "Pie",
+      "args": {
+        "title": "Revenue by channel",
+        "description": "Weekly revenue against the sales target for Q4.",
+        "data": [
+          {
+            "channel": "Direct",
+            "revenue": 120
+          },
+          {
+            "channel": "Partner",
+            "revenue": 85
+          },
+          {
+            "channel": "Renewal",
+            "revenue": 65
+          },
+          {
+            "channel": "Trial",
+            "revenue": 30
+          }
+        ],
+        "x": "channel",
+        "y": "revenue",
+        "type": "pie"
+      }
+    },
+    {
+      "name": "Donut",
+      "args": {
+        "title": "Pipeline by stage",
+        "description": "Weekly revenue against the sales target for Q4.",
+        "data": [
+          {
+            "stage": "Qualified",
+            "deals": 24
+          },
+          {
+            "stage": "Proposal",
+            "deals": 15
+          },
+          {
+            "stage": "Negotiation",
+            "deals": 9
+          },
+          {
+            "stage": "Closed",
+            "deals": 6
+          }
+        ],
+        "x": "stage",
+        "y": "deals",
+        "type": "donut"
+      }
+    },
+    {
+      "name": "Scatter",
+      "args": {
+        "title": "Deal size and cycle length",
+        "description": "Larger deals tend to take longer to close.",
+        "data": [
+          {
+            "days": 12,
+            "value": 18
+          },
+          {
+            "days": 24,
+            "value": 42
+          },
+          {
+            "days": 31,
+            "value": 55
+          },
+          {
+            "days": 45,
+            "value": 61
+          },
+          {
+            "days": 58,
+            "value": 90
+          }
+        ],
+        "x": "days",
+        "y": "value",
+        "type": "scatter"
+      }
+    },
+    {
+      "name": "Combo",
+      "args": {
+        "title": "Revenue by week",
+        "description": "Weekly revenue against the sales target for Q4.",
+        "data": [
+          {
+            "week": "W1",
+            "revenue": 42,
+            "target": 50
+          },
+          {
+            "week": "W2",
+            "revenue": 58,
+            "target": 55
+          },
+          {
+            "week": "W3",
+            "revenue": 51,
+            "target": 60
+          },
+          {
+            "week": "W4",
+            "revenue": 73,
+            "target": 65
+          },
+          {
+            "week": "W5",
+            "revenue": 68,
+            "target": 70
+          }
+        ],
+        "x": "week",
+        "y": [
+          "revenue",
+          "target"
+        ],
+        "type": "combo",
+        "series": [
+          {
+            "key": "revenue",
+            "label": "Revenue",
+            "type": "bar"
+          },
+          {
+            "key": "target",
+            "label": "Target",
+            "type": "line"
+          }
+        ],
+        "yLabel": "USD thousands"
+      }
+    },
+    {
+      "name": "Compact",
+      "args": {
+        "title": "Visits",
+        "description": "Weekly revenue against the sales target for Q4.",
+        "data": [
+          {
+            "index": 1,
+            "value": 3
+          },
+          {
+            "index": 2,
+            "value": 9
+          },
+          {
+            "index": 3,
+            "value": 6
+          },
+          {
+            "index": 4,
+            "value": 12
+          },
+          {
+            "index": 5,
+            "value": 10
+          }
+        ],
+        "x": "index",
+        "y": "value",
+        "type": "line",
+        "compact": true
+      }
+    },
+    {
+      "name": "Loading",
+      "args": {
+        "title": "Revenue by week",
+        "description": "Weekly revenue against the sales target for Q4.",
+        "data": [
+          {
+            "week": "W1",
+            "revenue": 42,
+            "target": 50
+          },
+          {
+            "week": "W2",
+            "revenue": 58,
+            "target": 55
+          },
+          {
+            "week": "W3",
+            "revenue": 51,
+            "target": 60
+          },
+          {
+            "week": "W4",
+            "revenue": 73,
+            "target": 65
+          },
+          {
+            "week": "W5",
+            "revenue": 68,
+            "target": 70
+          }
+        ],
+        "x": "week",
+        "y": "revenue",
+        "type": "bar",
+        "states": {
+          "loading": true
+        }
+      }
+    },
+    {
+      "name": "ErrorState",
+      "args": {
+        "title": "Revenue by week",
+        "description": "Weekly revenue against the sales target for Q4.",
+        "data": [
+          {
+            "week": "W1",
+            "revenue": 42,
+            "target": 50
+          },
+          {
+            "week": "W2",
+            "revenue": 58,
+            "target": 55
+          },
+          {
+            "week": "W3",
+            "revenue": 51,
+            "target": 60
+          },
+          {
+            "week": "W4",
+            "revenue": 73,
+            "target": 65
+          },
+          {
+            "week": "W5",
+            "revenue": 68,
+            "target": 70
+          }
+        ],
+        "x": "week",
+        "y": "revenue",
+        "type": "bar",
+        "states": {
+          "error": "Revenue data could not be loaded. Refresh to try again."
+        }
+      }
+    },
+    {
+      "name": "Realistic",
+      "args": {
+        "title": "Revenue by quarter",
+        "description": "New business and renewals together reached 280 thousand USD this year.",
+        "data": [
+          {
+            "quarter": "Q1",
+            "fresh": 55,
+            "renewal": 40
+          },
+          {
+            "quarter": "Q2",
+            "fresh": 70,
+            "renewal": 45
+          },
+          {
+            "quarter": "Q3",
+            "fresh": 62,
+            "renewal": 58
+          },
+          {
+            "quarter": "Q4",
+            "fresh": 80,
+            "renewal": 65
+          }
+        ],
+        "x": "quarter",
+        "y": [
+          "fresh",
+          "renewal"
+        ],
+        "type": "bar",
+        "series": [
+          {
+            "key": "fresh",
+            "label": "New business"
+          },
+          {
+            "key": "renewal",
+            "label": "Renewals"
+          }
+        ],
+        "stacked": true,
+        "axes": {
+          "x": {
+            "label": "Quarter"
+          },
+          "y": {
+            "label": "USD thousands",
+            "min": 0
+          }
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "group": "Types",
+      "prop": "type",
+      "values": [
+        {
+          "label": "bar",
+          "args": {
+            "title": "Revenue by week",
+            "description": "Weekly revenue against the sales target for Q4.",
+            "data": [
+              {
+                "week": "W1",
+                "revenue": 42,
+                "target": 50
+              },
+              {
+                "week": "W2",
+                "revenue": 58,
+                "target": 55
+              },
+              {
+                "week": "W3",
+                "revenue": 51,
+                "target": 60
+              },
+              {
+                "week": "W4",
+                "revenue": 73,
+                "target": 65
+              },
+              {
+                "week": "W5",
+                "revenue": 68,
+                "target": 70
+              }
+            ],
+            "x": "week",
+            "y": [
+              "revenue",
+              "target"
+            ],
+            "type": "bar",
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Revenue"
+              },
+              {
+                "key": "target",
+                "label": "Target"
+              }
+            ]
+          }
+        },
+        {
+          "label": "line",
+          "args": {
+            "title": "Revenue by week",
+            "description": "Weekly revenue against the sales target for Q4.",
+            "data": [
+              {
+                "week": "W1",
+                "revenue": 42,
+                "target": 50
+              },
+              {
+                "week": "W2",
+                "revenue": 58,
+                "target": 55
+              },
+              {
+                "week": "W3",
+                "revenue": 51,
+                "target": 60
+              },
+              {
+                "week": "W4",
+                "revenue": 73,
+                "target": 65
+              },
+              {
+                "week": "W5",
+                "revenue": 68,
+                "target": 70
+              }
+            ],
+            "x": "week",
+            "y": [
+              "revenue",
+              "target"
+            ],
+            "type": "line",
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Revenue"
+              },
+              {
+                "key": "target",
+                "label": "Target"
+              }
+            ]
+          }
+        },
+        {
+          "label": "area",
+          "args": {
+            "title": "Revenue by week",
+            "description": "Weekly revenue against the sales target for Q4.",
+            "data": [
+              {
+                "week": "W1",
+                "revenue": 42,
+                "target": 50
+              },
+              {
+                "week": "W2",
+                "revenue": 58,
+                "target": 55
+              },
+              {
+                "week": "W3",
+                "revenue": 51,
+                "target": 60
+              },
+              {
+                "week": "W4",
+                "revenue": 73,
+                "target": 65
+              },
+              {
+                "week": "W5",
+                "revenue": 68,
+                "target": 70
+              }
+            ],
+            "x": "week",
+            "y": [
+              "revenue",
+              "target"
+            ],
+            "type": "area",
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Revenue"
+              },
+              {
+                "key": "target",
+                "label": "Target"
+              }
+            ]
+          }
+        },
+        {
+          "label": "pie",
+          "args": {
+            "title": "Revenue by week",
+            "description": "Weekly revenue against the sales target for Q4.",
+            "data": [
+              {
+                "week": "W1",
+                "revenue": 42,
+                "target": 50
+              },
+              {
+                "week": "W2",
+                "revenue": 58,
+                "target": 55
+              },
+              {
+                "week": "W3",
+                "revenue": 51,
+                "target": 60
+              },
+              {
+                "week": "W4",
+                "revenue": 73,
+                "target": 65
+              },
+              {
+                "week": "W5",
+                "revenue": 68,
+                "target": 70
+              }
+            ],
+            "x": "week",
+            "y": [
+              "revenue",
+              "target"
+            ],
+            "type": "pie",
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Revenue"
+              },
+              {
+                "key": "target",
+                "label": "Target"
+              }
+            ]
+          }
+        },
+        {
+          "label": "donut",
+          "args": {
+            "title": "Revenue by week",
+            "description": "Weekly revenue against the sales target for Q4.",
+            "data": [
+              {
+                "week": "W1",
+                "revenue": 42,
+                "target": 50
+              },
+              {
+                "week": "W2",
+                "revenue": 58,
+                "target": 55
+              },
+              {
+                "week": "W3",
+                "revenue": 51,
+                "target": 60
+              },
+              {
+                "week": "W4",
+                "revenue": 73,
+                "target": 65
+              },
+              {
+                "week": "W5",
+                "revenue": 68,
+                "target": 70
+              }
+            ],
+            "x": "week",
+            "y": [
+              "revenue",
+              "target"
+            ],
+            "type": "donut",
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Revenue"
+              },
+              {
+                "key": "target",
+                "label": "Target"
+              }
+            ]
+          }
+        },
+        {
+          "label": "scatter",
+          "args": {
+            "title": "Revenue by week",
+            "description": "Weekly revenue against the sales target for Q4.",
+            "data": [
+              {
+                "week": "W1",
+                "revenue": 42,
+                "target": 50
+              },
+              {
+                "week": "W2",
+                "revenue": 58,
+                "target": 55
+              },
+              {
+                "week": "W3",
+                "revenue": 51,
+                "target": 60
+              },
+              {
+                "week": "W4",
+                "revenue": 73,
+                "target": 65
+              },
+              {
+                "week": "W5",
+                "revenue": 68,
+                "target": 70
+              }
+            ],
+            "x": "week",
+            "y": [
+              "revenue",
+              "target"
+            ],
+            "type": "scatter",
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Revenue"
+              },
+              {
+                "key": "target",
+                "label": "Target"
+              }
+            ]
+          }
+        },
+        {
+          "label": "combo",
+          "args": {
+            "title": "Revenue by week",
+            "description": "Weekly revenue against the sales target for Q4.",
+            "data": [
+              {
+                "week": "W1",
+                "revenue": 42,
+                "target": 50
+              },
+              {
+                "week": "W2",
+                "revenue": 58,
+                "target": 55
+              },
+              {
+                "week": "W3",
+                "revenue": 51,
+                "target": 60
+              },
+              {
+                "week": "W4",
+                "revenue": 73,
+                "target": 65
+              },
+              {
+                "week": "W5",
+                "revenue": 68,
+                "target": 70
+              }
+            ],
+            "x": "week",
+            "y": [
+              "revenue",
+              "target"
+            ],
+            "type": "combo",
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Revenue"
+              },
+              {
+                "key": "target",
+                "label": "Target"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "group": "Curve options",
+      "prop": "curve",
+      "values": [
+        {
+          "label": "linear",
+          "args": {
+            "title": "Revenue by week",
+            "description": "Weekly revenue against the sales target for Q4.",
+            "data": [
+              {
+                "week": "W1",
+                "revenue": 42,
+                "target": 50
+              },
+              {
+                "week": "W2",
+                "revenue": 58,
+                "target": 55
+              },
+              {
+                "week": "W3",
+                "revenue": 51,
+                "target": 60
+              },
+              {
+                "week": "W4",
+                "revenue": 73,
+                "target": 65
+              },
+              {
+                "week": "W5",
+                "revenue": 68,
+                "target": 70
+              }
+            ],
+            "x": "week",
+            "y": [
+              "revenue",
+              "target"
+            ],
+            "type": "line",
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Revenue"
+              },
+              {
+                "key": "target",
+                "label": "Target"
+              }
+            ],
+            "curve": "linear"
+          }
+        },
+        {
+          "label": "smooth",
+          "args": {
+            "title": "Revenue by week",
+            "description": "Weekly revenue against the sales target for Q4.",
+            "data": [
+              {
+                "week": "W1",
+                "revenue": 42,
+                "target": 50
+              },
+              {
+                "week": "W2",
+                "revenue": 58,
+                "target": 55
+              },
+              {
+                "week": "W3",
+                "revenue": 51,
+                "target": 60
+              },
+              {
+                "week": "W4",
+                "revenue": 73,
+                "target": 65
+              },
+              {
+                "week": "W5",
+                "revenue": 68,
+                "target": 70
+              }
+            ],
+            "x": "week",
+            "y": [
+              "revenue",
+              "target"
+            ],
+            "type": "line",
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Revenue"
+              },
+              {
+                "key": "target",
+                "label": "Target"
+              }
+            ],
+            "curve": "smooth"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Compact",
+          "args": {
+            "title": "Revenue by week",
+            "description": "Weekly revenue against the sales target for Q4.",
+            "data": [
+              {
+                "week": "W1",
+                "revenue": 42,
+                "target": 50
+              },
+              {
+                "week": "W2",
+                "revenue": 58,
+                "target": 55
+              },
+              {
+                "week": "W3",
+                "revenue": 51,
+                "target": 60
+              },
+              {
+                "week": "W4",
+                "revenue": 73,
+                "target": 65
+              },
+              {
+                "week": "W5",
+                "revenue": 68,
+                "target": 70
+              }
+            ],
+            "x": "week",
+            "y": [
+              "revenue",
+              "target"
+            ],
+            "type": "line",
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Revenue"
+              },
+              {
+                "key": "target",
+                "label": "Target"
+              }
+            ],
+            "compact": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "type",
+      "kind": "prop",
+      "type": "ChartType",
+      "required": true,
+      "default": null,
+      "description": "Chart family to draw."
+    },
+    {
+      "name": "data",
+      "kind": "prop",
+      "type": "ChartDatum[]",
+      "required": true,
+      "default": null,
+      "description": "One row per category (or per point for a scatter)."
+    },
+    {
+      "name": "x",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Row field that names the category; the numeric x field of a scatter."
+    },
+    {
+      "name": "y",
+      "kind": "prop",
+      "type": "string | string[]",
+      "required": true,
+      "default": null,
+      "description": "Row field of each series; an array draws several series."
+    },
+    {
+      "name": "series",
+      "kind": "prop",
+      "type": "ChartSeriesConfig[]",
+      "required": false,
+      "default": null,
+      "description": "Label and, for a combo, drawing type of each y field."
+    },
+    {
+      "name": "title",
+      "kind": "prop",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "description": "Visible caption and accessible name of the chart."
+    },
+    {
+      "name": "description",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text summary of the trend, used as the accessible description."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Explicit chart height in pixels, or the compact view height; when omitted the full chart follows aspectRatio."
+    },
+    {
+      "name": "aspectRatio",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Width-to-height ratio used when height is omitted (default 16/9)."
+    },
+    {
+      "name": "compact",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Renders a word-sized sparkline from `data` instead of a full chart (default false)."
+    },
+    {
+      "name": "width",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Compact view width in pixels (default 120); the first `y` field is the series."
+    },
+    {
+      "name": "xLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Explicit x axis title (same as axes.x.label)."
+    },
+    {
+      "name": "yLabel",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Explicit y axis title (same as axes.y.label)."
+    },
+    {
+      "name": "axes",
+      "kind": "prop",
+      "type": "ChartsAxes",
+      "required": false,
+      "default": null,
+      "description": "Axis titles and value axis bounds."
+    },
+    {
+      "name": "legend",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows the series legend (default true)."
+    },
+    {
+      "name": "curve",
+      "kind": "prop",
+      "type": "'linear' | 'smooth'",
+      "required": false,
+      "default": null,
+      "description": "Line and area interpolation: smooth monotone cubic (default), or straight segments."
+    },
+    {
+      "name": "stacked",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Stacks the series of a bar or area chart in each category, instead of drawing them side by side."
+    },
+    {
+      "name": "showTable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Renders the data table visibly as well as for assistive technology (default false)."
+    },
+    {
+      "name": "formatValue",
+      "kind": "prop",
+      "type": "(value: number) => string",
+      "required": false,
+      "default": null,
+      "description": "Formats every value shown in ticks, tooltips, legend and table."
+    },
+    {
+      "name": "maxPoints",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Rows above this limit are reduced with lttb in line, area, scatter and combo charts (default 500)."
+    },
+    {
+      "name": "states",
+      "kind": "prop",
+      "type": "ChartsStates",
+      "required": false,
+      "default": null,
+      "description": "Loading and error states; empty data is detected by the chart itself."
+    },
+    {
+      "name": "export",
+      "kind": "prop",
+      "type": "boolean | ChartExportFormat[]",
+      "required": false,
+      "default": null,
+      "description": "Download buttons: true for CSV and SVG, or a list of formats (default false)."
+    },
+    {
+      "name": "exportable",
+      "kind": "prop",
+      "type": "ComponentType<ChartsExportProps>",
+      "required": false,
+      "default": null,
+      "description": "Supplies the toolbar for `export`; pass `ChartsExporter` from `Charts/export` to enable downloads."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text colour, token name or CSS colour; feeds `--fkc-charts-fg`."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface colour, token name or CSS colour; feeds `--fkc-charts-bg`."
+    }
+  ],
+  "extends": [
+    "Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'>, ChartsPartsProps"
+  ],
+  "contract": {
+    "tier": "B",
+    "element": "figure",
+    "parts": [
+      "root",
+      "title",
+      "description",
+      "plot",
+      "svg",
+      "legend",
+      "item",
+      "swatch",
+      "axis",
+      "axistitle",
+      "tick",
+      "grid",
+      "zero",
+      "mark",
+      "hole",
+      "tooltip",
+      "table",
+      "toolbar",
+      "status",
+      "empty"
+    ],
+    "variants": [
+      "bar",
+      "line",
+      "area",
+      "pie",
+      "donut",
+      "scatter",
+      "combo"
+    ],
+    "sizes": [],
+    "states": [
+      "hover",
+      "focus-visible",
+      "empty",
+      "loading",
+      "error",
+      "sampled"
+    ],
+    "dataAttributes": [
+      "data-fkc-type",
+      "data-fkc-series",
+      "data-fkc-empty",
+      "data-fkc-sampled",
+      "data-fkc-shape",
+      "data-fkc-axis"
+    ],
+    "tokens": [
+      "--fkc-chart-1",
+      "--fkc-chart-2",
+      "--fkc-chart-3",
+      "--fkc-chart-4",
+      "--fkc-chart-5",
+      "--fkc-chart-6",
+      "--fkc-chart-7",
+      "--fkc-chart-8",
+      "--fkc-chart-series-1",
+      "--fkc-chart-series-2",
+      "--fkc-chart-series-3",
+      "--fkc-chart-series-4",
+      "--fkc-chart-series-5",
+      "--fkc-chart-series-6",
+      "--fkc-chart-series-7",
+      "--fkc-chart-series-8",
+      "--fkc-charts-series-color",
+      "--fkc-charts-height",
+      "--fkc-charts-axis",
+      "--fkc-charts-grid",
+      "--fkc-charts-text"
+    ],
+    "texts": [
+      "charts.empty",
+      "charts.category",
+      "charts.value",
+      "charts.percent",
+      "charts.loading",
+      "charts.error",
+      "charts.export",
+      "charts.exportCsv",
+      "charts.exportSvg",
+      "charts.sampled"
+    ],
+    "shortcuts": [],
+    "primitives": [
+      "Scale"
+    ],
+    "spec": "spec/components/Charts.md"
+  }
+}
