@@ -378,8 +378,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(inp
     messageText ??
     (error === true ? undefined : valError) ??
     (belowMin ? strengthLabel : undefined);
+  // A FormField around the input passes `aria-invalid` down as a control prop: honour it.
+  const fieldInvalid = controlRest['aria-invalid'] === true || controlRest['aria-invalid'] === 'true';
   const invalid =
     error === true ||
+    fieldInvalid ||
     Boolean(shownError) ||
     Boolean(
       isMasked &&

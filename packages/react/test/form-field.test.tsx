@@ -139,6 +139,28 @@ describe('FormField — render-prop (recommended form)', () => {
   });
 });
 
+describe('FormField — library controls', () => {
+  it('marks the Input field aria-invalid when the FormField has an error', () => {
+    render(
+      <FormField label="Email" error="Enter a valid email">
+        <Input />
+      </FormField>
+    );
+    const control = screen.getByLabelText('Email');
+    expect(control.getAttribute('aria-invalid')).toBe('true');
+    expect(control.getAttribute('aria-describedby')).toContain(screen.getByText('Enter a valid email').id);
+  });
+
+  it('leaves the Input valid without an error', () => {
+    render(
+      <FormField label="Email">
+        <Input />
+      </FormField>
+    );
+    expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBeNull();
+  });
+});
+
 describe('FormField — single element (clone)', () => {
   it('clones the child with id, aria-describedby and aria-invalid', () => {
     render(
