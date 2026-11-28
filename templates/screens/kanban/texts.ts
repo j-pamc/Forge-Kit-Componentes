@@ -1,0 +1,40 @@
+export const texts = {
+  en: {
+    label: 'Project board',
+    todo: 'To do',
+    doing: 'In progress',
+    review: 'Review',
+    done: 'Done',
+    card1: 'Design the sign-in screen',
+    card2: 'Write the API contract',
+    card3: 'Set up continuous integration',
+    card4: 'Review the accessibility report',
+    card5: 'Fix the date picker on small screens',
+    card6: 'Publish the release notes',
+    description: 'Short description of the work.',
+    addTitle: 'New card',
+    titleField: 'Title',
+    add: 'Add card',
+    cancel: 'Cancel',
+    moved: 'Card moved'
+  },
+  pt: {
+    label: 'Quadro do projeto',
+    todo: 'Por fazer',
+    doing: 'Em curso',
+    review: 'Em revisão',
+    done: 'Concluído',
+    card1: 'Desenhar o ecrã de início de sessão',
+    card2: 'Escrever o contrato da API',
+    card3: 'Configurar a integração contínua',
+    card4: 'Rever o relatório de acessibilidade',
+    card5: 'Corrigir o seletor de datas em ecrãs pequenos',
+    card6: 'Publicar as notas da versão',
+    description: 'Descrição curta do trabalho.',
+    addTitle: 'Novo cartão',
+    titleField: 'Título',
+    add: 'Adicionar cartão',
+    cancel: 'Cancelar',
+    moved: 'Cartão movido'
+  }
+} as const;

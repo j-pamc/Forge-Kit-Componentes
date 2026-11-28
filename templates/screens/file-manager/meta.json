@@ -1,0 +1,6 @@
+{
+  "id": "file-manager",
+  "title": "File manager",
+  "description": "A folder tree with list and grid views, sorting, rename, delete with confirmation and a preview pane.",
+  "components": ["FileExplorer", "Heading", "Text"]
+}

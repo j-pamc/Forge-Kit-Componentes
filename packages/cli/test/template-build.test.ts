@@ -10,8 +10,8 @@ const build = (options: Partial<TemplateOptions>) =>
   buildTemplate({ screens: ids, framework: 'next', i18n: false, project: true, ...options }, sources, catalog, versions, projects);
 
 describe('templates', () => {
-  it('offers the first five screens', () => {
-    expect(ids).toEqual(['crud-list', 'dashboard', 'error', 'forgot-password', 'login', 'maintenance', 'profile', 'record-detail', 'register', 'settings']);
+  it('offers the ready-made screens', () => {
+    expect(ids).toEqual(['agenda', 'crud-list', 'dashboard', 'error', 'file-manager', 'forgot-password', 'inbox', 'kanban', 'login', 'maintenance', 'profile', 'record-detail', 'register', 'settings', 'wizard']);
   });
 
   it('is up to date with the files in templates/', () => {

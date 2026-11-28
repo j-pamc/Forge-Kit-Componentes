@@ -1,0 +1,6 @@
+{
+  "id": "kanban",
+  "title": "Kanban board",
+  "description": "A board with columns, limits, drag and keyboard moves, and a dialog to add cards.",
+  "components": ["Kanban", "Dialog", "FormField", "Input", "Toast"]
+}

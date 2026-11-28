@@ -10,6 +10,11 @@ const load = (importer: () => Promise<{ default: ComponentType }>) => dynamic(im
 
 /** One lazy chunk per screen: a preview costs nothing until it is on the page. */
 export const PREVIEWS: Record<string, ComponentType> = {
+  agenda: load(() => import('@templates/screens/agenda/Screen')),
+  'file-manager': load(() => import('@templates/screens/file-manager/Screen')),
+  inbox: load(() => import('@templates/screens/inbox/Screen')),
+  kanban: load(() => import('@templates/screens/kanban/Screen')),
+  wizard: load(() => import('@templates/screens/wizard/Screen')),
   'crud-list': load(() => import('@templates/screens/crud-list/Screen')),
   dashboard: load(() => import('@templates/screens/dashboard/Screen')),
   error: load(() => import('@templates/screens/error/Screen')),

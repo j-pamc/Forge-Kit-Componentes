@@ -1,0 +1,6 @@
+{
+  "id": "agenda",
+  "title": "Agenda",
+  "description": "A day, week, month and agenda calendar where events can be created, dragged and resized.",
+  "components": ["Scheduler", "Dialog", "FormField", "Input", "Toast"]
+}

@@ -15,6 +15,10 @@ import Login from '../screens/login/Screen';
 import Register from '../screens/register/Screen';
 import ForgotPassword from '../screens/forgot-password/Screen';
 import Maintenance from '../screens/maintenance/Screen';
+import Kanban from '../screens/kanban/Screen';
+import Agenda from '../screens/agenda/Screen';
+import Inbox from '../screens/inbox/Screen';
+import FileManager from '../screens/file-manager/Screen';
 
 export interface AdminAppProps {
   /** Current location, for example `/projects`. Keep it in your router or in state. */
@@ -66,13 +70,17 @@ export default function AdminApp({ path, navigate }: AdminAppProps) {
   const pages: Record<string, ReactElement> = {
     '/': <Dashboard />,
     '/projects': <CrudList />,
+    '/board': <Kanban />,
+    '/calendar': <Agenda />,
+    '/inbox': <Inbox />,
+    '/files': <FileManager />,
     '/orders': <RecordDetail onBack={() => navigate('/')} />,
     '/profile': <Profile onEdit={() => navigate('/settings')} />,
     '/settings': <Settings />
   };
   const page = pages[clean] ?? <ErrorScreen kind="not-found" onHome={() => navigate('/')} />;
 
-  const item = (id: string, label: string, href: string, icon: 'home' | 'folder' | 'list' | 'user' | 'settings') => ({
+  const item = (id: string, label: string, href: string, icon: 'home' | 'folder' | 'list' | 'user' | 'settings' | 'columns' | 'calendar' | 'envelope' | 'file') => ({
     id,
     label,
     href,
@@ -111,7 +119,7 @@ export default function AdminApp({ path, navigate }: AdminAppProps) {
             {
               id: 'workspace',
               label: t.workspace,
-              items: [item('dashboard', t.dashboard, '/', 'home'), item('projects', t.projects, '/projects', 'folder'), item('orders', t.orders, '/orders', 'list')]
+              items: [item('dashboard', t.dashboard, '/', 'home'), item('projects', t.projects, '/projects', 'folder'), item('board', t.board, '/board', 'columns'), item('calendar', t.calendar, '/calendar', 'calendar'), item('inbox', t.inbox, '/inbox', 'envelope'), item('files', t.files, '/files', 'file'), item('orders', t.orders, '/orders', 'list')]
             },
             { id: 'account', label: t.account, items: [item('profile', t.profile, '/profile', 'user'), item('settings', t.settings, '/settings', 'settings')] }
           ]}

@@ -1,0 +1,6 @@
+{
+  "id": "wizard",
+  "title": "Wizard",
+  "description": "A multi-step setup flow with a stepper, validation per step, a review step and a finished state.",
+  "components": ["Stepper", "FormField", "Input", "Select", "RadioGroup", "Card", "EmptyState"]
+}

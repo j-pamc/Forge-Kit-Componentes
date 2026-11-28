@@ -1,0 +1,6 @@
+{
+  "id": "inbox",
+  "title": "Inbox",
+  "description": "A message list with unread markers, a reading pane, archive, mark as unread and a confirmed delete.",
+  "components": ["ListGroup", "Avatar", "Badge", "Card", "EmptyState", "useConfirm", "useToast"]
+}
