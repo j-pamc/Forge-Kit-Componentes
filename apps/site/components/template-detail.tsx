@@ -2,14 +2,20 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Badge, Button, Card, Heading, Icon, Select, Stack, Switch, Tabs, Text } from '@forgekc/react';
+import { Badge, Button, ButtonGroup, Card, Heading, Icon, Select, Stack, Switch, Tabs, Text, Toggler } from '@forgekc/react';
 import data from '@forgekc/cli/templates.json';
 import { buildTemplate, englishOnly, type TemplateFramework, type TemplateProject, type TemplateScreen } from '@forgekc/cli/template-build';
 import { zip } from '@/lib/zip';
 import type { Locale } from '@/lib/locale-utils';
 import { useSiteChrome } from '@/lib/site-chrome-context';
 import { CodeBlock } from './code-block';
-import { Preview } from './templates-previews';
+import { Preview, type PreviewViewport } from './templates-previews';
+
+const VIEWPORTS: Array<{ id: PreviewViewport; label: string }> = [
+  { id: 'desktop', label: 'Desktop' },
+  { id: 'tablet', label: 'Tablet' },
+  { id: 'mobile', label: 'Mobile' }
+];
 
 const { catalog, projects, sources, versions } = data as {
   catalog: TemplateScreen[];
@@ -32,6 +38,7 @@ export function TemplateDetail({ id, locale: _locale }: { id: string; locale: Lo
   const { base } = useSiteChrome();
   const [framework, setFramework] = useState<TemplateFramework>('next');
   const [i18n, setI18n] = useState(false);
+  const [viewport, setViewport] = useState<PreviewViewport>('desktop');
 
   const project = projects.find((item) => item.id === id);
   const screen = catalog.find((item) => item.id === id);
@@ -80,7 +87,19 @@ export function TemplateDetail({ id, locale: _locale }: { id: string; locale: Lo
         ) : null}
       </header>
 
-      <Preview id={id} tall />
+      <Stack direction="row" gap="sm" align="center" justify="between" wrap className="site-templates__toolbar">
+        <Text size="sm" color="muted">
+          Live preview: it runs the same code you copy below.
+        </Text>
+        <ButtonGroup label="Preview width" size="sm">
+          {VIEWPORTS.map((option) => (
+            <Toggler key={option.id} size="sm" variant="outline" pressed={viewport === option.id} onPressedChange={() => setViewport(option.id)}>
+              {option.label}
+            </Toggler>
+          ))}
+        </ButtonGroup>
+      </Stack>
+      <Preview id={id} tall viewport={viewport} />
 
       <Card padding="md" className="site-templates__options">
         <Stack direction="row" gap="lg" align="end" wrap>
