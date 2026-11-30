@@ -4,7 +4,7 @@
     "purpose": "A column grid that owns the container-query context for its items.",
     "behavior": [
       "Sets `--fkc-grid-columns` (clamped to at least 1) and `data-fkc-gap`.",
-      "Items respond to the grid container width, not the viewport (see GridItem).",
+      "Items respond to the grid container width, not the viewport (see GridItem). Responsive `columns` and `gap` follow the nearest layout container around the grid (Container, Stack or an outer Grid), because a container cannot query its own size; a grid with no such ancestor keeps its `base` values.",
       "`columns` is a whole number from 1 to 12 (fractions are rounded) and the `gap` prop wins over a passed `data-fkc-gap`; a focused grid or cell shows the focus ring and long words wrap inside a cell."
     ],
     "a11y": [

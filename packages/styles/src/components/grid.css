@@ -58,14 +58,32 @@
     box-shadow: var(--fkc-focus-ring);
   }
 
-  @container fkc-grid (min-width: 30rem) {
-    .fkc-grid-item {
-      grid-column: span var(--fkc-grid-span-sm, var(--_span-sm));
-    }
-
+  /* Column counts follow the nearest layout container around the grid (a Stack, another Grid,
+     the app shell). A container cannot query itself, so the grid's own size only drives its items. */
+  @container fkc-layout (min-width: 30rem) {
     .fkc-grid[data-fkc-responsive] {
       --_columns: var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12));
       gap: var(--fkc-grid-gap-sm, var(--fkc-grid-gap-base, var(--fkc-space-3)));
+    }
+  }
+
+  @container fkc-layout (min-width: 48rem) {
+    .fkc-grid[data-fkc-responsive] {
+      --_columns: var(--fkc-grid-columns-md, var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12)));
+      gap: var(--fkc-grid-gap-md, var(--fkc-grid-gap-sm, var(--fkc-grid-gap-base, var(--fkc-space-3))));
+    }
+  }
+
+  @container fkc-layout (min-width: 64rem) {
+    .fkc-grid[data-fkc-responsive] {
+      --_columns: var(--fkc-grid-columns-lg, var(--fkc-grid-columns-md, var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12))));
+      gap: var(--fkc-grid-gap-lg, var(--fkc-grid-gap-md, var(--fkc-grid-gap-sm, var(--fkc-grid-gap-base, var(--fkc-space-3)))));
+    }
+  }
+
+  @container fkc-grid (min-width: 30rem) {
+    .fkc-grid-item {
+      grid-column: span var(--fkc-grid-span-sm, var(--_span-sm));
     }
   }
 
@@ -73,21 +91,11 @@
     .fkc-grid-item {
       grid-column: span var(--fkc-grid-span-md, var(--_span-md));
     }
-
-    .fkc-grid[data-fkc-responsive] {
-      --_columns: var(--fkc-grid-columns-md, var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12)));
-      gap: var(--fkc-grid-gap-md, var(--fkc-grid-gap-sm, var(--fkc-grid-gap-base, var(--fkc-space-3))));
-    }
   }
 
   @container fkc-grid (min-width: 64rem) {
     .fkc-grid-item {
       grid-column: span var(--fkc-grid-span-lg, var(--_span-lg));
-    }
-
-    .fkc-grid[data-fkc-responsive] {
-      --_columns: var(--fkc-grid-columns-lg, var(--fkc-grid-columns-md, var(--fkc-grid-columns-sm, var(--fkc-grid-columns-base, 12))));
-      gap: var(--fkc-grid-gap-lg, var(--fkc-grid-gap-md, var(--fkc-grid-gap-sm, var(--fkc-grid-gap-base, var(--fkc-space-3)))));
     }
   }
 
