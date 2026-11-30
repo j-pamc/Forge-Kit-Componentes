@@ -3,13 +3,21 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import { ForgeKCProvider } from '../src';
 import { Gantt, type GanttTask } from '../src/entries/planning';
 import { dayNumber } from '../src/Gantt/schedule';
 
-afterEach(cleanup);
+// The view is anchored on the current date, so pin it to keep the fixtures meaningful.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-10T12:00:00'));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  cleanup();
+});
 
 const TASKS: GanttTask[] = [
   {
