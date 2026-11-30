@@ -188,6 +188,9 @@ export interface FileExplorerProps
 }
 
 /** English defaults come from the registry (@forgekc/core, T3.5). */
+/** Id of the "All files" node that sits above the folders in the tree. */
+const ROOT_ID = '__fkc-file-explorer-root__';
+
 const DEFAULT_TEXTS = messagesFor('fileExplorer');
 
 /** Normalises the single-id and list forms of the selection props to a list of ids. */
@@ -272,7 +275,6 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
 
   const [focusedId, setFocusedId] = useState<string | undefined>(undefined);
   const [anchorId, setAnchorId] = useState<string | undefined>(undefined);
-  const [treeSelectedId, setTreeSelectedId] = useState<string | undefined>(undefined);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [menuTarget, setMenuTarget] = useState<string | null>(null);
@@ -285,7 +287,13 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
 
   const byId = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const nodes = useMemo(() => folderNodes(items, null), [items]);
-  const defaultExpanded = useMemo(() => expandedFolders(items), [items]);
+  // The tree starts at the root, so it reads as a folder hierarchy and not as a second copy of the contents.
+  const rootLabel = textOf('root');
+  const treeNodes = useMemo(
+    () => [{ id: ROOT_ID, label: rootLabel, children: nodes.length > 0 ? nodes : undefined }],
+    [rootLabel, nodes]
+  );
+  const defaultExpanded = useMemo(() => [ROOT_ID, ...expandedFolders(items)], [items]);
   const contents = useMemo(
     () => sortContents(items.filter((item) => item.parentId === current), activeSortBy, activeSortDirection),
     [items, current, activeSortBy, activeSortDirection]
@@ -354,7 +362,6 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
   const openFolderFromTree = (id: string) => {
     const item = byId.get(id);
     if (item?.kind !== 'folder') return;
-    setTreeSelectedId(id);
     navigate(id);
   };
 
@@ -471,7 +478,7 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
   const handleTreeKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const node = (event.target as HTMLElement).closest<HTMLElement>('[data-fkc-node]');
     const id = node?.dataset.fkcNode;
-    if (!id) return;
+    if (!id || id === ROOT_ID) return;
     if (event.key === 'Enter' && byId.get(id)?.kind === 'folder') {
       event.preventDefault();
       openFolderFromTree(id);
@@ -489,6 +496,12 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
     return id && byId.get(id)?.kind === 'folder' ? id : null;
   };
 
+  const treeDropTargetFrom = (target: EventTarget | null): string | null | undefined => {
+    const node = target instanceof HTMLElement ? target.closest<HTMLElement>('[data-fkc-node]') : null;
+    if (node?.dataset.fkcNode === ROOT_ID) return null;
+    return treeFolderIdFrom(target) ?? undefined;
+  };
+
   const dropInto = (targetFolderId: string | null, event?: DragEvent<HTMLElement>) => {
     const id =
       draggedRef.current ?? draggedId ?? event?.dataTransfer?.getData('text/plain') ?? null;
@@ -500,8 +513,8 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
 
   const handleTreeDrop = (event: DragEvent<HTMLDivElement>) => {
     if (!onMove) return;
-    const folderId = treeFolderIdFrom(event.target);
-    if (folderId === null) return;
+    const folderId = treeDropTargetFrom(event.target);
+    if (folderId === undefined) return;
     event.preventDefault();
     dropInto(folderId, event);
   };
@@ -568,16 +581,16 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
           if (id) openFolderFromTree(id);
         }}
         onDragOver={(event: DragEvent<HTMLDivElement>) => {
-          if (onMove && treeFolderIdFrom(event.target)) event.preventDefault();
+          if (onMove && treeDropTargetFrom(event.target) !== undefined) event.preventDefault();
         }}
         onDrop={handleTreeDrop}
       >
         <Tree
-          nodes={nodes}
+          nodes={treeNodes}
           label={text('folders')}
-          selected={treeSelectedId ?? current ?? undefined}
+          selected={current ?? ROOT_ID}
           defaultExpanded={defaultExpanded}
-          onSelect={(id) => setTreeSelectedId(id)}
+          onSelect={(id) => (id === ROOT_ID ? navigate(null) : openFolderFromTree(id))}
         />
       </div>
 

@@ -8,6 +8,8 @@
     --_radius: var(--fkc-radius-md);
     --_gap: var(--fkc-space-4);
     --_pane-min: var(--fkc-size-192);
+    --_tree-w: 14rem;
+    --_main-min: 20rem;
     --_tree-bg: var(--fkc-color-surface-sunken);
     --_row-h: var(--fkc-size-32);
     --_row-hover: var(--fkc-color-surface-sunken);
@@ -31,11 +33,10 @@
     box-sizing: border-box;
     container: fkc-file-explorer / inline-size;
     inline-size: 100%;
-    display: grid;
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(100%, var(--fkc-file-explorer-pane-min, var(--_pane-min))), 1fr)
-    );
+    /* A narrow folder column beside the contents; below the two widths it stacks on top. */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
     gap: var(--fkc-file-explorer-gap, var(--_gap));
     max-inline-size: 100%;
     min-inline-size: 0;
@@ -45,6 +46,7 @@
   }
 
   .fkc-file-explorer__tree {
+    flex: 0 1 var(--fkc-file-explorer-tree-w, var(--_tree-w));
     min-inline-size: 0;
     padding: var(--fkc-file-explorer-cell-padding, var(--_cell-padding));
     background: var(--fkc-file-explorer-tree-bg, var(--_tree-bg));
@@ -59,6 +61,16 @@
     flex-direction: column;
     gap: var(--fkc-space-2);
     min-inline-size: 0;
+  }
+
+  .fkc-file-explorer__main {
+    flex: 1 1 var(--fkc-file-explorer-main-min, var(--_main-min));
+  }
+
+  @container fkc-file-explorer (max-width: 35rem) {
+    .fkc-file-explorer__tree {
+      flex-basis: 100%;
+    }
   }
 
   .fkc-file-explorer__body {
@@ -234,7 +246,7 @@
     align-items: center;
     gap: var(--fkc-space-2);
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .fkc-file-explorer__name .fkc-inplace-edit {
@@ -274,8 +286,9 @@
     min-inline-size: 0;
   }
 
-  /* Narrow: the modified date gives way so names keep their words; Sort by still offers it. */
-  @container fkc-file-explorer (max-width: 26rem) {
+  /* Narrow list (the whole explorer, or the pane beside the folder column): the modified date gives way so
+     names keep their words; Sort by still offers it. */
+  @container fkc-file-explorer ((max-width: 26rem) or ((min-width: 35rem) and (max-width: 41rem))) {
     .fkc-file-explorer__header,
     .fkc-file-explorer__row {
       grid-template-columns: minmax(0, 1fr) var(--fkc-file-explorer-size-w, var(--_size-w));
@@ -284,10 +297,6 @@
     .fkc-file-explorer__header button:last-child,
     .fkc-file-explorer__listbox:not([data-fkc-view="grid"]) .fkc-file-explorer__modified {
       display: none;
-    }
-
-    .fkc-file-explorer__name {
-      overflow-wrap: break-word;
     }
   }
 

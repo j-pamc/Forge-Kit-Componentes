@@ -273,9 +273,9 @@ describe('FileExplorer — audit fixes', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
-  it('css: long names wrap and selection survives forced colors', () => {
+  it('css: long names wrap at word breaks and selection survives forced colors', () => {
     const css = readFileSync(path.resolve(process.cwd(), '..', 'styles', 'src', 'components', 'file-explorer.css'), 'utf8');
-    expect(css).toMatch(/\.fkc-file-explorer__name \{[^}]*overflow-wrap: anywhere/);
+    expect(css).toMatch(/\.fkc-file-explorer__name \{[^}]*overflow-wrap: break-word/);
     expect(css).toContain('@media (forced-colors: active)');
   });
 });

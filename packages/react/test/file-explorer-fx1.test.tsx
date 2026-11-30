@@ -65,21 +65,25 @@ describe('T1314 — controlled state', () => {
 });
 
 describe('T1314 — opening and renaming', () => {
-  it('single click in the tree selects without navigating; double click and Enter open', () => {
+  it('a click on a folder in the tree opens it, and the root node goes back to the top', () => {
     const onNavigate = vi.fn();
     render(<FileExplorer items={ITEMS} onNavigate={onNavigate} />);
     const tree = screen.getByRole('tree', { name: 'Folders' });
     const folder = within(tree).getByRole('treeitem', { name: 'src' });
 
     fireEvent.click(folder);
-    expect(onNavigate).not.toHaveBeenCalled();
-
-    fireEvent.doubleClick(folder);
     expect(onNavigate).toHaveBeenLastCalledWith('src');
 
-    fireEvent.keyDown(folder, { key: 'Enter' });
-    expect(onNavigate).toHaveBeenLastCalledWith('src');
-    expect(onNavigate).toHaveBeenCalledTimes(2);
+    fireEvent.click(within(tree).getByRole('treeitem', { name: /^All files/ }));
+    expect(onNavigate).toHaveBeenLastCalledWith(null);
+  });
+
+  it('the tree starts at an All files node with the folders under it', () => {
+    render(<FileExplorer items={ITEMS} />);
+    const tree = screen.getByRole('tree', { name: 'Folders' });
+    const root = within(tree).getByRole('treeitem', { name: /^All files/ });
+    expect(root.getAttribute('aria-selected')).toBe('true');
+    expect(within(tree).getByRole('treeitem', { name: 'src' })).toBeTruthy();
   });
 
   it('single click in the contents selects, double click opens', () => {
@@ -122,7 +126,7 @@ describe('FX1 — improvements', () => {
   it('navigates from a breadcrumb segment', () => {
     const onNavigate = vi.fn();
     render(<FileExplorer items={ITEMS} defaultCurrentId="src" onNavigate={onNavigate} />);
-    fireEvent.click(screen.getByRole('button', { name: 'All files' }));
+    fireEvent.click(screen.getByRole('button', { name: /^All files/ }));
     expect(onNavigate).toHaveBeenCalledWith(null);
   });
 
