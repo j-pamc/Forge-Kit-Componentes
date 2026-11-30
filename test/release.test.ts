@@ -1,18 +1,19 @@
 /**
  * Spec tests — release guard (T1.7)
  *
- * The five public packages form a fixed group: one version, one tag.
+ * The six public packages form a fixed group: one version, one tag.
  */
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error — plain ESM script without its own types
 import { releaseVersions, checkRelease } from '../scripts/check-release-version.mjs';
 
 describe('T1.7 — release guard', () => {
-  it('reads the five public packages and leaves the private demo out', () => {
+  it('reads the six public packages and leaves the private demo out', () => {
     const versions = releaseVersions() as Map<string, string>;
-    expect(versions.size).toBe(5);
+    expect(versions.size).toBe(6);
     expect([...versions.keys()].sort()).toEqual([
       '@forgekc/behaviors',
+      '@forgekc/cli',
       '@forgekc/core',
       '@forgekc/react',
       '@forgekc/styles',

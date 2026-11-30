@@ -1,6 +1,7 @@
 {
   "name": "@forgekc/behaviors",
   "version": "0.0.1",
+  "license": "MIT",
   "description": "Behavior controllers in pure TypeScript (focus, keyboard, positioning...)",
   "type": "module",
   "sideEffects": false,

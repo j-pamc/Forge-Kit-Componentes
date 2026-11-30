@@ -1,6 +1,7 @@
 {
   "name": "@forgekc/react",
   "version": "0.0.1",
+  "license": "MIT",
   "description": "React components from ForgeKC — same look, zero runtime dependencies",
   "type": "module",
   "sideEffects": false,

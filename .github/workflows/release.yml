@@ -84,7 +84,7 @@ jobs:
           pnpm sbom --split --prod --sbom-format cyclonedx
           --filter "@forgekc/tokens" --filter "@forgekc/styles"
           --filter "@forgekc/core" --filter "@forgekc/behaviors"
-          --filter "@forgekc/react"
+          --filter "@forgekc/react" --filter "@forgekc/cli"
           --out "sbom/%s-%v.cdx.json"
 
       - name: "Publish with provenance (T1.7)"

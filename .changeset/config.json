@@ -3,11 +3,21 @@
   "changelog": "@changesets/cli/changelog",
   "commit": false,
   "fixed": [
-    ["@forgekc/tokens", "@forgekc/styles", "@forgekc/core", "@forgekc/behaviors", "@forgekc/react"]
+    [
+      "@forgekc/tokens",
+      "@forgekc/styles",
+      "@forgekc/core",
+      "@forgekc/behaviors",
+      "@forgekc/react",
+      "@forgekc/cli"
+    ]
   ],
   "linked": [],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@forgekc/demo-next", "@forgekc/site"]
+  "ignore": [
+    "@forgekc/demo-next",
+    "@forgekc/site"
+  ]
 }

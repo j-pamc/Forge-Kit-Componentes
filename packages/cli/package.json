@@ -1,6 +1,7 @@
 {
   "name": "@forgekc/cli",
   "version": "0.0.1",
+  "license": "MIT",
   "description": "ForgeKC command line: add ready-made screens or a complete admin site to your project",
   "type": "module",
   "sideEffects": false,

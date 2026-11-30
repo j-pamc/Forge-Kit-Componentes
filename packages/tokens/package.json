@@ -1,6 +1,7 @@
 {
   "name": "@forgekc/tokens",
   "version": "0.0.1",
+  "license": "MIT",
   "description": "ForgeKC tokens (DTCG) — Tier 1 primitives and Tier 2 semantics",
   "type": "module",
   "main": "./dist/index.js",

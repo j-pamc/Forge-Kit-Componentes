@@ -3,7 +3,7 @@
  *
  * Usage: node scripts/check-release-version.mjs v1.2.3
  *
- * The five public packages share one version (.changeset/config.json, fixed
+ * The six public packages share one version (.changeset/config.json, fixed
  * group). If they drift or the tag does not match, the release stops before
  * anything is published.
  */

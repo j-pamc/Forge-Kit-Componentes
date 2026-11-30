@@ -1,6 +1,7 @@
 {
   "name": "@forgekc/core",
   "version": "0.0.1",
+  "license": "MIT",
   "description": "ForgeKC core — icon set and shared primitives",
   "type": "module",
   "sideEffects": false,

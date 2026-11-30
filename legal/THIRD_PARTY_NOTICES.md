@@ -7,6 +7,7 @@ ForgeKC is released under the MIT License — see [LICENSE](../LICENSE).
 The published packages:
 
 - `@forgekc/behaviors`
+- `@forgekc/cli`
 - `@forgekc/core`
 - `@forgekc/react`
 - `@forgekc/styles`

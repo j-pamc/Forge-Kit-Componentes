@@ -6,11 +6,12 @@ import { describe, it, expect } from 'vitest';
 import { publishedPackages, renderNotices } from '../scripts/generate-notices.mjs';
 
 describe('T1.6 — third-party notices', () => {
-  it('lists the five public packages and excludes the private demo', () => {
+  it('lists the six public packages and excludes the private demo', () => {
     const packages = publishedPackages() as Array<{ name: string; version: string }>;
-    expect(packages).toHaveLength(5);
+    expect(packages).toHaveLength(6);
     expect(packages.map((pkg) => pkg.name)).toEqual([
       '@forgekc/behaviors',
+      '@forgekc/cli',
       '@forgekc/core',
       '@forgekc/react',
       '@forgekc/styles',

@@ -1,6 +1,7 @@
 {
   "name": "@forgekc/styles",
   "version": "0.0.1",
+  "license": "MIT",
   "description": "ForgeKC CSS: fkc.* layers, reset, base and print",
   "type": "module",
   "exports": {
