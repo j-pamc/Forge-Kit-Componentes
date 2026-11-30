@@ -33,7 +33,7 @@ export default function Profile({
               {t.role} · {t.location}
             </Text>
           </Stack>
-          <Stack direction="row" gap="sm" wrap>
+          <Stack direction="row" gap="sm" wrap style={{ flex: '0 1 15rem', justifyContent: 'flex-end' }}>
             <Button variant="outline" onClick={onMessage}>
               {t.message}
             </Button>
