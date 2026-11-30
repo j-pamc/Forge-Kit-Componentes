@@ -58,7 +58,6 @@ Dragging a connection from a handle, selecting an edge on the canvas (edges are 
   "authors": ["j-pamc"],
   "date": "2026-11-19",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/", "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/", "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html"]
 }
 ```

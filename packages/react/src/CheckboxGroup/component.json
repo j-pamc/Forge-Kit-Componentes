@@ -21,7 +21,6 @@
     "referencesConsulted": [
       "https://html.spec.whatwg.org/multipage/form-elements.html#the-fieldset-element",
       "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
-    ],
-    "assistedBy": null
+    ]
   }
 }

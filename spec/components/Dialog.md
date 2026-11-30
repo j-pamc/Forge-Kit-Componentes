@@ -143,7 +143,6 @@ settles. A rejection stays on screen as an error line (`texts.error` → `alertD
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
     "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

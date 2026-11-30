@@ -44,7 +44,6 @@ lttb(points: Point[], threshold: number): Point[]
 {
   "authors": ["j-pamc"],
   "date": "2026-11-16",
-  "declaration": "No third-party source code consulted or copied; implemented from the published description of the nice-number and LTTB methods and the project's own inventory.",
-  "assistedBy": null
+  "declaration": "No third-party source code consulted or copied; implemented from the published description of the nice-number and LTTB methods and the project's own inventory."
 }
 ```

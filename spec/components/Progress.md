@@ -81,7 +81,6 @@ round progress shape. Both values emit their own `data-fkc-shape` and share the 
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/TR/wai-aria-1.2/#progressbar"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/TR/wai-aria-1.2/#progressbar"]
 }
 ```

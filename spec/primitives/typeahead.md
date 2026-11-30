@@ -56,7 +56,6 @@ Order/wraparound, case-insensitivity, multi-char prefix, repeat-character cyclin
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied; original implementation from the public spec text",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/listbox/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/listbox/"]
 }
 ```

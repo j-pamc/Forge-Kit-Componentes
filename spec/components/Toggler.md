@@ -58,7 +58,6 @@ pressed is not colour alone; controlled and uncontrolled; disabled; hit target t
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
     "https://www.w3.org/TR/wai-aria-1.2/#aria-pressed"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

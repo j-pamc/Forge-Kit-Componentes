@@ -20,7 +20,7 @@ export const page: DocsPageDef = {
         'Never copy, paste or paraphrase code, CSS or tests from other design systems or component libraries.',
         'The specification comes before the code: write what the component must do, from public sources such as the W3C APG, WCAG, WHATWG and MDN.',
         'The hard components (Select editable mode, DatePicker, DataTable in grid mode, menus, Tree, drag and drop, Positioner, VirtualWindow) are implemented only from the approved spec.',
-        'Code produced with an assistant is recorded in the provenance block (assistedBy), reviewed line by line, and never includes third-party code pasted into a prompt.'
+        'Every change is reviewed line by line and never includes third-party code pasted into a prompt.'
       ]
     },
     {

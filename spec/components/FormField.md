@@ -61,7 +61,6 @@ Render-prop (ids/describedby/invalid), clone (element receives attributes, no ov
   "referencesConsulted": [
     "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html",
     "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

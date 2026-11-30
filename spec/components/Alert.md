@@ -84,7 +84,6 @@ wins over `announcementBar.label`; the dismiss name comes from `texts.dismiss` â
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied; implemented from the APG alert pattern description and the A19 contract",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/alert/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/alert/"]
 }
 ```

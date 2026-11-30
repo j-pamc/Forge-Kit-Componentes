@@ -59,7 +59,6 @@ Non-Gregorian calendars (the `CalendarRules` contract leaves the door open — A
   "referencesConsulted": [
     "https://www.ecma-international.org/ecma-402/",
     "https://en.wikipedia.org/wiki/ISO_week_date"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

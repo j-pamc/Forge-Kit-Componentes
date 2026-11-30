@@ -94,7 +94,6 @@ Header/sidebar/main/footer landmarks; optional landmarks omitted; main id/mainId
   "referencesConsulted": [
     "https://html.spec.whatwg.org/multipage/sections.html",
     "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

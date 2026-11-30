@@ -98,7 +98,6 @@ nav + label; aria-current on the non-link last crumb; anchor vs button vs text i
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied; implemented from the APG breadcrumb pattern description",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/"]
 }
 ```

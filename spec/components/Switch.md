@@ -67,7 +67,6 @@ Attributes: `data-fkc-disabled`, `data-fkc-invalid`, `data-fkc-loading`, `data-f
   "authors": ["j-pamc"],
   "date": "2026-11-07",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/switch/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/switch/"]
 }
 ```

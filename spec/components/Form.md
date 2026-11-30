@@ -178,7 +178,6 @@ async function saveProfile(_values: FormValues): Promise<void> {}
   "referencesConsulted": [
     "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html",
     "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

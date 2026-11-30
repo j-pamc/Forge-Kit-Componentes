@@ -69,7 +69,6 @@ Render, variants/sizes (attributes), disabled, loading (aria-busy + no-fire + fo
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
     "https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

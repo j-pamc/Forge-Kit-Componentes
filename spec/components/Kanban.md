@@ -97,7 +97,6 @@ Configured with the `shortcuts` prop (action to keys, or `false`) or `config.sho
   "authors": ["j-pamc"],
   "date": "2026-11-14",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"]
 }
 ```

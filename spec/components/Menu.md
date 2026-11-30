@@ -145,7 +145,6 @@ Trigger aria + open paths (click/Enter/Space/ArrowDown/ArrowUp→last); defaultO
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
     "https://www.w3.org/WAI/ARIA/apg/patterns/menu/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

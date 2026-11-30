@@ -46,7 +46,6 @@ A primary action button joined to a menu button with secondary actions.
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/menubutton/",
     "https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

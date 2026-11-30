@@ -56,7 +56,6 @@ Open via trigger, aria-expanded/haspopup/aria-controls (generated and consumer i
   "authors": ["j-pamc"],
   "date": "2026-11-07",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"]
 }
 ```

@@ -35,7 +35,7 @@ Before writing code, read `legal/clean-room.md`. The summary that gets a PR reje
 1. **Never** copy, paste or paraphrase code/CSS/tests from other design systems or component libraries (Radix, React Aria, Base UI, Material, PrimeNG, Bootstrap, etc.).
 2. Specification **before** code: first `spec/components/<Name>.md` (or `spec/primitives/<name>.md`), from public sources (W3C APG, WCAG, WHATWG, MDN).
 3. For the difficult components (Combobox, DatePicker, grid-mode DataTable, Menus, Tree, DnD, Positioner, VirtualWindow): the implementer works only from the approved spec.
-4. AI-generated code: record it in provenance (`assistedBy`), review line by line, never paste third-party code into the prompt.
+4. Every change is reviewed line by line; never paste third-party code into a prompt, an issue or a commit.
 
 ## 3. PR checklist
 

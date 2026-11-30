@@ -62,7 +62,6 @@ Group name and role; box count, `maxLength`, `inputMode`, autocomplete and acces
   "referencesConsulted": [
     "https://html.spec.whatwg.org/multipage/input.html",
     "https://www.w3.org/TR/wai-aria-1.2/#group"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

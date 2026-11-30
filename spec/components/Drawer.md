@@ -71,7 +71,6 @@ Render with side/size attributes, labelled title and description; modal → `ari
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/",
     "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

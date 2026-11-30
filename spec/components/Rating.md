@@ -62,7 +62,6 @@ Radiogroup name and radio count/names; arrow, Home and End selection; clearing t
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
     "https://www.w3.org/TR/wai-aria-1.2/#radiogroup"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

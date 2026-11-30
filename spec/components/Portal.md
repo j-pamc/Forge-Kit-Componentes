@@ -31,7 +31,6 @@ Renders children into `document.body` (or a given container), safely during SSR.
   "authors": ["j-pamc"],
   "date": "2026-11-12",
   "declaration": "No third-party source code consulted or copied; written from the implementation in this repository",
-  "referencesConsulted": [],
-  "assistedBy": null
+  "referencesConsulted": []
 }
 ```

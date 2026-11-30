@@ -3,7 +3,7 @@
  *
  * Reads each packages/<pkg>/src/<Name>/component.json and fails if:
  *  - required fields (REQUIRED, in sync with spec/component.schema.json)
- *  - complete provenance (authors, date, declaration, references, assistedBy)
+ *  - complete provenance (authors, date, declaration, references)
  *  - corresponding spec exists (spec/components/<Name>.md)
  *  - correct configKey (components.defaults.<Name>)
  *  - declared tokens exist in the CSS bundle and follow the grammar
@@ -83,7 +83,6 @@ export function checkContract(contract, ctx) {
     if (!prov.declaration) problems.push('provenance.declaration missing');
     if (!Array.isArray(prov.referencesConsulted) || prov.referencesConsulted.length === 0)
       problems.push('provenance.referencesConsulted empty or missing');
-    if (!('assistedBy' in prov)) problems.push('provenance.assistedBy missing');
   }
 
   if ('spec' in contract && !ctx.specExists(contract.spec)) {

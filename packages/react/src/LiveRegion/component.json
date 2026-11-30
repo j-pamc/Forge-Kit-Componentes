@@ -21,7 +21,6 @@
     "referencesConsulted": [
       "https://www.w3.org/TR/wai-aria-1.2/#status",
       "https://www.w3.org/TR/wai-aria-1.2/#alert"
-    ],
-    "assistedBy": null
+    ]
   }
 }

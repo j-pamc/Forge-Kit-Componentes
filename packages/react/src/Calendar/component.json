@@ -51,7 +51,6 @@
     "referencesConsulted": [
       "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/date-picker-dialog/",
       "https://www.w3.org/WAI/ARIA/apg/patterns/grid/"
-    ],
-    "assistedBy": null
+    ]
   }
 }

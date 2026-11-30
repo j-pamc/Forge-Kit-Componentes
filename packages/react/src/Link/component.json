@@ -18,7 +18,6 @@
     "authors": ["j-pamc"],
     "date": "2026-11-08",
     "declaration": "No third-party source code consulted or copied",
-    "referencesConsulted": ["https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element"],
-    "assistedBy": null
+    "referencesConsulted": ["https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element"]
   }
 }

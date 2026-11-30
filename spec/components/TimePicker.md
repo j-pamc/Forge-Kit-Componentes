@@ -43,7 +43,6 @@ The group is named by `label` or the `timePicker.group` text. Every segment is a
   "authors": ["j-pamc"],
   "date": "2026-11-14",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/"]
 }
 ```

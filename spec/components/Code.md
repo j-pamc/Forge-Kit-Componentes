@@ -80,7 +80,6 @@ Every component accepts the customisation contract: `useDefaults`, `useParts`, `
   "referencesConsulted": [
     "https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-code-element",
     "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

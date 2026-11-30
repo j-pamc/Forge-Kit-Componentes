@@ -40,7 +40,6 @@ Body copy with token-based size and semantic color. Text also renders a safe HTM
   "authors": ["j-pamc"],
   "date": "2026-11-12",
   "declaration": "No third-party source code consulted or copied; written from the implementation in this repository",
-  "referencesConsulted": [],
-  "assistedBy": null
+  "referencesConsulted": []
 }
 ```

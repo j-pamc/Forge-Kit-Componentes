@@ -51,7 +51,6 @@ Root class and default height; one image without `srcDark` and two with it; them
   "authors": ["j-pamc"],
   "date": "2026-11-13",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://html.spec.whatwg.org/multipage/images.html#alt"],
-  "assistedBy": null
+  "referencesConsulted": ["https://html.spec.whatwg.org/multipage/images.html#alt"]
 }
 ```

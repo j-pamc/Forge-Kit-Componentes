@@ -37,7 +37,6 @@
     "referencesConsulted": [
       "https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/",
       "https://www.w3.org/TR/wai-aria-1.2/#toolbar"
-    ],
-    "assistedBy": null
+    ]
   }
 }

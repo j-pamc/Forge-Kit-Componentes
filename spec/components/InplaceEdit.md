@@ -37,7 +37,6 @@ The display is a native button named `Edit <label>`, so it is keyboard operable 
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
     "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

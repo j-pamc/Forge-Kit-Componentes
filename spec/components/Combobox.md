@@ -113,7 +113,6 @@ Render + label/hint/error + FormField clone wiring; local filter + highlight (+ 
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"]
 }
 ```

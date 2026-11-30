@@ -39,8 +39,7 @@ describe('T4.3 — conformance of @forgekc/react (runs in CI)', () => {
       'authors',
       'date',
       'declaration',
-      'referencesConsulted',
-      'assistedBy'
+      'referencesConsulted'
     ]);
   });
 });
@@ -164,8 +163,7 @@ const goodContract = {
     authors: ['test'],
     date: '2026-11-07',
     declaration: 'No third-party source code consulted or copied',
-    referencesConsulted: ['https://www.w3.org/'],
-    assistedBy: null
+    referencesConsulted: ['https://www.w3.org/']
   }
 };
 

@@ -118,7 +118,6 @@ Render, controlled/uncontrolled, onChange(value), ReactNode label/hint, native a
   "referencesConsulted": [
     "https://html.spec.whatwg.org/multipage/input.html",
     "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

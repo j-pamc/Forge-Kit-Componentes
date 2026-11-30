@@ -54,7 +54,6 @@ Delay (opens after 300ms, not before), pointerenter mouse opens / touch does not
   "authors": ["j-pamc"],
   "date": "2026-11-07",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/"]
 }
 ```

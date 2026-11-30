@@ -77,8 +77,7 @@ Locale order (en = MDY, pt-AO = DMY) + separators; segment labels from context; 
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/date-picker-dialog/",
     "https://www.ecma-international.org/ecma-402/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```
 

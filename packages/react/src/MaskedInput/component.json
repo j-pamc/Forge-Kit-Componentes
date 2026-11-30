@@ -36,7 +36,6 @@
     "referencesConsulted": [
       "https://html.spec.whatwg.org/multipage/input.html",
       "https://www.w3.org/WAI/ARIA/apg/patterns/textbox/"
-    ],
-    "assistedBy": null
+    ]
   }
 }

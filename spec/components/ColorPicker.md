@@ -125,7 +125,6 @@ Trigger/popover and inline variants; area drag and keyboard steps; hue and alpha
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/slider/",
     "https://www.w3.org/TR/WCAG22/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

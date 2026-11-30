@@ -69,7 +69,6 @@ Root path; nested segments and cumulative hrefs; explicit route labels/hrefs; un
   "authors": ["j-pamc"],
   "date": "2026-11-10",
   "declaration": "No third-party source code consulted or copied; implemented from the APG breadcrumb pattern and the project's own breadcrumb component.",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/"]
 }
 ```

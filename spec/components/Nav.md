@@ -68,7 +68,6 @@ Landmark name and list; links versus buttons; `aria-current="page"`; `aria-disab
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/examples/navigation.html",
     "https://www.w3.org/TR/wai-aria-1.2/#aria-current"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

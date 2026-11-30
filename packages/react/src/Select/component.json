@@ -81,7 +81,6 @@
     "referencesConsulted": [
       "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
       "https://html.spec.whatwg.org/multipage/input.html#the-select-element"
-    ],
-    "assistedBy": null
+    ]
   }
 }

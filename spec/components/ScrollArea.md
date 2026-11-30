@@ -57,7 +57,6 @@ Focusability, role and accessible name with and without `label`; orientation att
   "referencesConsulted": [
     "https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-color",
     "https://www.w3.org/WAI/ARIA/apg/patterns/region/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

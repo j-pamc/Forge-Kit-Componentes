@@ -47,7 +47,6 @@ Asks for cookie consent with accepting and rejecting equally easy, and lets the 
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/",
     "https://gdpr-info.eu/art-7-gdpr/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

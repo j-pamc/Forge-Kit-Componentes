@@ -58,7 +58,6 @@ Initial single tab stop, arrow movement per orientation, wrap vs stop, RTL swap,
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied; original implementation from the public spec text",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"]
 }
 ```

@@ -57,7 +57,6 @@ Placement (all sides + aligns), RTL, offset, flip (with and without room), shift
   "authors": ["j-pamc"],
   "date": "2026-11-07",
   "declaration": "No third-party source code consulted or copied; original geometry",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"]
 }
 ```

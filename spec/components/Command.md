@@ -58,7 +58,6 @@ Render and aria (combobox, listbox, groups, active descendant); filtering by lab
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
     "https://www.w3.org/TR/wai-aria-1.2/#listbox"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

@@ -33,7 +33,6 @@ A row of overlapping avatars that collapses the rest into a "+N" chip.
   "authors": ["j-pamc"],
   "date": "2026-11-12",
   "declaration": "No third-party source code consulted or copied; written from the implementation in this repository",
-  "referencesConsulted": [],
-  "assistedBy": null
+  "referencesConsulted": []
 }
 ```

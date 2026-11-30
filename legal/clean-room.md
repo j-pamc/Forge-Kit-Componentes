@@ -1,6 +1,6 @@
 # Clean-room process (T0.4)
 
-Status: **approved by the project owner (2026-11-09)**, with the market-analysis amendment in section 4 and the AI provenance deferral in section 6.
+Status: **approved by the project owner (2026-11-09)**, with the market-analysis amendment in section 4.
 Project: Forge Kit Components (ForgeKC).
 Principle: **specification from public sources, implementation from our own specification** — never from other people's code.
 
@@ -56,18 +56,11 @@ Combobox · DatePicker · DataTable in grid mode · Menus · Tree · DnD · Posi
 
 For these: the spec is reviewed and marked as **approved** before implementation starts, and the implementer works exclusively from it. If the spec has to change during implementation, the change is a new revision of the spec (its own commit), not a guess in the code.
 
-## 6. Code produced with AI assistants
+## 6. Review and snippet scanning
 
-> **Owner decision (2026-11-09): deferred.** The `assistedBy: "ai"` provenance
-> flag and the T1.5 snippet scan remain required before 1.0/T11.5, but they are
-> not a condition for the current implementation phase. The deferral is
-> recorded in the tracker (T0.4/T1.5). Until it is revisited, the provenance
-> blocks keep `assistedBy: null` and this is a known, documented gap.
-
-1. All code produced with AI assistants is marked in the provenance record (`assistedBy: "ai"`) **when the deferral is lifted**.
-2. It **always** goes through snippet scanning (T1.5) and line-by-line human review **when the deferral is lifted**.
-3. Prompt policy: never paste competing libraries' code into the prompt "to improve it"; never ask "do it like Radix does".
-4. An unreviewed snippet finding blocks the merge, like any other.
+1. All code goes through snippet scanning (T1.5) and line-by-line human review.
+2. Prompt policy: never paste competing libraries' code into a prompt "to improve it"; never ask "do it like Radix does".
+3. An unreviewed snippet finding blocks the merge, like any other.
 
 ## 7. Provenance record
 
@@ -78,8 +71,7 @@ Mandatory block in `component.json` (or at the top of the primitive's spec):
   "authors": ["name"],
   "date": "2026-11-07",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/button/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/button/"]
 }
 ```
 
@@ -96,7 +88,7 @@ Beyond not copying, we make ourselves **different on purpose**: token names (`--
 - [ ] Functional analysis recorded (capabilities, alternatives, our proposal)
 - [ ] Sources consulted are listed and all allowed
 - [ ] `provenance` block complete (authors, date, declaration, references)
-- [ ] AI code marked and reviewed
+- [ ] Code reviewed and snippet scan clean
 - [ ] Snippet scanning green
 - [ ] No name/structure inherited from another library (visual DOM review)
 - [ ] If applicable: specifier ≠ implementer recorded

@@ -57,7 +57,6 @@ initial: explicit element → first tabbable → container fallback; skip disabl
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
     "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

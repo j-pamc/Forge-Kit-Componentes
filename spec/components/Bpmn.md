@@ -52,7 +52,6 @@ Everything in section 2 under "not supported", the diagram interchange, editing 
   "authors": ["j-pamc"],
   "date": "2026-11-17",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/", "https://www.omg.org/spec/BPMN/2.0/ (vocabulary only)"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/", "https://www.omg.org/spec/BPMN/2.0/ (vocabulary only)"]
 }
 ```

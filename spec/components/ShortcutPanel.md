@@ -49,7 +49,6 @@ A dialog that lists the real keyboard shortcuts registered in the shortcut engin
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
     "https://www.w3.org/TR/WCAG22/#keyboard-shortcuts"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

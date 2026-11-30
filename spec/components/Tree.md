@@ -141,7 +141,6 @@ Structure and ARIA attributes; roving tabindex; arrows, Home/End, `*`, Enter/Spa
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/treeview/",
     "https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

@@ -21,7 +21,6 @@
     "referencesConsulted": [
       "https://www.w3.org/WAI/ARIA/apg/patterns/menu/",
       "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/"
-    ],
-    "assistedBy": null
+    ]
   }
 }

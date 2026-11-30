@@ -38,7 +38,6 @@ The navigation landmark is named by `label` → context `scrollspy.label` → th
   "referencesConsulted": [
     "https://www.w3.org/TR/wai-aria-1.2/#aria-current",
     "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

@@ -107,7 +107,6 @@ Grid structure (roles, 42 cells, 6 rows, 7 columnheaders with locale names); mon
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/date-picker-dialog/",
     "https://www.w3.org/WAI/ARIA/apg/patterns/grid/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

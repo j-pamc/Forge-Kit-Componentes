@@ -92,7 +92,6 @@ Header and radiogroup; agenda order and empty state; week/day/month structure; r
   "authors": ["j-pamc"],
   "date": "2026-11-14",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/grid/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/grid/"]
 }
 ```

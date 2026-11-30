@@ -61,7 +61,6 @@ children render when healthy; a throwing child swaps to the default fallback (wi
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied; implemented from the A33 contract and the React error boundary API",
-  "referencesConsulted": ["https://react.dev/reference/react/Component#componentdidcatch"],
-  "assistedBy": null
+  "referencesConsulted": ["https://react.dev/reference/react/Component#componentdidcatch"]
 }
 ```

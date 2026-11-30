@@ -39,7 +39,6 @@ The `img` keeps the consumer-provided `alt` (`''` only when decorative). The fai
   "referencesConsulted": [
     "https://html.spec.whatwg.org/multipage/images.html#alt",
     "https://www.w3.org/WAI/ARIA/apg/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

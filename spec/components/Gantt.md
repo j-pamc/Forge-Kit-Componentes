@@ -62,7 +62,6 @@ A hierarchy of summary tasks on a TreeTable left pane, resource levelling, start
   "authors": ["j-pamc"],
   "date": "2026-11-26",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/table/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/table/"]
 }
 ```

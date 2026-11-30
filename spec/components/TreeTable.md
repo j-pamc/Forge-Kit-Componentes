@@ -32,7 +32,6 @@ The grid has a name from `label`, then the registry text `treeTable.label`; `cap
   "authors": ["j-pamc"],
   "date": "2026-11-14",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/"]
 }
 ```

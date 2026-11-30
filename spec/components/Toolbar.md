@@ -44,7 +44,6 @@ A row or column of related controls that behaves as one tab stop and moves focus
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/",
     "https://www.w3.org/TR/wai-aria-1.2/#toolbar"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

@@ -74,7 +74,6 @@ Controlled/uncontrolled, `onChange(boolean)`, indeterminate (DOM + attribute, cl
   "referencesConsulted": [
     "https://html.spec.whatwg.org/multipage/input.html#checkbox-state-(type=checkbox)",
     "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

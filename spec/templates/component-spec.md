@@ -54,8 +54,7 @@ fill · persist · icon/iconEnd · asChild/unstyled · classNames · slots · te
   "authors": ["<github-handle>"],
   "date": "<YYYY-MM-DD>",
   "declaration": "No third-party source code consulted or copied; implemented from <pattern/spec descriptions>",
-  "referencesConsulted": ["<url>"],
-  "assistedBy": null
+  "referencesConsulted": ["<url>"]
 }
 ```
 

@@ -46,7 +46,6 @@ wheelFactor(deltaY: number, sensitivity?: number): number     // default sensiti
 {
   "authors": ["j-pamc"],
   "date": "2026-11-16",
-  "declaration": "No third-party source code consulted or copied; implemented from the definition of an affine view transform and the project's own inventory.",
-  "assistedBy": null
+  "declaration": "No third-party source code consulted or copied; implemented from the definition of an affine view transform and the project's own inventory."
 }
 ```

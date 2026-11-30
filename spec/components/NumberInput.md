@@ -67,7 +67,6 @@ Spinbutton role, `inputMode`, aria values and linked label; button accessible na
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/",
     "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

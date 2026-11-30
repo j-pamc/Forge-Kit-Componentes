@@ -38,7 +38,6 @@ The sparkline is a single image whose name states what it shows and its extremes
   "authors": ["j-pamc"],
   "date": "2026-11-17",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"]
 }
 ```

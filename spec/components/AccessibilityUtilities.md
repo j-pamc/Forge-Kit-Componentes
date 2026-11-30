@@ -73,7 +73,6 @@ VisuallyHidden element/class/attributes; LiveRegion polite vs assertive roles an
     "https://www.w3.org/TR/wai-aria-1.2/#status",
     "https://www.w3.org/TR/wai-aria-1.2/#alert",
     "https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

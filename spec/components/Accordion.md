@@ -62,7 +62,6 @@ Heading level mapping and button-in-heading; single opens one at a time; collaps
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied; implemented from the APG accordion pattern description",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/accordion/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/accordion/"]
 }
 ```

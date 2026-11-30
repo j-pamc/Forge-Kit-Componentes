@@ -56,7 +56,6 @@ width**, independent of the viewport.
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/menubar/",
     "https://www.w3.org/TR/wai-aria-1.2/#menubar"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

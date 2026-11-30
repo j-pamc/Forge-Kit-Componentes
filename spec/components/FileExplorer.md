@@ -90,7 +90,6 @@ Configured with the `shortcuts` prop (action to keys, or `false`) or `config.sho
     "https://www.w3.org/WAI/ARIA/apg/patterns/treeview/",
     "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/",
     "https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

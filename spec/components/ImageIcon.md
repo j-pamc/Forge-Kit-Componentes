@@ -44,7 +44,6 @@ Uses a transparent PNG or SVG file as an icon that takes the current text color 
     "https://www.w3.org/TR/wai-aria-1.2/#img",
     "https://www.w3.org/TR/WCAG22/#non-text-contrast",
     "https://drafts.fxtf.org/css-masking-1/#the-mask-image"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

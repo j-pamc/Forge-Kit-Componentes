@@ -47,7 +47,6 @@ Groups related Buttons on one line (or in a column) so they read as one control.
   "referencesConsulted": [
     "https://www.w3.org/TR/wai-aria-1.2/#group",
     "https://www.w3.org/WAI/ARIA/apg/patterns/button/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

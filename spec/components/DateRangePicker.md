@@ -99,7 +99,6 @@ Locale order + labels (pt-AO and context override); typing a valid start and end
   "declaration": "No third-party source code consulted or copied; built from the accepted ADR-0003, our DatePicker/Calendar specs and the APG pattern description",
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/date-picker-dialog/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

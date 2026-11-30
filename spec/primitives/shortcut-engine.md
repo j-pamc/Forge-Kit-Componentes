@@ -117,8 +117,7 @@ Parsing (modifiers, `Mod` per platform, sequences, invalid bindings); canonical 
   "referencesConsulted": [
     "https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts.html",
     "https://www.w3.org/TR/uievents/#keyboardevent"
-  ],
-  "assistedBy": null
+  ]
 }
 ```
 

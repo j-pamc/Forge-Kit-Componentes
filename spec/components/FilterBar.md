@@ -148,7 +148,6 @@ debounces by 200 ms; quick filters, clear all and the count slot; chips presets;
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
     "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

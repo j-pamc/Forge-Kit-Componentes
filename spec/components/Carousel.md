@@ -64,7 +64,6 @@ Example:
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/",
     "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

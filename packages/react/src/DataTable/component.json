@@ -174,7 +174,6 @@
       "https://www.w3.org/WAI/ARIA/apg/patterns/table/",
       "https://www.w3.org/WAI/ARIA/apg/patterns/grid/",
       "https://html.spec.whatwg.org/multipage/tables.html"
-    ],
-    "assistedBy": null
+    ]
   }
 }

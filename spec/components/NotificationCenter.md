@@ -63,7 +63,6 @@ Region name, unread count, mark-all action; `data-fkc-unread` and visible New te
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/",
     "https://www.w3.org/TR/wai-aria-1.2/#aria-live"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

@@ -76,7 +76,6 @@ dirty text marker; close button names; `texts` prop and provider precedence.
     "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
     "https://www.w3.org/TR/wai-aria-1.2/#tablist",
     "https://www.w3.org/TR/wai-aria-1.2/#aria-live"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

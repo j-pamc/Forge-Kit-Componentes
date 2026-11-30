@@ -24,7 +24,6 @@
     "authors": ["j-pamc"],
     "date": "2026-11-10",
     "declaration": "No third-party source code consulted or copied; implemented from the project's own inventory and standard CSS.",
-    "referencesConsulted": ["https://www.w3.org/TR/css-sizing-3/"],
-    "assistedBy": null
+    "referencesConsulted": ["https://www.w3.org/TR/css-sizing-3/"]
   }
 }

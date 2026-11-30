@@ -55,7 +55,6 @@
     "referencesConsulted": [
       "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/",
       "https://html.spec.whatwg.org/multipage/sections.html"
-    ],
-    "assistedBy": null
+    ]
   }
 }

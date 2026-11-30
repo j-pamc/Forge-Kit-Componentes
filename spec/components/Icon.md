@@ -81,7 +81,6 @@ Svg + path from the set; aria-hidden default; label → role/aria-label; size at
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied; icon geometry drawn from scratch (simple primitives)",
-  "referencesConsulted": ["https://www.w3.org/TR/wai-aria-1.2/#img"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/TR/wai-aria-1.2/#img"]
 }
 ```

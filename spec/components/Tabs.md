@@ -70,7 +70,6 @@ Structure and ids/labels wired; single tab stop; arrows with RTL swap (set `dir`
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied; implemented from the APG tabs pattern description",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/tabs/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/tabs/"]
 }
 ```

@@ -220,7 +220,6 @@ Render+label/hint/error aria; open by click / Alt+arrow / ArrowDown (no double t
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
     "https://html.spec.whatwg.org/multipage/input.html#the-select-element"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

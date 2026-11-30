@@ -32,7 +32,6 @@ Multi-line text with label, hint, error, counter, and auto-growth. `Textarea` is
   "authors": ["j-pamc"],
   "date": "2026-11-07",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://html.spec.whatwg.org/multipage/form-elements.html#the-textarea-element"],
-  "assistedBy": null
+  "referencesConsulted": ["https://html.spec.whatwg.org/multipage/form-elements.html#the-textarea-element"]
 }
 ```

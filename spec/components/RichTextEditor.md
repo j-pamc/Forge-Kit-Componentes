@@ -106,7 +106,6 @@ Built-in `contenteditable` with role and label; toolbar calls `execCommand`; typ
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/",
     "https://www.w3.org/TR/wai-aria-1.2/#aria-invalid"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

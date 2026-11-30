@@ -77,7 +77,6 @@ Drop zone name, hidden input, hint link and keyboard activation; extension-only 
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/",
     "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

@@ -54,7 +54,6 @@ routeOrthogonal(from: Box, to: Box, direction?: 'down' | 'right'): { x: number; 
 {
   "authors": ["j-pamc"],
   "date": "2026-11-16",
-  "declaration": "No third-party source code consulted or copied; implemented from the published description of tidy trees and layered graph drawing and the project's own inventory.",
-  "assistedBy": null
+  "declaration": "No third-party source code consulted or copied; implemented from the published description of tidy trees and layered graph drawing and the project's own inventory."
 }
 ```

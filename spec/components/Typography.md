@@ -59,7 +59,6 @@ Text size/color/truncate attributes + element via `as`; Heading levels and size 
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://html.spec.whatwg.org/multipage/text-level-semantics.html"],
-  "assistedBy": null
+  "referencesConsulted": ["https://html.spec.whatwg.org/multipage/text-level-semantics.html"]
 }
 ```

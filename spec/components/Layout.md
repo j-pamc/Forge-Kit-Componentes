@@ -103,7 +103,6 @@ Root class/attributes; `as` with ARIA passthrough; Stack direction/gap/align/jus
     "https://www.w3.org/TR/css-flexbox-1/",
     "https://www.w3.org/TR/css-grid-1/",
     "https://www.w3.org/TR/css-contain-3/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

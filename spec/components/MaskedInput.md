@@ -37,7 +37,6 @@ A text field that formats what the user types with a mask such as a phone number
   "referencesConsulted": [
     "https://html.spec.whatwg.org/multipage/input.html",
     "https://www.w3.org/WAI/ARIA/apg/patterns/textbox/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

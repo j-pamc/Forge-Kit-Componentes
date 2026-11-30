@@ -81,7 +81,6 @@ ARIA separator values/name/orientation; horizontal arrows + Home/End and clampin
   "declaration": "No third-party source code consulted or copied; implemented from the APG Window Splitter pattern and native pointer events.",
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

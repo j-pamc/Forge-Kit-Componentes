@@ -85,7 +85,6 @@
     "referencesConsulted": [
       "https://www.w3.org/WAI/ARIA/apg/",
       "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file"
-    ],
-    "assistedBy": null
+    ]
   }
 }

@@ -64,7 +64,6 @@ window maths (siblings/boundaries/ellipses) and clamping; disabled ends; aria-cu
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied; implemented from the A23 contract and WAI-ARIA nav practices",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/"]
 }
 ```

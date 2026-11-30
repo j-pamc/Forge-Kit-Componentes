@@ -31,7 +31,6 @@
     "authors": ["j-pamc"],
     "date": "2026-11-10",
     "declaration": "No third-party source code consulted or copied; implemented from the CSS Flexbox specification and the project's own inventory.",
-    "referencesConsulted": ["https://www.w3.org/TR/css-flexbox-1/"],
-    "assistedBy": null
+    "referencesConsulted": ["https://www.w3.org/TR/css-flexbox-1/"]
   }
 }

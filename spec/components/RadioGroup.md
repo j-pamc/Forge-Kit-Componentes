@@ -85,7 +85,6 @@ behaviour: inputs sharing a `name` form one Tab stop and arrows move and select.
   "authors": ["j-pamc"],
   "date": "2026-11-07",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/radio/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/radio/"]
 }
 ```

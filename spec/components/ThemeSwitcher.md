@@ -39,7 +39,6 @@ The segmented control and each optional axis expose named radiogroups with rovin
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
     "https://www.w3.org/TR/wai-aria-1.2/#radiogroup"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

@@ -151,7 +151,6 @@
     "referencesConsulted": [
       "https://www.w3.org/WAI/ARIA/apg/",
       "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html"
-    ],
-    "assistedBy": null
+    ]
   }
 }

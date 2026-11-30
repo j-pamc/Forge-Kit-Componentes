@@ -68,7 +68,6 @@ autoScrollDelta(rect: { left: number; top: number; right: number; bottom: number
 {
   "authors": ["j-pamc"],
   "date": "2026-11-16",
-  "declaration": "No third-party source code consulted or copied; implemented from WCAG 2.5.7, Pointer Events and the project's own inventory.",
-  "assistedBy": null
+  "declaration": "No third-party source code consulted or copied; implemented from WCAG 2.5.7, Pointer Events and the project's own inventory."
 }
 ```

@@ -99,7 +99,6 @@ Chips before the input and remove names; separator and Enter additions; duplicat
   "authors": ["j-pamc"],
   "date": "2026-11-13",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"]
 }
 ```

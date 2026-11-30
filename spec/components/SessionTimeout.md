@@ -72,7 +72,6 @@ Activity resets the timer; timers cleared on unmount and when inactive; warning 
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/",
     "https://www.w3.org/TR/WCAG22/#timing-adjustable"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

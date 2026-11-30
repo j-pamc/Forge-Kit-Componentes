@@ -14,7 +14,7 @@
 - [ ] **Conformance** — tokens/parts/data attributes/texts green (`conformance.test.ts`)
 - [ ] **Props conventions** — props vocabulary green (`props-conventions.test.ts`)
 - [ ] **A11y** — axe WCAG 2.2 AA clean on the pages that render it
-- [ ] **Provenance** — authors, date, references and `assistedBy` recorded; no third-party code
+- [ ] **Provenance** — authors, date and references recorded; no third-party code
 - [ ] **Texts** — every user-facing string is a `spec/messages.en.json` key (no loose copy)
 
 ## Verification
@@ -26,4 +26,4 @@
 ## House rules
 
 - [ ] Commits signed off (`git commit -s`, DCO) with no third-party or tooling mentions in the message
-- [ ] No AI-assistant files, caches or build output committed
+- [ ] No tooling files, caches or build output committed

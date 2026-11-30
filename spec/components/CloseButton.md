@@ -71,7 +71,6 @@ Button element with `type="button"` and default accessible name; empty `label` a
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
     "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

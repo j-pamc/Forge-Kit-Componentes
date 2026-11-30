@@ -28,7 +28,6 @@
     "referencesConsulted": [
       "https://html.spec.whatwg.org/multipage/sections.html",
       "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/"
-    ],
-    "assistedBy": null
+    ]
   }
 }

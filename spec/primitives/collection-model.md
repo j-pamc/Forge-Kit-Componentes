@@ -77,7 +77,6 @@ setItems + live list + groups (order, ungrouped last); active set/refuse disable
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/",
     "https://www.w3.org/WAI/ARIA/apg/patterns/grid/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

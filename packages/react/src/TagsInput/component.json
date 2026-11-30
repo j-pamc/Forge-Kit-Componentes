@@ -69,7 +69,6 @@
     "referencesConsulted": [
       "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
       "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"
-    ],
-    "assistedBy": null
+    ]
   }
 }

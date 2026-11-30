@@ -57,7 +57,6 @@ Default title per variant via context; explicit title/description win; custom wi
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied; implemented from the A32 contract",
-  "referencesConsulted": [],
-  "assistedBy": null
+  "referencesConsulted": []
 }
 ```

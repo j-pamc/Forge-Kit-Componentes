@@ -43,7 +43,6 @@ The label is linked with `htmlFor`/`id`; hint and error are linked with `aria-de
     "https://html.spec.whatwg.org/multipage/input.html",
     "https://www.w3.org/TR/wai-aria-1.2/#meter",
     "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

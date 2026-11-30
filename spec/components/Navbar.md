@@ -98,7 +98,6 @@ Brand link; nav name; current item; onSelect item; one-level disclosure; mobile 
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
     "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

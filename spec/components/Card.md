@@ -50,7 +50,6 @@ A bordered surface that groups a header, a body and a footer of related content.
   "referencesConsulted": [
     "https://www.w3.org/TR/wai-aria-1.2/#generic",
     "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

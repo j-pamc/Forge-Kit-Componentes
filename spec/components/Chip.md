@@ -72,7 +72,6 @@ Selectable toggle and `aria-pressed`; Enter/Space toggling; non-selectable span 
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
     "https://www.w3.org/TR/wai-aria-1.2/#aria-pressed"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

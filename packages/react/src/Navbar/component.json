@@ -40,7 +40,6 @@
     "referencesConsulted": [
       "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
       "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/"
-    ],
-    "assistedBy": null
+    ]
   }
 }

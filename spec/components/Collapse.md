@@ -58,7 +58,6 @@ Button and region wiring (`aria-expanded`, `aria-controls`, `aria-labelledby`, `
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/",
     "https://www.w3.org/TR/WCAG22/"
-  ],
-  "assistedBy": null
+  ]
 }
 ```

@@ -34,7 +34,6 @@ As Diagram: the hidden list carries the hierarchy; the collapsed count is text i
   "authors": ["j-pamc"],
   "date": "2026-11-17",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/WAI/ARIA/apg/"]
 }
 ```

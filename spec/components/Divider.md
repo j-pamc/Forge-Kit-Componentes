@@ -54,7 +54,6 @@ Separator role + orientation both ways; variant/spacing attributes; label presen
   "authors": ["j-pamc"],
   "date": "2026-11-08",
   "declaration": "No third-party source code consulted or copied",
-  "referencesConsulted": ["https://www.w3.org/TR/wai-aria-1.2/#separator"],
-  "assistedBy": null
+  "referencesConsulted": ["https://www.w3.org/TR/wai-aria-1.2/#separator"]
 }
 ```
