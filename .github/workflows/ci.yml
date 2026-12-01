@@ -80,7 +80,12 @@ jobs:
             git fetch origin "${{ github.base_ref }}" --depth=1
             node scripts/snippet-scan.mjs --from-git "origin/${{ github.base_ref }}"
           else
-            node scripts/snippet-scan.mjs --from-git HEAD~1
+            # Everything the push brought in; a new branch or the first commit is compared with the empty tree.
+            BASE="${{ github.event.before }}"
+            if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+              BASE=$(git hash-object -t tree /dev/null)
+            fi
+            node scripts/snippet-scan.mjs --from-git "$BASE"
           fi
 
   dotnet-test:
