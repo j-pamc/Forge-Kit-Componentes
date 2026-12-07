@@ -147,6 +147,8 @@ export interface DataTableFilterBarConfig {
   quickFilters?: QuickFilter[];
   /** Column ids offered by the filter bar; default every filterable column. */
   fields?: string[];
+  /** Saved filters rendered as one-click quick filters after `quickFilters`. */
+  saved?: DataTableSavedFilter[];
 }
 
 /** `false` hides the filter bar; `true` or an object renders it above the table. */
@@ -833,7 +835,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
     [filterBarState]
   );
   const quickFilters = useMemo<QuickFilter[]>(() => {
-    const saved = (savedFilters ?? []).map((savedFilter) => ({
+    const saved = (filterBarConfig?.saved ?? savedFilters ?? []).map((savedFilter) => ({
       label: savedFilter.name,
       state: {
         search: savedFilter.globalFilter ?? '',
@@ -841,7 +843,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
       }
     }));
     return [...(configuredQuickFilters ?? []), ...saved];
-  }, [configuredQuickFilters, savedFilters, filterFields]);
+  }, [configuredQuickFilters, filterBarConfig?.saved, savedFilters, filterFields]);
 
   const isSelectionControlled = selectedRows !== undefined;
   const [innerSelectedRows, setInnerSelectedRows] = useState<string[]>([...defaultSelectedRows]);

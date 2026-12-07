@@ -200,7 +200,7 @@ export const Filterable: Story = {
       data={people}
       getRowId={(row) => row.id}
       caption="People"
-      filtering={{
+      filterBar={{
         saved: [{ id: 'active', name: 'Active only', filters: { status: 'active' } }]
       }}
     />

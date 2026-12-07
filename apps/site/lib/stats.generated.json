@@ -1,8 +1,8 @@
 {
-  "unit": 3739,
+  "unit": 3750,
   "e2e": 749,
   "stories": 956,
   "contracts": 95,
   "specs": 106,
-  "dataTableGzipKb": 49.1
+  "dataTableGzipKb": 49
 }

@@ -124,11 +124,6 @@ export interface DataTablePagination {
   virtual?: boolean;
 }
 
-export interface DataTableFiltering {
-  /** Saved filters rendered as one-click quick filters in the filter bar. */
-  saved?: DataTableSavedFilter[];
-}
-
 export interface DataTableExpansion<T> {
   render: (row: T) => ReactNode;
   value?: string[];
@@ -181,10 +176,9 @@ export type DataTableProps<T> = Omit<
   onQueryChange?: (query: DataTableQuery) => void;
   /** Page size options and virtualization; `false` shows every row without a pager. */
   pagination?: false | DataTablePagination;
-  filtering?: DataTableFiltering;
   /**
    * The always-visible filter bar above the table; `true` by default. An object adds one-click
-   * `quickFilters` and restricts the offered `fields` to column ids. `false` hides the bar.
+   * `quickFilters`, `saved` filters and restricts the offered `fields` to column ids. `false` hides the bar.
    */
   filterBar?: DataTableEngineProps<T>['filterBar'];
   /** Extra actions rendered after the FilterBar, on the same row when there is room. */
@@ -309,7 +303,6 @@ export function DataTable<T>(inputProps: DataTableProps<T>) {
     defaultQuery,
     onQueryChange,
     pagination,
-    filtering,
     filterBar,
     filterBarEnd,
     selection = 'none',
@@ -792,7 +785,6 @@ export function DataTable<T>(inputProps: DataTableProps<T>) {
       onGlobalFilterChange={(globalFilter) => patch({ globalFilter })}
       filters={query.filters}
       onFiltersChange={(filters) => patch({ filters })}
-      savedFilters={filtering?.saved}
       filterBar={filterBar}
       filterBarEnd={filterBarEnd}
       filterRequest={filterRequest}

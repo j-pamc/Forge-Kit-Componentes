@@ -503,13 +503,8 @@ function DataTableShowcaseInner() {
           query={{ sorts: primarySorts, pageSize }}
           multiSort
           onQueryChange={syncQuery}
-          filterBar={{ quickFilters: QUICK_FILTERS }}
-          filterBarEnd={
-            <Button variant="ghost" size="sm" icon={<Icon name="download" size="sm" />} onClick={exportCsv}>
-              <span className="fkc-data-table__btn-label">Export CSV</span>
-            </Button>
-          }
-          filtering={{
+          filterBar={{
+            quickFilters: QUICK_FILTERS,
             saved: [
               {
                 id: 'due-soon',
@@ -518,6 +513,11 @@ function DataTableShowcaseInner() {
               }
             ]
           }}
+          filterBarEnd={
+            <Button variant="ghost" size="sm" icon={<Icon name="download" size="sm" />} onClick={exportCsv}>
+              <span className="fkc-data-table__btn-label">Export CSV</span>
+            </Button>
+          }
           columnMenu
           selection={selectionEnabled ? 'multiple' : 'none'}
           selected={selectedIds}

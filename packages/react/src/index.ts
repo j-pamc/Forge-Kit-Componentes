@@ -253,7 +253,6 @@ export {
   type DataTableActionContext,
   type DataTableActions,
   type DataTableExpansion,
-  type DataTableFiltering,
   type DataTableHandle,
   type DataTableLoader,
   type DataTablePage,

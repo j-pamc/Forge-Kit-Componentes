@@ -9330,7 +9330,7 @@
         "**Loading:** while the loader runs, the table sets `aria-busy` and `data-fkc-loading`; an empty loading page shows the `datatable.loading` row instead of the empty message.",
         "**Global search:** the FilterBar search replaces the old toolbar input; it matches the text and select fields (case and accent insensitive), debounces by 200 ms, applies before sorting and pagination, resets to page 1 and reports through `onQueryChange` in server mode.",
         "**Column filters:** the FilterBar renders active filters as editable chips and adds fields from a named Fields menu. Each `filterable` column becomes a field whose type comes from `filterType`, `options` or, when omitted, from the values (number, date, boolean, select for up to 20 distinct values, otherwise text). Filters combine with AND and with the search; `Clear all` clears the filters, the search and the sort, and the result count (`n results`) is shown in the active row, or in the bar while nothing is active.",
-        "**Saved filters:** `filtering.saved` presets are rendered as FilterBar quick filters; selecting one applies its stored global/column values.",
+        "**Saved filters:** `filterBar.saved` presets are rendered as FilterBar quick filters; selecting one applies its stored global/column values.",
         "**Selection:** `selection` adds a leading column and row ids are `getRowId(row)`. `single` uses grouped radios and replaces the selection; `multiple` uses checkboxes and toggles. `selection.value` wins over `selection.defaultValue`; `selection.onChange` reports the next ids without mutating the prop.",
         "**Select all:** the header checkbox selects every visible row or clears the visible rows when all are selected; it is indeterminate when only some are selected. Multi-select only.",
         "**Range selection:** Shift+click, Shift+Space or Shift+ArrowUp/Down extends from the last anchor to the target across the visible page and unions with the existing selection. Selection logic comes from the P8 CollectionModel.",
@@ -9587,20 +9587,12 @@
         "description": "Page size options and virtualization; `false` shows every row without a pager."
       },
       {
-        "name": "filtering",
-        "kind": "prop",
-        "type": "DataTableFiltering",
-        "required": false,
-        "default": null,
-        "description": "`saved`: presets `{ id, name, globalFilter?, filters? }[]` rendered as one-click quick filters in the FilterBar"
-      },
-      {
         "name": "filterBar",
         "kind": "prop",
         "type": "DataTableEngineProps<T>['filterBar']",
         "required": false,
         "default": null,
-        "description": "The always-visible filter bar above the table; `true` by default. An object adds one-click `quickFilters` and restricts the offered `fields` to column ids. `false` hides the bar."
+        "description": "The always-visible filter bar above the table; `true` by default. An object adds one-click `quickFilters`, `saved` filters and restricts the offered `fields` to column ids. `false` hides the bar."
       },
       {
         "name": "filterBarEnd",
