@@ -21,12 +21,6 @@
     --_day-width: var(--fkc-size-24);
     --_grid-step: var(--fkc-gantt-day-width, var(--_day-width));
     --_max-height: calc(var(--fkc-size-512) + var(--fkc-size-48));
-    --_table-min-inline-size: var(--fkc-size-320);
-    --_col-name: calc(var(--fkc-size-192) + var(--fkc-size-32));
-    --_col-dates: calc(var(--fkc-size-80) + var(--fkc-size-64));
-    --_col-assignee: calc(var(--fkc-size-64) * 2);
-    --_col-progress: calc(var(--fkc-size-80) + var(--fkc-size-16));
-    --_col-short: var(--fkc-size-80);
     --_handle-inline-size: var(--fkc-radius-base);
     --_live-size: var(--fkc-size-8);
     --_milestone-size: var(--fkc-size-11);
@@ -113,7 +107,6 @@
   }
 
   .fkc-gantt__today-button,
-  .fkc-gantt__table-toggle,
   .fkc-gantt__scale {
     flex: none;
     white-space: nowrap;
@@ -131,72 +124,11 @@
     inline-size: 100%;
   }
 
-  /* Table and timeline stack on narrow containers and sit side by side when there is room. */
+  /* The timeline owns the whole width; a bar opens its details in a popover. */
   .fkc-gantt__layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
-  }
-
-  .fkc-gantt__split {
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
-
-  /* The table pane never opens narrower than Name and Dates, so those columns read without scrolling. */
-  .fkc-gantt__split .fkc-resizable__start {
-    flex: 0 0 max(var(--fkc-resizable-size, 35%), calc(var(--_col-name) + var(--_col-dates) + var(--fkc-size-32)));
-  }
-
-  /* Below 48rem the table collapses above the timeline instead of squeezing both panes. */
-  @container fkc-gantt (max-width: 48rem) {
-    .fkc-gantt__split {
-      flex-direction: column;
-    }
-
-    .fkc-gantt__split .fkc-resizable__start {
-      flex: 0 0 auto;
-      max-block-size: none;
-      overflow: visible;
-    }
-
-    .fkc-gantt__split .fkc-resizable__end {
-      flex: 1 1 auto;
-      overflow: visible;
-    }
-
-    .fkc-gantt__split .fkc-resizable__handle {
-      display: none;
-    }
-
-    .fkc-gantt__tablewrap {
-      max-block-size: none;
-    }
-  }
-
-  @media (max-width: 48rem) {
-    .fkc-gantt__split {
-      flex-direction: column;
-    }
-
-    .fkc-gantt__split .fkc-resizable__start {
-      flex: 0 0 auto;
-      max-block-size: none;
-      overflow: visible;
-    }
-
-    .fkc-gantt__split .fkc-resizable__end {
-      flex: 1 1 auto;
-      overflow: visible;
-    }
-
-    .fkc-gantt__split .fkc-resizable__handle {
-      display: none;
-    }
-
-    .fkc-gantt__tablewrap {
-      max-block-size: none;
-    }
   }
 
   .fkc-gantt__off,
@@ -222,12 +154,7 @@
     outline-offset: var(--fkc-stroke-1);
   }
 
-  .fkc-gantt__name > .fkc-icon {
-    margin-inline-start: var(--fkc-space-1);
-    vertical-align: middle;
-  }
-
-  /* Overdue is a warning, never colour alone: the table also shows a labelled icon. */
+  /* Overdue is a warning, never colour alone: the details popover also shows a labelled icon. */
   .fkc-gantt__bar[data-fkc-overdue] {
     border-color: var(--fkc-color-danger);
   }
@@ -236,26 +163,10 @@
     background: var(--fkc-color-danger);
   }
 
-  .fkc-gantt__group-label {
-    margin-inline-end: var(--fkc-space-1);
-    color: var(--fkc-gantt-muted, var(--_muted));
-    font-size: var(--fkc-text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
   /* A new phase starts with a quiet accent instead of an extra row. */
   .fkc-gantt__row[data-fkc-group] {
     box-shadow: inset 0 var(--fkc-stroke-2) 0
       color-mix(in srgb, var(--fkc-color-border) 80%, transparent);
-  }
-
-  .fkc-gantt__task[data-fkc-critical] .fkc-gantt__cell:first-child {
-    box-shadow: inset var(--fkc-stroke-2) 0 0 var(--fkc-color-danger);
-  }
-
-  .fkc-gantt__task[data-fkc-conflict] {
-    background: var(--fkc-color-warning-subtle, transparent);
   }
 
   .fkc-gantt__cycle {
@@ -264,137 +175,55 @@
     font-size: var(--fkc-text-sm);
   }
 
-  /* The optional table is a Notion-like list of properties, not a heavy grid. */
-  .fkc-gantt__tablewrap {
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    max-block-size: calc(var(--fkc-gantt-max-height, var(--_max-height)) - var(--fkc-gantt-toolbar-h, var(--_toolbar-h)));
-    overflow: auto;
-    background: var(--fkc-gantt-bg, var(--_bg));
+  /* Details of the selected bar, shown in a Popover (the old side table, one task at a time). */
+  .fkc-gantt__detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-3);
+    min-inline-size: var(--fkc-size-192);
   }
 
-  .fkc-gantt__table {
-    inline-size: 100%;
-    min-inline-size: var(--fkc-gantt-table-min-inline-size, var(--_table-min-inline-size));
-    block-size: calc(var(--fkc-gantt-header-h, var(--_header-h)) + var(--fkc-gantt-rows) * var(--fkc-gantt-row-h, var(--_row-h)));
-    table-layout: fixed;
-    border-collapse: collapse;
-    text-align: start;
+  .fkc-gantt__facts {
+    display: grid;
+    gap: var(--fkc-space-2);
+    margin: 0;
   }
 
-  /* Matches the timeline's "+ New" row so both panes scroll through the same range and stay aligned. */
-  .fkc-gantt__table-spacer {
-    block-size: var(--fkc-gantt-row-h, var(--_row-h));
+  .fkc-gantt__fact {
+    display: grid;
+    grid-template-columns: minmax(var(--fkc-size-64), max-content) 1fr;
+    gap: var(--fkc-space-3);
+    align-items: baseline;
   }
 
-  .fkc-gantt__head {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
-    background: var(--fkc-gantt-bg, var(--_bg));
-  }
-
-  .fkc-gantt__head .fkc-gantt__cell {
-    block-size: var(--fkc-gantt-header-h, var(--_header-h));
-    color: var(--fkc-gantt-muted, var(--_muted));
+  .fkc-gantt__fact dt {
+    color: var(--fkc-color-text-muted);
     font-size: var(--fkc-text-xs);
-    font-weight: var(--fkc-weight-semibold);
   }
 
-  .fkc-gantt__cell {
-    padding-inline: var(--fkc-gantt-padding, var(--_padding));
-    padding-block: 0;
-    border-block-end: var(--fkc-stroke-1) solid
-      color-mix(in srgb, var(--fkc-gantt-border, var(--_border)) 50%, transparent);
-    text-align: start;
-    vertical-align: middle;
-    /* One line per cell; the title attribute still holds the full text (T701). */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* A declared width is also the minimum, so a narrow pane scrolls instead of squeezing the columns. */
-  .fkc-gantt__cell[data-fkc-column="name"] {
-    inline-size: var(--_col-name);
-    min-inline-size: var(--_col-name);
-    /* The name stays visible when a narrow table has to scroll sideways. */
-    position: sticky;
-    inset-inline-start: 0;
-    z-index: 2;
-    background: var(--fkc-gantt-bg, var(--_bg));
-  }
-
-  .fkc-gantt__head .fkc-gantt__cell[data-fkc-column="name"] {
-    z-index: 3;
-  }
-
-  .fkc-gantt__task:hover .fkc-gantt__cell[data-fkc-column="name"] {
-    background: var(--fkc-color-surface-sunken);
-  }
-
-  .fkc-gantt__cell[data-fkc-column="dates"] {
-    inline-size: var(--_col-dates);
-    min-inline-size: var(--_col-dates);
-  }
-
-  .fkc-gantt__cell[data-fkc-column="assignee"] {
-    inline-size: var(--_col-assignee);
-    min-inline-size: var(--_col-assignee);
-  }
-
-  .fkc-gantt__cell[data-fkc-column="progress"] {
-    inline-size: var(--_col-progress);
-    min-inline-size: var(--_col-progress);
-  }
-
-  .fkc-gantt__cell[data-fkc-column="slack"],
-  .fkc-gantt__cell[data-fkc-column="after"] {
-    inline-size: var(--_col-short);
-    min-inline-size: var(--_col-short);
-  }
-
-  /* The task name wraps to two lines at most, then ends in an ellipsis; the cell title keeps the rest. */
-  .fkc-gantt__name {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    line-height: 1.25;
-    white-space: normal;
+  .fkc-gantt__fact dd {
+    margin: 0;
     overflow-wrap: anywhere;
   }
 
-  .fkc-gantt__cell .fkc-gantt__dot {
-    display: inline-block;
-    margin-inline-end: var(--fkc-space-1);
-    vertical-align: middle;
+  .fkc-gantt__flags {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fkc-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .fkc-gantt__cell .fkc-gantt__avatar {
-    margin-inline: 0 var(--fkc-space-1);
-    vertical-align: middle;
+  .fkc-gantt__flag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fkc-space-1);
+    font-size: var(--fkc-text-xs);
   }
 
-  .fkc-gantt__task,
-  .fkc-gantt__task .fkc-gantt__cell {
-    /* Table rows and chart rows share one height token. */
-    block-size: var(--fkc-gantt-row-h, var(--_row-h));
-    min-block-size: var(--fkc-gantt-row-h, var(--_row-h));
-  }
-
-  .fkc-gantt__task {
-    background: var(--fkc-gantt-bg, var(--_bg));
-    transition: background-color 120ms ease;
-  }
-
-  .fkc-gantt__task:hover {
-    background: var(--fkc-color-surface-sunken);
-  }
-
-  .fkc-gantt__task:focus-visible {
-    outline: none;
-    box-shadow: inset var(--fkc-focus-ring);
+  .fkc-gantt__open {
+    align-self: flex-start;
   }
 
   /* The drawing owns the horizontal scroll; the page never scrolls sideways. */
@@ -933,7 +762,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .fkc-gantt__task,
     .fkc-gantt__row,
     .fkc-gantt__connector,
     .fkc-gantt__handle,

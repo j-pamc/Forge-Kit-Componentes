@@ -12,7 +12,6 @@ const meta = {
   args: {
     label: 'Apollo release plan',
     defaultScale: 'week',
-    showTable: true,
     showProgress: true,
     maxHeight: 440,
     today: '2026-11-27',
@@ -175,14 +174,13 @@ export const QuarterScale: Story = { args: { defaultScale: 'quarter' } };
 export const YearScale: Story = { args: { defaultScale: 'year' } };
 
 /** The table lists each task's predecessors in Depends on; the timeline draws the links. */
-export const Dependencies: Story = { args: { showTable: true, showCritical: false, label: 'Dependencies' } };
+export const Dependencies: Story = { args: { showCritical: false, label: 'Dependencies' } };
 
 /** Milestones are diamonds; the release chain runs from kickoff to the public launch. */
 export const Milestones: Story = {
   args: {
     label: 'Release milestones',
     defaultScale: 'month',
-    showTable: true,
     tasks: [
       {
         id: 'kickoff',
@@ -232,4 +230,4 @@ export const Milestones: Story = {
 };
 
 /** No change handler is passed, so bars cannot be moved, linked or created: the plan is only read. */
-export const ReadOnly: Story = { args: { label: 'Release plan (read-only)', showTable: true, showProgress: true } };
+export const ReadOnly: Story = { args: { label: 'Release plan (read-only)', showProgress: true } };

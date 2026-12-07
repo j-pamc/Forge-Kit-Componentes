@@ -12,7 +12,6 @@ import { GANTT_PROJECT, GANTT_FILTER_FIELDS, GANTT_FILTERS } from './data/gantt'
 function GanttPreview() {
   const [tasks, setTasks] = useState<GanttTask[]>(GANTT_PROJECT);
   const [scale, setScale] = useState<'day' | 'week' | 'month' | 'quarter' | 'year'>('week');
-  const [showTable, setShowTable] = useState(true);
   const [filters, setFilters] = useState<FilterState>(GANTT_FILTERS);
   const nextId = useRef(1);
   const visibleTasks = useFilteredData(tasks, GANTT_FILTER_FIELDS, filters);
@@ -58,8 +57,6 @@ function GanttPreview() {
       tasks={visibleTasks}
       scale={scale}
       onScaleChange={setScale}
-      showTable={showTable}
-      onShowTableChange={setShowTable}
       showProgress
       showCritical
       today="2026-11-27"

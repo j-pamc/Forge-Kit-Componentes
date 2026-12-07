@@ -2,7 +2,7 @@
 import type { FilterField, FilterState } from '@forgekc/react';
 import type { GanttTask } from '@forgekc/react/planning';
 
-const GANTT_PROJECT: GanttTask[] = [
+const GANTT_TASKS: GanttTask[] = [
   { id: 'research', name: 'Customer research', group: 'Discovery', start: '2026-11-02', end: '2026-11-06', progress: 100, color: 1, assignee: 'Maya Chen' },
   { id: 'interviews', name: 'User interviews', group: 'Discovery', start: '2026-11-09', end: '2026-11-20', progress: 90, color: 1, assignee: 'Maya Chen', dependsOn: ['research'] },
   { id: 'journey', name: 'Journey map', group: 'Design', start: '2026-11-16', end: '2026-11-20', progress: 80, color: 2, assignee: 'Leo Martins', dependsOn: ['interviews'] },
@@ -16,6 +16,9 @@ const GANTT_PROJECT: GanttTask[] = [
   { id: 'launch', name: 'Launch', group: 'Release', start: '2026-12-16', end: '2026-12-16', milestone: true, color: 'success', assignee: 'Maya Chen', dependsOn: ['qa'] },
   { id: 'retro', name: 'Retrospective', group: 'Release', start: '2026-12-18', end: '2026-12-18', color: 2, assignee: 'Sam Okafor', dependsOn: ['launch'] }
 ];
+
+/** Each task links to its own page: the Open action of the details popover. */
+const GANTT_PROJECT: GanttTask[] = GANTT_TASKS.map((task) => ({ ...task, href: `#${task.id}` }));
 
 const GANTT_FILTER_FIELDS: FilterField[] = [
   { id: 'name', label: 'Task', type: 'text', get: (task: GanttTask) => task.name },

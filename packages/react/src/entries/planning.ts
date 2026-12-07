@@ -5,4 +5,4 @@
 export { Kanban } from '../Kanban';
 export type { KanbanProps, KanbanColumn, KanbanLane, KanbanCard, KanbanMove } from '../Kanban';
 export { Gantt } from '../Gantt';
-export type { GanttProps, GanttTask, GanttScale, GanttColumn } from '../Gantt';
+export type { GanttProps, GanttTask, GanttScale } from '../Gantt';

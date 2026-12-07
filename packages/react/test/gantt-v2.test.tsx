@@ -17,7 +17,8 @@ const TASKS: GanttTask[] = [
 ];
 const week = { workingDays: [1, 2, 3, 4, 5] };
 
-const row = (id: string) => document.querySelector<HTMLTableRowElement>(`.fkc-gantt__task[data-fkc-task="${id}"]`)!;
+const bar = (id: string) => document.querySelector<HTMLElement>(`.fkc-gantt__bar[data-fkc-task="${id}"]`)!;
+const chartRow = (id: string) => document.querySelector<HTMLElement>(`.fkc-gantt__row[data-fkc-row="${id}"]`)!;
 const bars = () => Array.from(document.querySelectorAll<HTMLElement>('.fkc-gantt__bar'));
 const mockWidth = (width: number) => {
   const track = document.querySelector('.fkc-gantt__track') as HTMLElement;
@@ -34,36 +35,29 @@ describe('Gantt — entry', () => {
 
 describe('Gantt — critical path (rules 9 and 10)', () => {
   it('marks nothing and adds no Slack column by default', () => {
-    render(<Gantt showTable tasks={TASKS} calendar={week} />);
+    render(<Gantt tasks={TASKS} calendar={week} />);
     expect(document.querySelectorAll('[data-fkc-critical]')).toHaveLength(0);
-    expect(screen.queryByRole('columnheader', { name: 'Slack' })).toBeNull();
-    expect(screen.queryByRole('img', { name: 'Critical' })).toBeNull();
+    fireEvent.click(bar('b'));
+    expect(screen.queryByText('Critical')).toBeNull();
+    expect(screen.queryByText('Slack')).toBeNull();
   });
 
-  it('showCritical marks the critical bars and rows with a visible text, and adds the Slack column', () => {
-    render(<Gantt showTable tasks={TASKS} calendar={week} showCritical />);
-    expect(bars().filter((bar) => bar.hasAttribute('data-fkc-critical'))).toHaveLength(3);
-    expect(row('a').hasAttribute('data-fkc-critical')).toBe(true);
-    expect(row('c').hasAttribute('data-fkc-critical')).toBe(false);
-    expect(within(row('b')).getByRole('img', { name: 'Critical' })).toBeTruthy();
-    expect(within(row('c')).queryByRole('img', { name: 'Critical' })).toBeNull();
-    const headers = screen.getAllByRole('columnheader').map((cell) => cell.textContent);
-    expect(headers).toContain('Slack');
-    const slackIndex = headers.indexOf('Slack');
-    expect(within(row('c')).getAllByRole('cell')[slackIndex]!.textContent).toBe('3');
-    expect(within(row('b')).getAllByRole('cell')[slackIndex]!.textContent).toBe('0');
-  });
-
-  it('the slack column alone computes slack without marking critical tasks', () => {
-    render(<Gantt showTable tasks={TASKS} calendar={week} columns={['name', 'slack']} />);
-    expect(document.querySelectorAll('[data-fkc-critical]')).toHaveLength(0);
-    expect(within(row('c')).getAllByRole('cell')[1]!.textContent).toBe('3');
+  it('showCritical marks the critical bars and names them, with their slack, in the details', () => {
+    render(<Gantt tasks={TASKS} calendar={week} showCritical />);
+    expect(bars().filter((item) => item.hasAttribute('data-fkc-critical'))).toHaveLength(3);
+    expect(bar('a').hasAttribute('data-fkc-critical')).toBe(true);
+    expect(bar('c').hasAttribute('data-fkc-critical')).toBe(false);
+    fireEvent.click(bar('b'));
+    expect(within(screen.getByRole('dialog')).getByText('Critical')).toBeTruthy();
+    expect(within(screen.getByRole('dialog')).getByText('Slack').nextElementSibling!.textContent).toBe('0');
+    fireEvent.click(bar('c'));
+    expect(within(screen.getByRole('dialog')).queryByText('Critical')).toBeNull();
+    expect(within(screen.getByRole('dialog')).getByText('Slack').nextElementSibling!.textContent).toBe('3');
   });
 
   it('flags a task that starts before its predecessor ends, in text', () => {
     render(
       <Gantt
-        showTable
         showCritical
         calendar={week}
         tasks={[
@@ -72,15 +66,19 @@ describe('Gantt — critical path (rules 9 and 10)', () => {
         ]}
       />
     );
-    expect(row('b').hasAttribute('data-fkc-conflict')).toBe(true);
-    expect(within(row('b')).getByRole('img', { name: 'Starts before a predecessor ends' })).toBeTruthy();
-    expect(row('a').hasAttribute('data-fkc-conflict')).toBe(false);
+    fireEvent.click(bar('b'));
+    expect(
+      within(screen.getByRole('dialog')).getByText('Starts before a predecessor ends')
+    ).toBeTruthy();
+    fireEvent.click(bar('a'));
+    expect(
+      within(screen.getByRole('dialog')).queryByText('Starts before a predecessor ends')
+    ).toBeNull();
   });
 
   it('a dependency cycle shows the cycle text and marks nothing critical', () => {
     render(
       <Gantt
-        showTable
         showCritical
         tasks={[
           { id: 'a', name: 'A', start: '2026-11-16', end: '2026-11-17', dependsOn: ['b'] },
@@ -117,12 +115,12 @@ describe('Gantt — calendar (rule 8)', () => {
   it('keyboard moves and resizes skip non-working days in the arrow direction', () => {
     const onTaskChange = vi.fn();
     const task: GanttTask = { id: 'w', name: 'Weekend', start: '2026-11-13', end: '2026-11-13' };
-    render(<Gantt showTable scale="day" tasks={[task]} calendar={week} onTaskChange={onTaskChange} />);
-    fireEvent.keyDown(row('w'), { key: 'ArrowRight', altKey: true });
+    render(<Gantt scale="day" tasks={[task]} calendar={week} onTaskChange={onTaskChange} />);
+    fireEvent.keyDown(bar('w'), { key: 'ArrowRight' });
     expect(onTaskChange).toHaveBeenLastCalledWith('w', '2026-11-16', '2026-11-16');
-    fireEvent.keyDown(row('w'), { key: 'ArrowRight', altKey: true, shiftKey: true });
+    fireEvent.keyDown(bar('w'), { key: 'ArrowRight', shiftKey: true });
     expect(onTaskChange).toHaveBeenLastCalledWith('w', '2026-11-13', '2026-11-16');
-    fireEvent.keyDown(row('w'), { key: 'ArrowLeft', altKey: true });
+    fireEvent.keyDown(bar('w'), { key: 'ArrowLeft' });
     expect(onTaskChange).toHaveBeenLastCalledWith('w', '2026-11-12', '2026-11-12');
   });
 
@@ -143,27 +141,6 @@ describe('Gantt — calendar (rule 8)', () => {
     fireEvent.pointerMove(handle, { button: 0, clientX: step, pointerId: 2 });
     fireEvent.pointerUp(handle, { button: 0, clientX: step, pointerId: 2 });
     expect(onTaskChange).toHaveBeenLastCalledWith('w', '2026-11-13', '2026-11-17');
-  });
-});
-
-describe('Gantt — splitter (rule 11)', () => {
-  it('puts a labelled separator between the table and the timeline', () => {
-    render(<Gantt showTable tasks={TASKS} />);
-    const separator = screen.getByRole('separator', { name: 'Resize table and timeline' });
-    expect(separator.getAttribute('aria-valuenow')).toBe('35');
-    fireEvent.keyDown(separator, { key: 'ArrowRight' });
-    expect(Number(separator.getAttribute('aria-valuenow'))).toBeGreaterThan(35);
-  });
-
-  it('has no separator without the table', () => {
-    render(<Gantt tasks={TASKS} showTable={false} />);
-    expect(screen.queryByRole('separator')).toBeNull();
-    expect(document.querySelector('.fkc-gantt__timeline')).not.toBeNull();
-  });
-
-  it('texts.splitter names the separator', () => {
-    render(<Gantt showTable tasks={TASKS} texts={{ splitter: 'Mais tabela' }} />);
-    expect(screen.getByRole('separator', { name: 'Mais tabela' })).toBeTruthy();
   });
 });
 

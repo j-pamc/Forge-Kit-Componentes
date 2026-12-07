@@ -13,14 +13,7 @@
     "today-button",
     "scales",
     "scale",
-    "table-toggle",
     "layout",
-    "split",
-    "tablewrap",
-    "table",
-    "head",
-    "cell",
-    "task",
     "timeline",
     "scroll",
     "track",
@@ -59,7 +52,12 @@
     "empty-title",
     "empty-hint",
     "live",
-    "cycle"
+    "cycle",
+    "detail",
+    "facts",
+    "fact",
+    "flags",
+    "open"
   ],
   "variants": [
     "day",
@@ -81,7 +79,6 @@
     "data-fkc-milestone",
     "data-fkc-weekend",
     "data-fkc-active",
-    "data-fkc-column",
     "data-fkc-linking",
     "data-fkc-draft"
   ],
@@ -105,7 +102,6 @@
     "--fkc-gantt-day-width",
     "--fkc-gantt-grid-step",
     "--fkc-gantt-max-height",
-    "--fkc-gantt-table-min-inline-size",
     "--fkc-gantt-handle-inline-size",
     "--fkc-gantt-live-size",
     "--fkc-gantt-milestone-size",
@@ -119,9 +115,6 @@
     "gantt.month",
     "gantt.quarter",
     "gantt.year",
-    "gantt.name",
-    "gantt.start",
-    "gantt.end",
     "gantt.dates",
     "gantt.assignee",
     "gantt.progress",
@@ -139,13 +132,12 @@
     "gantt.slack",
     "gantt.conflict",
     "gantt.cycle",
-    "gantt.splitter",
     "gantt.today",
     "gantt.previous",
     "gantt.next",
-    "gantt.showTable",
-    "gantt.hideTable",
-    "gantt.newTask"
+    "gantt.newTask",
+    "gantt.open",
+    "gantt.group"
   ],
   "shortcuts": [
     "ArrowUp",
@@ -153,22 +145,23 @@
     "Home",
     "End",
     "Enter",
-    "ArrowLeft",
     "ArrowRight",
     "Shift+ArrowLeft",
     "Shift+ArrowRight",
     "Alt+ArrowLeft",
     "Alt+ArrowRight",
     "Alt+Shift+ArrowLeft",
-    "Alt+Shift+ArrowRight"
+    "Alt+Shift+ArrowRight",
+    "Space"
   ],
   "primitives": [
     "DragSession",
-    "Resizable"
+    "Popover",
+    "Button"
   ],
   "configKey": "components.defaults.Gantt",
   "specSources": [
-    "WAI-ARIA table semantics as the accessible alternative",
+    "WAI-ARIA disclosure of a dialog from a button",
     "WCAG 2.1.1: keyboard",
     "WCAG 2.5.7: dragging movements",
     "WCAG 1.4.1: use of color"
@@ -181,7 +174,7 @@
     "date": "2026-11-26",
     "declaration": "No third-party source code consulted or copied",
     "referencesConsulted": [
-      "https://www.w3.org/WAI/ARIA/apg/patterns/table/"
+      "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
     ]
   }
 }

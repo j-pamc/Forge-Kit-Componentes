@@ -40,9 +40,11 @@ const TASKS: GanttTask[] = [
   { id: 'c', name: 'Review', start: '2026-11-18', end: '2026-11-24', progress: 0, dependsOn: ['b'] }
 ];
 
-const table = () => screen.getByRole('table');
-const row = (id: string) =>
-  document.querySelector<HTMLTableRowElement>(`.fkc-gantt__task[data-fkc-task="${id}"]`)!;
+const bar = (id: string) =>
+  document.querySelector<HTMLElement>(`.fkc-gantt__bar[data-fkc-task="${id}"]`)!;
+const chartRow = (id: string) =>
+  document.querySelector<HTMLElement>(`.fkc-gantt__row[data-fkc-row="${id}"]`)!;
+const details = () => screen.getByRole('dialog');
 const bars = () => Array.from(document.querySelectorAll<HTMLElement>('.fkc-gantt__bar'));
 const live = () => document.querySelector('.fkc-gantt__live') as HTMLElement;
 const css = () =>
@@ -71,64 +73,114 @@ const mockBody = (width: number, height = 120) => {
   body.getBoundingClientRect = () => rect(width, height);
 };
 
-describe('Gantt — table and drawing (behaviour 1)', () => {
-  it('renders a real table with Name, Dates, Assignee, Progress and predecessor names', () => {
-    render(<Gantt label="Release plan" showTable tasks={TASKS} />);
-
-    const grid = table();
-    expect(grid.getAttribute('aria-label')).toBe('Release plan');
-    const headers = within(grid)
-      .getAllByRole('columnheader')
-      .map((cell) => cell.textContent);
-    expect(headers).toEqual(['Name', 'Dates', 'Assignee', 'Progress', 'After']);
-
-    const rows = within(grid).getAllByRole('row');
-    expect(rows).toHaveLength(4);
-    expect(within(row('a')).getByText('Design')).toBeTruthy();
-    expect(row('a').querySelectorAll('td')[1]?.textContent).toBe('Nov 2 → 6');
-    expect(row('a').querySelectorAll('td')[2]?.textContent).toContain('Ada Lovelace');
-    expect(row('b').querySelectorAll('td')[4]?.textContent).toBe('Design');
-    expect(row('c').querySelectorAll('td')[4]?.textContent).toBe('Build');
-    expect(screen.getByText('40%')).toBeTruthy();
-    expect(row('a').querySelector('.fkc-gantt__dot')).not.toBeNull();
-  });
-
-  it('keeps the scrollable table reachable by keyboard when there are no rows', () => {
-    render(<Gantt label="Release plan" showTable tasks={[]} />);
-
-    expect((document.querySelector('.fkc-gantt__tablewrap') as HTMLElement).tabIndex).toBe(0);
-  });
-
-  it('renders the compact date range and the full dates in the title', () => {
-    render(<Gantt showTable tasks={TASKS} />);
-
-    const dates = row('a').querySelectorAll('td')[1]!;
-    expect(dates.textContent).toBe('Nov 2 → 6');
-    expect(dates.getAttribute('title')).toBe('Nov 2, 2026 → Nov 6, 2026');
-  });
-
-  it('honours the columns prop and the default accessible name', () => {
-    render(<Gantt showTable tasks={TASKS} columns={['name', 'progress']} />);
-    expect(screen.getByRole('region', { name: 'Project timeline' })).toBeTruthy();
-    expect(
-      within(table())
-        .getAllByRole('columnheader')
-        .map((cell) => cell.textContent)
-    ).toEqual(['Name', 'Progress', 'After']);
-    expect(within(table()).queryByRole('columnheader', { name: 'Dates' })).toBeNull();
-  });
-
-  it('showTable=false removes the table and keeps the drawing', () => {
-    render(<Gantt tasks={TASKS} showTable={false} />);
+describe('Gantt — bars and details (behaviour 1)', () => {
+  it('draws one named button per task and no side table', () => {
+    render(<Gantt label="Release plan" tasks={TASKS} />);
     expect(screen.queryByRole('table')).toBeNull();
+    expect(document.querySelector('.fkc-gantt__tablewrap')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Release plan' })).toBeTruthy();
     expect(bars()).toHaveLength(3);
+    expect(bar('a').getAttribute('role')).toBe('button');
+    expect(bar('a').getAttribute('aria-label')).toBe('Design. Nov 2 → 6');
+  });
+
+  it('has the default accessible name', () => {
+    render(<Gantt tasks={TASKS} />);
+    expect(screen.getByRole('region', { name: 'Project timeline' })).toBeTruthy();
+  });
+
+  it('opens the details of a task when its bar is clicked', () => {
+    render(<Gantt tasks={TASKS} />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(bar('b'));
+    const panel = details();
+    expect(within(panel).getByText('Build')).toBeTruthy();
+    expect(within(panel).getByText('Nov 9, 2026 → Nov 20, 2026 · 12 days')).toBeTruthy();
+    expect(within(panel).getByText('Grace Hopper')).toBeTruthy();
+    expect(within(panel).getByText('40%')).toBeTruthy();
+    expect(within(panel).getByText('Design')).toBeTruthy();
+    expect(bar('b').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('shows only the facts a task has', () => {
+    render(<Gantt tasks={[{ id: 'x', name: 'Plain', start: '2026-11-02', end: '2026-11-02' }]} />);
+    fireEvent.click(bar('x'));
+    const terms = [...details().querySelectorAll('dt')].map((node) => node.textContent);
+    expect(terms).toEqual(['Dates']);
+  });
+
+  it('closes with Escape and with a second click on the same bar', () => {
+    render(<Gantt tasks={TASKS} />);
+    fireEvent.click(bar('a'));
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(bar('a'));
+    fireEvent.click(bar('a'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('Enter and Space on a focused bar open its details', () => {
+    render(<Gantt tasks={TASKS} />);
+    bar('a').focus();
+    fireEvent.keyDown(bar('a'), { key: 'Enter' });
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+    fireEvent.keyDown(bar('a'), { key: ' ' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('a task with href offers an Open link to that address', () => {
+    render(<Gantt tasks={[{ ...TASKS[0]!, href: '/tasks/design' }]} />);
+    fireEvent.click(bar('a'));
+    const link = within(details()).getByRole('link', { name: 'Open' });
+    expect(link.getAttribute('href')).toBe('/tasks/design');
+  });
+
+  it('without href, Open calls onTaskOpen with the id and closes the details', () => {
+    const onTaskOpen = vi.fn();
+    render(<Gantt tasks={TASKS} onTaskOpen={onTaskOpen} />);
+    fireEvent.click(bar('b'));
+    fireEvent.click(within(details()).getByRole('button', { name: 'Open' }));
+    expect(onTaskOpen).toHaveBeenCalledWith('b');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('offers no Open action when there is no href and no onTaskOpen', () => {
+    render(<Gantt tasks={TASKS} />);
+    fireEvent.click(bar('a'));
+    expect(within(details()).queryByRole('button', { name: 'Open' })).toBeNull();
+    expect(within(details()).queryByRole('link')).toBeNull();
+  });
+
+  it('a drag does not open the details, a plain click does', () => {
+    render(<Gantt tasks={TASKS} onTaskChange={vi.fn()} />);
+    mockWidth(700);
+    fireEvent.pointerDown(bar('b'), { button: 0, clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(bar('b'), { button: 0, clientX: 200, pointerId: 1 });
+    fireEvent.pointerUp(bar('b'), { button: 0, clientX: 200, pointerId: 1 });
+    fireEvent.click(bar('b'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('names the overdue and critical flags in the details, in text', () => {
+    render(
+      <Gantt
+        today="2026-11-27"
+        showCritical
+        tasks={[{ id: 'late', name: 'Late', start: '2026-11-02', end: '2026-11-06', progress: 0 }]}
+      />
+    );
+    fireEvent.click(bar('late'));
+    expect(within(details()).getByText('Overdue')).toBeTruthy();
+    expect(within(details()).getByText('Critical')).toBeTruthy();
+    expect(within(details()).getByText('Slack')).toBeTruthy();
   });
 });
 
 describe('Gantt — scales, header and dependencies (behaviour 2 and rule 13)', () => {
   it('positions bars by start and end on the chosen scale', () => {
     const { rerender } = render(
-      <Gantt showTable tasks={[TASKS[0]!]} scale="week" today="2026-11-04" />
+      <Gantt tasks={[TASKS[0]!]} scale="week" today="2026-11-04" />
     );
     let bar = bars()[0]!;
     expect(bar.style.getPropertyValue('--fkc-gantt-start')).toBe('0%');
@@ -172,7 +224,7 @@ describe('Gantt — scales, header and dependencies (behaviour 2 and rule 13)', 
     const original = proto.getBoundingClientRect;
     proto.getBoundingClientRect = () => rect(980, 120);
     try {
-      render(<Gantt showTable tasks={TASKS} />);
+      render(<Gantt tasks={TASKS} />);
       const svg = document.querySelector('.fkc-gantt__deps')!;
       const marker = svg.querySelector('marker')!;
       expect(marker.getAttribute('markerUnits')).toBe('userSpaceOnUse');
@@ -190,7 +242,7 @@ describe('Gantt — scales, header and dependencies (behaviour 2 and rule 13)', 
   });
 
   it('highlights the connectors of the hovered bar', () => {
-    render(<Gantt showTable tasks={TASKS} />);
+    render(<Gantt tasks={TASKS} />);
     const chartRow = document.querySelector('.fkc-gantt__row[data-fkc-row="b"]') as HTMLElement;
     expect(document.querySelectorAll('.fkc-gantt__connector[data-fkc-active]')).toHaveLength(0);
     fireEvent.mouseOver(chartRow);
@@ -393,56 +445,28 @@ describe('Gantt — canvas, scroll and "+ New" row (rules 13 and 15)', () => {
 });
 
 describe('Gantt — keyboard (behaviour 3)', () => {
-  it('uses a roving tabindex with ArrowUp, ArrowDown, Home and End', () => {
-    render(<Gantt showTable tasks={TASKS} />);
-    expect(row('a').tabIndex).toBe(0);
-    expect(row('b').tabIndex).toBe(-1);
-
-    fireEvent.keyDown(row('a'), { key: 'ArrowDown' });
-    expect(document.activeElement).toBe(row('b'));
-    expect(row('b').tabIndex).toBe(0);
-
-    fireEvent.keyDown(row('b'), { key: 'End' });
-    expect(document.activeElement).toBe(row('c'));
-    fireEvent.keyDown(row('c'), { key: 'Home' });
-    expect(document.activeElement).toBe(row('a'));
-    fireEvent.keyDown(row('a'), { key: 'ArrowUp' });
-    expect(document.activeElement).toBe(row('a'));
-  });
-
-  it('Enter opens the focused task', () => {
-    const onTaskOpen = vi.fn();
-    render(<Gantt showTable tasks={TASKS} onTaskOpen={onTaskOpen} />);
-    fireEvent.keyDown(row('b'), { key: 'Enter' });
-    expect(onTaskOpen).toHaveBeenCalledWith('b');
-  });
-
-  it('Alt+Arrow moves by one scale unit and announces the change', () => {
-    const onTaskChange = vi.fn();
-    render(<Gantt showTable tasks={TASKS} onTaskChange={onTaskChange} />);
-    fireEvent.keyDown(row('a'), { key: 'ArrowRight', altKey: true });
-    expect(onTaskChange).toHaveBeenLastCalledWith('a', '2026-11-09', '2026-11-13');
-    expect(live().textContent).toContain('Design');
-    expect(live().textContent).toContain('moved');
-  });
-
-  it('Alt+Shift+Arrow resizes by one scale unit', () => {
-    const onTaskChange = vi.fn();
-    render(<Gantt showTable tasks={TASKS} onTaskChange={onTaskChange} />);
-    fireEvent.keyDown(row('b'), { key: 'ArrowLeft', altKey: true, shiftKey: true });
-    expect(onTaskChange).toHaveBeenLastCalledWith('b', '2026-11-09', '2026-11-13');
-    expect(live().textContent).toContain('resized');
+  it('walks the bars with ArrowUp, ArrowDown, Home and End', () => {
+    render(<Gantt tasks={TASKS} />);
+    bar('a').focus();
+    fireEvent.keyDown(bar('a'), { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(bar('b'));
+    fireEvent.keyDown(bar('b'), { key: 'End' });
+    expect(document.activeElement).toBe(bar('c'));
+    fireEvent.keyDown(bar('c'), { key: 'Home' });
+    expect(document.activeElement).toBe(bar('a'));
+    fireEvent.keyDown(bar('a'), { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(bar('a'));
   });
 
   it('mirrors the arrow direction under dir=rtl', () => {
     const onTaskChange = vi.fn();
     render(
       <div dir="rtl">
-        <Gantt showTable tasks={TASKS} onTaskChange={onTaskChange} />
+        <Gantt tasks={TASKS} onTaskChange={onTaskChange} />
       </div>
     );
-    fireEvent.keyDown(row('a'), { key: 'ArrowLeft', altKey: true });
-    expect(onTaskChange).toHaveBeenLastCalledWith('a', '2026-11-09', '2026-11-13');
+    fireEvent.keyDown(bar('a'), { key: 'ArrowLeft' });
+    expect(onTaskChange).toHaveBeenLastCalledWith('a', '2026-11-03', '2026-11-07');
   });
 
   it('a focused bar moves with the arrows and resizes with Shift or Alt', () => {
@@ -464,12 +488,11 @@ describe('Gantt — keyboard (behaviour 3)', () => {
     const onTaskChange = vi.fn();
     render(
       <Gantt
-        showTable
         tasks={[{ id: 'a', name: 'Solo', start: '2026-11-09', end: '2026-11-09' }]}
         onTaskChange={onTaskChange}
       />
     );
-    fireEvent.keyDown(row('a'), { key: 'ArrowLeft', altKey: true, shiftKey: true });
+    fireEvent.keyDown(bar('a'), { key: 'ArrowLeft', shiftKey: true });
     expect(onTaskChange).not.toHaveBeenCalled();
     expect(live().textContent).toContain('End date must be on or after the start date');
   });
@@ -478,7 +501,7 @@ describe('Gantt — keyboard (behaviour 3)', () => {
 describe('Gantt — pointer (behaviour 4)', () => {
   it('dragging a bar snaps to days and shows a date tooltip', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt showTable tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
     mockWidth(700);
     const bar = bars()[1]!;
     fireEvent.pointerDown(bar, { button: 0, clientX: 100, pointerId: 1 });
@@ -491,7 +514,7 @@ describe('Gantt — pointer (behaviour 4)', () => {
 
   it('dragging the end edge resizes the end date', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt showTable tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
     mockWidth(700);
     const handle = bars()[1]!.querySelector('.fkc-gantt__handle--end') as HTMLElement;
     fireEvent.pointerDown(handle, { button: 0, clientX: 100, pointerId: 1 });
@@ -502,7 +525,7 @@ describe('Gantt — pointer (behaviour 4)', () => {
 
   it('dragging the start edge resizes the start date', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt showTable tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
     mockWidth(700);
     const handle = bars()[1]!.querySelector('.fkc-gantt__handle--start') as HTMLElement;
     fireEvent.pointerDown(handle, { button: 0, clientX: 100, pointerId: 1 });
@@ -515,7 +538,6 @@ describe('Gantt — pointer (behaviour 4)', () => {
     const onTaskChange = vi.fn();
     render(
       <Gantt
-        showTable
         tasks={[{ id: 'a', name: 'Solo', start: '2026-11-09', end: '2026-11-10' }]}
         onTaskChange={onTaskChange}
       />
@@ -534,7 +556,7 @@ describe('Gantt — pointer (behaviour 4)', () => {
 
   it('dragging the round dot onto another bar adds a dependency', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt showTable tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
     const target = bars()[0]!;
     Object.defineProperty(document, 'elementFromPoint', {
       configurable: true,
@@ -580,7 +602,7 @@ describe('Gantt — pointer (behaviour 4)', () => {
 
   it('a cancelled drag leaves nothing for the next pointer-up', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt showTable tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
     mockWidth(1000);
     const bar = bars()[0]!;
     fireEvent.pointerDown(bar, { clientX: 0, pointerId: 1, button: 0 });
@@ -604,22 +626,13 @@ describe('Gantt — toolbar and ghost controls (rule 5)', () => {
     expect(sheet).toMatch(/--_toolbar-h:\s*var\(--fkc-size-44\)/);
   });
 
-  it('hides the table by default and opens it from the sidebar toggle', () => {
-    render(<Gantt tasks={TASKS} />);
-    expect(screen.queryByRole('table')).toBeNull();
-    const toggle = screen.getByRole('button', { name: 'Show table' });
-    expect(toggle.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(toggle);
-    expect(screen.getByRole('table')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Hide table' })).toBeTruthy();
-  });
 });
 
 describe('Gantt — audit fixes', () => {
   it('does not announce a move or resize that nobody received', () => {
-    render(<Gantt showTable tasks={TASKS} />);
-    fireEvent.keyDown(row('a'), { key: 'ArrowRight', altKey: true });
-    fireEvent.keyDown(row('a'), { key: 'ArrowRight', altKey: true, shiftKey: true });
+    render(<Gantt tasks={TASKS} />);
+    fireEvent.keyDown(bar('a'), { key: 'ArrowRight' });
+    fireEvent.keyDown(bar('a'), { key: 'ArrowRight', shiftKey: true });
     expect(live().textContent).toBe('');
   });
 
@@ -715,7 +728,6 @@ describe('Gantt — functional page fixes (GN5)', () => {
   it('names overdue tasks in text, not with colour alone', () => {
     render(
       <Gantt
-        showTable
         today="2026-11-27"
         tasks={[
           { id: 'late', name: 'Late', start: '2026-11-02', end: '2026-11-06', progress: 0 },
@@ -723,10 +735,10 @@ describe('Gantt — functional page fixes (GN5)', () => {
         ]}
       />
     );
-    expect(row('late').getAttribute('data-fkc-overdue')).toBe('');
-    expect(within(row('late')).getByRole('img', { name: 'Overdue' })).toBeTruthy();
-    expect(bars()[0]!.getAttribute('aria-label')).toContain('Overdue');
-    expect(within(row('done')).queryByRole('img', { name: 'Overdue' })).toBeNull();
+    expect(chartRow('late').getAttribute('data-fkc-overdue')).toBe('');
+    expect(bar('late').getAttribute('aria-label')).toContain('Overdue');
+    expect(bar('done').getAttribute('aria-label')).not.toContain('Overdue');
+    expect(chartRow('done').getAttribute('data-fkc-overdue')).toBeNull();
   });
 
   it('puts the outside label on the empty side, away from the outgoing arrow', () => {
@@ -792,21 +804,12 @@ describe('Gantt — functional page fixes (GN5)', () => {
     );
   });
 
-  it('keeps the sticky header, sticky name column and aligned rows on narrow screens', () => {
-    render(<Gantt showTable tasks={TASKS} onTaskCreate={vi.fn()} />);
-    expect(document.querySelectorAll('.fkc-gantt__task')).toHaveLength(TASKS.length);
+  it('keeps the sticky header and one chart row per task', () => {
+    render(<Gantt tasks={TASKS} onTaskCreate={vi.fn()} />);
     expect(document.querySelectorAll('.fkc-gantt__row')).toHaveLength(TASKS.length);
-    expect(document.querySelector('.fkc-gantt__table-spacer')).not.toBeNull();
     const sheet = css();
-    expect(sheet).toMatch(/\.fkc-gantt__head\s*\{[^}]*position:\s*sticky/);
-    expect(sheet).toMatch(
-      /\.fkc-gantt__cell\[data-fkc-column="name"\]\s*\{[^}]*position:\s*sticky/
-    );
-    expect(sheet).toMatch(
-      /\.fkc-gantt__table-spacer\s*\{[^}]*block-size:\s*var\(--fkc-gantt-row-h,\s*var\(--_row-h\)\)/
-    );
-    expect(sheet).toMatch(/@container fkc-gantt \(max-width: 48rem\)/);
-    expect(sheet).toMatch(/@media \(max-width: 48rem\)/);
+    expect(sheet).toMatch(/\.fkc-gantt__header\s*\{[^}]*position:\s*sticky/);
+    expect(sheet).not.toContain('fkc-gantt__table');
     expect(sheet).toContain('.fkc-gantt__bar:focus-visible');
     expect(sheet).toContain('box-shadow: var(--fkc-focus-ring)');
   });
@@ -894,5 +897,17 @@ describe('Gantt — customization contract', () => {
     const root = screen.getByRole('region') as HTMLElement;
     expect(root.style.getPropertyValue('--fkc-gantt-fg')).toBe('#111111');
     expect(root.style.getPropertyValue('--fkc-gantt-bg')).toBe('var(--brand-bg)');
+  });
+});
+
+describe('Gantt — ARIA validity', () => {
+  it('a named, focusable bar has a role, so its aria-label is allowed', () => {
+    render(<Gantt tasks={TASKS} label="Plan" />);
+    const bars = document.querySelectorAll('.fkc-gantt__bar[data-fkc-task]');
+    expect(bars.length).toBeGreaterThan(0);
+    for (const bar of bars) {
+      expect(bar.getAttribute('role')).toBe('button');
+      expect(bar.getAttribute('aria-label')).toBeTruthy();
+    }
   });
 });

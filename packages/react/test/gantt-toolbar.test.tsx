@@ -130,7 +130,7 @@ describe('Gantt toolbar — Previous and Next', () => {
 });
 
 describe('Gantt toolbar — New and filter bar', () => {
-  it('"+ New" opens the table, adds a row and focuses it', () => {
+  it('"+ New" adds a bar and focuses it', () => {
     function Parent() {
       const [list, setList] = useState<GanttTask[]>(TASKS);
       return (
@@ -147,19 +147,17 @@ describe('Gantt toolbar — New and filter bar', () => {
       );
     }
     render(<Parent />);
-    expect(screen.queryByRole('table')).toBeNull();
     fireEvent.click(document.querySelector('.fkc-gantt__new')!);
 
-    expect(screen.getByRole('table')).toBeTruthy();
     const added = document.querySelector<HTMLElement>('[data-fkc-task="new-3"]');
     expect(added).not.toBeNull();
     expect(document.activeElement).toBe(added);
   });
 
   it('shows the caller filter bar and draws only the tasks it is given', () => {
-    render(<Gantt tasks={TASKS.slice(0, 1)} showTable filterBar={<div>Filter panel</div>} today="2026-11-20" />);
+    render(<Gantt tasks={TASKS.slice(0, 1)} filterBar={<div>Filter panel</div>} today="2026-11-20" />);
     expect(screen.getByText('Filter panel')).toBeTruthy();
-    expect(document.querySelectorAll('.fkc-gantt__task')).toHaveLength(1);
+    expect(document.querySelectorAll('.fkc-gantt__bar')).toHaveLength(1);
     expect(document.querySelectorAll('.fkc-gantt__bar')).toHaveLength(1);
   });
 });
@@ -308,20 +306,6 @@ describe('Gantt toolbar — real clicks', () => {
   );
 
   it(
-    'Hide table removes the pane and the toggle shows it again',
-    async () => {
-      const user = userEvent.setup();
-      render(<Gantt tasks={SPAN} />);
-      expect(screen.queryByRole('table')).toBeNull();
-      await user.click(screen.getByRole('button', { name: 'Show table' }));
-      expect(screen.getByRole('table')).toBeTruthy();
-      await user.click(screen.getByRole('button', { name: 'Hide table' }));
-      expect(screen.queryByRole('table')).toBeNull();
-    },
-    30_000
-  );
-
-  it(
     'Filter opens the field menu and filters the rows the caller passes in',
     async () => {
       const user = userEvent.setup();
@@ -334,7 +318,6 @@ describe('Gantt toolbar — real clicks', () => {
         return (
           <Gantt
             tasks={visible}
-            showTable
             filterBar={
               <FilterBar
                 aria-label="Filter tasks"
@@ -348,7 +331,7 @@ describe('Gantt toolbar — real clicks', () => {
         );
       }
       render(<Host />);
-      expect(document.querySelectorAll('.fkc-gantt__task')).toHaveLength(3);
+      expect(document.querySelectorAll('.fkc-gantt__bar')).toHaveLength(3);
       await user.click(screen.getByRole('button', { name: 'Filter' }));
       expect(screen.getByRole('menu')).toBeTruthy();
       await user.click(screen.getByRole('menuitem', { name: 'Task' }));
@@ -356,14 +339,14 @@ describe('Gantt toolbar — real clicks', () => {
         'true'
       );
       await user.type(screen.getByRole('textbox', { name: 'Value' }), 'Build');
-      await waitFor(() => expect(document.querySelectorAll('.fkc-gantt__task')).toHaveLength(1));
-      expect(document.querySelector('.fkc-gantt__task')!.textContent).toContain('Build');
+      await waitFor(() => expect(document.querySelectorAll('.fkc-gantt__bar')).toHaveLength(1));
+      expect(document.querySelector('.fkc-gantt__bar')!.getAttribute('aria-label')).toContain('Build');
     },
     30_000
   );
 
   it(
-    'New adds a task row and focuses its name',
+    'New adds a task bar and focuses it',
     async () => {
       const user = userEvent.setup();
       function Host() {
@@ -371,7 +354,6 @@ describe('Gantt toolbar — real clicks', () => {
         return (
           <Gantt
             tasks={tasks}
-            showTable
             onTaskCreate={() =>
               setTasks((current) => [
                 ...current,
@@ -383,8 +365,8 @@ describe('Gantt toolbar — real clicks', () => {
       }
       render(<Host />);
       await user.click(screen.getByRole('button', { name: 'New' }));
-      await waitFor(() => expect(document.querySelectorAll('.fkc-gantt__task')).toHaveLength(4));
-      expect(document.activeElement?.textContent).toContain('New task');
+      await waitFor(() => expect(document.querySelectorAll('.fkc-gantt__bar')).toHaveLength(4));
+      expect(document.activeElement?.getAttribute('aria-label')).toContain('New task');
     },
     30_000
   );

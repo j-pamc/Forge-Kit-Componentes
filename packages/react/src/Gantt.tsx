@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Children,
   forwardRef,
   useCallback,
   useEffect,
@@ -31,13 +30,14 @@ import {
 import { useForgeKC } from './context';
 import { colorStyle, useContrastWarning } from './color-props';
 import { isRtl } from './dir';
+import { Button } from './Button';
 import { Icon } from './Icon';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
 import { useGanttShortcuts } from './shared/shortcuts';
 import { fillTemplate, initials } from './shared/format';
 import { capturePointer, releasePointer } from './shared/pointer';
 import { isOverdueISO, startOfQuarter, todayISO as currentISODate } from './shared/planning-date';
-import { Resizable } from './Resizable';
+import { Popover } from './Popover';
 import { SimpleMenu as DropdownMenu } from './DropdownMenu/simple';
 import {
   computeSchedule,
@@ -50,7 +50,6 @@ import {
 export type { ScheduleCalendar } from './Gantt/schedule';
 
 export type GanttScale = 'day' | 'week' | 'month' | 'quarter' | 'year';
-export type GanttColumn = 'name' | 'start' | 'end' | 'progress' | 'slack' | 'assignee';
 
 /** Measures before the browser paints, without the server-side layout-effect warning. */
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -76,8 +75,10 @@ export interface GanttTask {
   color?: number | string;
   /** Older name of `color`, kept for compatibility. */
   tone?: number | string;
-  /** Display name of the assignee, shown as initials in the bar and in the table. */
+  /** Display name of the assignee, shown as initials in the bar and in the details. */
   assignee?: string;
+  /** Link opened by the Open action of the details popover (an `<a href>`). */
+  href?: string;
 }
 
 /** Minimal part mapping for the budgeted planning entry; other classes stay untouched. */
@@ -101,18 +102,12 @@ export interface GanttProps
   onTaskChange?: (id: string, start: string, end: string, dependencies?: string[]) => void;
   /** Called when the dependency dot is dropped on another bar, with the source and target task ids. */
   onDependencyCreate?: (link: { from: string; to: string }) => void;
-  /** Called with the task id when its table row is activated. */
+  /** Called with the task id when the Open action of the details popover is used (when the task has no `href`). */
   onTaskOpen?: (id: string) => void;
   /** Called by the "+ New" row and by a drag on empty canvas; a draft carries the inclusive ISO dates. */
   onTaskCreate?: (draft?: { start: string; end: string }) => void;
   /** Accessible name of the component, the table and the timeline region. */
   label?: string;
-  /** Shows the accessible side table, false by default (the timeline alone, like Notion). */
-  showTable?: boolean;
-  /** Called with the next visibility when the table toggle is used. */
-  onShowTableChange?: (show: boolean) => void;
-  /** Table columns shown before the always-present Depends on column. */
-  columns?: GanttColumn[];
   /** BCP-47 tag for the Intl date labels. */
   locale?: string;
   /** Working weekdays (0 to 6) and ISO holidays; non-working days are shaded and left out of durations. */
@@ -144,9 +139,6 @@ export interface GanttProps
     month?: string;
     quarter?: string;
     year?: string;
-    name?: string;
-    start?: string;
-    end?: string;
     dates?: string;
     assignee?: string;
     progress?: string;
@@ -164,13 +156,12 @@ export interface GanttProps
     conflict?: string;
     overdue?: string;
     cycle?: string;
-    splitter?: string;
     today?: string;
     previous?: string;
     next?: string;
-    showTable?: string;
-    hideTable?: string;
     emptyHint?: string;
+    open?: string;
+    group?: string;
     newTask?: string;
   };
 }
@@ -179,7 +170,6 @@ export interface GanttProps
 const DEFAULT_TEXTS = messagesFor('gantt');
 
 const SCALES: GanttScale[] = ['day', 'week', 'month', 'quarter', 'year'];
-const ALL_COLUMNS: GanttColumn[] = ['name', 'start', 'end', 'assignee', 'progress'];
 const ROW_HEIGHT = 40;
 const DEFAULT_MAX_HEIGHT = 560;
 const MAX_TICKS = 1000;
@@ -351,23 +341,6 @@ function shiftISO(value: string, scale: GanttScale, amount: number): string {
     : addDays(value, amount * (scale === 'week' ? 7 : 1));
 }
 
-/** The table and the timeline side by side with a splitter, or the timeline alone. */
-function GanttSplit({ enabled, label, children }: { enabled: boolean; label: string; children: ReactNode }) {
-  const [start, end] = Children.toArray(children);
-  if (!enabled || end === undefined) return <>{end ?? start ?? null}</>;
-  return (
-    <Resizable
-      className="fkc-gantt__split"
-      start={start}
-      end={end}
-      defaultValue={35}
-      min={20}
-      max={70}
-      separatorLabel={label}
-    />
-  );
-}
-
 type DragKind = 'move' | 'resize-start' | 'resize-end';
 
 interface PointerDrag {
@@ -387,8 +360,6 @@ interface DraftDrag {
   row: number;
 }
 
-type TableColumn = GanttColumn | 'dates';
-
 const cssSize = (value: number | string) => (typeof value === 'number' ? `${value}px` : value);
 
 export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(inputProps, ref) {
@@ -405,9 +376,6 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     onTaskOpen,
     onTaskCreate,
     label,
-    showTable,
-    onShowTableChange,
-    columns = ALL_COLUMNS,
     locale,
     calendar,
     showCritical = false,
@@ -431,10 +399,9 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
   const localeTag = locale ?? regional?.locale ?? 'en';
 
   const [innerScale, setInnerScale] = useState<GanttScale>(defaultScale);
-  const [innerShowTable, setInnerShowTable] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [viewOffset, setViewOffset] = useState(0);
   const [todayPulse, setTodayPulse] = useState(0);
-  const [focusIndex, setFocusIndex] = useState(0);
   const [live, setLive] = useState('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -446,14 +413,9 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
   const [chartSize, setChartSize] = useState({ width: 0, height: 0 });
 
   const currentScale = scale ?? innerScale;
-  const tableVisible = showTable ?? innerShowTable;
-  const rowRefs = useRef(new Map<string, HTMLTableRowElement>());
   const scrollRef = useRef<HTMLDivElement>(null);
-  const tableWrapRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  /** Keeps the two panes' vertical scroll in sync without bouncing scroll events. */
-  const syncingScrollRef = useRef(false);
   /** Visible centre day captured before a scale change, restored once that scale is drawn. */
   const pendingCenterRef = useRef<{ scale: GanttScale; day: number } | null>(null);
   const pendingTodayRef = useRef(false);
@@ -485,8 +447,12 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     ctxTexts?.[`gantt.${key}`] ??
     DEFAULT_TEXTS[key];
 
+  /** An icon with its words: a state is never told by the icon or the colour alone. */
   const flag = (name: string, color: string, text: string) => (
-    <Icon name={name} size="sm" color={color} label={text} tooltip={text} />
+    <span className="fkc-gantt__flag">
+      <Icon name={name} size="sm" color={color} />
+      {text}
+    </span>
   );
 
   const resolvedLabel = label ?? textOf('label');
@@ -662,29 +628,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     return `M ${roundCoordinate(x1)} ${roundCoordinate(y1)} C ${roundCoordinate(x1 + curve)} ${roundCoordinate(y1)}, ${roundCoordinate(x2 - curve)} ${roundCoordinate(y2)}, ${roundCoordinate(x2)} ${roundCoordinate(y2)}`;
   }, [linkFrom, linkPoint, range, displayTasks, chartSize]);
 
-  const wantsSlack = showCritical || columns.includes('slack');
-  const schedule = useMemo(() => (wantsSlack ? computeSchedule(tasks, calendar) : null), [wantsSlack, tasks, calendar]);
-  const shownColumns = useMemo(
-    () => (showCritical && !columns.includes('slack') ? [...columns, 'slack' as GanttColumn] : columns),
-    [showCritical, columns]
-  );
-
-  /** Start and end share one Notion-like Dates column. */
-  const tableColumns = useMemo(() => {
-    const output: TableColumn[] = [];
-    let datesAdded = false;
-    for (const column of shownColumns) {
-      if (column === 'start' || column === 'end') {
-        if (!datesAdded) {
-          output.push('dates');
-          datesAdded = true;
-        }
-      } else {
-        output.push(column);
-      }
-    }
-    return output;
-  }, [shownColumns]);
+  const schedule = useMemo(() => (showCritical ? computeSchedule(tasks, calendar) : null), [showCritical, tasks, calendar]);
 
   /** Runs of non-working days inside the range, as percentages of the track (day and week scales only). */
   const offRuns = useMemo(() => {
@@ -808,16 +752,6 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     announce(key, task, start, end);
   };
 
-  const moveTask = (task: GanttTask, amount: number) => {
-    if (!isValidISODate(task.start) || !isValidISODate(task.end)) return;
-    changeTask(task, shiftDate(task.start, currentScale, amount), shiftDate(task.end, currentScale, amount), 'moved');
-  };
-
-  const resizeTask = (task: GanttTask, amount: number) => {
-    if (!isValidISODate(task.start) || !isValidISODate(task.end)) return;
-    changeTask(task, task.start, shiftDate(task.end, currentScale, amount), 'resized');
-  };
-
   /** Pointer drags snap to whole days and share the same onTaskChange path as the keyboard. */
   const moveDays = (task: GanttTask, amount: number) =>
     changeTask(task, shiftDate(task.start, 'day', amount), shiftDate(task.end, 'day', amount), 'moved');
@@ -828,9 +762,29 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
   const resizeStartDays = (task: GanttTask, amount: number) =>
     changeTask(task, shiftDate(task.start, 'day', amount), task.end, 'resized');
 
-  /** Focused bars use the direct arrow keys; the table row keeps its Alt shortcuts. */
+  /** A focused bar: Enter or Space opens its details, arrows move it, Up/Down/Home/End walk the bars. */
   const handleBarKeyDown = (event: ReactKeyboardEvent<HTMLElement>, task: GanttTask) => {
     const key = event.key;
+    if (event.target !== event.currentTarget) return;
+    if (key === 'Enter' || key === ' ') {
+      event.preventDefault();
+      event.currentTarget.click();
+      return;
+    }
+    if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End') {
+      const bars = [
+        ...(rootRef.current?.querySelectorAll<HTMLElement>('.fkc-gantt__bar[data-fkc-task]') ?? [])
+      ];
+      const current = bars.indexOf(event.currentTarget);
+      const next =
+        key === 'Home' ? 0 : key === 'End' ? bars.length - 1 : current + (key === 'ArrowDown' ? 1 : -1);
+      const target = bars[Math.max(0, Math.min(bars.length - 1, next))];
+      if (target && target !== event.currentTarget) {
+        event.preventDefault();
+        target.focus();
+      }
+      return;
+    }
     if ((key !== 'ArrowLeft' && key !== 'ArrowRight') || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     event.stopPropagation();
@@ -840,46 +794,6 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     if (event.altKey) resizeStartDays(task, amount);
     else if (event.shiftKey) resizeEndDays(task, amount);
     else moveDays(task, amount);
-  };
-
-  const focusRow = (index: number) => {
-    if (tasks.length === 0) return;
-    const next = Math.max(0, Math.min(tasks.length - 1, index));
-    setFocusIndex(next);
-    rowRefs.current.get(tasks[next]!.id)?.focus();
-  };
-
-  const handleRowKeyDown = (
-    event: ReactKeyboardEvent<HTMLTableRowElement>,
-    task: GanttTask,
-    index: number
-  ) => {
-    const key = event.key;
-
-    if (!event.altKey) {
-      const moves: Record<string, number> = {
-        ArrowDown: index + 1,
-        ArrowUp: index - 1,
-        Home: 0,
-        End: tasks.length - 1
-      };
-      if (key in moves) {
-        event.preventDefault();
-        focusRow(moves[key]!);
-      } else if (key === 'Enter') {
-        event.preventDefault();
-        onTaskOpen?.(task.id);
-      }
-      return;
-    }
-
-    if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
-    event.preventDefault();
-    const rtl = isRtl(event.currentTarget);
-    const forward = key === 'ArrowRight' ? !rtl : rtl;
-    const amount = forward ? 1 : -1;
-    if (event.shiftKey) resizeTask(task, amount);
-    else moveTask(task, amount);
   };
 
   const getSession = (): DragSession<PointerDrag, object> => {
@@ -987,27 +901,6 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     }
   }, [todayPulse, range, todayISO]);
 
-  /** Keep the table and the timeline on the same vertical row while either pane scrolls. */
-  const syncScroll = (from: 'table' | 'timeline') => {
-    if (syncingScrollRef.current) return;
-    const scroller = scrollRef.current;
-    const tablePane = tableWrapRef.current;
-    if (!scroller || !tablePane) return;
-    const source = from === 'table' ? tablePane : scroller;
-    const target = from === 'table' ? scroller : tablePane;
-    if (Math.abs(target.scrollTop - source.scrollTop) < 1) return;
-    syncingScrollRef.current = true;
-    target.scrollTop = source.scrollTop;
-    // Release after the scroll event that this assignment queues.
-    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-      window.requestAnimationFrame(() => {
-        syncingScrollRef.current = false;
-      });
-    } else {
-      syncingScrollRef.current = false;
-    }
-  };
-
   const trackPoint = (event: { clientX: number; clientY: number }) => {
     pointRef.current = { x: event.clientX, y: event.clientY };
   };
@@ -1034,6 +927,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
+    dragMovedRef.current = false;
     const startDay = dayNumber(task.start);
     const endDay = dayNumber(task.end);
     if (startDay === null || endDay === null || !range) return;
@@ -1058,6 +952,10 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     trackPoint(event);
     const dx = event.clientX - drag.startX;
     if (drag.width > 0 && Math.abs(dx) >= 3) {
+      if (!dragMovedRef.current) {
+        dragMovedRef.current = true;
+        setSelectedId(null);
+      }
       const amount = Math.round((dx / drag.width) * drag.units);
       setPreview({ id: drag.taskId, ...previewDates(drag, amount) });
     } else {
@@ -1083,6 +981,8 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     getSession().pointerUp(pointRef.current);
     setDraggingId(null);
     setPreview(null);
+    // The click that follows a real drag is swallowed once; a plain press-and-release is a click.
+    if (dragMovedRef.current) setTimeout(() => (dragMovedRef.current = false), 0);
   };
 
   /** Pointer handlers every bar and resize handle shares. */
@@ -1212,28 +1112,74 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     setDraft(null);
   };
 
-  const cellText = (task: GanttTask, column: GanttColumn) => {
-    if (column === 'name') return task.name;
-    if (column === 'assignee') return task.assignee ?? '';
-    if (column === 'slack') {
-      const slack = schedule?.tasks.get(task.id)?.slack;
-      return slack === undefined ? '' : String(slack);
+  /** The click that ends a drag must not also open the details. */
+  const dragMovedRef = useRef(false);
+  const toggleSelected = (id: string, next: boolean) => {
+    if (next && dragMovedRef.current) {
+      dragMovedRef.current = false;
+      return;
     }
-    return fillTemplate(textOf('percent'), { value: String(progressOf(task)) });
+    setSelectedId(next ? id : null);
   };
 
-  /** Full, untruncated text for the cell tooltip — the compact date keeps its year here. */
-  const cellTitle = (task: GanttTask, column: TableColumn) =>
-    column === 'dates' ? dateRangeTitle(task) : cellText(task, column);
-
-  const headerText = (key: keyof typeof DEFAULT_TEXTS) =>
-    key === 'dependsOn' ? 'After' : textOf(key);
-
-  const cellLabel = (column: TableColumn) =>
-    column === 'dates' ? textOf('dates') : headerText(column);
-
-  const cellContent = (task: GanttTask, column: TableColumn) =>
-    column === 'dates' ? dateRangeText(task) : cellText(task, column);
+  /** Everything the old table showed, read from the popover of the selected bar. */
+  const taskDetails = (task: GanttTask) => {
+    const info = schedule?.tasks.get(task.id);
+    const critical = Boolean(showCritical && info?.critical);
+    const overdue = isOverdue(task);
+    const days = Math.max(1, (dayNumber(task.end) ?? 0) - (dayNumber(task.start) ?? 0) + 1);
+    const rows: Array<[string, string]> = [
+      [
+        textOf('dates'),
+        `${dateRangeTitle(task)} · ${fillTemplate(textOf('duration'), { count: String(days) })}`
+      ]
+    ];
+    if (task.group) rows.unshift([textOf('group'), task.group]);
+    if (task.assignee) rows.push([textOf('assignee'), task.assignee]);
+    if (task.progress !== undefined) {
+      rows.push([textOf('progress'), fillTemplate(textOf('percent'), { value: String(progressOf(task)) })]);
+    }
+    if ((task.dependsOn ?? []).length > 0) rows.push([textOf('dependsOn'), dependsOnText(task)]);
+    if (info?.slack !== undefined) rows.push([textOf('slack'), String(info.slack)]);
+    const close = () => setSelectedId(null);
+    return (
+      <div className="fkc-gantt__detail">
+        <dl className="fkc-gantt__facts">
+          {rows.map(([term, value]) => (
+            <div key={term} className="fkc-gantt__fact">
+              <dt>{term}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {critical || info?.conflict || overdue ? (
+          <ul className="fkc-gantt__flags">
+            {critical ? <li>{flag('star', '--fkc-color-text', textOf('critical'))}</li> : null}
+            {info?.conflict ? <li>{flag('alert', '--fkc-color-danger', textOf('conflict'))}</li> : null}
+            {overdue ? <li>{flag('clock', '--fkc-color-danger', textOf('overdue'))}</li> : null}
+          </ul>
+        ) : null}
+        {task.href ? (
+          <Button asChild size="sm" className="fkc-gantt__open">
+            <a href={task.href} onClick={close}>
+              {textOf('open')}
+            </a>
+          </Button>
+        ) : onTaskOpen ? (
+          <Button
+            size="sm"
+            className="fkc-gantt__open"
+            onClick={() => {
+              close();
+              onTaskOpen(task.id);
+            }}
+          >
+            {textOf('open')}
+          </Button>
+        ) : null}
+      </div>
+    );
+  };
 
   const dependsOnText = (task: GanttTask) => {
     const names = (task.dependsOn ?? [])
@@ -1261,14 +1207,10 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     onScaleChange?.(next);
   };
 
-  /** Opens the table, asks for a task and remembers the ids so the added row can take focus. */
+  /** Asks for a task and remembers the ids so the added bar can take focus. */
   const createTask = (draft?: { start: string; end: string }) => {
     if (!onTaskCreate) return;
     pendingNewRef.current = new Set(tasks.map((task) => task.id));
-    if (!tableVisible) {
-      if (showTable === undefined) setInnerShowTable(true);
-      onShowTableChange?.(true);
-    }
     if (draft) onTaskCreate(draft);
     else onTaskCreate();
   };
@@ -1279,9 +1221,9 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     const added = tasks.find((task) => !known.has(task.id));
     if (!added) return;
     pendingNewRef.current = null;
-    const index = tasks.indexOf(added);
-    setFocusIndex(index);
-    rowRefs.current.get(added.id)?.focus();
+    rootRef.current
+      ?.querySelector<HTMLElement>(`.fkc-gantt__bar[data-fkc-task="${CSS.escape(added.id)}"]`)
+      ?.focus();
   }, [tasks]);
 
   /** Brings today back to the middle of the scroller, then redraws the unshifted window. */
@@ -1294,12 +1236,6 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
   useGanttShortcuts({ today: scrollToToday, scale: handleScale, current: currentScale });
 
   const shiftView = (direction: -1 | 1) => setViewOffset((offset) => offset + direction);
-
-  const toggleTable = () => {
-    const next = !tableVisible;
-    if (showTable === undefined) setInnerShowTable(next);
-    onShowTableChange?.(next);
-  };
 
   /** Bottom header row: day numbers, week starts, month names, quarters or years. */
   const tickLabel = (date: string) => {
@@ -1318,7 +1254,6 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     })}`;
   };
 
-  const activeIndex = Math.max(0, Math.min(focusIndex, Math.max(0, tasks.length - 1)));
   /** Only dim the other connectors when the hovered bar really has something to highlight. */
   const connectorFocus =
     hoveredId !== null &&
@@ -1395,467 +1330,348 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
               }
             />
           </div>
-          <button
-            type="button"
-            className="fkc-gantt__tool fkc-gantt__icon-button fkc-gantt__table-toggle"
-            aria-label={tableVisible ? textOf('hideTable') : textOf('showTable')}
-            aria-pressed={tableVisible}
-            title={tableVisible ? textOf('hideTable') : textOf('showTable')}
-            onClick={toggleTable}
-          >
-            <Icon name="sidebar" size="sm" />
-          </button>
         </div>
       </div>
 
       {filterBar ? <div className="fkc-gantt__filter-bar">{filterBar}</div> : null}
 
       <div className="fkc-gantt__layout">
-        <GanttSplit enabled={tableVisible} label={textOf('splitter')}>
-          {tableVisible ? (
+        <div className="fkc-gantt__timeline">
+          {range ? (
             <div
-              className="fkc-gantt__tablewrap"
-              tabIndex={0}
-              ref={tableWrapRef}
-              onScroll={() => syncScroll('table')}
+              className="fkc-gantt__scroll"
+              ref={scrollRef}
             >
-              <table className="fkc-gantt__table" aria-label={resolvedLabel}>
-                <thead className="fkc-gantt__head">
-                  <tr>
-                    {tableColumns.map((column) => (
-                      <th
-                        key={column}
-                        scope="col"
-                        className="fkc-gantt__cell"
-                        data-fkc-column={column}
-                        title={cellLabel(column)}
-                        aria-label={cellLabel(column)}
-                      >
-                        {cellLabel(column)}
-                      </th>
-                    ))}
-                    <th
-                      scope="col"
-                      className="fkc-gantt__cell"
-                      data-fkc-column="after"
-                      title={textOf('dependsOn')}
-                      aria-label={textOf('dependsOn')}
-                    >
-                      {headerText('dependsOn')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tasks.map((task, index) => {
-                    const info = schedule?.tasks.get(task.id);
-                    const critical = Boolean(showCritical && info?.critical);
-                    const overdue = isOverdue(task);
-                    const groupStart = Boolean(task.group) && tasks[index - 1]?.group !== task.group;
-                    const dependsText = dependsOnText(task);
-                    const dotColor = barColor(task.color ?? task.tone);
-                    return (
-                      <tr
-                        key={task.id}
-                        className="fkc-gantt__task"
-                        data-fkc-task={task.id}
-                        data-fkc-critical={critical ? '' : undefined}
-                        data-fkc-conflict={info?.conflict ? '' : undefined}
-                        data-fkc-overdue={overdue ? '' : undefined}
-                        tabIndex={index === activeIndex ? 0 : -1}
-                        ref={(node) => {
-                          if (node) rowRefs.current.set(task.id, node);
-                          else rowRefs.current.delete(task.id);
-                        }}
-                        onFocus={() => setFocusIndex(index)}
-                        onKeyDown={(event) => handleRowKeyDown(event, task, index)}
-                      >
-                        {tableColumns.map((column) => (
-                          <td
-                            key={column}
-                            className="fkc-gantt__cell"
-                            data-fkc-column={column}
-                            title={cellTitle(task, column)}
-                          >
-                            {column === 'name' ? (
-                              <div className="fkc-gantt__name">
-                                {groupStart ? (
-                                  <span className="fkc-gantt__group-label">{task.group}</span>
-                                ) : null}
-                                <span
-                                  className="fkc-gantt__dot"
-                                  aria-hidden="true"
-                                  style={dotColor ? ({ '--fkc-gantt-bar-bg': dotColor } as CSSProperties) : undefined}
-                                />
-                                {task.name}
-                                {critical ? flag('star', '--fkc-color-text', textOf('critical')) : null}
-                                {info?.conflict ? flag('alert', '--fkc-color-danger', textOf('conflict')) : null}
-                                {overdue ? flag('clock', '--fkc-color-danger', textOf('overdue')) : null}
-                              </div>
-                            ) : column === 'assignee' && task.assignee ? (
-                              <>
-                                <span className="fkc-gantt__avatar" aria-hidden="true">
-                                  {initials(task.assignee)}
-                                </span>
-                                {cellContent(task, column)}
-                              </>
-                            ) : (
-                              cellContent(task, column)
-                            )}
-                          </td>
-                        ))}
-                        <td className="fkc-gantt__cell" data-fkc-column="after" title={dependsText}>
-                          {dependsText}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              {onTaskCreate ? (
-                <div className="fkc-gantt__table-spacer" aria-hidden="true" />
-              ) : null}
-            </div>
-          ) : null}
-
-          <div className="fkc-gantt__timeline">
-            {range ? (
               <div
-                className="fkc-gantt__scroll"
-                ref={scrollRef}
-                onScroll={() => syncScroll('timeline')}
+                ref={trackRef}
+                className="fkc-gantt__track"
+                style={
+                  {
+                    '--fkc-gantt-units': range.totalDays,
+                    '--fkc-gantt-rows': tasks.length
+                  } as CSSProperties
+                }
               >
-                <div
-                  ref={trackRef}
-                  className="fkc-gantt__track"
-                  style={
-                    {
-                      '--fkc-gantt-units': range.totalDays,
-                      '--fkc-gantt-rows': tasks.length
-                    } as CSSProperties
-                  }
-                >
-                  <div className="fkc-gantt__header" aria-hidden="true">
-                    <div
-                      className="fkc-gantt__groups fkc-gantt__header-row"
-                      data-fkc-header="groups"
-                    >
-                      {groups.map((group) => (
-                        <span
-                          key={group.key}
-                          className="fkc-gantt__group"
-                          style={{ '--fkc-gantt-span': group.span } as CSSProperties}
-                        >
-                          {group.label}
-                        </span>
-                      ))}
-                    </div>
-                    <div
-                      className="fkc-gantt__ticks fkc-gantt__header-row"
-                      data-fkc-header="units"
-                    >
-                      {range.ticks.map((tick) => {
-                        const weekday = currentScale === 'day' ? weekdayIndex(tick.date, 0) : null;
-                        return (
-                          <span
-                            key={tick.date}
-                            className="fkc-gantt__tick"
-                            data-fkc-weekend={weekday === 0 || weekday === 6 ? '' : undefined}
-                            data-fkc-today={tick.date === todayISO ? '' : undefined}
-                            style={{ '--fkc-gantt-span': tick.span } as CSSProperties}
-                          >
-                            {tickLabel(tick.date)}
-                          </span>
-                        );
-                      })}
-                    </div>
-                    {todayPosition !== null ? (
+                <div className="fkc-gantt__header" aria-hidden="true">
+                  <div
+                    className="fkc-gantt__groups fkc-gantt__header-row"
+                    data-fkc-header="groups"
+                  >
+                    {groups.map((group) => (
                       <span
-                        className="fkc-gantt__today-marker"
-                        aria-hidden="true"
-                        style={{ '--fkc-gantt-start': `${todayPosition}%` } as CSSProperties}
+                        key={group.key}
+                        className="fkc-gantt__group"
+                        style={{ '--fkc-gantt-span': group.span } as CSSProperties}
                       >
-                        {todayDay}
+                        {group.label}
                       </span>
-                    ) : null}
+                    ))}
                   </div>
                   <div
-                    className="fkc-gantt__body"
-                    ref={bodyRef}
-                    onPointerDown={beginDraft}
-                    onPointerMove={(event) => {
-                      moveDraft(event);
-                      if (linkRef.current) moveLink(event);
-                    }}
-                    onPointerUp={(event) => {
-                      if (linkRef.current) finishLink(event);
-                      finishDraft(event);
-                    }}
-                    onPointerCancel={() => {
-                      if (linkRef.current) cancelLink();
-                      cancelDraft();
-                    }}
+                    className="fkc-gantt__ticks fkc-gantt__header-row"
+                    data-fkc-header="units"
                   >
-                    {offRuns.map((run, index) => (
-                      <span
-                        key={index}
-                        className="fkc-gantt__off"
-                        aria-hidden="true"
-                        style={{ '--fkc-gantt-start': `${run.start}%`, '--fkc-gantt-width': `${run.width}%` } as CSSProperties}
-                      />
-                    ))}
-                    {weekendRuns.map((run, index) => (
-                      <span
-                        key={index}
-                        className="fkc-gantt__weekend"
-                        aria-hidden="true"
-                        style={{ '--fkc-gantt-start': `${run.start}%`, '--fkc-gantt-width': `${run.width}%` } as CSSProperties}
-                      />
-                    ))}
-                    <svg
-                      className="fkc-gantt__deps"
-                      viewBox={`0 0 ${Math.max(1, chartSize.width)} ${Math.max(1, chartSize.height)}`}
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <defs>
-                        <marker
-                          id={arrowId}
-                          className="fkc-gantt__marker"
-                          viewBox="0 0 6 6"
-                          refX="5"
-                          refY="3"
-                          markerWidth="6"
-                          markerHeight="6"
-                          markerUnits="userSpaceOnUse"
-                          orient="auto"
+                    {range.ticks.map((tick) => {
+                      const weekday = currentScale === 'day' ? weekdayIndex(tick.date, 0) : null;
+                      return (
+                        <span
+                          key={tick.date}
+                          className="fkc-gantt__tick"
+                          data-fkc-weekend={weekday === 0 || weekday === 6 ? '' : undefined}
+                          data-fkc-today={tick.date === todayISO ? '' : undefined}
+                          style={{ '--fkc-gantt-span': tick.span } as CSSProperties}
                         >
-                          <path d="M 0 0 L 6 3 L 0 6 Z" fill="var(--fkc-color-text-muted)" />
-                        </marker>
-                      </defs>
-                      {connectors.map((connector) => (
-                        <path
-                          key={connector.key}
-                          className="fkc-gantt__connector"
-                          data-fkc-active={
-                            hoveredId === connector.from || hoveredId === connector.to ? '' : undefined
-                          }
-                          data-fkc-points={connector.points}
-                          d={connector.d}
-                          markerEnd={`url(#${arrowId})`}
-                        />
-                      ))}
-                      {linkPath ? (
-                        <path
-                          className="fkc-gantt__connector"
-                          data-fkc-draft=""
-                          d={linkPath}
-                        />
-                      ) : null}
-                    </svg>
-                    {draft ? (
-                      <span
-                        className="fkc-gantt__draft"
-                        aria-hidden="true"
-                        style={
-                          {
-                            '--fkc-gantt-start': `${(draft.start / range.totalDays) * 100}%`,
-                            '--fkc-gantt-width': `${((draft.end - draft.start + 1) / range.totalDays) * 100}%`,
-                            '--fkc-gantt-draft-top': `${draft.row * ROW_HEIGHT + 6}px`
-                          } as CSSProperties
+                          {tickLabel(tick.date)}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  {todayPosition !== null ? (
+                    <span
+                      className="fkc-gantt__today-marker"
+                      aria-hidden="true"
+                      style={{ '--fkc-gantt-start': `${todayPosition}%` } as CSSProperties}
+                    >
+                      {todayDay}
+                    </span>
+                  ) : null}
+                </div>
+                <div
+                  className="fkc-gantt__body"
+                  ref={bodyRef}
+                  onPointerDown={beginDraft}
+                  onPointerMove={(event) => {
+                    moveDraft(event);
+                    if (linkRef.current) moveLink(event);
+                  }}
+                  onPointerUp={(event) => {
+                    if (linkRef.current) finishLink(event);
+                    finishDraft(event);
+                  }}
+                  onPointerCancel={() => {
+                    if (linkRef.current) cancelLink();
+                    cancelDraft();
+                  }}
+                >
+                  {offRuns.map((run, index) => (
+                    <span
+                      key={index}
+                      className="fkc-gantt__off"
+                      aria-hidden="true"
+                      style={{ '--fkc-gantt-start': `${run.start}%`, '--fkc-gantt-width': `${run.width}%` } as CSSProperties}
+                    />
+                  ))}
+                  {weekendRuns.map((run, index) => (
+                    <span
+                      key={index}
+                      className="fkc-gantt__weekend"
+                      aria-hidden="true"
+                      style={{ '--fkc-gantt-start': `${run.start}%`, '--fkc-gantt-width': `${run.width}%` } as CSSProperties}
+                    />
+                  ))}
+                  <svg
+                    className="fkc-gantt__deps"
+                    viewBox={`0 0 ${Math.max(1, chartSize.width)} ${Math.max(1, chartSize.height)}`}
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <defs>
+                      <marker
+                        id={arrowId}
+                        className="fkc-gantt__marker"
+                        viewBox="0 0 6 6"
+                        refX="5"
+                        refY="3"
+                        markerWidth="6"
+                        markerHeight="6"
+                        markerUnits="userSpaceOnUse"
+                        orient="auto"
+                      >
+                        <path d="M 0 0 L 6 3 L 0 6 Z" fill="var(--fkc-color-text-muted)" />
+                      </marker>
+                    </defs>
+                    {connectors.map((connector) => (
+                      <path
+                        key={connector.key}
+                        className="fkc-gantt__connector"
+                        data-fkc-active={
+                          hoveredId === connector.from || hoveredId === connector.to ? '' : undefined
                         }
+                        data-fkc-points={connector.points}
+                        d={connector.d}
+                        markerEnd={`url(#${arrowId})`}
+                      />
+                    ))}
+                    {linkPath ? (
+                      <path
+                        className="fkc-gantt__connector"
+                        data-fkc-draft=""
+                        d={linkPath}
                       />
                     ) : null}
-                    <div className="fkc-gantt__rows" role="list" aria-label={resolvedLabel}>
-                      {displayTasks.map((task, index) => {
-                        const startDay = dayNumber(task.start);
-                        const endDay = dayNumber(task.end);
-                        if (startDay === null || endDay === null || endDay < startDay) {
-                          return <div key={task.id} {...part('row')} role="listitem" />;
-                        }
-                        const position = {
-                          start: clampPercent(((startDay - range.startDay) / range.totalDays) * 100),
-                          width: clampPercent(((endDay - startDay + 1) / range.totalDays) * 100)
-                        };
-                        // A live resize may collapse a bar to one day; keep its handles so the
-                        // pointer-up still lands on the same element and the drop is not lost.
-                        const milestone =
-                          task.milestone === true || (startDay === endDay && preview?.id !== task.id);
-                        const center = position.start + position.width / 2;
-                        const color = barColor(task.color ?? task.tone);
-                        const barPx = (endDay - startDay + 1) * dayWidth;
-                        const textWidth = task.name.length * 6.5 + 20;
-                        const fits = !milestone && barPx >= textWidth;
-                        const avatarFits = fits && Boolean(task.assignee) && barPx >= textWidth + 26;
-                        const critical = Boolean(showCritical && schedule?.tasks.get(task.id)?.critical);
-                        const overdue = isOverdue(task);
-                        const groupStart = Boolean(task.group) && displayTasks[index - 1]?.group !== task.group;
-                        // A short bar puts its label outside; use the emptier side so it never runs into
-                        // the next bar, and cap it at the room that is really there.
-                        const anchor = milestone ? center : position.start + position.width;
-                        const roomRight =
-                          chartSize.width > 0 ? chartSize.width * (1 - anchor / 100) : Number.POSITIVE_INFINITY;
-                        const roomLeft =
-                          chartSize.width > 0 ? chartSize.width * ((milestone ? center : position.start) / 100) : 0;
-                        const labelWidth = Math.min(192, Math.max(32, task.name.length * 6.5 + 20));
-                        // An outgoing connector leaves to the right of a short bar, so put its label
-                        // on the emptier left side instead of drawing over the arrow and the next task.
-                        const outgoing = connectors.some((connector) => connector.from === task.id);
-                        const placeLeft =
-                          !fits &&
-                          chartSize.width > 0 &&
-                          ((roomRight < labelWidth && roomLeft > roomRight) ||
-                            (outgoing && roomLeft >= labelWidth));
-                        const labelRoom =
-                          chartSize.width > 0
-                            ? Math.max(0, Math.floor((placeLeft ? roomLeft : roomRight) - 4))
-                            : 192;
-                        const outsideLabel = milestone ? center : position.start + position.width;
-                        const barStyle = {
-                          '--fkc-gantt-start': `${milestone ? center : position.start}%`,
-                          '--fkc-gantt-width': `${position.width}%`,
-                          ...(color ? { '--fkc-gantt-bar-bg': color } : null)
-                        } as CSSProperties;
-                        return (
+                  </svg>
+                  {draft ? (
+                    <span
+                      className="fkc-gantt__draft"
+                      aria-hidden="true"
+                      style={
+                        {
+                          '--fkc-gantt-start': `${(draft.start / range.totalDays) * 100}%`,
+                          '--fkc-gantt-width': `${((draft.end - draft.start + 1) / range.totalDays) * 100}%`,
+                          '--fkc-gantt-draft-top': `${draft.row * ROW_HEIGHT + 6}px`
+                        } as CSSProperties
+                      }
+                    />
+                  ) : null}
+                  <div className="fkc-gantt__rows" role="list" aria-label={resolvedLabel}>
+                    {displayTasks.map((task, index) => {
+                      const startDay = dayNumber(task.start);
+                      const endDay = dayNumber(task.end);
+                      if (startDay === null || endDay === null || endDay < startDay) {
+                        return <div key={task.id} {...part('row')} role="listitem" />;
+                      }
+                      const position = {
+                        start: clampPercent(((startDay - range.startDay) / range.totalDays) * 100),
+                        width: clampPercent(((endDay - startDay + 1) / range.totalDays) * 100)
+                      };
+                      // A live resize may collapse a bar to one day; keep its handles so the
+                      // pointer-up still lands on the same element and the drop is not lost.
+                      const milestone =
+                        task.milestone === true || (startDay === endDay && preview?.id !== task.id);
+                      const center = position.start + position.width / 2;
+                      const color = barColor(task.color ?? task.tone);
+                      const barPx = (endDay - startDay + 1) * dayWidth;
+                      const textWidth = task.name.length * 6.5 + 20;
+                      const fits = !milestone && barPx >= textWidth;
+                      const avatarFits = fits && Boolean(task.assignee) && barPx >= textWidth + 26;
+                      const critical = Boolean(showCritical && schedule?.tasks.get(task.id)?.critical);
+                      const overdue = isOverdue(task);
+                      const groupStart = Boolean(task.group) && displayTasks[index - 1]?.group !== task.group;
+                      // A short bar puts its label outside; use the emptier side so it never runs into
+                      // the next bar, and cap it at the room that is really there.
+                      const anchor = milestone ? center : position.start + position.width;
+                      const roomRight =
+                        chartSize.width > 0 ? chartSize.width * (1 - anchor / 100) : Number.POSITIVE_INFINITY;
+                      const roomLeft =
+                        chartSize.width > 0 ? chartSize.width * ((milestone ? center : position.start) / 100) : 0;
+                      const labelWidth = Math.min(192, Math.max(32, task.name.length * 6.5 + 20));
+                      // An outgoing connector leaves to the right of a short bar, so put its label
+                      // on the emptier left side instead of drawing over the arrow and the next task.
+                      const outgoing = connectors.some((connector) => connector.from === task.id);
+                      const placeLeft =
+                        !fits &&
+                        chartSize.width > 0 &&
+                        ((roomRight < labelWidth && roomLeft > roomRight) ||
+                          (outgoing && roomLeft >= labelWidth));
+                      const labelRoom =
+                        chartSize.width > 0
+                          ? Math.max(0, Math.floor((placeLeft ? roomLeft : roomRight) - 4))
+                          : 192;
+                      const outsideLabel = milestone ? center : position.start + position.width;
+                      const barStyle = {
+                        '--fkc-gantt-start': `${milestone ? center : position.start}%`,
+                        '--fkc-gantt-width': `${position.width}%`,
+                        ...(color ? { '--fkc-gantt-bar-bg': color } : null)
+                      } as CSSProperties;
+                      return (
+                        <div
+                          key={task.id}
+                          {...part('row')}
+                          role="listitem"
+                          data-fkc-row={task.id}
+                          data-fkc-group={groupStart ? task.group : undefined}
+                          data-fkc-overdue={overdue ? '' : undefined}
+                          onPointerEnter={() => setHoveredId(task.id)}
+                          onPointerLeave={() =>
+                            setHoveredId((current) => (current === task.id ? null : current))
+                          }
+                          onMouseEnter={() => setHoveredId(task.id)}
+                          onMouseLeave={() =>
+                            setHoveredId((current) => (current === task.id ? null : current))
+                          }
+                        >
+                          <Popover
+                            title={task.name}
+                            placement="bottom"
+                            open={selectedId === task.id}
+                            onOpenChange={(next) => toggleSelected(task.id, next)}
+                            className="fkc-gantt__details"
+                            trigger={
                           <div
-                            key={task.id}
-                            {...part('row')}
-                            role="listitem"
-                            data-fkc-row={task.id}
-                            data-fkc-group={groupStart ? task.group : undefined}
+                            {...part('bar', { className: milestone ? 'fkc-gantt__milestone' : undefined, style: barStyle })}
+                            data-fkc-task={task.id}
+                            data-fkc-milestone={milestone ? '' : undefined}
+                            data-fkc-dragging={draggingId === task.id ? '' : undefined}
+                            data-fkc-critical={critical ? '' : undefined}
                             data-fkc-overdue={overdue ? '' : undefined}
-                            onPointerEnter={() => setHoveredId(task.id)}
-                            onPointerLeave={() =>
+                            title={task.name}
+                            // The bar opens the details popover, so it is a button, not a plain group.
+                            role="button"
+                            aria-label={`${task.name}. ${dateRangeText(task)}${
+                              overdue ? `. ${textOf('overdue')}` : ''
+                            }`}
+                            tabIndex={0}
+                            onKeyDown={(event) => handleBarKeyDown(event, task)}
+                            onFocus={() => setHoveredId(task.id)}
+                            onBlur={() =>
                               setHoveredId((current) => (current === task.id ? null : current))
                             }
-                            onMouseEnter={() => setHoveredId(task.id)}
-                            onMouseLeave={() =>
-                              setHoveredId((current) => (current === task.id ? null : current))
-                            }
+                            {...dragProps}
+                            onPointerDown={(event) => beginDrag(event, task, 'move')}
                           >
-                            <div
-                              {...part('bar', { className: milestone ? 'fkc-gantt__milestone' : undefined, style: barStyle })}
-                              data-fkc-task={task.id}
-                              data-fkc-milestone={milestone ? '' : undefined}
-                              data-fkc-dragging={draggingId === task.id ? '' : undefined}
-                              data-fkc-critical={critical ? '' : undefined}
-                              data-fkc-overdue={overdue ? '' : undefined}
-                              title={task.name}
-                              aria-label={`${task.name}. ${dateRangeText(task)}${
-                                overdue ? `. ${textOf('overdue')}` : ''
-                              }`}
-                              tabIndex={0}
-                              onKeyDown={(event) => handleBarKeyDown(event, task)}
-                              onFocus={() => {
-                                setFocusIndex(index);
-                                setHoveredId(task.id);
-                              }}
-                              onBlur={() =>
-                                setHoveredId((current) => (current === task.id ? null : current))
-                              }
-                              {...dragProps}
-                              onPointerDown={(event) => beginDrag(event, task, 'move')}
-                            >
-                              {milestone ? (
-                                <span className="fkc-gantt__diamond" aria-hidden="true" />
-                              ) : (
-                                <>
-                                  {showProgress ? (
-                                    <span
-                                      className="fkc-gantt__fill"
-                                      aria-hidden="true"
-                                      style={
-                                        {
-                                          '--fkc-gantt-progress': `${progressOf(task)}%`
-                                        } as CSSProperties
-                                      }
-                                    />
-                                  ) : null}
-                                  <span className="fkc-gantt__dot" aria-hidden="true" />
-                                  {fits ? (
-                                    <span className="fkc-gantt__label" aria-hidden="true">
-                                      {task.name}
-                                    </span>
-                                  ) : null}
-                                  {avatarFits ? (
-                                    <span
-                                      className="fkc-gantt__avatar"
-                                      aria-hidden="true"
-                                      title={task.assignee}
-                                    >
-                                      {initials(task.assignee!)}
-                                    </span>
-                                  ) : null}
+                            {milestone ? (
+                              <span className="fkc-gantt__diamond" aria-hidden="true" />
+                            ) : (
+                              <>
+                                {showProgress ? (
                                   <span
-                                    className="fkc-gantt__handle fkc-gantt__handle--start"
+                                    className="fkc-gantt__fill"
                                     aria-hidden="true"
-                                    {...dragProps}
-                                    onPointerDown={(event) => beginDrag(event, task, 'resize-start')}
+                                    style={
+                                      {
+                                        '--fkc-gantt-progress': `${progressOf(task)}%`
+                                      } as CSSProperties
+                                    }
                                   />
+                                ) : null}
+                                <span className="fkc-gantt__dot" aria-hidden="true" />
+                                {fits ? (
+                                  <span className="fkc-gantt__label" aria-hidden="true">
+                                    {task.name}
+                                  </span>
+                                ) : null}
+                                {avatarFits ? (
                                   <span
-                                    className="fkc-gantt__handle fkc-gantt__handle--end"
+                                    className="fkc-gantt__avatar"
                                     aria-hidden="true"
-                                    {...dragProps}
-                                    onPointerDown={(event) => beginDrag(event, task, 'resize-end')}
-                                  />
-                                  <span
-                                    className="fkc-gantt__link"
-                                    aria-hidden="true"
-                                    data-fkc-linking={linkFrom === task.id ? '' : undefined}
-                                    onPointerMove={moveLink}
-                                    onPointerUp={finishLink}
-                                    onPointerCancel={cancelLink}
-                                    onPointerDown={(event) => beginLink(event, task)}
-                                  />
-                                </>
-                              )}
-                              {preview?.id === task.id ? (
-                                <span className="fkc-gantt__tooltip" aria-hidden="true">
-                                  {previewText(preview.start, preview.end)}
-                                </span>
-                              ) : null}
-                            </div>
-                            {milestone || !fits ? (
-                              <span
-                                className={`fkc-gantt__label fkc-gantt__label--outside fkc-gantt__label--halo${
-                                  placeLeft ? ' fkc-gantt__label--left' : ''
-                                }`}
-                                data-fkc-placement={placeLeft ? 'before' : 'after'}
-                                aria-hidden="true"
-                                style={
-                                  {
-                                    '--fkc-gantt-label-start': `${outsideLabel}%`,
-                                    '--fkc-gantt-label-max': `${labelRoom}px`
-                                  } as CSSProperties
-                                }
-                              >
-                                {task.name}
+                                    title={task.assignee}
+                                  >
+                                    {initials(task.assignee!)}
+                                  </span>
+                                ) : null}
+                                <span
+                                  className="fkc-gantt__handle fkc-gantt__handle--start"
+                                  aria-hidden="true"
+                                  {...dragProps}
+                                  onPointerDown={(event) => beginDrag(event, task, 'resize-start')}
+                                />
+                                <span
+                                  className="fkc-gantt__handle fkc-gantt__handle--end"
+                                  aria-hidden="true"
+                                  {...dragProps}
+                                  onPointerDown={(event) => beginDrag(event, task, 'resize-end')}
+                                />
+                                <span
+                                  className="fkc-gantt__link"
+                                  aria-hidden="true"
+                                  data-fkc-linking={linkFrom === task.id ? '' : undefined}
+                                  onPointerMove={moveLink}
+                                  onPointerUp={finishLink}
+                                  onPointerCancel={cancelLink}
+                                  onPointerDown={(event) => beginLink(event, task)}
+                                />
+                              </>
+                            )}
+                            {preview?.id === task.id ? (
+                              <span className="fkc-gantt__tooltip" aria-hidden="true">
+                                {previewText(preview.start, preview.end)}
                               </span>
                             ) : null}
                           </div>
-                        );
-                      })}
-                    </div>
+                            }
+                          >
+                            {taskDetails(task)}
+                          </Popover>
+                          {milestone || !fits ? (
+                            <span
+                              className={`fkc-gantt__label fkc-gantt__label--outside fkc-gantt__label--halo${
+                                placeLeft ? ' fkc-gantt__label--left' : ''
+                              }`}
+                              data-fkc-placement={placeLeft ? 'before' : 'after'}
+                              aria-hidden="true"
+                              style={
+                                {
+                                  '--fkc-gantt-label-start': `${outsideLabel}%`,
+                                  '--fkc-gantt-label-max': `${labelRoom}px`
+                                } as CSSProperties
+                              }
+                            >
+                              {task.name}
+                            </span>
+                          ) : null}
+                        </div>
+                      );
+                    })}
                   </div>
-                  {todayPosition !== null ? (
-                    <div
-                      className="fkc-gantt__today"
-                      data-fkc-today=""
-                      aria-hidden="true"
-                      style={{ '--fkc-gantt-start': `${todayPosition}%` } as CSSProperties}
-                    />
-                  ) : null}
-                  {onTaskCreate ? (
-                    <button type="button" className="fkc-gantt__new" onClick={() => createTask()}>
-                      <Icon name="plus" size="sm" />
-                      {textOf('newTask')}
-                    </button>
-                  ) : null}
                 </div>
-              </div>
-            ) : (
-              <div className="fkc-gantt__empty">
-                <p className="fkc-gantt__empty-title">{textOf('empty')}</p>
-                <p className="fkc-gantt__empty-hint">{textOf('emptyHint')}</p>
+                {todayPosition !== null ? (
+                  <div
+                    className="fkc-gantt__today"
+                    data-fkc-today=""
+                    aria-hidden="true"
+                    style={{ '--fkc-gantt-start': `${todayPosition}%` } as CSSProperties}
+                  />
+                ) : null}
                 {onTaskCreate ? (
                   <button type="button" className="fkc-gantt__new" onClick={() => createTask()}>
                     <Icon name="plus" size="sm" />
@@ -1863,9 +1679,20 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
                   </button>
                 ) : null}
               </div>
-            )}
-          </div>
-        </GanttSplit>
+            </div>
+          ) : (
+            <div className="fkc-gantt__empty">
+              <p className="fkc-gantt__empty-title">{textOf('empty')}</p>
+              <p className="fkc-gantt__empty-hint">{textOf('emptyHint')}</p>
+              {onTaskCreate ? (
+                <button type="button" className="fkc-gantt__new" onClick={() => createTask()}>
+                  <Icon name="plus" size="sm" />
+                  {textOf('newTask')}
+                </button>
+              ) : null}
+            </div>
+          )}
+        </div>
       </div>
 
       {schedule?.cycle ? (
