@@ -93,11 +93,11 @@ describe('Kanban — WIP warning and collapse', () => {
 });
 
 describe('Kanban — adding cards, empty state and skeleton', () => {
-  it('calls onCardAdd with the column id', () => {
-    const onCardAdd = vi.fn();
-    render(<Kanban columns={columns} cards={cards} onCardAdd={onCardAdd} />);
+  it('calls onCreate with the column id', () => {
+    const onCreate = vi.fn();
+    render(<Kanban columns={columns} cards={cards} onCreate={onCreate} />);
     fireEvent.click(within(columnEl('doing')).getByRole('button', { name: /Add card/ }));
-    expect(onCardAdd).toHaveBeenCalledWith('doing');
+    expect(onCreate).toHaveBeenCalledWith('doing');
   });
 
   it('shows an empty column state and a loading skeleton', () => {

@@ -66,7 +66,7 @@ describe('component actions through the shortcut engine', () => {
 
   it('Kanban moves the focused card and adds to its column', () => {
     const onMove = vi.fn();
-    const onCardAdd = vi.fn();
+    const onCreate = vi.fn();
     const Wrapper = provider();
     render(
       <Wrapper>
@@ -78,7 +78,7 @@ describe('component actions through the shortcut engine', () => {
           ]}
           cards={[{ id: 'a', columnId: 'todo', title: 'Write spec' }]}
           onMove={onMove}
-          onCardAdd={onCardAdd}
+          onCreate={onCreate}
         />
       </Wrapper>
     );
@@ -97,7 +97,7 @@ describe('component actions through the shortcut engine', () => {
       ctrlKey: true,
       altKey: true
     });
-    expect(onCardAdd).toHaveBeenCalledWith('done');
+    expect(onCreate).toHaveBeenCalledWith('done');
   });
 
   it('Scheduler navigates, returns to today and switches views', () => {

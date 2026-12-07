@@ -13,7 +13,7 @@ Stages of a build, deployment or workflow with the state of each and the order t
 
 ## 2. Props
 
-`stages: PipelineStage[]` (required; `{ id, label, status?, description?, duration?, dependsOn?, group?, startedAt?, endedAt?, elapsed?, progress?, logUrl? }`, `status` is `pending | running | success | failed | skipped`, default `pending`) · `label?: string` · `onSelect?: (id: string) => void` · `onStageClick?: (id: string) => void` · `density?: 'compact' | 'detailed'` (default detailed) · `defaultCollapsed?: string[]` · `onRetry?: (id: string) => void` · `onOpenLog?: (id: string, logUrl?: string) => void` · plus `minimap`, `export`, `height`, `controls` and `texts` as Diagram.
+`stages: PipelineStage[]` (required; `{ id, label, status?, description?, duration?, dependsOn?, group?, startedAt?, endedAt?, elapsed?, progress?, logUrl? }`, `status` is `pending | running | success | failed | skipped`, default `pending`) · `label?: string` · `onSelect?: (id: string) => void` · `onOpen?: (id: string) => void` · `density?: 'compact' | 'detailed'` (default detailed) · `defaultCollapsed?: string[]` · `onRetry?: (id: string) => void` · `onOpenLog?: (id: string, logUrl?: string) => void` · plus `minimap`, `export`, `height`, `controls` and `texts` as Diagram.
 
 ## 3. Behaviour (testable rules)
 
@@ -37,7 +37,7 @@ Stages of a build, deployment or workflow with the state of each and the order t
    outbound edges are joined to it.
 10. `startedAt` and `endedAt` (ISO strings, timestamps or `Date`) are shown as `HH:MM` and `elapsed` in milliseconds as
     a duration. `progress` (0 to 1) draws a bar inside a running stage. In `compact` density the times are omitted.
-11. `onStageClick` fires with `onSelect`; activating a stage opens a small menu with `onRetry` and `onOpenLog` (using
+11. `onOpen` fires with `onSelect`; activating a stage opens a small menu with `onRetry` and `onOpenLog` (using
     the stage's `logUrl`), which are hidden when neither callback is supplied.
 12. A legend lists the five statuses by text and a coloured dot, so status is never colour alone. Status, time and
     progress changes keep the layout and the camera: the plot fits once and live updates only redraw the node.

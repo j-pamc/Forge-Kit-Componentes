@@ -278,18 +278,18 @@ describe('Kanban — announcements and focus (spec rule 4)', () => {
     expect(screen.getAllByRole('button', { name: 'From provider' })).toHaveLength(2);
   });
 
-  it('opens a card through onCardOpen', () => {
-    const onCardOpen = vi.fn();
+  it('opens a card through onOpen', () => {
+    const onOpen = vi.fn();
     render(
       <Kanban
         label="Sprint board"
         columns={columns}
         cards={cards}
-        onCardOpen={onCardOpen}
+        onOpen={onOpen}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: 'Write spec' }));
-    expect(onCardOpen).toHaveBeenCalledWith('a');
+    expect(onOpen).toHaveBeenCalledWith('a');
   });
 });
 

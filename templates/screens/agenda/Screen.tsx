@@ -54,10 +54,10 @@ export default function Agenda({ onChange }: AgendaProps) {
         label={t.label}
         events={events}
         defaultView="week"
-        onEventMove={change}
-        onEventResize={change}
-        onEventCreate={(next) => setRange({ start: next.start, end: next.end })}
-        onEventOpen={(id) => toast.info(t.opened.replace('{title}', events.find((item) => item.id === id)?.title ?? ''))}
+        onMove={change}
+        onResize={change}
+        onCreate={(next) => setRange({ start: next.start, end: next.end })}
+        onOpen={(id) => toast.info(t.opened.replace('{title}', events.find((item) => item.id === id)?.title ?? ''))}
       />
       <Dialog
         open={range !== null}

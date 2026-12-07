@@ -365,12 +365,14 @@ function SelectableGridDemo() {
     <div style={{ display: 'grid', gap: '0.75rem' }}>
       <DataTable
         interaction="grid"
-        selection={{ mode: 'multiple', value: selected, onChange: setSelected }}
+        selection="multiple"
+        selected={selected}
+        onSelect={setSelected}
         caption="Selectable people grid"
         columns={columns}
         data={people}
         getRowId={(row) => row.id}
-        onRowActivate={(row) => setActivated(row.name)}
+        onOpen={(row) => setActivated(row.name)}
       />
       <p aria-live="polite">
         Last activated: <strong>{activated}</strong>

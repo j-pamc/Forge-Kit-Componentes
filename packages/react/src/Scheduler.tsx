@@ -21,6 +21,7 @@ import { colorStyle, useContrastWarning } from './color-props';
 import { isRtl } from './dir';
 import { Icon } from './Icon';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
+import { useSelectedId } from './shared/selection';
 import { useComponentShortcuts, type ComponentShortcutsProp } from './shared/shortcuts';
 import type { FilterBarProps } from './FilterBar';
 import {
@@ -50,6 +51,8 @@ export interface SchedulerEvent {
   resourceId?: string;
   /** Optional colour shown on the event and in the month day list. */
   color?: string;
+  /** Link opened when the event is activated and no `onOpen` is given. */
+  href?: string;
 }
 
 export interface SchedulerResource {
@@ -71,10 +74,20 @@ export type SchedulerPart =
 type SchedulerPartsProps = PartsProps<SchedulerPart>;
 
 export interface SchedulerProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>,
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onSelect'>,
     SchedulerPartsProps {
   /** Events to display. */
   events: SchedulerEvent[];
+  /** ISO date treated as today by the Today button, its shortcut and the initial date. Defaults to the system date. */
+  today?: string;
+  /** Disables creating, moving and resizing events; selecting and opening still work. */
+  readOnly?: boolean;
+  /** Selected id. Controlled when given. */
+  selected?: string | null;
+  /** Initially selected id when uncontrolled. */
+  defaultSelected?: string | null;
+  /** Called with the id when an item is selected, and with `null` when the selection is cleared. */
+  onSelect?: (id: string | null) => void;
   /** A `<FilterBar fields={…} />` element rendered above the views; cloned with `value`, `onChange` and `count`. */
   filterBar?: ReactElement<FilterBarProps>;
   /** Controlled filter state. */
@@ -98,13 +111,13 @@ export interface SchedulerProps
   /** Resources shown as columns in the day view. */
   resources?: SchedulerResource[];
   /** Called with the range of an empty slot activated with Enter or the pointer. */
-  onEventCreate?: (range: { start: string; end: string; resourceId?: string }) => void;
+  onCreate?: (range: { start: string; end: string; resourceId?: string }) => void;
   /** Called with the new ISO start and end when an event is moved. */
-  onEventMove?: (id: string, start: string, end: string) => void;
+  onMove?: (id: string, start: string, end: string) => void;
   /** Called with the new ISO start and end when an event is resized. */
-  onEventResize?: (id: string, start: string, end: string) => void;
+  onResize?: (id: string, start: string, end: string) => void;
   /** Called with the event id when it is activated. */
-  onEventOpen?: (id: string) => void;
+  onOpen?: (id: string) => void;
   /** Maximum event chips shown per month day before the "+N more" button. */
   maxEventsPerDay?: number;
   /** Called with the day instead of opening the month day list (for example to switch to day view). */
@@ -276,10 +289,15 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     defaultView = 'week',
     onViewChange,
     resources = [],
-    onEventCreate,
-    onEventMove,
-    onEventResize,
-    onEventOpen,
+    onCreate: onEventCreateProp,
+    onMove: onEventMoveProp,
+    onResize: onEventResizeProp,
+    today: todayProp,
+    readOnly = false,
+    onOpen,
+    selected: selectedProp,
+    defaultSelected,
+    onSelect,
     maxEventsPerDay = 3,
     onMoreClick,
     step = 30,
@@ -307,7 +325,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
   /** The week starts where the locale says, like the DatePicker next to it. */
   const firstDayOfWeek = firstDayProp ?? firstDayOfWeekFor(localeTag);
 
-  const [innerDate, setInnerDate] = useState(() => defaultDate ?? todayISO());
+  const [innerDate, setInnerDate] = useState(() => defaultDate ?? todayProp ?? todayISO());
   const [innerView, setInnerView] = useState<SchedulerView>(defaultView);
   const [live, setLive] = useState('');
   const [openDay, setOpenDay] = useState<string | null>(null);
@@ -417,7 +435,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
   useComponentShortcuts(
     'Scheduler',
     {
-      today: { keys: 'Mod+Shift+T', handler: () => commitDate(todayISO()) },
+      today: { keys: 'Mod+Shift+T', handler: () => commitDate(todayProp ?? todayISO()) },
       next: { keys: 'Mod+Shift+ArrowDown', handler: () => navigate(1) },
       previous: { keys: 'Mod+Shift+ArrowUp', handler: () => navigate(-1) },
       viewDay: { keys: 'Mod+Alt+1', handler: () => commitView('day') },
@@ -592,7 +610,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
   const createRange = (day: string, minutes: number, resourceId?: string) => {
     const start = formatDateTime(day, minutes);
     const end = formatDateTime(day, Math.min(endMinutes, minutes + slotStep));
-    onEventCreate?.({ start, end, ...(resourceId ? { resourceId } : {}) });
+    onCreate?.({ start, end, ...(resourceId ? { resourceId } : {}) });
     announce('created', start, end);
   };
 
@@ -605,7 +623,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     const nextEnd = fromAbsoluteMinutes(absoluteMinutes(end.date, end.minutes) + delta);
     const startValue = formatDateTime(nextStart.date, nextStart.minutes);
     const endValue = formatDateTime(nextEnd.date, nextEnd.minutes);
-    onEventMove?.(event.id, startValue, endValue);
+    onMove?.(event.id, startValue, endValue);
     announce('moved', startValue, endValue);
   };
 
@@ -619,14 +637,25 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     if (endAbs <= startAbs) endAbs = startAbs + slotStep;
     const nextEnd = fromAbsoluteMinutes(endAbs);
     const endValue = formatDateTime(nextEnd.date, nextEnd.minutes);
-    onEventResize?.(event.id, event.start, endValue);
+    onResize?.(event.id, event.start, endValue);
     announce('resized', event.start, endValue);
+  };
+
+  const onCreate = readOnly ? undefined : onEventCreateProp;
+  const onMove = readOnly ? undefined : onEventMoveProp;
+  const onResize = readOnly ? undefined : onEventResizeProp;
+  const [selectedId, setSelectedId] = useSelectedId(selectedProp, defaultSelected, onSelect);
+
+  const openEvent = (item: SchedulerEvent) => {
+    setSelectedId(item.id);
+    if (onOpen) onOpen(item.id);
+    else if (item.href && typeof window !== 'undefined') window.location.assign(item.href);
   };
 
   const handleEventKey = (event: ReactKeyboardEvent<HTMLElement>, item: SchedulerEvent): boolean => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      onEventOpen?.(item.id);
+      openEvent(item);
       return true;
     }
     if (!event.altKey) return false;
@@ -819,7 +848,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
       const to = first <= second ? { day: target.day, minutes: target.minutes } : { day: drag.day, minutes: drag.minutes };
       const start = formatDateTime(from.day, from.minutes);
       const end = formatDateTime(to.day, Math.min(endMinutes, to.minutes + slotStep));
-      onEventCreate?.({ start, end, ...(drag.resourceId ? { resourceId: drag.resourceId } : {}) });
+      onCreate?.({ start, end, ...(drag.resourceId ? { resourceId: drag.resourceId } : {}) });
       announce('created', start, end);
       return;
     }
@@ -836,7 +865,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
       const nextEnd = fromAbsoluteMinutes(absoluteMinutes(end.date, end.minutes) + delta);
       const startValue = formatDateTime(nextStart.date, nextStart.minutes);
       const endValue = formatDateTime(nextEnd.date, nextEnd.minutes);
-      onEventMove?.(drag.event.id, startValue, endValue);
+      onMove?.(drag.event.id, startValue, endValue);
       announce('moved', startValue, endValue);
       return;
     }
@@ -846,7 +875,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     if (endAbs <= startAbs) endAbs = startAbs + slotStep;
     const nextEnd = fromAbsoluteMinutes(endAbs);
     const endValue = formatDateTime(nextEnd.date, nextEnd.minutes);
-    onEventResize?.(drag.event.id, drag.event.start, endValue);
+    onResize?.(drag.event.id, drag.event.start, endValue);
     announce('resized', drag.event.start, endValue);
   };
 
@@ -873,6 +902,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
           style
         })}
         data-fkc-event={item.id}
+        data-fkc-selected={selectedId === item.id ? '' : undefined}
         data-fkc-day={start?.date}
         data-fkc-minutes={start?.minutes}
         aria-label={`${item.title}, ${time}`}
@@ -886,7 +916,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
             suppressClickRef.current = false;
             return;
           }
-          onEventOpen?.(item.id);
+          openEvent(item);
         }}
       >
         <span className="fkc-scheduler__eventTitle">{item.title}</span>
@@ -1051,7 +1081,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
                 data-fkc-popover-event={item.id}
                 onClick={(event) => {
                   event.stopPropagation();
-                  onEventOpen?.(item.id);
+                  openEvent(item);
                   closeDayList();
                 }}
               >
@@ -1231,7 +1261,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
           <button
             type="button"
             className="fkc-scheduler__today"
-            onClick={() => commitDate(todayISO())}
+            onClick={() => commitDate(todayProp ?? todayISO())}
           >
             {textOf('today')}
           </button>

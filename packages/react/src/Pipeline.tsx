@@ -42,7 +42,7 @@ export interface PipelineProps
   label?: string;
   onSelect?: (id: string) => void;
   /** Called with the stage id when a stage is clicked (also fires `onSelect`). */
-  onStageClick?: (id: string) => void;
+  onOpen?: (id: string) => void;
   /** Compact shows only the status; detailed also shows start and elapsed time (default detailed). */
   density?: PipelineDensity;
   defaultCollapsed?: string[];
@@ -80,7 +80,7 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
     stages,
     label,
     onSelect,
-    onStageClick,
+    onOpen,
     density = 'detailed',
     defaultCollapsed,
     onRetry,
@@ -235,10 +235,10 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
         texts={diagramTextsProp}
         extensions={extensions}
         onSelect={
-          onSelect || onStageClick || onRetry || onOpenLog
+          onSelect || onOpen || onRetry || onOpenLog
             ? (id) => {
                 onSelect?.(id);
-                onStageClick?.(id);
+                onOpen?.(id);
                 setActionStage(id);
               }
             : undefined

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  cloneElement,
   forwardRef,
   useCallback,
   useEffect,
@@ -12,10 +13,12 @@ import {
   type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactElement,
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from 'react';
-import { createDragSession, type DragSession } from '@forgekc/behaviors';
+import { applyFilters, createDragSession, type DragSession, type FilterField, type FilterState } from '@forgekc/behaviors';
+import type { FilterBarProps } from './FilterBar';
 import {
   addDays,
   addMonths,
@@ -33,6 +36,7 @@ import { isRtl } from './dir';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
+import { useSelectedId } from './shared/selection';
 import { useGanttShortcuts } from './shared/shortcuts';
 import { fillTemplate, initials } from './shared/format';
 import { capturePointer, releasePointer } from './shared/pointer';
@@ -73,8 +77,6 @@ export interface GanttTask {
   milestone?: boolean;
   /** Chart colour slot (1 to 8), a semantic tone, a token name or a CSS colour for this bar only. */
   color?: number | string;
-  /** Older name of `color`, kept for compatibility. */
-  tone?: number | string;
   /** Display name of the assignee, shown as initials in the bar and in the details. */
   assignee?: string;
   /** Link opened by the Open action of the details popover (an `<a href>`). */
@@ -86,7 +88,7 @@ export type GanttPart = 'toolbar' | 'row' | 'bar';
 type GanttPartsProps = PartsProps<GanttPart>;
 
 export interface GanttProps
-  extends HTMLAttributes<HTMLDivElement>,
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'>,
     GanttPartsProps {
   /** Tasks of the timeline, in table order. */
   tasks: GanttTask[];
@@ -96,16 +98,30 @@ export interface GanttProps
   defaultScale?: GanttScale;
   /** Called with the chosen scale when the scale control changes. */
   onScaleChange?: (scale: GanttScale) => void;
-  /** A `<FilterBar fields={…} />` element rendered under the toolbar; the caller filters `tasks`. */
-  filterBar?: ReactNode;
+  /** A `<FilterBar fields={…} />` element rendered under the toolbar; cloned with `value`, `onChange` and `count`, and the tasks are filtered by it. */
+  filterBar?: ReactElement<FilterBarProps>;
+  /** Controlled filter state. */
+  filters?: FilterState;
+  /** Initial filter state when uncontrolled. */
+  defaultFilters?: FilterState;
+  /** Called with the complete next filter state on every change. */
+  onFiltersChange?: (state: FilterState) => void;
+  /** Disables moving, resizing, linking and creating tasks; selecting and opening still work. */
+  readOnly?: boolean;
   /** Called with the new inclusive ISO dates when a task is moved or resized; dependencies are passed on a link drop. */
   onTaskChange?: (id: string, start: string, end: string, dependencies?: string[]) => void;
   /** Called when the dependency dot is dropped on another bar, with the source and target task ids. */
   onDependencyCreate?: (link: { from: string; to: string }) => void;
+  /** Selected task id: the task whose details popover is open. Controlled when given. */
+  selected?: string | null;
+  /** Initially selected task id when uncontrolled. */
+  defaultSelected?: string | null;
+  /** Called with the task id when a task is selected, and with `null` when the selection is cleared. */
+  onSelect?: (id: string | null) => void;
   /** Called with the task id when the Open action of the details popover is used (when the task has no `href`). */
-  onTaskOpen?: (id: string) => void;
+  onOpen?: (id: string) => void;
   /** Called by the "+ New" row and by a drag on empty canvas; a draft carries the inclusive ISO dates. */
-  onTaskCreate?: (draft?: { start: string; end: string }) => void;
+  onCreate?: (draft?: { start: string; end: string }) => void;
   /** Accessible name of the component, the table and the timeline region. */
   label?: string;
   /** BCP-47 tag for the Intl date labels. */
@@ -366,15 +382,22 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
   const props = useDefaults('Gantt', inputProps);
   const part = useParts<GanttPart>('gantt', props);
   const {
-    tasks,
+    tasks: allTasks,
     scale,
     defaultScale = 'week',
     onScaleChange,
     filterBar,
-    onTaskChange,
-    onDependencyCreate,
-    onTaskOpen,
-    onTaskCreate,
+    onTaskChange: onTaskChangeProp,
+    onDependencyCreate: onDependencyCreateProp,
+    onOpen,
+    selected: selectedProp,
+    defaultSelected,
+    onSelect,
+    filters,
+    defaultFilters,
+    onFiltersChange,
+    readOnly = false,
+    onCreate: onTaskCreateProp,
     label,
     locale,
     calendar,
@@ -398,8 +421,35 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
   const regional = config?.['regional'] as { locale?: string } | undefined;
   const localeTag = locale ?? regional?.locale ?? 'en';
 
+  const onTaskChange = readOnly ? undefined : onTaskChangeProp;
+  const onDependencyCreate = readOnly ? undefined : onDependencyCreateProp;
+  const onCreate = readOnly ? undefined : onTaskCreateProp;
+
+  const providedFields = filterBar?.props.fields;
+  const filterFields = useMemo<FilterField[]>(() => {
+    if (providedFields) return providedFields;
+    const fields: FilterField[] = [{ id: 'name', label: 'Name', type: 'text', get: (task: GanttTask) => task.name }];
+    const groups = [...new Set(allTasks.map((task) => task.group).filter((value): value is string => !!value))];
+    if (groups.length > 0) {
+      fields.push({ id: 'group', label: 'Group', type: 'select', options: groups.map((value) => ({ value, label: value })), get: (task: GanttTask) => task.group });
+    }
+    const people = [...new Set(allTasks.map((task) => task.assignee).filter((value): value is string => !!value))];
+    if (people.length > 0) {
+      fields.push({ id: 'assignee', label: 'Assignee', type: 'select', options: people.map((value) => ({ value, label: value })), get: (task: GanttTask) => task.assignee });
+    }
+    return fields;
+  }, [allTasks, providedFields]);
+  const filtersControlled = filters !== undefined;
+  const [innerFilters, setInnerFilters] = useState<FilterState>(() => defaultFilters ?? { search: '', filters: [] });
+  const filterState = filters ?? innerFilters;
+  const commitFilters = (next: FilterState) => {
+    if (!filtersControlled) setInnerFilters(next);
+    onFiltersChange?.(next);
+  };
+  const tasks = useMemo(() => applyFilters(allTasks, filterFields, filterState), [allTasks, filterFields, filterState]);
+
   const [innerScale, setInnerScale] = useState<GanttScale>(defaultScale);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useSelectedId(selectedProp, defaultSelected, onSelect);
   const [viewOffset, setViewOffset] = useState(0);
   const [todayPulse, setTodayPulse] = useState(0);
   const [live, setLive] = useState('');
@@ -1071,7 +1121,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
 
   /** Drag on empty canvas to draw a draft bar and create a task with those dates. */
   const beginDraft = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!onTaskCreate || !range || event.button !== 0) return;
+    if (!onCreate || !range || event.button !== 0) return;
     if ((event.target as HTMLElement).closest('.fkc-gantt__bar')) return;
     const rect = bodyRef.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0) return;
@@ -1100,8 +1150,8 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     draftRef.current = null;
     setDraft(null);
     releasePointer(event.currentTarget, event.pointerId);
-    if (!active || !range || !onTaskCreate) return;
-    onTaskCreate({
+    if (!active || !range || !onCreate) return;
+    onCreate({
       start: isoOf(range.startDay + active.start),
       end: isoOf(range.startDay + active.end)
     });
@@ -1165,13 +1215,13 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
               {textOf('open')}
             </a>
           </Button>
-        ) : onTaskOpen ? (
+        ) : onOpen ? (
           <Button
             size="sm"
             className="fkc-gantt__open"
             onClick={() => {
               close();
-              onTaskOpen(task.id);
+              onOpen(task.id);
             }}
           >
             {textOf('open')}
@@ -1209,10 +1259,10 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
 
   /** Asks for a task and remembers the ids so the added bar can take focus. */
   const createTask = (draft?: { start: string; end: string }) => {
-    if (!onTaskCreate) return;
+    if (!onCreate) return;
     pendingNewRef.current = new Set(tasks.map((task) => task.id));
-    if (draft) onTaskCreate(draft);
-    else onTaskCreate();
+    if (draft) onCreate(draft);
+    else onCreate();
   };
 
   useEffect(() => {
@@ -1333,7 +1383,11 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
         </div>
       </div>
 
-      {filterBar ? <div className="fkc-gantt__filter-bar">{filterBar}</div> : null}
+      {filterBar ? (
+        <div className="fkc-gantt__filter-bar">
+          {cloneElement(filterBar, { value: filterState, onChange: commitFilters, count: tasks.length })}
+        </div>
+      ) : null}
 
       <div className="fkc-gantt__layout">
         <div className="fkc-gantt__timeline">
@@ -1499,7 +1553,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
                       const milestone =
                         task.milestone === true || (startDay === endDay && preview?.id !== task.id);
                       const center = position.start + position.width / 2;
-                      const color = barColor(task.color ?? task.tone);
+                      const color = barColor(task.color);
                       const barPx = (endDay - startDay + 1) * dayWidth;
                       const textWidth = task.name.length * 6.5 + 20;
                       const fits = !milestone && barPx >= textWidth;
@@ -1672,7 +1726,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
                     style={{ '--fkc-gantt-start': `${todayPosition}%` } as CSSProperties}
                   />
                 ) : null}
-                {onTaskCreate ? (
+                {onCreate ? (
                   <button type="button" className="fkc-gantt__new" onClick={() => createTask()}>
                     <Icon name="plus" size="sm" />
                     {textOf('newTask')}
@@ -1684,7 +1738,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
             <div className="fkc-gantt__empty">
               <p className="fkc-gantt__empty-title">{textOf('empty')}</p>
               <p className="fkc-gantt__empty-hint">{textOf('emptyHint')}</p>
-              {onTaskCreate ? (
+              {onCreate ? (
                 <button type="button" className="fkc-gantt__new" onClick={() => createTask()}>
                   <Icon name="plus" size="sm" />
                   {textOf('newTask')}

@@ -129,13 +129,6 @@ export interface DataTableFiltering {
   saved?: DataTableSavedFilter[];
 }
 
-export interface DataTableSelectionConfig {
-  mode: 'single' | 'multiple';
-  value?: string[];
-  defaultValue?: string[];
-  onChange?: (selectedRows: string[]) => void;
-}
-
 export interface DataTableExpansion<T> {
   render: (row: T) => ReactNode;
   value?: string[];
@@ -167,7 +160,7 @@ type DataTablePartsProps = PartsProps<DataTablePart>;
 
 export type DataTableProps<T> = Omit<
   HTMLAttributes<HTMLDivElement>,
-  'className' | 'style' | 'children' | 'part'
+  'className' | 'style' | 'children' | 'part' | 'onSelect'
 > &
   DataTablePartsProps & {
   columns: DataTableColumn<T>[];
@@ -196,12 +189,18 @@ export type DataTableProps<T> = Omit<
   filterBar?: DataTableEngineProps<T>['filterBar'];
   /** Extra actions rendered after the FilterBar, on the same row when there is room. */
   filterBarEnd?: ReactNode;
-  /** `none` (default), `single`, `multiple`, or a config with value and change handler. */
-  selection?: 'none' | 'single' | 'multiple' | DataTableSelectionConfig;
+  /** Row selection mode: `none` (default), `single` or `multiple`. */
+  selection?: 'none' | 'single' | 'multiple';
+  /** Ids of the selected rows (controlled). */
+  selected?: string[];
+  /** Ids selected on first render when uncontrolled. */
+  defaultSelected?: string[];
+  /** Called with the ids of the selected rows after every change. */
+  onSelect?: (ids: string[]) => void;
   expansion?: DataTableExpansion<T>;
   /** `table` (default), `grid` (APG keyboard grid), `cell-edit` (grid with inline editing) or `row-edit` (edits one row at a time). */
   interaction?: 'table' | 'grid' | 'cell-edit' | 'row-edit';
-  onRowActivate?: (row: T) => void;
+  onOpen?: (row: T) => void;
   onCellEdit?: (change: DataTableEditChange<T>) => void;
   /** Called when a row edit is saved with the values of every editable column. */
   onRowEdit?: (change: DataTableRowEditChange<T>) => void | Promise<unknown>;
@@ -314,9 +313,12 @@ export function DataTable<T>(inputProps: DataTableProps<T>) {
     filterBar,
     filterBarEnd,
     selection = 'none',
+    selected,
+    defaultSelected,
+    onSelect,
     expansion,
     interaction = 'table',
-    onRowActivate,
+    onOpen,
     onCellEdit,
     onRowEdit,
     columnMenu,
@@ -638,20 +640,14 @@ export function DataTable<T>(inputProps: DataTableProps<T>) {
   ]);
 
   // Selection and expansion --------------------------------------------------------------------
-  const selectionConfig: DataTableSelectionConfig | null =
-    selection === 'none'
-      ? null
-      : typeof selection === 'string'
-        ? { mode: selection }
-        : selection;
-  const [innerSelected, setInnerSelected] = useState<string[]>(selectionConfig?.defaultValue ?? []);
-  const selectedIds = selectionConfig?.value ?? innerSelected;
+  const [innerSelected, setInnerSelected] = useState<string[]>(defaultSelected ?? []);
+  const selectedIds = selected ?? innerSelected;
   const [innerExpanded, setInnerExpanded] = useState<string[]>(expansion?.defaultValue ?? []);
   const expandedIds = expansion?.value ?? innerExpanded;
   const clearSelection = useCallback(() => {
     setInnerSelected([]);
-    selectionConfig?.onChange?.([]);
-  }, [selectionConfig]);
+    onSelect?.([]);
+  }, [onSelect]);
 
   // Column menu ------------------------------------------------------------------------------
   const columnName = (columnId: string) => {
@@ -800,17 +796,17 @@ export function DataTable<T>(inputProps: DataTableProps<T>) {
       filterBar={filterBar}
       filterBarEnd={filterBarEnd}
       filterRequest={filterRequest}
-      selection={selectionConfig?.mode ?? 'none'}
+      selection={selection}
       selectedRows={selectedIds}
       onSelectionChange={(ids) => {
         setInnerSelected(ids);
-        selectionConfig?.onChange?.(ids);
+        onSelect?.(ids);
       }}
       grid={interaction === 'grid'}
       editing={
         interaction === 'cell-edit' ? 'cell' : interaction === 'row-edit' ? 'row' : 'none'
       }
-      onRowActivate={onRowActivate}
+      onOpen={onOpen}
       onCellEdit={onCellEdit}
       onRowEdit={onRowEdit}
       renderRowDetail={expansion?.render}

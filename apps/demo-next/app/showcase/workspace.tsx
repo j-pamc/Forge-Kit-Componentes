@@ -470,7 +470,7 @@ export function Workspace() {
         data={tasks}
         getRowId={(task) => task.id}
         defaultQuery={{ pageSize: 5 }}
-        onRowActivate={(task) => toast.info(`Opened ${task.id}`)}
+        onOpen={(task) => toast.info(`Opened ${task.id}`)}
         onCellEdit={({ rowId, columnId, value }) => {
           if (columnId !== 'title') return;
           setTasks((current) =>

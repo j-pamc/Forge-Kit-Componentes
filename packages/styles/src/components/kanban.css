@@ -193,6 +193,11 @@
     box-shadow: var(--fkc-focus-ring), var(--fkc-kanban-hover-shadow, var(--_hover-shadow));
   }
 
+  .fkc-kanban__card[data-fkc-selected] {
+    border-color: var(--fkc-color-primary);
+    box-shadow: 0 0 0 1px var(--fkc-color-primary);
+  }
+
   .fkc-kanban__card[data-fkc-dragging] {
     cursor: grabbing;
     opacity: 0.7;
@@ -226,11 +231,14 @@
     text-align: start;
   }
 
-  button.fkc-kanban__content {
+  button.fkc-kanban__content,
+  a.fkc-kanban__content {
     cursor: pointer;
+    text-decoration: none;
   }
 
-  button.fkc-kanban__content:focus-visible {
+  button.fkc-kanban__content:focus-visible,
+  a.fkc-kanban__content:focus-visible {
     outline: none;
     box-shadow: var(--fkc-focus-ring);
   }

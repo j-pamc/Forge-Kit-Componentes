@@ -292,16 +292,14 @@ function TasksWorkspace() {
           <div className="demo-pane">
             <DataTable
               interaction="grid"
-              selection={{
-                mode: 'single',
-                value: selectedId ? [selectedId] : [],
-                onChange: (ids) => setSelectedId(ids[0] ?? null)
-              }}
+              selection="single"
+              selected={selectedId ? [selectedId] : []}
+              onSelect={(ids) => setSelectedId(ids[0] ?? null)}
               caption="Workspace tasks"
               data={tasks}
               getRowId={(task) => task.id}
               defaultQuery={{ pageSize: 5 }}
-              onRowActivate={select}
+              onOpen={select}
               columns={columns}
             />
           </div>

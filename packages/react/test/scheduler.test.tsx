@@ -131,10 +131,10 @@ describe('Scheduler — grids and month (behaviour 3)', () => {
 
 describe('Scheduler — keyboard (behaviour 4)', () => {
   it('Enter on an empty slot creates a one-step range', () => {
-    const onEventCreate = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onEventCreate={onEventCreate} />);
+    const onCreate = vi.fn();
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onCreate={onCreate} />);
     fireEvent.keyDown(slot('2026-11-12', 540), { key: 'Enter' });
-    expect(onEventCreate).toHaveBeenCalledWith({
+    expect(onCreate).toHaveBeenCalledWith({
       start: '2026-11-12T09:00',
       end: '2026-11-12T09:30'
     });
@@ -151,10 +151,10 @@ describe('Scheduler — keyboard (behaviour 4)', () => {
   });
 
   it('Enter on an event opens it', () => {
-    const onEventOpen = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onEventOpen={onEventOpen} />);
+    const onOpen = vi.fn();
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onOpen={onOpen} />);
     fireEvent.keyDown(screen.getByRole('button', { name: /Planning/ }), { key: 'Enter' });
-    expect(onEventOpen).toHaveBeenCalledWith('a');
+    expect(onOpen).toHaveBeenCalledWith('a');
   });
 
   it('arrow keys move focus by day and by step', () => {
@@ -180,61 +180,61 @@ describe('Scheduler — keyboard (behaviour 4)', () => {
   });
 
   it('Alt+Arrow moves an event and Alt+Shift+Arrow resizes it', () => {
-    const onEventMove = vi.fn();
-    const onEventResize = vi.fn();
+    const onMove = vi.fn();
+    const onResize = vi.fn();
     render(
       <Scheduler
         {...GRID_HOURS} defaultDate="2026-11-12"
         events={EVENTS}
-        onEventMove={onEventMove}
-        onEventResize={onEventResize}
+        onMove={onMove}
+        onResize={onResize}
       />
     );
     const button = screen.getByRole('button', { name: /Planning/ });
     fireEvent.keyDown(button, { key: 'ArrowDown', altKey: true });
-    expect(onEventMove).toHaveBeenCalledWith('a', '2026-11-12T09:30', '2026-11-12T10:30');
+    expect(onMove).toHaveBeenCalledWith('a', '2026-11-12T09:30', '2026-11-12T10:30');
     expect(screen.getByRole('status').textContent).toContain('Moved');
     fireEvent.keyDown(button, { key: 'ArrowDown', altKey: true, shiftKey: true });
-    expect(onEventResize).toHaveBeenCalledWith('a', '2026-11-12T09:00', '2026-11-12T10:30');
+    expect(onResize).toHaveBeenCalledWith('a', '2026-11-12T09:00', '2026-11-12T10:30');
     expect(screen.getByRole('status').textContent).toContain('Resized');
   });
 });
 
 describe('Scheduler — pointer (behaviour 5)', () => {
   it('pointer drag on empty slots creates a range', () => {
-    const onEventCreate = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onEventCreate={onEventCreate} />);
+    const onCreate = vi.fn();
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onCreate={onCreate} />);
     const from = slot('2026-11-12', 540);
     const to = slot('2026-11-12', 600);
     fireEvent.pointerDown(from, { button: 0 });
     fireEvent.pointerMove(to, { button: 0 });
     fireEvent.pointerUp(to, { button: 0 });
-    expect(onEventCreate).toHaveBeenCalledWith({
+    expect(onCreate).toHaveBeenCalledWith({
       start: '2026-11-12T09:00',
       end: '2026-11-12T10:30'
     });
   });
 
   it('dragging an event body moves it', () => {
-    const onEventMove = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onEventMove={onEventMove} />);
+    const onMove = vi.fn();
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onMove={onMove} />);
     const button = screen.getByRole('button', { name: /Planning/ });
     const target = slot('2026-11-12', 600);
     fireEvent.pointerDown(button, { button: 0 });
     fireEvent.pointerMove(target, { button: 0 });
     fireEvent.pointerUp(target, { button: 0 });
-    expect(onEventMove).toHaveBeenCalledWith('a', '2026-11-12T10:00', '2026-11-12T11:00');
+    expect(onMove).toHaveBeenCalledWith('a', '2026-11-12T10:00', '2026-11-12T11:00');
   });
 
   it('dragging the resize edge resizes an event', () => {
-    const onEventResize = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onEventResize={onEventResize} />);
+    const onResize = vi.fn();
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onResize={onResize} />);
     const handle = document.querySelector<HTMLElement>('[data-fkc-resize]')!;
     const target = slot('2026-11-12', 660);
     fireEvent.pointerDown(handle, { button: 0 });
     fireEvent.pointerMove(target, { button: 0 });
     fireEvent.pointerUp(target, { button: 0 });
-    expect(onEventResize).toHaveBeenCalledWith('a', '2026-11-12T09:00', '2026-11-12T11:00');
+    expect(onResize).toHaveBeenCalledWith('a', '2026-11-12T09:00', '2026-11-12T11:00');
   });
 });
 
@@ -259,39 +259,39 @@ describe('Scheduler — overlap (behaviour 6)', () => {
 
 describe('Scheduler — audit fixes (T1230–T1232)', () => {
   it('dragging backwards across days creates a forward range with one extra slot', () => {
-    const onEventCreate = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onEventCreate={onEventCreate} />);
+    const onCreate = vi.fn();
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onCreate={onCreate} />);
     // Nov 12 is a Thursday, Nov 10 a Tuesday: the pointer goes back two days and up four hours.
     fireEvent.pointerDown(slot('2026-11-12', 600), { button: 0 });
     fireEvent.pointerMove(slot('2026-11-10', 840), { button: 0 });
     fireEvent.pointerUp(slot('2026-11-10', 840), { button: 0 });
-    expect(onEventCreate).toHaveBeenCalledWith({
+    expect(onCreate).toHaveBeenCalledWith({
       start: '2026-11-10T14:00',
       end: '2026-11-12T10:30'
     });
-    const range = onEventCreate.mock.calls[0]![0] as { start: string; end: string };
+    const range = onCreate.mock.calls[0]![0] as { start: string; end: string };
     expect(range.start < range.end).toBe(true);
   });
 
   it('the click that ends a drag does not also open the event', () => {
-    const onEventOpen = vi.fn();
-    const onEventMove = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onEventOpen={onEventOpen} onEventMove={onEventMove} />);
+    const onOpen = vi.fn();
+    const onMove = vi.fn();
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onOpen={onOpen} onMove={onMove} />);
     const button = screen.getByRole('button', { name: /Planning/ });
     const target = slot('2026-11-12', 600);
     fireEvent.pointerDown(button, { button: 0 });
     fireEvent.pointerMove(target, { button: 0 });
     fireEvent.pointerUp(target, { button: 0 });
     fireEvent.click(button);
-    expect(onEventMove).toHaveBeenCalledTimes(1);
-    expect(onEventOpen).not.toHaveBeenCalled();
+    expect(onMove).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it('a plain click still opens the event', () => {
-    const onEventOpen = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onEventOpen={onEventOpen} />);
+    const onOpen = vi.fn();
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onOpen={onOpen} />);
     fireEvent.click(screen.getByRole('button', { name: /Planning/ }));
-    expect(onEventOpen).toHaveBeenCalledWith('a');
+    expect(onOpen).toHaveBeenCalledWith('a');
   });
 
   it('forwards a ref to the root and uses directional chevrons', () => {

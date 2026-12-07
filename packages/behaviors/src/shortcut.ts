@@ -97,7 +97,7 @@ export const DEFAULT_COMPONENT_KEYS: Record<string, Record<string, string>> = {
 /** Wires the Kanban actions to a board controller without shipping the wiring in every entry. */
 export function kanbanShortcuts(api: {
   readOnly: boolean;
-  onCardAdd?: (columnId: string) => void;
+  onCreate?: (columnId: string) => void;
   placeOf: (id: string) => { columnId: string } | null;
   move: (key: string, cardId: string, element: HTMLElement) => void;
 }): Record<string, ComponentShortcutAction> {
@@ -123,13 +123,13 @@ export function kanbanShortcuts(api: {
       if (element?.dataset.fkcCardId) api.move('ArrowRight', element.dataset.fkcCardId, element);
     },
     addCard: (event) => {
-      if (api.readOnly || !api.onCardAdd) return;
+      if (api.readOnly || !api.onCreate) return;
       const element = focused((event as { target?: unknown })?.target);
       const id = element?.dataset.fkcCardId;
       const columnId =
         element?.closest('[data-fkc-column-id]')?.getAttribute('data-fkc-column-id') ??
         (id ? api.placeOf(id)?.columnId : undefined);
-      if (columnId) api.onCardAdd(columnId);
+      if (columnId) api.onCreate(columnId);
     }
   });
 }

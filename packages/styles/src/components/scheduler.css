@@ -234,6 +234,11 @@
     pointer-events: auto;
   }
 
+  .fkc-scheduler__event[data-fkc-selected] {
+    outline: 2px solid var(--fkc-color-primary);
+    outline-offset: 1px;
+  }
+
   .fkc-scheduler__event:focus-visible {
     outline: none;
     box-shadow: var(--fkc-focus-ring);

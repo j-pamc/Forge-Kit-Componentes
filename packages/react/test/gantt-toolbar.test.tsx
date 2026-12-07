@@ -137,7 +137,7 @@ describe('Gantt toolbar — New and filter bar', () => {
         <Gantt
           tasks={list}
           today="2026-11-20"
-          onTaskCreate={() =>
+          onCreate={() =>
             setList((current) => [
               ...current,
               { id: `new-${current.length}`, name: 'New task', start: '2026-11-20', end: '2026-11-20' }
@@ -354,7 +354,7 @@ describe('Gantt toolbar — real clicks', () => {
         return (
           <Gantt
             tasks={tasks}
-            onTaskCreate={() =>
+            onCreate={() =>
               setTasks((current) => [
                 ...current,
                 { id: 'new', name: 'New task', start: '2027-02-15', end: '2027-02-19' }

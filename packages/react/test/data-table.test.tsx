@@ -458,7 +458,7 @@ describe('T7.4 — selection and grid', () => {
 
   it('selects with Space, extends with Shift+Arrow, selects all with Ctrl+A and activates with Enter', () => {
     const onSelectionChange = vi.fn();
-    const onRowActivate = vi.fn();
+    const onOpen = vi.fn();
     const { container } = render(
       <DataTable
         grid
@@ -468,7 +468,7 @@ describe('T7.4 — selection and grid', () => {
         caption="People"
         selection="multiple"
         onSelectionChange={onSelectionChange}
-        onRowActivate={onRowActivate}
+        onOpen={onOpen}
       />
     );
 
@@ -485,7 +485,7 @@ describe('T7.4 — selection and grid', () => {
     expect(onSelectionChange).toHaveBeenLastCalledWith(['zoe', 'ada', 'alan']);
 
     fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
-    expect(onRowActivate).toHaveBeenCalledWith(PEOPLE[1]);
+    expect(onOpen).toHaveBeenCalledWith(PEOPLE[1]);
   });
 });
 
@@ -502,7 +502,7 @@ describe('T7.5 — inline editing', () => {
       columnId: string;
       value: string;
     }) => void;
-    onRowActivate?: (row: Person) => void;
+    onOpen?: (row: Person) => void;
     columns?: DataTableColumn<Person>[];
   };
   const editable = (props: EditProps = {}) =>
@@ -543,8 +543,8 @@ describe('T7.5 — inline editing', () => {
 
   it('commits on Enter with the row and column and returns focus to the cell', () => {
     const onCellEdit = vi.fn();
-    const onRowActivate = vi.fn();
-    const { container } = editable({ onCellEdit, onRowActivate });
+    const onOpen = vi.fn();
+    const { container } = editable({ onCellEdit, onOpen });
 
     fireEvent.doubleClick(cellAt(container, 0, 0));
     const input = screen.getByLabelText('Edit Name') as HTMLInputElement;
@@ -557,7 +557,7 @@ describe('T7.5 — inline editing', () => {
       columnId: 'name',
       value: 'Zoey'
     });
-    expect(onRowActivate).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
     expect(screen.queryByLabelText('Edit Name')).toBeNull();
     expect(document.activeElement).toBe(cellAt(container, 0, 0));
     expect(screen.getByRole('status').textContent).toBe('Name updated');
@@ -584,8 +584,8 @@ describe('T7.5 — inline editing', () => {
 
   it('commits on blur, while a non-editable cell keeps Enter as the row action', () => {
     const onCellEdit = vi.fn();
-    const onRowActivate = vi.fn();
-    const { container } = editable({ onCellEdit, onRowActivate });
+    const onOpen = vi.fn();
+    const { container } = editable({ onCellEdit, onOpen });
 
     fireEvent.doubleClick(cellAt(container, 0, 0));
     const input = screen.getByLabelText('Edit Name') as HTMLInputElement;
@@ -599,7 +599,7 @@ describe('T7.5 — inline editing', () => {
     fireEvent.keyDown(document.activeElement!, { key: 'F2' });
     expect(screen.queryByLabelText('Edit Age')).toBeNull();
     fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
-    expect(onRowActivate).toHaveBeenCalledWith(PEOPLE[0]);
+    expect(onOpen).toHaveBeenCalledWith(PEOPLE[0]);
   });
 });
 

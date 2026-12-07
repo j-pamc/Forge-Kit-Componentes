@@ -85,13 +85,13 @@ describe('Scheduler month overflow (SC1)', () => {
     expect(document.activeElement).toBe(more);
   });
 
-  it('uses the same onEventOpen callback for events in the popover', () => {
-    const onEventOpen = vi.fn();
-    renderMonth({ onEventOpen });
+  it('uses the same onOpen callback for events in the popover', () => {
+    const onOpen = vi.fn();
+    renderMonth({ onOpen });
     fireEvent.click(moreButton());
     const hidden = document.querySelector<HTMLElement>('[data-fkc-popover-event="e12"]')!;
     fireEvent.click(hidden);
-    expect(onEventOpen).toHaveBeenCalledWith('e12');
+    expect(onOpen).toHaveBeenCalledWith('e12');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -118,10 +118,10 @@ describe('Scheduler month overflow (SC1)', () => {
   });
 
   it('a chip still opens its event instead of the day list', () => {
-    const onEventOpen = vi.fn();
-    renderMonth({ onEventOpen });
+    const onOpen = vi.fn();
+    renderMonth({ onOpen });
     fireEvent.click(document.querySelector<HTMLElement>('[data-fkc-event="e9"]')!);
-    expect(onEventOpen).toHaveBeenCalledWith('e9');
+    expect(onOpen).toHaveBeenCalledWith('e9');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

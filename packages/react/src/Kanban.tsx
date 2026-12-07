@@ -30,6 +30,7 @@ import { formatISODateIntl, isValidISODate, messagesFor } from '@forgekc/core';
 import { SimpleMenu as DropdownMenu } from './DropdownMenu/simple';
 import { isRtl } from './dir';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
+import { useSelectedId } from './shared/selection';
 import { fillTemplate as fill, initials } from './shared/format';
 import { capturePointer, releasePointerRef } from './shared/pointer';
 import { isOverdueISO, todayISO } from './shared/planning-date';
@@ -58,7 +59,7 @@ export interface KanbanLane {
 }
 
 export interface KanbanCard {
-  /** Stable id used by onMove and onCardOpen. */
+  /** Stable id used by onMove and onOpen. */
   id: string;
   /** Column the card belongs to. */
   columnId: string;
@@ -76,6 +77,8 @@ export interface KanbanCard {
   dueDate?: string;
   /** Priority shown as an icon in the card meta row. */
   priority?: KanbanPriority;
+  /** Link the card opens; `onOpen` is also called when it is given. */
+  href?: string;
 }
 
 export interface KanbanMove {
@@ -98,12 +101,18 @@ export type KanbanPart = 'board' | 'column' | 'card';
 type KanbanPartsProps = PartsProps<KanbanPart>;
 
 export interface KanbanProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, 'onMove'>,
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'onMove' | 'onSelect'>,
     KanbanPartsProps {
   /** Columns of the board, in display order. */
   columns: KanbanColumn[];
   /** Cards of the board. */
   cards: KanbanCard[];
+  /** Selected id. Controlled when given. */
+  selected?: string | null;
+  /** Initially selected id when uncontrolled. */
+  defaultSelected?: string | null;
+  /** Called with the id when an item is selected, and with `null` when the selection is cleared. */
+  onSelect?: (id: string | null) => void;
   /** Swimlanes: rows that each hold one cell per column. */
   lanes?: KanbanLane[];
   /** Called with the move, which may return a promise; the consumer applies it to cards. */
@@ -125,9 +134,9 @@ export interface KanbanProps
   /** Accessible name of the board region. */
   label?: string;
   /** Called with the card id when the card content is activated. */
-  onCardOpen?: (cardId: string) => void;
+  onOpen?: (cardId: string) => void;
   /** Called by the "+ Add card" button at the bottom of a column. */
-  onCardAdd?: (columnId: string) => void;
+  onCreate?: (columnId: string) => void;
   /** Per-instance shortcut keys by action (`moveCardLeft`, `moveCardRight`, `addCard`); `false` disables one. Alt+Arrow moves stay fixed. */
   shortcuts?: ComponentShortcutsProp;
   /** `compact` tightens the card and column spacing (default comfortable). */
@@ -221,8 +230,11 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
     undo = true,
     renderCard,
     label,
-    onCardOpen,
-    onCardAdd,
+    onOpen,
+    selected: selectedProp,
+    defaultSelected,
+    onSelect,
+    onCreate,
     shortcuts,
     density = 'comfortable',
     loading = false,
@@ -244,6 +256,7 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
   const regional = config?.['regional'] as { locale?: string } | undefined;
   const baseId = useId();
   const instructionsId = `${baseId}-instructions`;
+  const [selectedId, setSelectedId] = useSelectedId(selectedProp, defaultSelected, onSelect);
   const [announcement, setAnnouncement] = useState('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragHeight, setDragHeight] = useState(0);
@@ -483,7 +496,7 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
           const columnId =
             element?.closest('[data-fkc-column-id]')?.getAttribute('data-fkc-column-id') ??
             (id ? placeOf(id)?.columnId : undefined);
-          if (!readOnly && onCardAdd && columnId) onCardAdd(columnId);
+          if (!readOnly && onCreate && columnId) onCreate(columnId);
         }
       }
     },
@@ -701,13 +714,20 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
         tabIndex={0}
         aria-describedby={readOnly ? undefined : instructionsId}
         data-fkc-card-id={card.id}
+        data-fkc-selected={selectedId === card.id ? '' : undefined}
+        onClickCapture={() => setSelectedId(card.id)}
         data-fkc-dragging={draggingId === card.id ? '' : undefined}
         data-fkc-settle={optimistic?.cardId === card.id ? '' : undefined}
         onPointerDown={(event) => handlePointerDown(event, card)}
         onKeyDown={(event) => handleCardKeyDown(event, card)}
       >
-        {onCardOpen ? (
-          <button type="button" className="fkc-kanban__content" onClick={() => onCardOpen(card.id)}>
+        {card.href ? (
+          <a className="fkc-kanban__content" href={card.href} onClick={() => onOpen?.(card.id)}>
+            {body}
+            {metaOf(card)}
+          </a>
+        ) : onOpen ? (
+          <button type="button" className="fkc-kanban__content" onClick={() => onOpen(card.id)}>
             {body}
             {metaOf(card)}
           </button>
@@ -759,8 +779,8 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
         ) : !filtering && list.length === 0 && !placeholder ? (
           <p className="fkc-kanban__empty">{textOf('empty')}</p>
         ) : null}
-        {onCardAdd ? (
-          <button type="button" className="fkc-kanban__add-card" onClick={() => onCardAdd(cell.columnId)}>
+        {onCreate ? (
+          <button type="button" className="fkc-kanban__add-card" onClick={() => onCreate(cell.columnId)}>
             {textOf('addCard')}
           </button>
         ) : null}

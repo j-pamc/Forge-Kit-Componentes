@@ -227,13 +227,13 @@ describe('Gantt — Notion timeline on top of the calendar (rules 9, 13 and 16)'
     expect(document.querySelector('.fkc-gantt__today')).not.toBeNull();
   });
 
-  it('the "+ New" row closes the canvas when onTaskCreate is given', () => {
-    const onTaskCreate = vi.fn();
+  it('the "+ New" row closes the canvas when onCreate is given', () => {
+    const onCreate = vi.fn();
     const { rerender } = render(<Gantt tasks={TASKS} />);
     expect(document.querySelector('.fkc-gantt__new')).toBeNull();
-    rerender(<Gantt tasks={TASKS} onTaskCreate={onTaskCreate} />);
+    rerender(<Gantt tasks={TASKS} onCreate={onCreate} />);
     fireEvent.click(document.querySelector('.fkc-gantt__new')!);
-    expect(onTaskCreate).toHaveBeenCalledTimes(1);
+    expect(onCreate).toHaveBeenCalledTimes(1);
   });
 });
 

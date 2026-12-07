@@ -98,7 +98,7 @@ describe('DataTable shortcuts', () => {
 describe('Kanban shortcuts', () => {
   const ADD = { key: 'n', ctrlKey: true, altKey: true };
   const MOVE_RIGHT = { key: 'ArrowRight', ctrlKey: true, shiftKey: true };
-  const board = (onMove: () => void, onCardAdd: () => void, shortcuts?: ComponentShortcutsProp) => (
+  const board = (onMove: () => void, onCreate: () => void, shortcuts?: ComponentShortcutsProp) => (
     <Kanban
       label="Board"
       columns={[
@@ -107,7 +107,7 @@ describe('Kanban shortcuts', () => {
       ]}
       cards={[{ id: 'a', columnId: 'todo', title: 'Write spec' }]}
       onMove={onMove}
-      onCardAdd={onCardAdd}
+      onCreate={onCreate}
       shortcuts={shortcuts}
     />
   );
@@ -115,21 +115,21 @@ describe('Kanban shortcuts', () => {
 
   it('adds a card and moves it with the default chords', () => {
     const onMove = vi.fn();
-    const onCardAdd = vi.fn();
-    render(<ForgeKCProvider>{board(onMove, onCardAdd)}</ForgeKCProvider>);
+    const onCreate = vi.fn();
+    render(<ForgeKCProvider>{board(onMove, onCreate)}</ForgeKCProvider>);
     press(card(), ADD);
-    expect(onCardAdd).toHaveBeenCalledWith('todo');
+    expect(onCreate).toHaveBeenCalledWith('todo');
     press(card(), MOVE_RIGHT);
     expect(onMove).toHaveBeenCalledWith({ cardId: 'a', fromColumnId: 'todo', toColumnId: 'done', index: 0 });
   });
 
   it('remaps addCard with the instance shortcuts prop', () => {
-    const onCardAdd = vi.fn();
-    render(<ForgeKCProvider>{board(vi.fn(), onCardAdd, { addCard: 'Alt+K' })}</ForgeKCProvider>);
+    const onCreate = vi.fn();
+    render(<ForgeKCProvider>{board(vi.fn(), onCreate, { addCard: 'Alt+K' })}</ForgeKCProvider>);
     press(card(), ADD);
-    expect(onCardAdd).not.toHaveBeenCalled();
+    expect(onCreate).not.toHaveBeenCalled();
     press(card(), REMAPPED);
-    expect(onCardAdd).toHaveBeenCalledWith('todo');
+    expect(onCreate).toHaveBeenCalledWith('todo');
   });
 
   it('disables moveCardRight with false', () => {
@@ -140,13 +140,13 @@ describe('Kanban shortcuts', () => {
   });
 
   it('honours a provider override for Kanban.addCard', () => {
-    const onCardAdd = vi.fn();
+    const onCreate = vi.fn();
     const Wrapper = withOverrides({ 'Kanban.addCard': 'Alt+K' });
-    render(<Wrapper>{board(vi.fn(), onCardAdd)}</Wrapper>);
+    render(<Wrapper>{board(vi.fn(), onCreate)}</Wrapper>);
     press(card(), ADD);
-    expect(onCardAdd).not.toHaveBeenCalled();
+    expect(onCreate).not.toHaveBeenCalled();
     press(card(), REMAPPED);
-    expect(onCardAdd).toHaveBeenCalledWith('todo');
+    expect(onCreate).toHaveBeenCalledWith('todo');
   });
 });
 

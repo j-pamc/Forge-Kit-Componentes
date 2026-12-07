@@ -63,7 +63,7 @@ function GanttPreview() {
       maxHeight={460}
       onTaskChange={changeTask}
       onDependencyCreate={addDependency}
-      onTaskCreate={createTask}
+      onCreate={createTask}
       filterBar={
         <FilterBar
           aria-label="Filter tasks"

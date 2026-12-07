@@ -258,7 +258,6 @@ export {
   type DataTableLoader,
   type DataTablePage,
   type DataTablePagination,
-  type DataTableSelectionConfig,
   type DataTableStates,
   type DataTableActionConfirm,
   type DataTableTexts,

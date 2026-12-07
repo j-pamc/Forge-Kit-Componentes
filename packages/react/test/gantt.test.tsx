@@ -136,16 +136,16 @@ describe('Gantt — bars and details (behaviour 1)', () => {
     expect(link.getAttribute('href')).toBe('/tasks/design');
   });
 
-  it('without href, Open calls onTaskOpen with the id and closes the details', () => {
-    const onTaskOpen = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskOpen={onTaskOpen} />);
+  it('without href, Open calls onOpen with the id and closes the details', () => {
+    const onOpen = vi.fn();
+    render(<Gantt tasks={TASKS} onOpen={onOpen} />);
     fireEvent.click(bar('b'));
     fireEvent.click(within(details()).getByRole('button', { name: 'Open' }));
-    expect(onTaskOpen).toHaveBeenCalledWith('b');
+    expect(onOpen).toHaveBeenCalledWith('b');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('offers no Open action when there is no href and no onTaskOpen', () => {
+  it('offers no Open action when there is no href and no onOpen', () => {
     render(<Gantt tasks={TASKS} />);
     fireEvent.click(bar('a'));
     expect(within(details()).queryByRole('button', { name: 'Open' })).toBeNull();
@@ -405,7 +405,7 @@ describe('Gantt — canvas, scroll and "+ New" row (rules 13 and 15)', () => {
   });
 
   it('honours maxHeight and includes one "+ New" row in the canvas', () => {
-    render(<Gantt tasks={TASKS} maxHeight={420} onTaskCreate={vi.fn()} />);
+    render(<Gantt tasks={TASKS} maxHeight={420} onCreate={vi.fn()} />);
     expect(screen.getByRole('region').style.getPropertyValue('--fkc-gantt-max-height')).toBe('420px');
     expect(css()).toMatch(/--_row-h:\s*var\(--fkc-size-40\)/);
     expect(css()).toMatch(
@@ -413,27 +413,27 @@ describe('Gantt — canvas, scroll and "+ New" row (rules 13 and 15)', () => {
     );
   });
 
-  it('shows the "+ New" row only with onTaskCreate and calls it on click', () => {
-    const onTaskCreate = vi.fn();
+  it('shows the "+ New" row only with onCreate and calls it on click', () => {
+    const onCreate = vi.fn();
     const { rerender } = render(<Gantt tasks={TASKS} />);
     expect(document.querySelector('.fkc-gantt__new')).toBeNull();
 
-    rerender(<Gantt tasks={TASKS} onTaskCreate={onTaskCreate} />);
+    rerender(<Gantt tasks={TASKS} onCreate={onCreate} />);
     fireEvent.click(document.querySelector('.fkc-gantt__new')!);
-    expect(onTaskCreate).toHaveBeenCalledTimes(1);
-    expect(onTaskCreate.mock.calls[0]).toHaveLength(0);
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(onCreate.mock.calls[0]).toHaveLength(0);
   });
 
   it('creates a draft task from a drag on empty canvas', () => {
-    const onTaskCreate = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskCreate={onTaskCreate} />);
+    const onCreate = vi.fn();
+    render(<Gantt tasks={TASKS} onCreate={onCreate} />);
     mockBody(700);
     const body = document.querySelector('.fkc-gantt__body') as HTMLElement;
     fireEvent.pointerDown(body, { button: 0, clientX: 100, clientY: 50, pointerId: 1 });
     expect(document.querySelector('.fkc-gantt__draft')).not.toBeNull();
     fireEvent.pointerMove(body, { button: 0, clientX: 200, clientY: 50, pointerId: 1 });
     fireEvent.pointerUp(body, { button: 0, clientX: 200, clientY: 50, pointerId: 1 });
-    expect(onTaskCreate).toHaveBeenCalledWith({ start: '2026-11-06', end: '2026-11-10' });
+    expect(onCreate).toHaveBeenCalledWith({ start: '2026-11-06', end: '2026-11-10' });
   });
 
   it('shows a centred empty state with a hint', () => {
@@ -805,7 +805,7 @@ describe('Gantt — functional page fixes (GN5)', () => {
   });
 
   it('keeps the sticky header and one chart row per task', () => {
-    render(<Gantt tasks={TASKS} onTaskCreate={vi.fn()} />);
+    render(<Gantt tasks={TASKS} onCreate={vi.fn()} />);
     expect(document.querySelectorAll('.fkc-gantt__row')).toHaveLength(TASKS.length);
     const sheet = css();
     expect(sheet).toMatch(/\.fkc-gantt__header\s*\{[^}]*position:\s*sticky/);

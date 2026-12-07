@@ -194,13 +194,13 @@ describe('Pipeline — more features (PL1)', () => {
     expect(onOpenLog).toHaveBeenCalledWith('build', undefined);
   });
 
-  it('calls onStageClick as well as onSelect when a stage is activated', () => {
+  it('calls onOpen as well as onSelect when a stage is activated', () => {
     const onSelect = vi.fn();
-    const onStageClick = vi.fn();
-    render(<Pipeline stages={ci} onSelect={onSelect} onStageClick={onStageClick} />);
+    const onOpen = vi.fn();
+    render(<Pipeline stages={ci} onSelect={onSelect} onOpen={onOpen} />);
     fireEvent.click(screen.getByRole('button', { name: /Build.*Succeeded/ }));
     expect(onSelect).toHaveBeenCalledWith('build');
-    expect(onStageClick).toHaveBeenCalledWith('build');
+    expect(onOpen).toHaveBeenCalledWith('build');
   });
 
   it('switches between compact and detailed densities', () => {

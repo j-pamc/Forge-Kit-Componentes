@@ -392,7 +392,7 @@ export type DataTableEngineProps<T> = Omit<
   /** APG Grid semantics and keyboard navigation. */
   grid?: boolean;
   /** Enter on a grid cell. */
-  onRowActivate?: (row: T) => void;
+  onOpen?: (row: T) => void;
   /** Inline editing; `cell` enables grid mode, `row` edits one row at a time in the table layout. */
   editing?: 'none' | 'cell' | 'row';
   /** Called when an inline edit is committed. */
@@ -733,7 +733,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
     defaultSelectedRows = [],
     onSelectionChange,
     grid = false,
-    onRowActivate,
+    onOpen,
     editing = 'none',
     onCellEdit,
     onRowEdit,
@@ -1470,9 +1470,9 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
           event.preventDefault();
           return;
         }
-        if (onRowActivate) {
+        if (onOpen) {
           event.preventDefault();
-          onRowActivate(row);
+          onOpen(row);
         }
         return;
       }
@@ -2354,6 +2354,12 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
                         role="separator"
                         aria-orientation="vertical"
                         aria-label={fillTemplate(t.resizeColumn, { name: headerLabel })}
+                        aria-valuemin={RESIZE_MIN_WIDTH}
+                        // A focusable separator reports its position: the column's measured width.
+                        ref={(handle) => {
+                          const width = handle?.parentElement?.getBoundingClientRect().width;
+                          if (handle && width) handle.setAttribute('aria-valuenow', String(Math.round(width)));
+                        }}
                         tabIndex={0}
                         onKeyDown={(event) => onResizeKeyDown(column, event)}
                         onDoubleClick={() => onColumnResize?.(column.id, null)}
