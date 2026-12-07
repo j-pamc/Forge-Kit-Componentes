@@ -9,7 +9,7 @@ export default function PreviewModule(props: PreviewProps) {
 return (
         <Preview name={name}>
           <Alert
-            variant={(variant as never) ?? 'info'}
+            tone={(variant as never) ?? 'info'}
             title={content ?? 'Draft'}
             description="Changes are stored until you submit."
           />

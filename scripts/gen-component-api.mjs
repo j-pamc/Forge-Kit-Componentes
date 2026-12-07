@@ -382,6 +382,7 @@ for (const name of [...names].sort()) {
       element: contract.element,
       parts: contract.parts ?? [],
       variants: contract.variants ?? [],
+      tones: contract.tones ?? [],
       sizes: contract.sizes ?? [],
       states: contract.states ?? [],
       dataAttributes: contract.dataAttributes ?? [],

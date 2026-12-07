@@ -8,7 +8,7 @@ export default function PreviewModule(props: PreviewProps) {
   const content = text?.trim() ? text : undefined;
 return (
         <Preview name={name}>
-          <Badge variant={(variant as never) ?? 'success'} size={size as never}>
+          <Badge tone={(variant as never) ?? 'success'} size={size as never}>
             {content ?? 'Done'}
           </Badge>
         </Preview>

@@ -3,10 +3,11 @@
   "tier": "A",
   "element": "div",
   "parts": ["root", "track", "fill", "value", "circle"],
-  "variants": ["primary", "success", "danger"],
+  "variants": [],
+  "tones": ["primary", "success", "danger"],
   "sizes": [],
   "states": ["indeterminate"],
-  "dataAttributes": ["data-fkc-shape", "data-fkc-variant", "data-fkc-state"],
+  "dataAttributes": ["data-fkc-shape", "data-fkc-tone", "data-fkc-state"],
   "tokens": [
     "--fkc-progress-h",
     "--fkc-progress-bg",

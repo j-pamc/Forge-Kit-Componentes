@@ -57,12 +57,12 @@ function ComponentBadges({ names, max = 3 }: { names: string[]; max?: number }) 
   return (
     <Stack direction="row" gap="xs" wrap>
       {shown.map((name) => (
-        <Badge key={name} variant="neutral" size="sm">
+        <Badge key={name} tone="neutral" size="sm">
           {name}
         </Badge>
       ))}
       {rest > 0 ? (
-        <Badge variant="neutral" size="sm">
+        <Badge tone="neutral" size="sm">
           +{rest}
         </Badge>
       ) : null}
@@ -95,8 +95,8 @@ export function TemplatesPage({ locale: _locale }: { locale: Locale }) {
               <Heading level={2} size="md">
                 {starter.title}
               </Heading>
-              <Badge variant="primary">Full site</Badge>
-              <Badge variant="neutral">{starter.screens.length} screens</Badge>
+              <Badge tone="primary">Full site</Badge>
+              <Badge tone="neutral">{starter.screens.length} screens</Badge>
             </Stack>
             <Text color="muted">{starter.description}</Text>
             <Text size="sm" color="muted">

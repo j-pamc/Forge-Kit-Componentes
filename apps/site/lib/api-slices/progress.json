@@ -7,7 +7,7 @@
       "Clamping: `value < 0` → 0; `value > max` → `max` (both in aria and fill width).",
       "Fill width = `(clamped / max) * 100%` (bar, inline style); circle uses `stroke-dasharray` proportional (assert the computed percent is exposed as `data-fkc-percent` for testability in both shapes).",
       "`showValue` renders `.fkc-progress__value` with `{percent}%` (round to integer); hidden otherwise.",
-      "`variant`/`shape` map to their data attributes (style contract).",
+      "`tone`/`shape` map to their data attributes (style contract).",
       "A non-finite `value` (NaN, Infinity) reads as 0 instead of writing `aria-valuenow=\"NaN\"`."
     ],
     "a11y": [
@@ -43,8 +43,8 @@
       "data-fkc-size=md",
       "data-fkc-size=sm",
       "data-fkc-state=indeterminate",
-      "data-fkc-variant=danger",
-      "data-fkc-variant=success"
+      "data-fkc-tone=danger",
+      "data-fkc-tone=success"
     ]
   },
   "examples": [
@@ -68,7 +68,7 @@
       "args": {
         "value": 100,
         "label": "Sprint progress",
-        "variant": "success",
+        "tone": "success",
         "showValue": true
       }
     },
@@ -77,7 +77,7 @@
       "args": {
         "value": 15,
         "label": "Sprint progress",
-        "variant": "danger",
+        "tone": "danger",
         "showValue": true
       }
     },
@@ -149,7 +149,7 @@
         "label": "Apollo release",
         "max": 100,
         "showValue": true,
-        "variant": "success",
+        "tone": "success",
         "shape": "bar",
         "size": "md"
       }
@@ -247,15 +247,15 @@
       ]
     },
     {
-      "group": "Variants",
-      "prop": "variant",
+      "group": "Tones",
+      "prop": "tone",
       "values": [
         {
           "label": "primary",
           "args": {
             "value": 40,
             "label": "Sprint progress",
-            "variant": "primary"
+            "tone": "primary"
           }
         },
         {
@@ -263,7 +263,7 @@
           "args": {
             "value": 40,
             "label": "Sprint progress",
-            "variant": "success"
+            "tone": "success"
           }
         },
         {
@@ -271,7 +271,7 @@
           "args": {
             "value": 40,
             "label": "Sprint progress",
-            "variant": "danger"
+            "tone": "danger"
           }
         }
       ]
@@ -349,7 +349,7 @@
       "description": "Shows the percentage as text."
     },
     {
-      "name": "variant",
+      "name": "tone",
       "kind": "prop",
       "type": "'primary' | 'success' | 'danger'",
       "required": false,
@@ -402,7 +402,8 @@
       "value",
       "circle"
     ],
-    "variants": [
+    "variants": [],
+    "tones": [
       "primary",
       "success",
       "danger"
@@ -413,7 +414,7 @@
     ],
     "dataAttributes": [
       "data-fkc-shape",
-      "data-fkc-variant",
+      "data-fkc-tone",
       "data-fkc-state"
     ],
     "tokens": [

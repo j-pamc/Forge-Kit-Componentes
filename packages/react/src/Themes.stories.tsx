@@ -44,10 +44,10 @@ function ThemeSample({ theme, mode }: { theme: string; mode?: 'light' | 'dark' }
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBlock: '1rem' }}>
         <Button>Primary action</Button>
         <Button variant="secondary">Secondary</Button>
-        <Badge variant="success">Stable</Badge>
-        <Badge variant="warning">Experimental</Badge>
+        <Badge tone="success">Stable</Badge>
+        <Badge tone="warning">Experimental</Badge>
       </div>
-      <Alert variant="info" title="Theme sample" description="Content stays readable; the surface treatment changes." />
+      <Alert tone="info" title="Theme sample" description="Content stays readable; the surface treatment changes." />
     </div>
   );
 }

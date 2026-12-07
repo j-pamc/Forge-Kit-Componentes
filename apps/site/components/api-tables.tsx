@@ -16,7 +16,7 @@ const LEAD: Record<ApiProp['kind'], string> = {
 const TITLES: Record<ApiProp['kind'], string> = { prop: 'Props', event: 'Events', slot: 'Slots' };
 
 /** Props everyone looks for first. */
-const COMMON = new Set(['variant', 'size', 'value', 'defaultValue', 'disabled', 'label', 'error', 'errorMessage', 'color', 'background']);
+const COMMON = new Set(['variant', 'tone', 'size', 'value', 'defaultValue', 'disabled', 'label', 'error', 'errorMessage', 'color', 'background']);
 
 const isMain = (prop: ApiProp, baseKeys: string[]) => prop.required || baseKeys.includes(prop.name) || COMMON.has(prop.name);
 
@@ -253,6 +253,7 @@ function ReferencePanel({ contract, extendsList }: { contract: ComponentContract
   const rows: Array<[string, string[]]> = contract
     ? [
         ['Variants', contract.variants],
+        ['Tones', contract.tones ?? []],
         ['Sizes', contract.sizes],
         ['States', contract.states],
         ['Text keys', contract.texts]
@@ -260,6 +261,7 @@ function ReferencePanel({ contract, extendsList }: { contract: ComponentContract
     : [];
   const HINT: Record<string, string> = {
     Variants: 'values of the variant prop',
+    Tones: 'values of the tone prop: the semantic colour',
     Sizes: 'values of the size prop',
     States: 'states the component can be in; style them with the matching attribute',
     'Text keys': 'built-in messages; pass them in `texts`, or once in the provider, to translate or reword them'

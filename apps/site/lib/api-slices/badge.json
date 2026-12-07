@@ -18,7 +18,7 @@
       "`dot`: `aria-hidden=\"true\"`.",
       "`role=\"status\"` on the root announces a changing label; when `onClick` is given the root becomes `role=\"button\"` and is reached and operated from the keyboard.",
       "Removing never drops focus on the document body.",
-      "Contrast of the variant/on-variant pairs checked automatically."
+      "Contrast of the tone/on-tone pairs checked automatically."
     ]
   },
   "css": {
@@ -40,12 +40,12 @@
     "attributes": [
       "data-fkc-clickable=true",
       "data-fkc-size=sm",
-      "data-fkc-variant=danger",
-      "data-fkc-variant=info",
-      "data-fkc-variant=neutral",
-      "data-fkc-variant=primary",
-      "data-fkc-variant=success",
-      "data-fkc-variant=warning"
+      "data-fkc-tone=danger",
+      "data-fkc-tone=info",
+      "data-fkc-tone=neutral",
+      "data-fkc-tone=primary",
+      "data-fkc-tone=success",
+      "data-fkc-tone=warning"
     ]
   },
   "examples": [
@@ -59,35 +59,35 @@
       "name": "Primary",
       "args": {
         "children": "Owner",
-        "variant": "primary"
+        "tone": "primary"
       }
     },
     {
       "name": "Success",
       "args": {
         "children": "Paid",
-        "variant": "success"
+        "tone": "success"
       }
     },
     {
       "name": "Warning",
       "args": {
         "children": "At risk",
-        "variant": "warning"
+        "tone": "warning"
       }
     },
     {
       "name": "Danger",
       "args": {
         "children": "Failed",
-        "variant": "danger"
+        "tone": "danger"
       }
     },
     {
       "name": "Info",
       "args": {
         "children": "New",
-        "variant": "info"
+        "tone": "info"
       }
     },
     {
@@ -115,7 +115,7 @@
       "name": "StatusColumn",
       "args": {
         "children": "In review",
-        "variant": "info",
+        "tone": "info",
         "dot": true
       }
     },
@@ -131,7 +131,7 @@
       "name": "Realistic",
       "args": {
         "children": "Paid",
-        "variant": "success",
+        "tone": "success",
         "size": "sm",
         "dot": true
       }
@@ -139,49 +139,49 @@
   ],
   "matrix": [
     {
-      "group": "Variants",
-      "prop": "variant",
+      "group": "Tones",
+      "prop": "tone",
       "values": [
         {
           "label": "neutral",
           "args": {
             "children": "In review",
-            "variant": "neutral"
+            "tone": "neutral"
           }
         },
         {
           "label": "primary",
           "args": {
             "children": "In review",
-            "variant": "primary"
+            "tone": "primary"
           }
         },
         {
           "label": "success",
           "args": {
             "children": "In review",
-            "variant": "success"
+            "tone": "success"
           }
         },
         {
           "label": "warning",
           "args": {
             "children": "In review",
-            "variant": "warning"
+            "tone": "warning"
           }
         },
         {
           "label": "danger",
           "args": {
             "children": "In review",
-            "variant": "danger"
+            "tone": "danger"
           }
         },
         {
           "label": "info",
           "args": {
             "children": "In review",
-            "variant": "info"
+            "tone": "info"
           }
         }
       ]
@@ -229,12 +229,12 @@
   ],
   "props": [
     {
-      "name": "variant",
+      "name": "tone",
       "kind": "prop",
-      "type": "BadgeVariant",
+      "type": "BadgeTone",
       "required": false,
       "default": "'neutral'",
-      "description": "Each variant has color **and** label text (never color alone)"
+      "description": "Each tone has color **and** label text (never color alone)"
     },
     {
       "name": "size",
@@ -329,7 +329,8 @@
       "label",
       "remove"
     ],
-    "variants": [
+    "variants": [],
+    "tones": [
       "neutral",
       "primary",
       "success",
@@ -347,7 +348,7 @@
       "active"
     ],
     "dataAttributes": [
-      "data-fkc-variant",
+      "data-fkc-tone",
       "data-fkc-size",
       "data-fkc-clickable"
     ],

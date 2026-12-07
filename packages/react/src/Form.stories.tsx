@@ -31,7 +31,7 @@ function Demo() {
         <Input value={name} onChange={setName} />
       </FormField>
       <Button type="submit">Create project</Button>
-      {done ? <Alert variant="success" title="Project created" /> : null}
+      {done ? <Alert tone="success" title="Project created" /> : null}
     </Form>
   );
 }

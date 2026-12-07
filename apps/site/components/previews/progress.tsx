@@ -12,7 +12,7 @@ return (
             value={68}
             showValue
             label={content ?? 'Sprint progress'}
-            variant={variant as never}
+            tone={variant as never}
           />
         </Preview>
       );

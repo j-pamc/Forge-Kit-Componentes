@@ -40,11 +40,11 @@
     transition: block-size var(--fkc-duration-normal) var(--fkc-ease-out);
   }
 
-  .fkc-progress[data-fkc-variant="success"] {
+  .fkc-progress[data-fkc-tone="success"] {
     --_fg: var(--fkc-color-success);
   }
 
-  .fkc-progress[data-fkc-variant="danger"] {
+  .fkc-progress[data-fkc-tone="danger"] {
     --_fg: var(--fkc-color-danger);
   }
 

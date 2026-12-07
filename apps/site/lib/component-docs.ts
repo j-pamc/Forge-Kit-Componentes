@@ -21,7 +21,7 @@ const docs: Record<string, ComponentDocText> = {
   },
   Alert: {
     description: 'Shows an inline message for info, success, warning or error, with an optional action and dismiss control.',
-    code: '<Alert variant="info" title="Draft" description="Changes are stored until you submit." />'
+    code: '<Alert tone="info" title="Draft" description="Changes are stored until you submit." />'
   },
   AppShell: {
     description: 'The full-viewport frame with header, sidebar, main and footer landmarks plus skip links.',
@@ -57,7 +57,7 @@ const docs: Record<string, ComponentDocText> = {
   },
   Badge: {
     description: 'A static label for a status or count, often on another element; not a control.',
-    code: '<Badge variant="success">Done</Badge>',
+    code: '<Badge tone="success">Done</Badge>',
     whenToUse:
       'Use Badge for a static status or count, often on another element. It is a label, not a control. Use Chip when the user selects, removes or clicks the label.',
     comparison: {

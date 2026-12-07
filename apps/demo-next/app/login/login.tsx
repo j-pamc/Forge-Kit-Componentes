@@ -54,7 +54,7 @@ export function Login() {
 
       <Form onSubmit={submit} className="demo-auth__form">
         <Alert
-          variant="info"
+          tone="info"
           title="Sample account"
           description="ada@example.com / forgekc — no data leaves this browser."
         />

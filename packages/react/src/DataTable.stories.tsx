@@ -57,7 +57,7 @@ const columns: DataTableColumn<Person>[] = [
     id: 'status',
     header: 'Status',
     cell: (row) => (
-      <Badge variant={row.status === 'active' ? 'success' : 'warning'}>{row.status}</Badge>
+      <Badge tone={row.status === 'active' ? 'success' : 'warning'}>{row.status}</Badge>
     ),
     priority: 2
   }
@@ -259,7 +259,7 @@ const workColumns: DataTableColumn<WorkItem>[] = [
   {
     id: 'team',
     header: 'Team',
-    cell: (row) => <Badge variant="neutral">{row.team}</Badge>,
+    cell: (row) => <Badge tone="neutral">{row.team}</Badge>,
     sortable: true,
     sortValue: (row) => row.team,
     priority: 2,
@@ -270,7 +270,7 @@ const workColumns: DataTableColumn<WorkItem>[] = [
     id: 'status',
     header: 'Status',
     cell: (row) => (
-      <Badge variant={row.status === 'Done' ? 'success' : row.status === 'Review' ? 'warning' : 'neutral'}>
+      <Badge tone={row.status === 'Done' ? 'success' : row.status === 'Review' ? 'warning' : 'neutral'}>
         {row.status}
       </Badge>
     ),
@@ -313,7 +313,7 @@ const workColumns: DataTableColumn<WorkItem>[] = [
     id: 'active',
     header: 'Active',
     cell: (row) => (
-      <Badge variant={row.active ? 'success' : 'neutral'}>{row.active ? 'Yes' : 'No'}</Badge>
+      <Badge tone={row.active ? 'success' : 'neutral'}>{row.active ? 'Yes' : 'No'}</Badge>
     ),
     sortable: true,
     sortValue: (row) => (row.active ? 1 : 0),

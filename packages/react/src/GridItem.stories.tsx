@@ -32,12 +32,12 @@ export const Default: Story = {
     <Grid gap="sm">
       <GridItem span={6}>
         <div style={boxStyle}>
-          <Badge variant="neutral">span 6</Badge>
+          <Badge tone="neutral">span 6</Badge>
         </div>
       </GridItem>
       <GridItem span={6}>
         <div style={boxStyle}>
-          <Badge variant="neutral">span 6</Badge>
+          <Badge tone="neutral">span 6</Badge>
         </div>
       </GridItem>
     </Grid>
@@ -49,32 +49,32 @@ export const ResponsiveSpans: Story = {
     <Grid gap="sm">
       <GridItem span={2} spanSm={3} spanMd={4} spanLg={6}>
         <div style={boxStyle}>
-          <Badge variant="info">2 → 3 → 4 → 6</Badge>
+          <Badge tone="info">2 → 3 → 4 → 6</Badge>
         </div>
       </GridItem>
       <GridItem span={2} spanSm={3} spanMd={4} spanLg={6}>
         <div style={boxStyle}>
-          <Badge variant="info">2 → 3 → 4 → 6</Badge>
+          <Badge tone="info">2 → 3 → 4 → 6</Badge>
         </div>
       </GridItem>
       <GridItem span={12} spanMd={4} spanLg={3}>
         <div style={boxStyle}>
-          <Badge variant="info">12 → 4 → 3</Badge>
+          <Badge tone="info">12 → 4 → 3</Badge>
         </div>
       </GridItem>
       <GridItem span={12} spanMd={4} spanLg={3}>
         <div style={boxStyle}>
-          <Badge variant="info">12 → 4 → 3</Badge>
+          <Badge tone="info">12 → 4 → 3</Badge>
         </div>
       </GridItem>
       <GridItem span={12} spanMd={4} spanLg={3}>
         <div style={boxStyle}>
-          <Badge variant="info">12 → 4 → 3</Badge>
+          <Badge tone="info">12 → 4 → 3</Badge>
         </div>
       </GridItem>
       <GridItem span={12} spanMd={4} spanLg={3}>
         <div style={boxStyle}>
-          <Badge variant="info">12 → 4 → 3</Badge>
+          <Badge tone="info">12 → 4 → 3</Badge>
         </div>
       </GridItem>
     </Grid>
@@ -113,7 +113,7 @@ export const MinimumSpan: Story = {
     <Grid gap="sm">
       <GridItem span={0}>
         <div style={boxStyle}>
-          <Badge variant="warning">span 0 clamps to 1</Badge>
+          <Badge tone="warning">span 0 clamps to 1</Badge>
         </div>
       </GridItem>
       <GridItem span={11}>

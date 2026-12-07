@@ -54,7 +54,7 @@ export type { ResizableProps, ResizableOrientation } from './Resizable';
 export { Button } from './Button';
 export type { ButtonProps, ButtonVariant, ButtonSize } from './Button';
 export { Badge } from './Badge';
-export type { BadgeProps, BadgeVariant, BadgeSize } from './Badge';
+export type { BadgeProps, BadgeTone, BadgeSize } from './Badge';
 export { ShortcutPanel } from './ShortcutPanel';
 export type { ShortcutPanelProps } from './ShortcutPanel';
 export { Scheduler } from './Scheduler';

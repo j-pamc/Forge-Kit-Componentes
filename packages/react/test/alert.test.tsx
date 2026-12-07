@@ -30,7 +30,7 @@ describe('Alert (spec sections 2-4)', () => {
     );
     const alert = container.querySelector('.fkc-alert')!;
     expect(alert.getAttribute('role')).toBe('status');
-    expect(alert.getAttribute('data-fkc-variant')).toBe('info');
+    expect(alert.getAttribute('data-fkc-tone')).toBe('info');
     expect(container.querySelector('.fkc-alert__title')!.textContent).toBe('Heads up');
     expect(container.querySelector('.fkc-alert__description')!.textContent).toBe(
       'Maintenance at midnight'
@@ -41,15 +41,15 @@ describe('Alert (spec sections 2-4)', () => {
   });
 
   it('error uses role=alert (assertive); the other variants stay polite', () => {
-    const { container, rerender } = render(<Alert variant="error" title="Failed" />);
+    const { container, rerender } = render(<Alert tone="error" title="Failed" />);
     expect(container.querySelector('.fkc-alert')!.getAttribute('role')).toBe('alert');
-    rerender(<Alert variant="warning" title="Careful" />);
+    rerender(<Alert tone="warning" title="Careful" />);
     expect(container.querySelector('.fkc-alert')!.getAttribute('role')).toBe('status');
-    rerender(<Alert variant="success" title="Done" />);
+    rerender(<Alert tone="success" title="Done" />);
     expect(container.querySelector('.fkc-alert')!.getAttribute('role')).toBe('status');
   });
 
-  it('maps every variant to its icon from the own set', () => {
+  it('maps every tone to its icon from the own set', () => {
     const icons: Record<string, string> = {
       info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01',
       success: 'M4 12.5l5 5L20 6.5',
@@ -58,9 +58,9 @@ describe('Alert (spec sections 2-4)', () => {
     };
     for (const [variant, d] of Object.entries(icons)) {
       const { container, unmount } = render(
-        <Alert variant={variant as 'info'} title="t" />
+        <Alert tone={variant as 'info'} title="t" />
       );
-      expect(container.querySelector('.fkc-alert')!.getAttribute('data-fkc-variant')).toBe(variant);
+      expect(container.querySelector('.fkc-alert')!.getAttribute('data-fkc-tone')).toBe(variant);
       expect(container.querySelector('.fkc-alert__icon path')!.getAttribute('d')).toBe(d);
       unmount();
     }
@@ -143,9 +143,9 @@ describe('Alert — root attributes (spec rule 6)', () => {
 
 describe('Alert — severity changes (spec rule 7)', () => {
   it('replaces the live region when the severity changes so the new role is announced', () => {
-    const { container, rerender } = render(<Alert variant="info" title="Saving" />);
+    const { container, rerender } = render(<Alert tone="info" title="Saving" />);
     const first = container.querySelector('.fkc-alert');
-    rerender(<Alert variant="error" title="Saving" />);
+    rerender(<Alert tone="error" title="Saving" />);
     const second = container.querySelector('.fkc-alert');
     expect(second).not.toBe(first);
     expect(second!.getAttribute('role')).toBe('alert');
@@ -229,11 +229,11 @@ describe('Alert — stylesheet guarantees', () => {
 describe('Alert — merged banner mode (variant="banner")', () => {
   afterEach(() => window.localStorage.clear());
 
-  it('renders a named region with the banner marker and the tone as data-fkc-variant', () => {
+  it('renders a named region with the banner marker and the tone as data-fkc-tone', () => {
     render(<Alert variant="banner" title="Version 2 is available." />);
     const region = screen.getByRole('region', { name: 'Announcement' });
     expect(region.getAttribute('data-fkc-banner')).toBe('');
-    expect(region.getAttribute('data-fkc-variant')).toBe('info');
+    expect(region.getAttribute('data-fkc-tone')).toBe('info');
     expect(region.getAttribute('data-fkc-tone')).toBe('info');
     expect(screen.getByText('Version 2 is available.')).toBeTruthy();
   });
@@ -256,7 +256,7 @@ describe('Alert — merged banner mode (variant="banner")', () => {
     expect(icon().textContent).toBe('!');
     rerender(<Alert variant="banner" tone="error" title="News" />);
     expect(icon().textContent).toBe('!!');
-    expect(screen.getByRole('region').getAttribute('data-fkc-variant')).toBe('danger');
+    expect(screen.getByRole('region').getAttribute('data-fkc-tone')).toBe('error');
   });
 
   it('dismiss hides the banner without onDismiss and calls onDismiss when given', () => {
@@ -344,25 +344,25 @@ describe('Alert — merged banner mode (variant="banner")', () => {
 });
 
 describe('Alert — customization contract', () => {
-  it('applies the variant from the provider defaults, and a prop overrides it', () => {
-    const config = { components: { defaults: { Alert: { variant: 'error' } } } };
+  it('applies the tone from the provider defaults, and a prop overrides it', () => {
+    const config = { components: { defaults: { Alert: { tone: 'error' } } } };
     const { container, unmount } = render(
       <ForgeKCProvider config={config}>
         <Alert title="Failed" />
       </ForgeKCProvider>
     );
     let el = container.querySelector('.fkc-alert')!;
-    expect(el.getAttribute('data-fkc-variant')).toBe('error');
+    expect(el.getAttribute('data-fkc-tone')).toBe('error');
     expect(el.getAttribute('role')).toBe('alert');
     unmount();
 
     const { container: second } = render(
       <ForgeKCProvider config={config}>
-        <Alert variant="info" title="Heads up" />
+        <Alert tone="info" title="Heads up" />
       </ForgeKCProvider>
     );
     el = second.querySelector('.fkc-alert')!;
-    expect(el.getAttribute('data-fkc-variant')).toBe('info');
+    expect(el.getAttribute('data-fkc-tone')).toBe('info');
     expect(el.getAttribute('role')).toBe('status');
   });
 
@@ -379,9 +379,9 @@ describe('Alert — customization contract', () => {
     const { container } = render(
       <Alert unstyled className="app-alert" title="Heads up" description="Body" />
     );
-    const el = container.querySelector('[data-fkc-variant]') as HTMLElement;
+    const el = container.querySelector('[data-fkc-tone]') as HTMLElement;
     expect(el.className).toBe('app-alert');
-    expect(el.getAttribute('data-fkc-variant')).toBe('info');
+    expect(el.getAttribute('data-fkc-tone')).toBe('info');
     expect(el.getAttribute('role')).toBe('status');
     expect(container.querySelector('.fkc-alert')).toBeNull();
     expect(container.querySelector('.fkc-alert__title')).toBeNull();

@@ -75,7 +75,7 @@ function Overview() {
   return (
     <>
       <Alert
-        variant="info"
+        tone="info"
         title="Six days to the release"
         description="The sprint is on track. Review the open tasks and unblock the team."
       />
@@ -86,8 +86,8 @@ function Overview() {
           <Avatar name="Grace Hopper" status="busy" />
           <Avatar name="Alan Turing" />
         </AvatarGroup>
-        <Badge variant="info">Sprint 24</Badge>
-        <Badge variant="success">On track</Badge>
+        <Badge tone="info">Sprint 24</Badge>
+        <Badge tone="success">On track</Badge>
       </div>
       <div className="demo-grid">
         <div className="demo-card">
@@ -239,7 +239,7 @@ function TasksWorkspace() {
     {
       id: 'status',
       header: 'Status',
-      cell: (task) => <Badge variant={STATUS_VARIANT[task.status]}>{task.status}</Badge>,
+      cell: (task) => <Badge tone={STATUS_VARIANT[task.status]}>{task.status}</Badge>,
       sortable: true,
       sortValue: (task) => task.status,
       filterable: true,
@@ -400,7 +400,7 @@ function TaskDetail({
         <Heading level={2} size="sm">
           {task.title}
         </Heading>
-        <Badge variant={STATUS_VARIANT[task.status]}>{task.status}</Badge>
+        <Badge tone={STATUS_VARIANT[task.status]}>{task.status}</Badge>
       </div>
       <Text color="muted">
         {task.id} · due {task.due}

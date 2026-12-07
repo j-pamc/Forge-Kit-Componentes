@@ -16,25 +16,25 @@ const css = readFileSync(
 );
 
 describe('Badge — render and attributes', () => {
-  it('span with class fkc-badge, variant neutral and size md by default', () => {
+  it('span with class fkc-badge, tone neutral and size md by default', () => {
     render(<Badge>New</Badge>);
     const el = screen.getByText('New').closest('.fkc-badge')!;
     expect(el.tagName).toBe('SPAN');
     expect(el.className).toContain('fkc-badge');
-    expect(el.getAttribute('data-fkc-variant')).toBe('neutral');
+    expect(el.getAttribute('data-fkc-tone')).toBe('neutral');
     expect(el.getAttribute('data-fkc-size')).toBe('md');
     // the label part wraps the text
     expect(screen.getByText('New').className).toContain('fkc-badge__label');
   });
 
-  it('variants and sizes reflect in the attributes', () => {
-    const { rerender } = render(<Badge variant="warning" size="sm">Warning</Badge>);
+  it('tones and sizes reflect in the attributes', () => {
+    const { rerender } = render(<Badge tone="warning" size="sm">Warning</Badge>);
     let el = screen.getByText('Warning').closest('.fkc-badge')!;
-    expect(el.getAttribute('data-fkc-variant')).toBe('warning');
+    expect(el.getAttribute('data-fkc-tone')).toBe('warning');
     expect(el.getAttribute('data-fkc-size')).toBe('sm');
-    rerender(<Badge variant="info">info</Badge>);
+    rerender(<Badge tone="info">info</Badge>);
     el = screen.getByText('info').closest('.fkc-badge')!;
-    expect(el.getAttribute('data-fkc-variant')).toBe('info');
+    expect(el.getAttribute('data-fkc-tone')).toBe('info');
     expect(el.getAttribute('data-fkc-size')).toBe('md');
   });
 
@@ -240,9 +240,9 @@ describe('Badge — CSS contracts (spec rules 6-8)', () => {
 });
 
 describe('Badge — customization contract', () => {
-  it('applies variant and size from the provider defaults, and a prop overrides them', () => {
+  it('applies tone and size from the provider defaults, and a prop overrides them', () => {
     const config = {
-      components: { defaults: { Badge: { variant: 'success', size: 'sm' } } }
+      components: { defaults: { Badge: { tone: 'success', size: 'sm' } } }
     };
     const { unmount } = render(
       <ForgeKCProvider config={config}>
@@ -250,19 +250,19 @@ describe('Badge — customization contract', () => {
       </ForgeKCProvider>
     );
     let el = screen.getByText('New').closest('.fkc-badge')!;
-    expect(el.getAttribute('data-fkc-variant')).toBe('success');
+    expect(el.getAttribute('data-fkc-tone')).toBe('success');
     expect(el.getAttribute('data-fkc-size')).toBe('sm');
     unmount();
 
     render(
       <ForgeKCProvider config={config}>
-        <Badge variant="danger" size="md">
+        <Badge tone="danger" size="md">
           New
         </Badge>
       </ForgeKCProvider>
     );
     el = screen.getByText('New').closest('.fkc-badge')!;
-    expect(el.getAttribute('data-fkc-variant')).toBe('danger');
+    expect(el.getAttribute('data-fkc-tone')).toBe('danger');
     expect(el.getAttribute('data-fkc-size')).toBe('md');
   });
 
@@ -279,7 +279,7 @@ describe('Badge — customization contract', () => {
     );
     const el = document.querySelector('[data-fkc-size]') as HTMLElement;
     expect(el.className).toBe('app-badge');
-    expect(el.getAttribute('data-fkc-variant')).toBe('neutral');
+    expect(el.getAttribute('data-fkc-tone')).toBe('neutral');
     expect(el.getAttribute('data-fkc-size')).toBe('md');
     expect(document.querySelector('.fkc-badge')).toBeNull();
     expect(document.querySelector('.fkc-badge__label')).toBeNull();

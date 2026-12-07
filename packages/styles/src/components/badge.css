@@ -31,32 +31,32 @@
   }
 
   /* variants — bg/fg pairs validated by test (T2.8) */
-  .fkc-badge[data-fkc-variant="neutral"] {
+  .fkc-badge[data-fkc-tone="neutral"] {
     --_bg: var(--fkc-color-secondary);
     --_fg: var(--fkc-color-on-secondary);
   }
 
-  .fkc-badge[data-fkc-variant="primary"] {
+  .fkc-badge[data-fkc-tone="primary"] {
     --_bg: var(--fkc-color-primary);
     --_fg: var(--fkc-color-on-primary);
   }
 
-  .fkc-badge[data-fkc-variant="success"] {
+  .fkc-badge[data-fkc-tone="success"] {
     --_bg: var(--fkc-color-success-subtle);
     --_fg: var(--fkc-color-success-text);
   }
 
-  .fkc-badge[data-fkc-variant="warning"] {
+  .fkc-badge[data-fkc-tone="warning"] {
     --_bg: var(--fkc-color-warning-subtle);
     --_fg: var(--fkc-color-warning-text);
   }
 
-  .fkc-badge[data-fkc-variant="danger"] {
+  .fkc-badge[data-fkc-tone="danger"] {
     --_bg: var(--fkc-color-danger-subtle);
     --_fg: var(--fkc-color-danger-text);
   }
 
-  .fkc-badge[data-fkc-variant="info"] {
+  .fkc-badge[data-fkc-tone="info"] {
     --_bg: var(--fkc-color-info-subtle);
     --_fg: var(--fkc-color-info-text);
   }

@@ -68,7 +68,7 @@ export default function CrudList({ initial = SAMPLE }: { initial?: Project[] }) 
     {
       id: 'status',
       header: t.status,
-      cell: (row) => <Badge variant={TONE[row.status]}>{t[row.status]}</Badge>,
+      cell: (row) => <Badge tone={TONE[row.status]}>{t[row.status]}</Badge>,
       sortable: true,
       sortValue: (row) => row.status,
       filterable: true,

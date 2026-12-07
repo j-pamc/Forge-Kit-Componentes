@@ -15,7 +15,7 @@ per tone.
 ## 2. Structure DOM
 
 ```html
-<div class="fkc-alert" role="alert|status" data-fkc-variant="error">
+<div class="fkc-alert" role="alert|status" data-fkc-tone="error">
   <span class="fkc-alert__icon" aria-hidden="true">…</span>
   <div class="fkc-alert__content">
     <p class="fkc-alert__title">Could not save</p>
@@ -27,21 +27,21 @@ per tone.
 ```
 
 Parts: `root`, `icon`, `content`, `title`, `description`, `action`, `dismiss`.
-Attributes: `data-fkc-variant` (info | success | warning | error). The root also accepts the standard `div` attributes (`id`, `aria-*`, `data-*`); the component owns `role` and `data-fkc-variant`.
+Attributes: `data-fkc-tone` (info | success | warning | error) and `data-fkc-banner` (banner mode). The root also accepts the standard `div` attributes (`id`, `aria-*`, `data-*`); the component owns `role` and `data-fkc-variant`.
 
 ## 3. Props
 
-`variant?` ('info' | 'success' | 'warning' | 'error' | 'banner') · `tone?` ('info' | 'success' | 'warning' | 'error', banner only) · `persist?` (banner storage key) · `title` · `description?` · `dismissible?` (false) · `onDismiss?` · `action?` (ReactNode) · `label?` (banner region name) · `texts?` ({ dismiss? }) · `className?`.
+`variant?` ('inline' | 'banner', default inline) · `tone?` ('info' | 'success' | 'warning' | 'error', default info) · `persist?` (banner storage key) · `title` · `description?` · `dismissible?` (false) · `onDismiss?` · `action?` (ReactNode) · `label?` (banner region name) · `texts?` ({ dismiss? }) · `className?`.
 
 ## 4. Behaviour (testable rules)
 
 1. **Role mapping:** `error` → `role="alert"` (assertive); `info`/`success`/`warning` → `role="status"` (polite) — the announcement matches the severity (T6.10 ready-when).
-2. **Icon per variant** (own icon set, `aria-hidden`): info → `info`, success → `check`, warning → `alert`, error → `x`.
+2. **Icon per tone** (own icon set, `aria-hidden`): info → `info`, success → `check`, warning → `alert`, error → `x`.
 3. **Dismissible** renders the close button named `alert.dismiss`; without `onDismiss` no button appears (a dismiss button that does nothing is worse than none).
 4. **`action`** renders in `.fkc-alert__action` as consumer content (no copy of ours).
 5. **No loose strings:** the only copy is `alert.dismiss`.
 6. **Root attributes:** the root forwards the standard `div` attributes (`id`, `aria-*`, `data-*`), so a form field can point at the summary; the component keeps `role` and `data-fkc-variant`.
-7. **Severity change:** changing `variant` on a mounted alert replaces the live region node, so the new role and its message are announced again.
+7. **Severity change:** changing `tone` on a mounted alert replaces the live region node, so the new role and its message are announced again.
 8. **Focus after dismissal:** activating the dismiss button returns focus to the element that was focused when the alert appeared, when it is still in the document.
 
 ## 5. A11y
@@ -51,13 +51,13 @@ Attributes: `data-fkc-variant` (info | success | warning | error). The root also
 
 ## 6. Required tests
 
-Default info + status role; error → alert role + variant attrs; all four variants map to their icon; dismissible button with `alert.dismiss` and `onDismiss`, absent otherwise; action slot; title/description parts; root forwards `id`, `aria-describedby` and `data-testid`; a severity change replaces the live region; dismissal returns focus to where it was before the alert appeared.
+Default info + status role; error → alert role + tone attrs; all four tones map to their icon; dismissible button with `alert.dismiss` and `onDismiss`, absent otherwise; action slot; title/description parts; root forwards `id`, `aria-describedby` and `data-testid`; a severity change replaces the live region; dismissal returns focus to where it was before the alert appeared.
 
 ## 7. Merged mode: banner (from AnnouncementBar)
 
 `variant="banner"` renders a named `role="region"` spanning the full width. `tone` selects the
 AnnouncementBar icon (`info` → `i`, `success` → check icon, `warning` → `!`, `error` → `!!`) and is
-exposed as `data-fkc-variant` (`danger` for `error`) while `data-fkc-banner` marks the mode. With
+exposed as `data-fkc-tone` while `data-fkc-banner` marks the mode. With
 `dismissible` the button hides the banner on its own; `persist` stores the dismissal under
 `fkc-announcement:<persist>` and is read in a layout effect before first paint. Dismissal moves
 focus to the next (or previous) focusable control. `label` wins over a native `aria-label`, which
@@ -65,7 +65,7 @@ wins over `announcementBar.label`; the dismiss name comes from `texts.dismiss` �
 `announcementBar.dismiss` → `Dismiss`.
 
 ```html
-<div class="fkc-alert fkc-announcement-bar" data-fkc-banner data-fkc-variant="danger"
+<div class="fkc-alert fkc-announcement-bar" data-fkc-banner data-fkc-tone="error"
      data-fkc-tone="error" role="region" aria-label="Announcement">
   <span class="fkc-alert__icon fkc-announcement-bar__icon" aria-hidden="true">!!</span>
   <div class="fkc-alert__content">

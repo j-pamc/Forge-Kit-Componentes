@@ -662,6 +662,7 @@
       "transparent",
       "floating"
     ],
+    "tones": [],
     "sizes": [],
     "states": [
       "sticky",

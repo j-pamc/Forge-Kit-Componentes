@@ -49,7 +49,7 @@ export default function Login({ onSubmit, onSuccess, onForgotPassword }: LoginPr
               {t.title}
             </Heading>
             <Text color="muted">{t.intro}</Text>
-            {failed ? <Alert variant="error" title={t.failedTitle} description={t.failed} /> : null}
+            {failed ? <Alert tone="error" title={t.failedTitle} description={t.failed} /> : null}
             <FormField label={t.email} required error={emailError}>
               <Input type="email" value={email} onChange={setEmail} autoComplete="email" />
             </FormField>

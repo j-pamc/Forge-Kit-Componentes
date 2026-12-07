@@ -69,7 +69,7 @@ const columns: DataTableColumn<Task>[] = [
   {
     id: 'status',
     header: 'Status',
-    cell: (row) => <Badge variant={tone(row.status)}>{row.status}</Badge>,
+    cell: (row) => <Badge tone={tone(row.status)}>{row.status}</Badge>,
     sortable: true,
     sortValue: (row) => STATUSES.indexOf(row.status),
     filterable: true,

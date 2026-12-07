@@ -73,7 +73,7 @@ function Cell({ label, span, spanSm, spanMd }: { label: string; span: number; sp
   return (
     <GridItem span={span} spanSm={spanSm} spanMd={spanMd}>
       <div style={{ border: '1px solid var(--fkc-color-border)', borderRadius: 'var(--fkc-radius-md)', padding: '0.75rem' }}>
-        <Badge variant="neutral">{label}</Badge>
+        <Badge tone="neutral">{label}</Badge>
       </div>
     </GridItem>
   );

@@ -22,7 +22,7 @@ const columns: DataTableColumn<Person>[] = [
     id: 'status',
     header: 'Status',
     cell: (row) => (
-      <Badge size="sm" variant={row.status === 'active' ? 'success' : 'neutral'}>
+      <Badge size="sm" tone={row.status === 'active' ? 'success' : 'neutral'}>
         {row.status}
       </Badge>
     )

@@ -13,8 +13,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Bar: Story = {};
 export const WithValue: Story = { args: { showValue: true } };
-export const Success: Story = { args: { variant: 'success', value: 100, showValue: true } };
-export const Danger: Story = { args: { variant: 'danger', value: 15, showValue: true } };
+export const Success: Story = { args: { tone: 'success', value: 100, showValue: true } };
+export const Danger: Story = { args: { tone: 'danger', value: 15, showValue: true } };
 export const Indeterminate: Story = { args: { indeterminate: true } };
 export const Segments: Story = {
   args: { value: 3, max: 4, showValue: true, label: 'Release steps' }
@@ -30,7 +30,7 @@ export const Realistic: Story = {
     max: 100,
     label: 'Apollo release',
     showValue: true,
-    variant: 'success',
+    tone: 'success',
     shape: 'bar',
     size: 'md'
   }

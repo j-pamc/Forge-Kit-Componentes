@@ -6,7 +6,7 @@ const meta = {
   title: 'Feedback/Alert',
   component: Alert,
   tags: ['autodocs'],
-  args: { variant: 'info', title: 'Draft saved', description: 'Your changes are stored until you submit.' }
+  args: { tone: 'info', title: 'Draft saved', description: 'Your changes are stored until you submit.' }
 } satisfies Meta<typeof Alert>;
 
 export default meta;
@@ -14,13 +14,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Info: Story = {};
 export const Success: Story = {
-  args: { variant: 'success', title: 'Project saved', description: 'All changes are stored.' }
+  args: { tone: 'success', title: 'Project saved', description: 'All changes are stored.' }
 };
 export const Warning: Story = {
-  args: { variant: 'warning', title: 'Two tasks are overdue', description: 'Review the workload before Friday.' }
+  args: { tone: 'warning', title: 'Two tasks are overdue', description: 'Review the workload before Friday.' }
 };
 export const Error: Story = {
-  args: { variant: 'error', title: 'Could not save', description: 'Check the highlighted fields.' }
+  args: { tone: 'error', title: 'Could not save', description: 'Check the highlighted fields.' }
 };
 export const Dismissible: Story = {
   args: { dismissible: true, title: 'Draft restored', description: 'Your unsaved changes were recovered.' }

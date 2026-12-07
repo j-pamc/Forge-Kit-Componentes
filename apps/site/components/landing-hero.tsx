@@ -111,7 +111,7 @@ function HeroCard({ labels }: { labels: Labels }) {
             </Text>
           </span>
         </div>
-        <Badge variant="info" size="sm">
+        <Badge tone="info" size="sm">
           {labels.sprint}
         </Badge>
       </div>

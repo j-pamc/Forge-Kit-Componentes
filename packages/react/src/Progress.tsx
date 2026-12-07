@@ -32,7 +32,7 @@ export interface ProgressProps
   /** Shows the percentage as text. */
   showValue?: boolean;
   /** Color intent. */
-  variant?: 'primary' | 'success' | 'danger';
+  tone?: 'primary' | 'success' | 'danger';
   /** Accessible name; for `spinner` it overrides the status label. */
   label?: string;
   /** Overrides for the rendered value text and the `spinner` status label. */
@@ -60,7 +60,7 @@ export const Progress = (inputProps: ProgressProps) => {
     orientation = 'horizontal',
     indeterminate = false,
     showValue = false,
-    variant = 'primary',
+    tone = 'primary',
     label,
     texts,
     color,
@@ -114,7 +114,7 @@ export const Progress = (inputProps: ProgressProps) => {
       data-fkc-shape={shape}
       data-fkc-size={isSpinner ? size : undefined}
       data-fkc-orientation={isVertical ? 'vertical' : undefined}
-      data-fkc-variant={variant}
+      data-fkc-tone={tone}
       data-fkc-state={isIndeterminate ? 'indeterminate' : undefined}
       data-fkc-percent={isIndeterminate ? undefined : String(percent)}
     >

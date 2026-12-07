@@ -14,7 +14,7 @@ a `status` label.
 ## 2. Structure DOM
 
 ```html
-<div class="fkc-progress" data-fkc-shape="bar|circle" data-fkc-variant="primary" data-fkc-state="indeterminate">
+<div class="fkc-progress" data-fkc-shape="bar|circle" data-fkc-tone="primary" data-fkc-state="indeterminate">
   <div class="fkc-progress__track" aria-hidden="true">
     <div class="fkc-progress__fill" style="width: 40%"></div>   <!-- bar -->
   </div>
@@ -23,11 +23,11 @@ a `status` label.
 ```
 
 For `shape="circle"` the track/fill become an inline SVG (two circles; fill uses `stroke-dasharray`), keeping the same part class names (`fkc-progress__track`, `fkc-progress__fill`).
-Parts: `root`, `track`, `fill`, `value`. Attributes: `data-fkc-shape`, `data-fkc-variant`, `data-fkc-state` (`indeterminate`).
+Parts: `root`, `track`, `fill`, `value`. Attributes: `data-fkc-shape`, `data-fkc-tone`, `data-fkc-state` (`indeterminate`).
 
 ## 3. Props
 
-`value?: number` (0) · `max?: number` (100) · `shape?: 'bar' | 'circle' | 'ring' | 'spinner'` (bar; `ring` is an alias of `circle`, `spinner` is the merged Spinner) · `size?: 'sm' | 'md' | 'lg'` (md, spinner only) · `orientation?: 'horizontal' | 'vertical'` (horizontal, bar only) · `indeterminate?: boolean` (false) · `showValue?: boolean` (false) · `variant?: 'primary' | 'success' | 'danger'` (primary) · `label?: string` (accessible name, default `Progress`? — no: use `aria-label` only when provided; otherwise the consumer names it; **test covers provided label**; for `spinner` it overrides the status label) · `texts?: { value?, label? }` for the `{percent}%` template and the `spinner` status label.
+`value?: number` (0) · `max?: number` (100) · `shape?: 'bar' | 'circle' | 'ring' | 'spinner'` (bar; `ring` is an alias of `circle`, `spinner` is the merged Spinner) · `size?: 'sm' | 'md' | 'lg'` (md, spinner only) · `orientation?: 'horizontal' | 'vertical'` (horizontal, bar only) · `indeterminate?: boolean` (false) · `showValue?: boolean` (false) · `tone?: 'primary' | 'success' | 'danger'` (primary) · `label?: string` (accessible name, default `Progress`? — no: use `aria-label` only when provided; otherwise the consumer names it; **test covers provided label**; for `spinner` it overrides the status label) · `texts?: { value?, label? }` for the `{percent}%` template and the `spinner` status label.
 
 ## 4. Behaviour (testable rules)
 
@@ -35,7 +35,7 @@ Parts: `root`, `track`, `fill`, `value`. Attributes: `data-fkc-shape`, `data-fkc
 2. Clamping: `value < 0` → 0; `value > max` → `max` (both in aria and fill width).
 3. Fill width = `(clamped / max) * 100%` (bar, inline style); circle uses `stroke-dasharray` proportional (assert the computed percent is exposed as `data-fkc-percent` for testability in both shapes).
 4. `showValue` renders `.fkc-progress__value` with `{percent}%` (round to integer); hidden otherwise.
-5. `variant`/`shape` map to their data attributes (style contract).
+5. `tone`/`shape` map to their data attributes (style contract).
 6. A non-finite `value` (NaN, Infinity) reads as 0 instead of writing `aria-valuenow="NaN"`.
 
 ## 5. A11y

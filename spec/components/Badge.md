@@ -25,14 +25,14 @@ See [Chip](./Chip.md) for filters, choices and removable values.
 
 - Element: `<span class="fkc-badge">`.
 - Parts: `root`, `dot`, `label`, `remove`.
-- Attributes: `data-fkc-variant`, `data-fkc-size`, `data-fkc-clickable` (only when `onClick` is given).
+- Attributes: `data-fkc-tone`, `data-fkc-size`, `data-fkc-clickable` (only when `onClick` is given).
 - Role: `status` by default; `button` when `onClick` is given (see section 4).
 
 ## 3. Props
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| variant | neutral \| primary \| success \| warning \| danger \| info | neutral | Each variant has color **and** label text (never color alone) |
+| tone | neutral \| primary \| success \| warning \| danger \| info | neutral | Each tone has color **and** label text (never color alone) |
 | size | sm \| md | md | |
 | dot | boolean | false | Decorative `aria-hidden` dot |
 | removable | boolean | false | `remove` button with `aria-label` (`badge.remove` text); only with `onRemove` |
@@ -58,11 +58,11 @@ See [Chip](./Chip.md) for filters, choices and removable values.
 - `dot`: `aria-hidden="true"`.
 - `role="status"` on the root announces a changing label; when `onClick` is given the root becomes `role="button"` and is reached and operated from the keyboard.
 - Removing never drops focus on the document body.
-- Contrast of the variant/on-variant pairs validated in T2.8.
+- Contrast of the tone/on-tone pairs validated in T2.8.
 
 ## 6. Required tests
 
-Render, variants and sizes (attributes), aria-hidden dot, removable with accessible name and click called without bubbling, no button without `onRemove`, focus moved on remove, status role, keyboard button for `onClick`, dev error without text or with a blank string, texts by prop and by context, and the dot token, remove block size, clickable focus ring and forced-colors rule read from the CSS source.
+Render, tones and sizes (attributes), aria-hidden dot, removable with accessible name and click called without bubbling, no button without `onRemove`, focus moved on remove, status role, keyboard button for `onClick`, dev error without text or with a blank string, texts by prop and by context, and the dot token, remove block size, clickable focus ring and forced-colors rule read from the CSS source.
 
 ## 7. Provenance
 

@@ -16,8 +16,8 @@ import { defaultMessages } from '@forgekc/core';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
 
-export type AlertVariant = 'info' | 'success' | 'warning' | 'error' | 'banner';
-/** Tone of a `banner`; `error` is exposed as `danger`, the banner vocabulary. */
+export type AlertVariant = 'inline' | 'banner';
+/** Semantic colour and severity. */
 export type AlertTone = 'info' | 'success' | 'warning' | 'error';
 export type AlertPart =
   | 'icon'
@@ -36,9 +36,9 @@ type AlertPartsProps = PartsProps<AlertPart>;
 export interface AlertProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title'>,
     AlertPartsProps {
-  /** Severity, or `banner` for the full-width announcement mode (merged from AnnouncementBar). */
+  /** `inline` (default) or `banner`, the full-width dismissible announcement. */
   variant?: AlertVariant;
-  /** Tone of a `banner`, also used to pick its text-based icon. */
+  /** Severity: picks the colour, the icon and the live-region role (`error` is announced as an alert). */
   tone?: AlertTone;
   /** Storage key that remembers a banner dismissal under `fkc-announcement:<key>`. */
   persist?: string;
@@ -67,12 +67,11 @@ const DEFAULT_DISMISS = defaultMessages['alert.dismiss'];
 const DEFAULT_BANNER_DISMISS = defaultMessages['announcementBar.dismiss'];
 const DEFAULT_BANNER_LABEL = defaultMessages['announcementBar.label'];
 
-const ICON_BY_VARIANT: Record<AlertVariant, 'info' | 'check' | 'alert' | 'x'> = {
+const ICON_BY_TONE: Record<AlertTone, 'info' | 'check' | 'alert' | 'x'> = {
   info: 'info',
   success: 'check',
   warning: 'alert',
-  error: 'x',
-  banner: 'info'
+  error: 'x'
 };
 
 /** A banner keeps AnnouncementBar's non-color severity marks, including the check icon. */
@@ -112,7 +111,7 @@ export function Alert(inputProps: AlertProps) {
   const props = useDefaults('Alert', inputProps);
   const part = useParts<AlertPart>('alert', props);
   const {
-    variant = 'info',
+    variant = 'inline',
     tone = 'info',
     persist,
     title,
@@ -145,15 +144,6 @@ export function Alert(inputProps: AlertProps) {
     : ctxTexts?.['alert.dismiss'] ?? DEFAULT_DISMISS;
   const regionLabel =
     label ?? rest['aria-label'] ?? ctxTexts?.['announcementBar.label'] ?? DEFAULT_BANNER_LABEL;
-  // A banner keeps the old data-fkc-variant vocabulary; consumers may override it (legacy markup).
-  const legacyVariant = (rest as Record<string, unknown>)['data-fkc-variant'];
-  const dataVariant = banner
-    ? typeof legacyVariant === 'string'
-      ? legacyVariant
-      : tone === 'error'
-        ? 'danger'
-        : tone
-    : variant;
   const showDismiss = banner ? dismissible : dismissible && Boolean(onDismiss);
   const root = part('root', { style: colorStyle('alert', color, background) });
   const iconPart = part('icon');
@@ -229,18 +219,17 @@ export function Alert(inputProps: AlertProps) {
   return (
     <div
       {...rest}
-      key={variant}
+      key={banner ? 'banner' : tone}
       ref={rootRef}
       className={root.className}
-      role={banner ? 'region' : variant === 'error' ? 'alert' : 'status'}
+      role={banner ? 'region' : tone === 'error' ? 'alert' : 'status'}
       aria-label={banner ? regionLabel : rest['aria-label']}
-      data-fkc-variant={dataVariant}
+      data-fkc-tone={tone}
       data-fkc-banner={banner ? '' : undefined}
-      data-fkc-tone={banner ? tone : undefined}
       style={root.style}
     >
       <span className={iconPart.className} style={iconPart.style} aria-hidden="true">
-        {banner ? BANNER_ICON_BY_TONE[tone] : <Icon name={ICON_BY_VARIANT[variant]} size="sm" />}
+        {banner ? BANNER_ICON_BY_TONE[tone] : <Icon name={ICON_BY_TONE[tone]} size="sm" />}
       </span>
       <div className={contentPart.className} style={contentPart.style}>
         <p className={titlePart.className} style={titlePart.style}>

@@ -51,7 +51,7 @@ export default function Profile({
             </Heading>
             <Stack direction="row" gap="xs" wrap>
               {skills.map((skill) => (
-                <Badge key={skill} variant="primary">
+                <Badge key={skill} tone="primary">
                   {skill}
                 </Badge>
               ))}

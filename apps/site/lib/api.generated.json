@@ -432,6 +432,7 @@
         "content"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "open"
@@ -456,12 +457,12 @@
       "purpose": "Inline message next to the content it describes (form summaries, notices) — static, never a popup. `variant=\"banner\"` is the full-width announcement mode that absorbs the former `AnnouncementBar` component (T1012): dismissible with a persistence key, an optional action and a text-based icon per tone.",
       "behavior": [
         "**Role mapping:** `error` → `role=\"alert\"` (assertive); `info`/`success`/`warning` → `role=\"status\"` (polite) — the announcement matches the severity.",
-        "**Icon per variant** (own icon set, `aria-hidden`): info → `info`, success → `check`, warning → `alert`, error → `x`.",
+        "**Icon per tone** (own icon set, `aria-hidden`): info → `info`, success → `check`, warning → `alert`, error → `x`.",
         "**Dismissible** renders the close button named `alert.dismiss`; without `onDismiss` no button appears (a dismiss button that does nothing is worse than none).",
         "**`action`** renders in `.fkc-alert__action` as consumer content (no copy of ours).",
         "**No loose strings:** the only copy is `alert.dismiss`.",
         "**Root attributes:** the root forwards the standard `div` attributes (`id`, `aria-*`, `data-*`), so a form field can point at the summary; the component keeps `role` and `data-fkc-variant`.",
-        "**Severity change:** changing `variant` on a mounted alert replaces the live region node, so the new role and its message are announced again.",
+        "**Severity change:** changing `tone` on a mounted alert replaces the live region node, so the new role and its message are announced again.",
         "**Focus after dismissal:** activating the dismiss button returns focus to the element that was focused when the alert appeared, when it is still in the document."
       ],
       "a11y": [
@@ -495,18 +496,17 @@
       ],
       "attributes": [
         "data-fkc-banner",
-        "data-fkc-variant=danger",
-        "data-fkc-variant=error",
-        "data-fkc-variant=info",
-        "data-fkc-variant=success",
-        "data-fkc-variant=warning"
+        "data-fkc-tone=error",
+        "data-fkc-tone=info",
+        "data-fkc-tone=success",
+        "data-fkc-tone=warning"
       ]
     },
     "examples": [
       {
         "name": "Info",
         "args": {
-          "variant": "info",
+          "tone": "info",
           "title": "Draft saved",
           "description": "Your changes are stored until you submit."
         }
@@ -514,7 +514,7 @@
       {
         "name": "Success",
         "args": {
-          "variant": "success",
+          "tone": "success",
           "title": "Project saved",
           "description": "All changes are stored."
         }
@@ -522,7 +522,7 @@
       {
         "name": "Warning",
         "args": {
-          "variant": "warning",
+          "tone": "warning",
           "title": "Two tasks are overdue",
           "description": "Review the workload before Friday."
         }
@@ -530,7 +530,7 @@
       {
         "name": "Error",
         "args": {
-          "variant": "error",
+          "tone": "error",
           "title": "Could not save",
           "description": "Check the highlighted fields."
         }
@@ -538,7 +538,7 @@
       {
         "name": "Dismissible",
         "args": {
-          "variant": "info",
+          "tone": "info",
           "title": "Draft restored",
           "description": "Your unsaved changes were recovered.",
           "dismissible": true
@@ -547,28 +547,28 @@
       {
         "name": "Banner",
         "args": {
-          "variant": "banner",
+          "tone": "info",
           "title": "Apollo 2.0 is available",
           "description": "See what changed.",
-          "tone": "info"
+          "variant": "banner"
         }
       },
       {
         "name": "BannerWarning",
         "args": {
-          "variant": "banner",
+          "tone": "warning",
           "title": "Your trial ends in 3 days",
           "description": "Add a card to keep the workspace active.",
-          "tone": "warning"
+          "variant": "banner"
         }
       },
       {
         "name": "BannerDismissible",
         "args": {
-          "variant": "banner",
+          "tone": "success",
           "title": "Changes saved",
           "description": "You can dismiss this notice.",
-          "tone": "success",
+          "variant": "banner",
           "dismissible": true,
           "persist": "save-notice"
         }
@@ -576,19 +576,20 @@
       {
         "name": "WithLabel",
         "args": {
-          "variant": "banner",
+          "tone": "info",
           "title": "Scheduled maintenance",
           "description": "The API is read-only from 22:00 to 23:00.",
+          "variant": "banner",
           "label": "Workspace announcement"
         }
       },
       {
         "name": "Realistic",
         "args": {
-          "variant": "banner",
+          "tone": "warning",
           "title": "Trial ends in 3 days",
           "description": "Add a payment method to keep Apollo active.",
-          "tone": "warning",
+          "variant": "banner",
           "dismissible": true,
           "persist": "apollo-trial",
           "label": "Billing notice"
@@ -601,43 +602,21 @@
         "prop": "variant",
         "values": [
           {
-            "label": "info",
+            "label": "inline",
             "args": {
-              "variant": "info",
+              "tone": "info",
               "title": "Draft saved",
-              "description": "Your changes are stored until you submit."
-            }
-          },
-          {
-            "label": "success",
-            "args": {
-              "variant": "success",
-              "title": "Draft saved",
-              "description": "Your changes are stored until you submit."
-            }
-          },
-          {
-            "label": "warning",
-            "args": {
-              "variant": "warning",
-              "title": "Draft saved",
-              "description": "Your changes are stored until you submit."
-            }
-          },
-          {
-            "label": "error",
-            "args": {
-              "variant": "error",
-              "title": "Draft saved",
-              "description": "Your changes are stored until you submit."
+              "description": "Your changes are stored until you submit.",
+              "variant": "inline"
             }
           },
           {
             "label": "banner",
             "args": {
-              "variant": "banner",
+              "tone": "info",
               "title": "Draft saved",
-              "description": "Your changes are stored until you submit."
+              "description": "Your changes are stored until you submit.",
+              "variant": "banner"
             }
           }
         ]
@@ -649,37 +628,33 @@
           {
             "label": "info",
             "args": {
-              "variant": "info",
+              "tone": "info",
               "title": "Draft saved",
-              "description": "Your changes are stored until you submit.",
-              "tone": "info"
+              "description": "Your changes are stored until you submit."
             }
           },
           {
             "label": "success",
             "args": {
-              "variant": "info",
+              "tone": "success",
               "title": "Draft saved",
-              "description": "Your changes are stored until you submit.",
-              "tone": "success"
+              "description": "Your changes are stored until you submit."
             }
           },
           {
             "label": "warning",
             "args": {
-              "variant": "info",
+              "tone": "warning",
               "title": "Draft saved",
-              "description": "Your changes are stored until you submit.",
-              "tone": "warning"
+              "description": "Your changes are stored until you submit."
             }
           },
           {
             "label": "error",
             "args": {
-              "variant": "info",
+              "tone": "error",
               "title": "Draft saved",
-              "description": "Your changes are stored until you submit.",
-              "tone": "error"
+              "description": "Your changes are stored until you submit."
             }
           }
         ]
@@ -691,7 +666,7 @@
           {
             "label": "Dismissible",
             "args": {
-              "variant": "info",
+              "tone": "info",
               "title": "Draft saved",
               "description": "Your changes are stored until you submit.",
               "dismissible": true
@@ -706,8 +681,8 @@
         "kind": "prop",
         "type": "AlertVariant",
         "required": false,
-        "default": "'info'",
-        "description": "Severity, or `banner` for the full-width announcement mode (merged from AnnouncementBar)."
+        "default": "'inline'",
+        "description": "`inline` (default) or `banner`, the full-width dismissible announcement."
       },
       {
         "name": "tone",
@@ -715,7 +690,7 @@
         "type": "AlertTone",
         "required": false,
         "default": "'info'",
-        "description": "Tone of a `banner`, also used to pick its text-based icon."
+        "description": "Severity: picks the colour, the icon and the live-region role (`error` is announced as an alert)."
       },
       {
         "name": "persist",
@@ -814,6 +789,10 @@
         "dismiss"
       ],
       "variants": [
+        "inline",
+        "banner"
+      ],
+      "tones": [
         "info",
         "success",
         "warning",
@@ -822,7 +801,8 @@
       "sizes": [],
       "states": [],
       "dataAttributes": [
-        "data-fkc-variant"
+        "data-fkc-tone",
+        "data-fkc-banner"
       ],
       "tokens": [
         "--fkc-alert-bg",
@@ -1200,6 +1180,7 @@
       "variants": [
         "sidebar"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "skip-focus"
@@ -1554,6 +1535,7 @@
         "status"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -1654,7 +1636,7 @@
         "`dot`: `aria-hidden=\"true\"`.",
         "`role=\"status\"` on the root announces a changing label; when `onClick` is given the root becomes `role=\"button\"` and is reached and operated from the keyboard.",
         "Removing never drops focus on the document body.",
-        "Contrast of the variant/on-variant pairs checked automatically."
+        "Contrast of the tone/on-tone pairs checked automatically."
       ]
     },
     "css": {
@@ -1676,12 +1658,12 @@
       "attributes": [
         "data-fkc-clickable=true",
         "data-fkc-size=sm",
-        "data-fkc-variant=danger",
-        "data-fkc-variant=info",
-        "data-fkc-variant=neutral",
-        "data-fkc-variant=primary",
-        "data-fkc-variant=success",
-        "data-fkc-variant=warning"
+        "data-fkc-tone=danger",
+        "data-fkc-tone=info",
+        "data-fkc-tone=neutral",
+        "data-fkc-tone=primary",
+        "data-fkc-tone=success",
+        "data-fkc-tone=warning"
       ]
     },
     "examples": [
@@ -1695,35 +1677,35 @@
         "name": "Primary",
         "args": {
           "children": "Owner",
-          "variant": "primary"
+          "tone": "primary"
         }
       },
       {
         "name": "Success",
         "args": {
           "children": "Paid",
-          "variant": "success"
+          "tone": "success"
         }
       },
       {
         "name": "Warning",
         "args": {
           "children": "At risk",
-          "variant": "warning"
+          "tone": "warning"
         }
       },
       {
         "name": "Danger",
         "args": {
           "children": "Failed",
-          "variant": "danger"
+          "tone": "danger"
         }
       },
       {
         "name": "Info",
         "args": {
           "children": "New",
-          "variant": "info"
+          "tone": "info"
         }
       },
       {
@@ -1751,7 +1733,7 @@
         "name": "StatusColumn",
         "args": {
           "children": "In review",
-          "variant": "info",
+          "tone": "info",
           "dot": true
         }
       },
@@ -1767,7 +1749,7 @@
         "name": "Realistic",
         "args": {
           "children": "Paid",
-          "variant": "success",
+          "tone": "success",
           "size": "sm",
           "dot": true
         }
@@ -1775,49 +1757,49 @@
     ],
     "matrix": [
       {
-        "group": "Variants",
-        "prop": "variant",
+        "group": "Tones",
+        "prop": "tone",
         "values": [
           {
             "label": "neutral",
             "args": {
               "children": "In review",
-              "variant": "neutral"
+              "tone": "neutral"
             }
           },
           {
             "label": "primary",
             "args": {
               "children": "In review",
-              "variant": "primary"
+              "tone": "primary"
             }
           },
           {
             "label": "success",
             "args": {
               "children": "In review",
-              "variant": "success"
+              "tone": "success"
             }
           },
           {
             "label": "warning",
             "args": {
               "children": "In review",
-              "variant": "warning"
+              "tone": "warning"
             }
           },
           {
             "label": "danger",
             "args": {
               "children": "In review",
-              "variant": "danger"
+              "tone": "danger"
             }
           },
           {
             "label": "info",
             "args": {
               "children": "In review",
-              "variant": "info"
+              "tone": "info"
             }
           }
         ]
@@ -1865,12 +1847,12 @@
     ],
     "props": [
       {
-        "name": "variant",
+        "name": "tone",
         "kind": "prop",
-        "type": "BadgeVariant",
+        "type": "BadgeTone",
         "required": false,
         "default": "'neutral'",
-        "description": "Each variant has color **and** label text (never color alone)"
+        "description": "Each tone has color **and** label text (never color alone)"
       },
       {
         "name": "size",
@@ -1965,7 +1947,8 @@
         "label",
         "remove"
       ],
-      "variants": [
+      "variants": [],
+      "tones": [
         "neutral",
         "primary",
         "success",
@@ -1983,7 +1966,7 @@
         "active"
       ],
       "dataAttributes": [
-        "data-fkc-variant",
+        "data-fkc-tone",
         "data-fkc-size",
         "data-fkc-clickable"
       ],
@@ -2339,6 +2322,7 @@
         "more-item"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "collapsed"
@@ -2781,6 +2765,7 @@
         "danger",
         "link"
       ],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -2926,6 +2911,7 @@
       "variants": [
         "orientation"
       ],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -3279,6 +3265,7 @@
         "elevated",
         "filled"
       ],
+      "tones": [],
       "sizes": [
         "none",
         "sm",
@@ -3893,6 +3880,7 @@
         "fullscreen-content"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "auto-playing",
@@ -5268,6 +5256,7 @@
         "scatter",
         "combo"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -5684,6 +5673,7 @@
         "label"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -6337,6 +6327,7 @@
         "legend"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -6655,6 +6646,7 @@
         "filled",
         "outlined"
       ],
+      "tones": [],
       "sizes": [
         "sm",
         "md"
@@ -6857,6 +6849,7 @@
         "icon"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md"
@@ -7292,6 +7285,7 @@
       "variants": [
         "block"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "copied"
@@ -7502,6 +7496,7 @@
         "content"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -8074,6 +8069,7 @@
         "popover",
         "inline"
       ],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -8570,6 +8566,7 @@
         "empty"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "open",
@@ -8818,6 +8815,7 @@
       "variants": [
         "size"
       ],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -9279,6 +9277,7 @@
         "bottom",
         "top"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -9849,6 +9848,7 @@
         "wrap"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "empty",
@@ -10491,6 +10491,7 @@
         "range-inline"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "open",
@@ -11391,6 +11392,7 @@
         "glyph"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -11971,6 +11973,7 @@
         "separator"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "xs",
         "sm",
@@ -12283,6 +12286,7 @@
         "dashed",
         "dotted"
       ],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [
@@ -12688,6 +12692,7 @@
         "separator"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -12948,6 +12953,7 @@
         "offline",
         "custom"
       ],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [
@@ -13141,6 +13147,7 @@
         "action"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "error"
@@ -13225,6 +13232,7 @@
         "error"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "invalid"
@@ -15317,6 +15325,7 @@
         "list",
         "grid"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -15838,6 +15847,7 @@
         "live"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -17115,6 +17125,7 @@
         "chips",
         "panel"
       ],
+      "tones": [],
       "sizes": [
         "sm"
       ],
@@ -18456,6 +18467,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -19124,6 +19136,7 @@
         "summary"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "invalid",
@@ -19439,6 +19452,7 @@
         "error"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "invalid"
@@ -23361,6 +23375,7 @@
         "week",
         "month"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -23631,6 +23646,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [
@@ -23748,6 +23764,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [],
@@ -23955,6 +23972,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -24727,6 +24745,7 @@
         "org",
         "mind"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -24919,6 +24938,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -25417,6 +25437,7 @@
         "cover",
         "contain"
       ],
+      "tones": [],
       "sizes": [
         "none",
         "sm",
@@ -25757,6 +25778,7 @@
         "status"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "editing",
@@ -26504,6 +26526,7 @@
         "hidden"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -27742,6 +27765,7 @@
         "drop-line"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "comfortable",
         "compact"
@@ -28016,6 +28040,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [],
@@ -28113,6 +28138,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md"
@@ -28266,6 +28292,7 @@
         "external"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [
@@ -28896,6 +28923,7 @@
         "bordered",
         "flush"
       ],
+      "tones": [],
       "sizes": [
         "sm",
         "md"
@@ -29070,6 +29098,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [
@@ -29513,6 +29542,7 @@
       "variants": [
         "danger"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "active",
@@ -30292,6 +30322,7 @@
         "collapsed"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md"
@@ -30811,6 +30842,7 @@
         "tabs",
         "pills"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -31509,6 +31541,7 @@
         "transparent",
         "floating"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "sticky",
@@ -31944,6 +31977,7 @@
         "live"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md"
@@ -32469,6 +32503,7 @@
         "error"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -32915,6 +32950,7 @@
         "error"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -33250,6 +33286,7 @@
         "status"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "compact"
@@ -34004,6 +34041,7 @@
         "failed",
         "skipped"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -34254,6 +34292,7 @@
         "title"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "focus-visible",
@@ -34310,7 +34349,7 @@
         "Clamping: `value < 0` → 0; `value > max` → `max` (both in aria and fill width).",
         "Fill width = `(clamped / max) * 100%` (bar, inline style); circle uses `stroke-dasharray` proportional (assert the computed percent is exposed as `data-fkc-percent` for testability in both shapes).",
         "`showValue` renders `.fkc-progress__value` with `{percent}%` (round to integer); hidden otherwise.",
-        "`variant`/`shape` map to their data attributes (style contract).",
+        "`tone`/`shape` map to their data attributes (style contract).",
         "A non-finite `value` (NaN, Infinity) reads as 0 instead of writing `aria-valuenow=\"NaN\"`."
       ],
       "a11y": [
@@ -34346,8 +34385,8 @@
         "data-fkc-size=md",
         "data-fkc-size=sm",
         "data-fkc-state=indeterminate",
-        "data-fkc-variant=danger",
-        "data-fkc-variant=success"
+        "data-fkc-tone=danger",
+        "data-fkc-tone=success"
       ]
     },
     "examples": [
@@ -34371,7 +34410,7 @@
         "args": {
           "value": 100,
           "label": "Sprint progress",
-          "variant": "success",
+          "tone": "success",
           "showValue": true
         }
       },
@@ -34380,7 +34419,7 @@
         "args": {
           "value": 15,
           "label": "Sprint progress",
-          "variant": "danger",
+          "tone": "danger",
           "showValue": true
         }
       },
@@ -34452,7 +34491,7 @@
           "label": "Apollo release",
           "max": 100,
           "showValue": true,
-          "variant": "success",
+          "tone": "success",
           "shape": "bar",
           "size": "md"
         }
@@ -34550,15 +34589,15 @@
         ]
       },
       {
-        "group": "Variants",
-        "prop": "variant",
+        "group": "Tones",
+        "prop": "tone",
         "values": [
           {
             "label": "primary",
             "args": {
               "value": 40,
               "label": "Sprint progress",
-              "variant": "primary"
+              "tone": "primary"
             }
           },
           {
@@ -34566,7 +34605,7 @@
             "args": {
               "value": 40,
               "label": "Sprint progress",
-              "variant": "success"
+              "tone": "success"
             }
           },
           {
@@ -34574,7 +34613,7 @@
             "args": {
               "value": 40,
               "label": "Sprint progress",
-              "variant": "danger"
+              "tone": "danger"
             }
           }
         ]
@@ -34652,7 +34691,7 @@
         "description": "Shows the percentage as text."
       },
       {
-        "name": "variant",
+        "name": "tone",
         "kind": "prop",
         "type": "'primary' | 'success' | 'danger'",
         "required": false,
@@ -34705,7 +34744,8 @@
         "value",
         "circle"
       ],
-      "variants": [
+      "variants": [],
+      "tones": [
         "primary",
         "success",
         "danger"
@@ -34716,7 +34756,7 @@
       ],
       "dataAttributes": [
         "data-fkc-shape",
-        "data-fkc-variant",
+        "data-fkc-tone",
         "data-fkc-state"
       ],
       "tokens": [
@@ -35508,6 +35548,7 @@
         "label"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -35908,6 +35949,7 @@
         "field"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -36238,6 +36280,7 @@
       "variants": [
         "orientation"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "dragging",
@@ -36669,6 +36712,7 @@
         "error"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "focus-visible",
@@ -37775,6 +37819,7 @@
         "month",
         "agenda"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -38035,6 +38080,7 @@
         "horizontal",
         "both"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "focus-visible",
@@ -38483,6 +38529,7 @@
         "link"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "hover",
@@ -39608,6 +39655,7 @@
         "error"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -39840,6 +39888,7 @@
         "live"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "idle",
@@ -40152,6 +40201,7 @@
         "empty"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "recording",
@@ -41443,6 +41493,7 @@
       "variants": [
         "collapsed"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "collapsed",
@@ -41787,6 +41838,7 @@
         "list",
         "table-row"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "static"
@@ -41853,6 +41905,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [],
@@ -42351,6 +42404,7 @@
         "tooltip"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -42486,6 +42540,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -42662,6 +42717,7 @@
         "secondary",
         "outline"
       ],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -42889,6 +42945,7 @@
       "variants": [
         "direction"
       ],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [
@@ -43429,6 +43486,7 @@
         "sr"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -43823,6 +43881,7 @@
         "state"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -44661,6 +44720,7 @@
         "pill",
         "enclosed"
       ],
+      "tones": [],
       "sizes": [],
       "states": [
         "active"
@@ -45200,6 +45260,7 @@
         "error"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -45501,6 +45562,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "xs",
         "sm",
@@ -46082,6 +46144,7 @@
         "segmented",
         "toggle"
       ],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -46598,6 +46661,7 @@
         "error"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -47029,6 +47093,7 @@
         "start",
         "alternate"
       ],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [
@@ -47491,6 +47556,7 @@
         "ghost",
         "filled"
       ],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -47772,6 +47838,7 @@
         "overflowitem"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md",
@@ -47904,6 +47971,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [],
@@ -49235,6 +49303,7 @@
         "live"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md"
@@ -50099,6 +50168,7 @@
         "sr"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [
         "sm",
         "md"
@@ -50317,6 +50387,7 @@
         "item"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [
         "focus-visible",
@@ -50384,6 +50455,7 @@
         "root"
       ],
       "variants": [],
+      "tones": [],
       "sizes": [],
       "states": [],
       "dataAttributes": [],

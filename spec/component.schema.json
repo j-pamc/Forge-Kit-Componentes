@@ -27,6 +27,7 @@
     "element": { "type": "string", "minLength": 1 },
     "parts": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" } },
     "variants": { "type": "array", "items": { "type": "string" } },
+    "tones": { "type": "array", "items": { "type": "string" } },
     "sizes": { "type": "array", "items": { "type": "string" } },
     "states": { "type": "array", "items": { "type": "string" } },
     "dataAttributes": {

@@ -6,6 +6,7 @@ export interface ComponentContract {
   tier: string;
   parts: string[];
   variants: string[];
+  tones?: string[];
   sizes: string[];
   states: string[];
   dataAttributes: string[];

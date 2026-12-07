@@ -3,10 +3,11 @@
   "tier": "A",
   "element": "span",
   "parts": ["root", "dot", "label", "remove"],
-  "variants": ["neutral", "primary", "success", "warning", "danger", "info"],
+  "variants": [],
+  "tones": ["neutral", "primary", "success", "warning", "danger", "info"],
   "sizes": ["sm", "md"],
   "states": ["hover", "focus-visible", "active"],
-  "dataAttributes": ["data-fkc-variant", "data-fkc-size", "data-fkc-clickable"],
+  "dataAttributes": ["data-fkc-tone", "data-fkc-size", "data-fkc-clickable"],
   "tokens": [
     "--fkc-badge-bg",
     "--fkc-badge-fg",

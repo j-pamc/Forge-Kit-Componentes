@@ -616,6 +616,7 @@
       "bordered",
       "flush"
     ],
+    "tones": [],
     "sizes": [
       "sm",
       "md"

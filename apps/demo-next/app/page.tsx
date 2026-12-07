@@ -9,8 +9,8 @@ export default function HomePage() {
   return (
     <section className="demo-home">
       <div className="demo-row">
-        <Badge variant="success">Workspace</Badge>
-        <Badge variant="info">Sprint 24</Badge>
+        <Badge tone="success">Workspace</Badge>
+        <Badge tone="info">Sprint 24</Badge>
       </div>
       <Heading level={1} size="lg">
         Plan, track and ship with Apollo
@@ -33,7 +33,7 @@ export default function HomePage() {
       </div>
 
       <Alert
-        variant="info"
+        tone="info"
         title="Everything in one place"
         description="Your tasks, your team and your settings share one shell."
       />

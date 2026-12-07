@@ -14,7 +14,7 @@ import {
   Progress,
   Switch,
   Text,
-  type BadgeVariant,
+  type BadgeTone,
   type DataTableColumn,
   type DataTableHandle,
   type DataTableQuery,
@@ -43,14 +43,14 @@ const PRIORITY_OPTIONS = TASK_PRIORITIES.map((priority) => ({ value: priority, l
 const TEAM_OPTIONS = TASK_TEAMS.map((team) => ({ value: team, label: team }));
 const OWNER_OPTIONS = TASK_OWNERS.map((owner) => ({ value: owner.name, label: owner.name }));
 
-const STATUS_TONE: Record<ProjectStatus, BadgeVariant> = {
+const STATUS_TONE: Record<ProjectStatus, BadgeTone> = {
   Todo: 'neutral',
   'In progress': 'info',
   Review: 'warning',
   Done: 'success'
 };
 
-const PRIORITY_TONE: Record<ProjectPriority, BadgeVariant> = {
+const PRIORITY_TONE: Record<ProjectPriority, BadgeTone> = {
   Low: 'neutral',
   Medium: 'info',
   High: 'warning',
@@ -298,7 +298,7 @@ function DataTableShowcaseInner() {
       id: 'team',
       header: 'Team',
       cell: (task) => (
-        <Badge size="sm" variant="neutral">
+        <Badge size="sm" tone="neutral">
           {task.team}
         </Badge>
       ),
@@ -312,7 +312,7 @@ function DataTableShowcaseInner() {
       id: 'status',
       header: 'Status',
       cell: (task) => (
-        <Badge size="sm" variant={STATUS_TONE[task.status]}>
+        <Badge size="sm" tone={STATUS_TONE[task.status]}>
           {task.status}
         </Badge>
       ),
@@ -327,7 +327,7 @@ function DataTableShowcaseInner() {
       id: 'priority',
       header: 'Priority',
       cell: (task) => (
-        <Badge size="sm" variant={PRIORITY_TONE[task.priority]}>
+        <Badge size="sm" tone={PRIORITY_TONE[task.priority]}>
           {task.priority}
         </Badge>
       ),
@@ -419,7 +419,7 @@ function DataTableShowcaseInner() {
       id: 'active',
       header: 'Active',
       cell: (task) => (
-        <Badge size="sm" variant={task.active ? 'success' : 'neutral'} dot>
+        <Badge size="sm" tone={task.active ? 'success' : 'neutral'} dot>
           {task.active ? 'Active' : 'Paused'}
         </Badge>
       ),

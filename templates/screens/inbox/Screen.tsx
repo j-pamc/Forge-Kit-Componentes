@@ -54,7 +54,7 @@ export default function Inbox({ onRemove }: InboxProps) {
             {t.list}
           </Heading>
           {unread > 0 ? (
-            <Badge variant="primary" count={unread} aria-label={`${unread} ${t.unread}`} />
+            <Badge tone="primary" count={unread} aria-label={`${unread} ${t.unread}`} />
           ) : null}
         </Stack>
         <ListGroup
@@ -66,7 +66,7 @@ export default function Inbox({ onRemove }: InboxProps) {
             title: message.subject,
             description: `${message.from} · ${message.time}`,
             icon: <Avatar name={message.from} size="sm" />,
-            trailing: message.unread ? <Badge variant="primary" dot aria-label={t.unread} /> : undefined
+            trailing: message.unread ? <Badge tone="primary" dot aria-label={t.unread} /> : undefined
           }))}
         />
       </Stack>

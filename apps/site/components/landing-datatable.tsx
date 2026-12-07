@@ -61,7 +61,7 @@ export default function LandingDataTable({ locale }: { locale: Locale }) {
       id: 'status',
       header: labels.status,
       cell: (row) => (
-        <Badge size="sm" variant={row.status === 'done' ? 'success' : row.status === 'progress' ? 'info' : 'neutral'}>
+        <Badge size="sm" tone={row.status === 'done' ? 'success' : row.status === 'progress' ? 'info' : 'neutral'}>
           {statusLabel(row.status)}
         </Badge>
       ),

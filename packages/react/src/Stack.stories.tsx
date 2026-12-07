@@ -43,8 +43,8 @@ export const RowWrapped: Story = {
 export const Between: Story = {
   render: () => (
     <Stack direction="row" justify="between" align="center">
-      <Badge variant="primary">Left</Badge>
-      <Badge variant="neutral">Right</Badge>
+      <Badge tone="primary">Left</Badge>
+      <Badge tone="neutral">Right</Badge>
     </Stack>
   )
 };

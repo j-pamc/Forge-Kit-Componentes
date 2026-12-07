@@ -38,7 +38,7 @@ export default function RecordDetail({ id = '#1042', onBack, onEdit, onRefund }:
         <Heading level={1} size="md" style={{ flex: '1 1 12rem' }}>
           {t.title.replace('{id}', id)}
         </Heading>
-        <Badge variant="success" dot>
+        <Badge tone="success" dot>
           {t.status}
         </Badge>
         <Button variant="outline" onClick={onEdit}>

@@ -54,7 +54,7 @@ describe('components (Tier 3)', () => {
     // Badge
     expect(c).toMatch(/\.fkc-badge\s*\{/);
     for (const v of ['neutral', 'primary', 'success', 'warning', 'danger', 'info']) {
-      expect(c, `missing badge variant ${v}`).toContain(`[data-fkc-variant="${v}"]`);
+      expect(c, `missing badge tone ${v}`).toContain(`[data-fkc-tone="${v}"]`);
     }
     expect(c).toContain('.fkc-badge__dot');
     expect(c).toContain('.fkc-badge__remove');
@@ -328,8 +328,8 @@ describe('components (Tier 3)', () => {
     expect(c).toContain('--fkc-alert-bg:');
     expect(c).toContain('--fkc-alert-border-color:');
     expect(c).toContain('--fkc-alert-fg:');
-    for (const variant of ['info', 'success', 'warning', 'error']) {
-      expect(c, `missing variant ${variant}`).toContain(`.fkc-alert[data-fkc-variant="${variant}"]`);
+    for (const tone of ['info', 'success', 'warning', 'error']) {
+      expect(c, `missing tone ${tone}`).toContain(`.fkc-alert[data-fkc-tone="${tone}"]`);
     }
   });
 

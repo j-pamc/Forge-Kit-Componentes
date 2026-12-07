@@ -76,10 +76,10 @@ describe('Progress (spec sections 3-4)', () => {
     expect(root.getAttribute('data-fkc-percent')).toBe('25');
   });
 
-  it('variant and accessible label', () => {
-    render(<Progress value={10} variant="danger" label="Upload progress" />);
+  it('tone and accessible label', () => {
+    render(<Progress value={10} tone="danger" label="Upload progress" />);
     const bar = screen.getByRole('progressbar', { name: 'Upload progress' });
-    expect(bar.getAttribute('data-fkc-variant')).toBe('danger');
+    expect(bar.getAttribute('data-fkc-tone')).toBe('danger');
     expect(bar.getAttribute('data-fkc-shape')).toBe('bar'); // default
   });
 

@@ -79,7 +79,7 @@ export function TemplateDetail({ id, locale: _locale }: { id: string; locale: Lo
         {screen ? (
           <Stack direction="row" gap="xs" wrap>
             {screen.components.map((name) => (
-              <Badge key={name} variant="neutral" size="sm">
+              <Badge key={name} tone="neutral" size="sm">
                 {name}
               </Badge>
             ))}

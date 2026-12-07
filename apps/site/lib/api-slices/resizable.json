@@ -296,6 +296,7 @@
     "variants": [
       "orientation"
     ],
+    "tones": [],
     "sizes": [],
     "states": [
       "dragging",

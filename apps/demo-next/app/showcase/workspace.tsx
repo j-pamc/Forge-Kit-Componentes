@@ -74,7 +74,7 @@ function ActivityContent({ crashKey }: { crashKey: number }) {
     <ul className="demo-list">
       {TASKS.map((task) => (
         <li key={task.id}>
-          <Badge variant={task.status === 'done' ? 'success' : task.status === 'in-progress' ? 'info' : 'neutral'}>
+          <Badge tone={task.status === 'done' ? 'success' : task.status === 'in-progress' ? 'info' : 'neutral'}>
             {task.status}
           </Badge>{' '}
           <Text as="span">
@@ -196,8 +196,8 @@ export function Workspace() {
           <Avatar name="Grace Hopper" status="busy" />
           <Avatar name="Alan Turing" />
         </AvatarGroup>
-        <Badge variant="info">Sprint 24</Badge>
-        <Badge variant="warning">At risk</Badge>
+        <Badge tone="info">Sprint 24</Badge>
+        <Badge tone="warning">At risk</Badge>
         <Text color="muted" as="span">
           Last change 2 minutes ago · shortcut <Kbd keys={['Mod', 'K']} platform="mac" />
         </Text>
@@ -222,7 +222,7 @@ export function Workspace() {
                   Project details
                 </Heading>
                 <Alert
-                  variant="info"
+                  tone="info"
                   title="Draft"
                   description="Changes are stored locally until you submit the form."
                 />
@@ -452,7 +452,7 @@ export function Workspace() {
           </Text>
           <div className="demo-row">
             {TASKS.map((task) => (
-              <Badge key={task.id} variant={task.status === 'done' ? 'success' : 'neutral'}>
+              <Badge key={task.id} tone={task.status === 'done' ? 'success' : 'neutral'}>
                 {task.id}
               </Badge>
             ))}
@@ -535,7 +535,7 @@ export function Workspace() {
             id: 'status',
             header: 'Status',
             cell: (task) => (
-              <Badge variant={task.status === 'done' ? 'success' : task.status === 'in-progress' ? 'info' : 'neutral'}>
+              <Badge tone={task.status === 'done' ? 'success' : task.status === 'in-progress' ? 'info' : 'neutral'}>
                 {task.status}
               </Badge>
             ),

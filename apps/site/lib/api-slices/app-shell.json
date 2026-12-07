@@ -361,6 +361,7 @@
     "variants": [
       "sidebar"
     ],
+    "tones": [],
     "sizes": [],
     "states": [
       "skip-focus"

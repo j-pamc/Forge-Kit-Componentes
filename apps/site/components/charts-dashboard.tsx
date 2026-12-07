@@ -100,7 +100,7 @@ export function ChartsDashboard() {
             </Text>
             <div style={valueRow}>
               <span style={valueText}>{kpi.value}</span>
-              <Badge variant={kpi.tone} size="sm">
+              <Badge tone={kpi.tone} size="sm">
                 {kpi.delta}
               </Badge>
             </div>

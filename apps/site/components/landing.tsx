@@ -60,7 +60,7 @@ export function Landing({ locale }: { locale: Locale }) {
 
         <div className="landing-hero__stage">
           <div className="landing-stage-bar">
-            <Badge variant="success" size="sm">
+            <Badge tone="success" size="sm">
               {t.landing.demo.live}
             </Badge>
             <Text as="span" size="xs" color="muted">

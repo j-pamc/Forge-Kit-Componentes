@@ -15,7 +15,7 @@ import { messagesFor } from '@forgekc/core';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
 
-export type BadgeVariant = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
+export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
 export type BadgeSize = 'sm' | 'md';
 export type BadgePart = 'dot' | 'label' | 'remove';
 type BadgePartsProps = PartsProps<BadgePart>;
@@ -31,7 +31,7 @@ type BadgePartsProps = PartsProps<BadgePart>;
 export interface BadgeProps
   extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'>,
     BadgePartsProps {
-  variant?: BadgeVariant;
+  tone?: BadgeTone;
   /** Text and padding token. */
   size?: BadgeSize;
   dot?: boolean;
@@ -94,7 +94,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   const props = useDefaults('Badge', inputProps);
   const part = useParts<BadgePart>('badge', props);
   const {
-    variant = 'neutral',
+    tone = 'neutral',
     size = 'md',
     dot = false,
     removable = false,
@@ -182,7 +182,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       role={role ?? (clickable ? 'button' : 'status')}
       tabIndex={clickable ? tabIndex ?? 0 : tabIndex}
       className={root.className}
-      data-fkc-variant={variant}
+      data-fkc-tone={tone}
       data-fkc-size={size}
       data-fkc-clickable={clickable ? 'true' : undefined}
       style={root.style}
