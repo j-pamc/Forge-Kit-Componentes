@@ -10,7 +10,9 @@ test('login: validates the fields and enters the workspace without a reload', as
   await expect(page.getByRole('heading', { level: 1, name: 'Sign in to Apollo' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByText('Enter a valid email')).toBeVisible();
+  // The message shows under the field and, as a link to it, in the error summary.
+  await expect(page.getByText('Enter a valid email', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Email — Enter a valid email' })).toBeVisible();
 
   await page.getByLabel('Email').fill('ada@example.com');
   await page.locator('input[type="password"]').fill('forgekc');

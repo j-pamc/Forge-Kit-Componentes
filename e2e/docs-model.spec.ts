@@ -69,7 +69,7 @@ test('the diagram pages name the diagrams entry, draw their examples and stay in
   await page.setViewportSize({ width: 320, height: 800 });
   // the form buttons of a family fade between states; measure contrast once they are still
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const name of ['diagram', 'org-chart', 'mind-map', 'pipeline']) {
+  for (const name of ['flow', 'hierarchy', 'pipeline']) {
     await page.goto(`${SITE}/docs/components/${name}`);
     await expect(page.locator('dl.site-meta').getByText('@forgekc/react/diagrams')).toBeVisible();
     await expect(page.locator('main svg.fkc-diagram__svg').first()).toBeVisible();
@@ -79,20 +79,17 @@ test('the diagram pages name the diagrams entry, draw their examples and stay in
   }
 });
 
-test('the flowchart and bpmn pages name the diagrams entry, draw their examples and stay inside 320 px', async ({ page }) => {
+test('the flow page names the diagrams entry, points at the editor entry and stays inside 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  // the form buttons of a family fade between states; measure contrast once they are still
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const name of ['flowchart', 'bpmn', 'flow-editor']) {
-    await page.goto(`${SITE}/docs/components/${name}`);
-    await expect(page.locator('dl.site-meta').getByText('@forgekc/react/diagrams')).toBeVisible();
-    // The editor mode lives in its own entry and its snippet says where to import it from.
-    if (name === 'flow-editor') await expect(page.locator('main').getByText("from '@forgekc/react/flow-editor'").first()).toBeVisible();
-    await expect(page.locator('main svg.fkc-diagram__svg').first()).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-    const results = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
-    expect(results.violations.map((v) => `${name} ${v.id}: ${v.nodes.length}`)).toEqual([]);
-  }
+  await page.goto(`${SITE}/docs/components/flow`);
+  await expect(page.locator('dl.site-meta').getByText('@forgekc/react/diagrams')).toBeVisible();
+  // The editor mode lives in its own entry, which the page names (snippets themselves carry no imports).
+  await expect(page.locator('main').getByText('@forgekc/react/flow-editor').first()).toBeVisible();
+  await expect(page.locator('main svg.fkc-diagram__svg').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const results = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });
 
 test('on a phone the docs menu is a closed drawer that opens and closes after choosing a page', async ({ page }) => {
@@ -119,22 +116,6 @@ test('a visit on a wide screen shows the docs menu inline and leaves no drawer o
   await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('the flow editor page edits a flow with the keyboard and the buttons', async ({ page }) => {
-  await page.goto(`${SITE}/docs/components/flow-editor`, { waitUntil: 'networkidle' });
-  const editor = page.locator('.fkc-flow-editor').first();
-  await expect(editor).toBeVisible();
-  const nodes = editor.locator('.fkc-diagram__node');
-  const before = await nodes.count();
-  await editor.getByRole('button', { name: 'Add step' }).click();
-  await expect(nodes).toHaveCount(before + 1);
-  await expect(editor.getByLabel('Label', { exact: true })).toBeFocused();
-  await editor.getByRole('button', { name: 'Undo' }).click();
-  await expect(nodes).toHaveCount(before);
-  await editor.getByRole('button', { name: 'Redo' }).click();
-  await expect(nodes).toHaveCount(before + 1);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-});
-
 test('the forms of one component share one page: the old URL lands on its section', async ({ page }) => {
   await page.goto(`${SITE}/docs/components/split-button`);
   await expect(page).toHaveURL(/\/docs\/components\/button#split-button$/);
@@ -144,6 +125,6 @@ test('the forms of one component share one page: the old URL lands on its sectio
   const sidebar = page.locator('.site-docs-sidebar');
   await expect(sidebar.getByRole('link', { name: 'Button', exact: true })).toBeVisible();
   await expect(sidebar.getByRole('link', { name: 'SplitButton', exact: true })).toHaveCount(0);
-  await page.goto(`${SITE}/pt-AO/docs/components/calendar`);
-  await expect(page).toHaveURL(/\/pt-AO\/docs\/components\/date-picker#inline$/);
+  // Removed aliases are gone: they answer 404 instead of redirecting.
+  expect((await page.goto(`${SITE}/pt-AO/docs/components/calendar`))?.status()).toBe(404);
 });

@@ -69,9 +69,10 @@ test('site: getting started has copyable code and the catalog lists components',
   await expect(
     page.locator('.site-component-list').filter({ hasText: 'DataTable' })
   ).toHaveCount(1);
+  // Helpers documented in a guide (VisuallyHidden, Portal…) are not listed as component pages.
   await expect(
     page.locator('.site-component-list').filter({ hasText: 'VisuallyHidden' })
-  ).toHaveCount(1);
+  ).toHaveCount(0);
 
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(results.violations.map((violation) => violation.id)).toEqual([]);
@@ -80,11 +81,11 @@ test('site: getting started has copyable code and the catalog lists components',
 test('site: landing leads with the quickstart and the measured quality', async ({ page }) => {
   await page.goto(`${SITE}/`);
   await expect(
-    page.getByRole('heading', { level: 1, name: /design system that ships once/i })
+    page.getByRole('heading', { level: 1, name: /accessible React design system/i })
   ).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Quickstart' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Measured, not guessed' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Start with the docs' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Start in 3 steps' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Get started' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Browse components' })).toBeVisible();
 });
 
 test('site: the preview renders a live component and the navbar stays sticky', async ({ page }) => {
@@ -103,16 +104,16 @@ test('site: the preview renders a live component and the navbar stays sticky', a
 test('site: the docs sidebar follows the scroll and component pages work', async ({ page }) => {
   await page.goto(`${SITE}/docs/css`);
   await expect(page.getByRole('heading', { level: 1, name: 'CSS and themes' })).toBeVisible();
-  const toc = page.locator('.site-docs-toc');
+  const toc = page.getByRole('navigation', { name: 'On this page' });
   await page.evaluate(() => document.getElementById('themes')?.scrollIntoView());
-  await expect(toc.locator('a[href="#themes"]')).toHaveAttribute('aria-current', 'true');
+  await expect(toc.locator('a[href="#themes"]')).toHaveAttribute('aria-current', 'location');
 
   await page.goto(`${SITE}/docs/components`);
   await page.locator('.site-component-list').getByRole('link', { name: /DataTable/ }).click();
   await expect(page).toHaveURL(`${SITE}/docs/components/data-table`);
   await expect(page.getByRole('heading', { level: 1, name: 'DataTable' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Preview' })).toBeVisible();
-  await expect(page.locator('.site-preview')).toContainText('Ship the workspace');
+  await expect(page.locator('.site-preview .fkc-data-table').first()).toBeVisible();
 
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(results.violations.map((violation) => violation.id)).toEqual([]);
@@ -125,7 +126,7 @@ test('site: a component page lists the real API in tabs, whole tables with no pa
   // the API is one chapter per tab; the default tab is Props and its table is shown whole
   const tabs = page.getByRole('tablist', { name: 'Select API' });
   await expect(tabs.getByRole('tab', { name: /^Props/ })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('table', { name: 'Select props' }).getByRole('row').nth(1)).toBeVisible();
+  await expect(page.getByRole('tabpanel').getByRole('table').first().getByRole('row').nth(1)).toBeVisible();
   await expect(page.locator('.site-docs-content').getByRole('navigation', { name: 'Pagination' })).toHaveCount(0);
   await tabs.getByRole('tab', { name: /^Events/ }).click();
   await expect(page.getByRole('table', { name: 'Select events' }).getByRole('row', { name: /^onChange/ })).toBeVisible();
@@ -138,11 +139,11 @@ test('site: component pages render the behavior and accessibility rules from the
   await page.goto(`${SITE}/docs/components/dialog`, { waitUntil: 'networkidle' });
   const tabs = page.getByRole('tablist', { name: 'Dialog API' });
   await tabs.getByRole('tab', { name: 'Behavior' }).click();
-  const behavior = page.getByRole('tabpanel').locator('li');
+  const behavior = page.locator('#api').getByRole('tabpanel').first().locator('li');
   expect(await behavior.count()).toBeGreaterThan(5);
-  expect(await page.getByRole('tabpanel').textContent()).not.toContain('**');
+  expect(await page.locator('#api').getByRole('tabpanel').first().textContent()).not.toContain('**');
   await tabs.getByRole('tab', { name: 'Accessibility' }).click();
-  expect(await page.getByRole('tabpanel').locator('li').count()).toBeGreaterThan(1);
+  expect(await page.locator('#api').getByRole('tabpanel').first().locator('li').count()).toBeGreaterThan(1);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
 });
@@ -179,7 +180,8 @@ test('site: components on localized pages use the language packs (T3.7)', async 
 
 test('site: the theme toggle still wins over the provider (dark stays dark after navigation)', async ({ page }) => {
   await page.goto(`${SITE}/docs`, { waitUntil: 'networkidle' });
-  await page.locator('button[aria-pressed]').click();
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Theme' }).click();
+  await page.getByRole('menuitemradio', { name: /dark/i }).or(page.getByRole('menuitem', { name: /dark/i })).first().click();
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
   await page.getByRole('link', { name: 'Components' }).first().click();
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
@@ -187,7 +189,7 @@ test('site: the theme toggle still wins over the provider (dark stays dark after
 
 test('site: the right rail lists Preview, the configuration groups and API', async ({ page }) => {
   await page.goto(`${SITE}/docs/components/accordion`, { waitUntil: 'networkidle' });
-  const rail = page.getByRole('complementary', { name: 'On this page' });
+  const rail = page.getByRole('navigation', { name: 'On this page' });
   for (const title of ['Preview', 'Types', 'States', 'API']) {
     await expect(rail.getByRole('link', { name: title, exact: true })).toBeVisible();
   }

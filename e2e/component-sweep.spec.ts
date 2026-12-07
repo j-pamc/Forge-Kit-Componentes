@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { pages, slug } from './catalog';
 
 /**
  * Sweep over every documented component page: no page-level horizontal scroll at 320 px, in light
@@ -8,9 +7,7 @@ import path from 'node:path';
  * human look; only the overflow is asserted. Chromium only: the layout rules are engine-neutral.
  */
 const SITE = 'http://localhost:3200';
-const api = JSON.parse(readFileSync(path.join(process.cwd(), 'apps', 'site', 'lib', 'api.generated.json'), 'utf8')) as Record<string, unknown>;
-const slug = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-const names = [...Object.keys(api), 'Toast'];
+const names = [...pages, 'Toast'];
 
 const variants = [
   { id: 'light-ltr', dir: 'ltr', mode: 'light' },
