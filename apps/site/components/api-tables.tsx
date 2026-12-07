@@ -5,6 +5,7 @@ import { Heading, Input, Tabs, Text } from '@forgekc/react';
 import type { ApiProp, ComponentApi } from '@/lib/api';
 import type { ComponentContract } from '@/lib/contracts';
 import { CodeBlock } from './code-block';
+import { dataContracts } from '@/lib/data-contracts';
 import { InlineMd } from './inline-md';
 
 const LEAD: Record<ApiProp['kind'], string> = {
@@ -209,6 +210,29 @@ function Rules({ items, ordered }: { items: string[]; ordered?: boolean }) {
   );
 }
 
+/** How the component gets its data: the shape of the rows and, for a loader, its exact signature. */
+function DataChapter({ component }: { component: string }) {
+  const contract = dataContracts[component]!;
+  return (
+    <div className="site-api-panel">
+      <Text color="muted">
+        <InlineMd text={contract.summary} />
+      </Text>
+      {contract.blocks.map((block) => (
+        <section key={block.title} className="site-api-group">
+          <Heading level={4} size="sm">
+            {block.title}
+          </Heading>
+          <Text size="sm" color="muted">
+            <InlineMd text={block.text} />
+          </Text>
+          <CodeBlock code={block.code} lang="tsx" />
+        </section>
+      ))}
+    </div>
+  );
+}
+
 /** The ways to restyle it: real classes, data attributes and tokens taken from the component stylesheet. */
 function CssChapter({ component, css }: { component: string; css: NonNullable<ComponentApi['css']> }) {
   const root = css.classes.find((name) => !name.includes('__') && !name.includes('--')) ?? css.classes[0];
@@ -316,6 +340,7 @@ export function ApiChapters({
       });
     }
   }
+  if (dataContracts[component]) items.push({ id: 'data', label: 'Data', content: <DataChapter component={component} /> });
   if (api?.css && api.css.classes.length > 0) items.push({ id: 'css', label: 'CSS', content: <CssChapter component={component} css={api.css} /> });
   if (api?.spec && api.spec.behavior.length > 0) {
     items.push({

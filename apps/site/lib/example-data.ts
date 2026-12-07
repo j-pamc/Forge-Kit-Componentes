@@ -66,9 +66,11 @@ const quickFilters: QuickFilter[] = [
   { id: 'markDone', code: `const markDone = async (rows: Task[]) => api.complete(rows.map((row) => row.id));` },
   {
     id: 'loadTasks',
-    code: `// A function as \`data\` loads one page at a time; the table owns loading and error state.
-const loadTasks = async ({ page, pageSize, sorts, filters }: DataTableRequest) => {
-  const response = await fetch(\`/api/tasks?page=\${page}&size=\${pageSize}\`);
+    code: `// A function as \`data\` loads one page at a time; the table owns loading, empty and error state.
+const loadTasks: DataTableLoader<Task> = async (query, { signal }) => {
+  const params = new URLSearchParams({ page: String(query.page), size: String(query.pageSize) });
+  const response = await fetch(\`/api/tasks?\${params}\`, { signal });
+  if (!response.ok) throw new Error(response.statusText); // shows the error state
   const { items, total } = await response.json();
   return { rows: items as Task[], total };
 };`
