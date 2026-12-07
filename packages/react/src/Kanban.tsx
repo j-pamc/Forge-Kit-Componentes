@@ -26,7 +26,7 @@ import {
 import { useForgeKC } from './context';
 import { colorStyle, useContrastWarning } from './color-props';
 import { Icon } from './Icon';
-import { messagesFor } from '@forgekc/core';
+import { formatISODateIntl, isValidISODate, messagesFor } from '@forgekc/core';
 import { SimpleMenu as DropdownMenu } from './DropdownMenu/simple';
 import { isRtl } from './dir';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
@@ -134,6 +134,10 @@ export interface KanbanProps
   density?: KanbanDensity;
   /** Replaces cards with a shimmering skeleton while data loads. */
   loading?: boolean;
+  /** BCP-47 tag for the due dates (defaults to provider regional.locale → en). */
+  locale?: string;
+  /** ISO date that counts as today for the overdue colour (defaults to the current date). */
+  today?: string;
   /** Text color, feeding `--fkc-kanban-fg`. */
   color?: string;
   /** Surface color, feeding `--fkc-kanban-bg`. */
@@ -222,6 +226,8 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
     shortcuts,
     density = 'comfortable',
     loading = false,
+    locale,
+    today: todayProp,
     color,
     background,
     texts,
@@ -234,7 +240,8 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
     tooltip,
     ...rest
   } = props;
-  const { texts: ctxTexts } = useForgeKC();
+  const { config, texts: ctxTexts } = useForgeKC();
+  const regional = config?.['regional'] as { locale?: string } | undefined;
   const baseId = useId();
   const instructionsId = `${baseId}-instructions`;
   const [announcement, setAnnouncement] = useState('');
@@ -644,11 +651,26 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
   const boardLabel = label ?? textOf('label');
   const moveToText = textOf('moveTo');
 
-  const today = todayISO();
+  const today = todayProp ?? todayISO();
+  const localeTag = locale ?? regional?.locale ?? 'en';
+  const dueText = (iso: string) =>
+    isValidISODate(iso)
+      ? formatISODateIntl(iso, { locale: localeTag, day: 'numeric', month: 'short', year: 'numeric' })
+      : iso;
   const metaOf = (c: KanbanCard) => (
     <span className="fkc-kanban__meta">
       {c.assignee ? <span className="fkc-kanban__avatar" role="img" aria-label={c.assignee}>{initials(c.assignee)}</span> : null}
-      {c.dueDate ? <time className="fkc-kanban__due" dateTime={c.dueDate} data-fkc-overdue={isOverdueISO(c.dueDate, today) ? '' : undefined} aria-label={isOverdueISO(c.dueDate, today) ? textOf('overdue') : undefined}>{c.dueDate}</time> : null}
+      {c.dueDate ? (
+        <time
+          className="fkc-kanban__due"
+          dateTime={c.dueDate}
+          data-fkc-overdue={isOverdueISO(c.dueDate, today) ? '' : undefined}
+          // The label keeps the date and adds the state: never the state instead of the date.
+          aria-label={isOverdueISO(c.dueDate, today) ? `${dueText(c.dueDate)}. ${textOf('overdue')}` : undefined}
+        >
+          {dueText(c.dueDate)}
+        </time>
+      ) : null}
       {c.priority && c.priority !== 'none' ? (
         <span className="fkc-kanban__priority" role="img" aria-label={fill(textOf('priority'), { priority: c.priority })}>
           <Icon name={PRIORITY_ICON[c.priority] ?? 'minus'} size="sm" />

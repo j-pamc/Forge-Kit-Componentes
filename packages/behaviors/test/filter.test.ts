@@ -109,6 +109,28 @@ describe('filter — applyFilters operators', () => {
   });
 });
 
+describe('filter — incomplete filters', () => {
+  const rows = [{ due: '2026-11-03' }, { due: '2026-11-20' }];
+  const fields: FilterField[] = [{ id: 'due', label: 'Due', type: 'date' }];
+
+  it('ignores a filter that has no value yet instead of hiding every row', () => {
+    const state = { search: '', filters: [{ field: 'due', operator: 'is' as const, value: undefined }] };
+    expect(applyFilters(rows, fields, state)).toBe(rows);
+  });
+
+  it('ignores a between filter until both ends are set', () => {
+    const half = { search: '', filters: [{ field: 'due', operator: 'between' as const, value: ['2026-11-01', undefined] }] };
+    expect(applyFilters(rows, fields, half)).toBe(rows);
+    const full = { search: '', filters: [{ field: 'due', operator: 'between' as const, value: ['2026-11-01', '2026-11-10'] }] };
+    expect(applyFilters(rows, fields, full)).toEqual([rows[0]]);
+  });
+
+  it('empty and not-empty never need a value', () => {
+    const state = { search: '', filters: [{ field: 'due', operator: 'not-empty' as const }] };
+    expect(applyFilters(rows, fields, state)).toHaveLength(2);
+  });
+});
+
 describe('filter — search', () => {
   it('matches any text/select field, case and accent insensitive', () => {
     expect(ids(applyFilters(rows, fields, state([], 'cafe')))).toEqual([1]);

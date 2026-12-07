@@ -4,7 +4,6 @@ import type { FilterField, FilterValue } from '@forgekc/behaviors';
 import type { FilterBarTexts } from '../FilterBar';
 import { DatePicker } from '../DatePicker';
 import { InputBase as Input } from '../Input/base';
-import { MultiSelect } from '../MultiSelect';
 import { NumberInput } from '../NumberInput';
 import { Select } from '../Select';
 import { Switch } from '../Switch';
@@ -35,7 +34,8 @@ export function ValueControl({ field, filter, onChange, texts, locale, label }: 
     if (filter.operator === 'in') {
       return (
         <div className="fkc-filter-bar__value">
-          <MultiSelect
+          <Select
+            multiple
             label={valueLabel}
             size="sm"
             fullWidth
@@ -100,18 +100,15 @@ export function ValueControl({ field, filter, onChange, texts, locale, label }: 
       return (
         <div className="fkc-filter-bar__value fkc-filter-bar__value--range">
           <DatePicker
-            label={texts.from}
+            mode="range"
+            label={valueLabel}
             size="sm"
             locale={locale}
-            value={typeof range[0] === 'string' ? range[0] : null}
-            onChange={(next) => onChange({ ...filter, value: [next, range[1]] })}
-          />
-          <DatePicker
-            label={texts.to}
-            size="sm"
-            locale={locale}
-            value={typeof range[1] === 'string' ? range[1] : null}
-            onChange={(next) => onChange({ ...filter, value: [range[0], next] })}
+            value={{
+              start: typeof range[0] === 'string' ? range[0] : null,
+              end: typeof range[1] === 'string' ? range[1] : null
+            }}
+            onChange={(next) => onChange({ ...filter, value: [next.start ?? undefined, next.end ?? undefined] })}
           />
         </div>
       );

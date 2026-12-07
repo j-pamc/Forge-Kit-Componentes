@@ -186,12 +186,30 @@ const matchesSearch = (fields: FilterField[], row: unknown, search: string): boo
 };
 
 /**
- * Applies the free-text search and every active filter (AND). Unknown fields are ignored and
- * an empty state returns the original array untouched.
+ * A filter that still lacks its value ("Due is …" just after it was added) is not active yet:
+ * it must not hide every row. `empty`/`not-empty` need no value, a boolean always has one and
+ * `between` needs both ends.
+ */
+const isComplete = (field: FilterField, filter: FilterValue): boolean => {
+  if (filter.operator === 'empty' || filter.operator === 'not-empty') return true;
+  if (field.type === 'boolean') return true;
+  const value = filter.value;
+  if (filter.operator === 'between') {
+    return Array.isArray(value) && value.length >= 2 && !isEmpty(value[0]) && !isEmpty(value[1]);
+  }
+  return !isEmpty(value);
+};
+
+/**
+ * Applies the free-text search and every active filter (AND). Unknown fields and filters that
+ * still lack their value are ignored, and an empty state returns the original array untouched.
  */
 export function applyFilters<T>(rows: T[], fields: FilterField[], state: FilterState): T[] {
   const search = state.search?.trim() ?? '';
-  const filters = state.filters.filter((filter) => fields.some((field) => field.id === filter.field));
+  const filters = state.filters.filter((filter) => {
+    const field = fields.find((candidate) => candidate.id === filter.field);
+    return field !== undefined && isComplete(field, filter);
+  });
   if (!search && filters.length === 0) return rows;
 
   return rows.filter((row) => {

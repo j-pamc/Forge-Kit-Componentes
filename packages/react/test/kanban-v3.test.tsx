@@ -40,9 +40,22 @@ describe('Kanban — card content and density', () => {
     const card = cardEl('Write spec');
     expect(card.querySelector('.fkc-kanban__description')).not.toBeNull();
     expect(within(card).getByRole('img', { name: 'Ana Silva' }).textContent).toBe('AS');
-    expect(within(card).getByText('2020-01-01').getAttribute('data-fkc-overdue')).toBe('');
+    const due = within(card).getByText('Jan 1, 2020');
+    expect(due.getAttribute('data-fkc-overdue')).toBe('');
+    // The date stays in the accessible name, with the state added.
+    expect(due.getAttribute('aria-label')).toBe('Jan 1, 2020. Overdue');
+    expect(due.getAttribute('datetime')).toBe('2020-01-01');
     expect(within(card).getByRole('img', { name: 'Priority: high' })).toBeTruthy();
     expect(within(card).getByText('docs')).toBeTruthy();
+  });
+
+  it('writes due dates in the locale and takes today from the prop', () => {
+    const dated = [{ id: 'x', columnId: 'todo', title: 'Dated', dueDate: '2026-11-20' }];
+    const { rerender } = render(<Kanban columns={columns} cards={dated} locale="pt-AO" today="2026-11-19" />);
+    expect(screen.getByText('20/11/2026')).toBeTruthy();
+    expect(document.querySelector('.fkc-kanban__due')!.hasAttribute('data-fkc-overdue')).toBe(false);
+    rerender(<Kanban columns={columns} cards={dated} locale="pt-AO" today="2026-11-21" />);
+    expect(document.querySelector('.fkc-kanban__due')!.hasAttribute('data-fkc-overdue')).toBe(true);
   });
 
   it('honours density="compact"', () => {

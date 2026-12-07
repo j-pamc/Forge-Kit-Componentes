@@ -125,3 +125,25 @@ describe('Scheduler month overflow (SC1)', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
+
+describe('Scheduler — multi-day and out-of-hours events', () => {
+  it('renders a multi-day event on every day it covers and skips events outside visible hours', async () => {
+    const { Scheduler } = await import('../src');
+    const { render } = await import('@testing-library/react');
+    const { container } = render(
+      <Scheduler
+        view="week"
+        date="2026-11-12"
+        dayStartHour={8}
+        dayEndHour={20}
+        events={[
+          { id: 'trip', title: 'Trip', start: '2026-11-12T09:00', end: '2026-11-14T17:00' },
+          { id: 'early', title: 'Early', start: '2026-11-11T06:00', end: '2026-11-11T07:00' }
+        ]}
+      />
+    );
+    const text = container.textContent ?? '';
+    expect((text.match(/Trip/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    expect(text).not.toContain('Early');
+  });
+});

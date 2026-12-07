@@ -16,6 +16,7 @@ import {
 } from 'react';
 import { applyFilters, type FilterField, type FilterState } from '@forgekc/behaviors';
 import { useForgeKC } from './context';
+import { firstDayOfWeekFor } from './date-field';
 import { colorStyle, useContrastWarning } from './color-props';
 import { isRtl } from './dir';
 import { Icon } from './Icon';
@@ -114,7 +115,7 @@ export interface SchedulerProps
   dayStartHour?: number;
   /** Last visible hour of the time grid. */
   dayEndHour?: number;
-  /** 0 = Sunday .. 6 = Saturday. */
+  /** 0 = Sunday .. 6 = Saturday (defaults from the locale, like DatePicker). */
   firstDayOfWeek?: number;
   /** BCP-47 tag for the Intl labels. */
   locale?: string;
@@ -284,7 +285,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     step = 30,
     dayStartHour = 8,
     dayEndHour = 20,
-    firstDayOfWeek = 1,
+    firstDayOfWeek: firstDayProp,
     locale,
     label,
     color,
@@ -303,6 +304,8 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
   const { config, texts: ctxTexts } = useForgeKC();
   const regional = config?.['regional'] as { locale?: string } | undefined;
   const localeTag = locale ?? regional?.locale ?? 'en';
+  /** The week starts where the locale says, like the DatePicker next to it. */
+  const firstDayOfWeek = firstDayProp ?? firstDayOfWeekFor(localeTag);
 
   const [innerDate, setInnerDate] = useState(() => defaultDate ?? todayISO());
   const [innerView, setInnerView] = useState<SchedulerView>(defaultView);
@@ -480,6 +483,25 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
         .filter((item): item is NonNullable<typeof item> => item !== null),
     [visibleEvents]
   );
+
+  const columnSegments = (column: { key: string; date: string; resourceId?: string }) =>
+    layoutEvents(
+      validEvents.flatMap((entry) => {
+        if (column.date < entry.start.date || column.date > entry.end.date) return [];
+        if (column.resourceId) {
+          const matches = entry.event.resourceId
+            ? entry.event.resourceId === column.resourceId
+            : column.key === columns[0]?.key;
+          if (!matches) return [];
+        }
+        const from = column.date === entry.start.date ? entry.start.minutes : 0;
+        const to = column.date === entry.end.date ? entry.end.minutes : 24 * 60;
+        const start = Math.max(startMinutes, from);
+        const end = Math.min(endMinutes, Math.max(to, from + slotStep));
+        if (end <= start) return [];
+        return [{ event: entry.event, start, end }];
+      })
+    );
 
   const title = useMemo(() => {
     if (currentView === 'day') {
@@ -927,21 +949,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
                 </span>
                 <div className="fkc-scheduler__lanes">
                   {columns.map((column) => {
-                    const columnEvents = layoutEvents(
-                      validEvents
-                        .filter((entry) => {
-                          if (entry.start.date !== column.date) return false;
-                          if (!column.resourceId) return true;
-                          return entry.event.resourceId
-                            ? entry.event.resourceId === column.resourceId
-                            : column.key === columns[0]?.key;
-                        })
-                        .map((entry) => ({
-                          event: entry.event,
-                          start: Math.max(startMinutes, entry.start.minutes),
-                          end: Math.min(endMinutes, Math.max(entry.end.minutes, entry.start.minutes + slotStep))
-                        }))
-                    );
+                    const columnEvents = columnSegments(column);
                     const hasEvent = columnEvents.some(
                       (entry) => entry.start <= minutes && entry.end > minutes
                     );
@@ -975,21 +983,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
           </div>
           <div className="fkc-scheduler__events">
             {columns.map((column, columnIndex) => {
-              const columnEvents = layoutEvents(
-                validEvents
-                  .filter((entry) => {
-                    if (entry.start.date !== column.date) return false;
-                    if (!column.resourceId) return true;
-                    return entry.event.resourceId
-                      ? entry.event.resourceId === column.resourceId
-                      : column.key === columns[0]?.key;
-                  })
-                  .map((entry) => ({
-                    event: entry.event,
-                    start: Math.max(startMinutes, entry.start.minutes),
-                    end: Math.min(endMinutes, Math.max(entry.end.minutes, entry.start.minutes + slotStep))
-                  }))
-              );
+              const columnEvents = columnSegments(column);
               return columnEvents.map((entry) => {
                 const total = Math.max(1, endMinutes - startMinutes);
                 const top = ((entry.start - startMinutes) / total) * 100;
