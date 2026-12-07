@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Executable scripts must keep LF so their shebang works once published
+*.mjs text eol=lf
+*.sh text eol=lf
