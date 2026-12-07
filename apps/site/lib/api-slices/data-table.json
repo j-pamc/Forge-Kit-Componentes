@@ -21,12 +21,12 @@
       "**Range selection:** Shift+click, Shift+Space or Shift+ArrowUp/Down extends from the last anchor to the target across the visible page and unions with the existing selection. Selection logic comes from the P8 CollectionModel.",
       "**Grid semantics:** `grid` renders `role=\"grid\"` with named table, `aria-multiselectable` for multiple selection and `aria-selected` on data rows. The header/body are `rowgroup`, headers `columnheader` and data cells `gridcell`; the selection column counts in `aria-colcount` and the empty row `colspan`.",
       "**Grid focus:** exactly one cell is tabbable (`tabindex=\"0\"`, the rest `-1`); pointer focus moves the active cell; when rows or page change and the active row is gone, focus state resets to the first data cell. Interactive content inside a cell keeps its own keys.",
-      "**Grid keys:** Arrow keys move one cell and swap horizontally under `dir=rtl`; Home/End go to the first/last cell of the row, Ctrl+Home/Ctrl+End to the first/last cell of the grid, PageUp/PageDown move a page (clamped); Space toggles the row selection, Ctrl+A selects the visible page, Enter calls `onRowActivate` and Tab leaves the grid.",
+      "**Grid keys:** Arrow keys move one cell and swap horizontally under `dir=rtl`; Home/End go to the first/last cell of the row, Ctrl+Home/Ctrl+End to the first/last cell of the grid, PageUp/PageDown move a page (clamped); Space toggles the row selection, Ctrl+A selects the visible page, Enter calls `onOpen` and Tab leaves the grid.",
       "**Selection announcement:** a polite live region reports `n selected` in the selection bar, which is rendered only while rows are selected and has a Clear selection button (never rendered while `selection=\"none\"`); the selected row also has `data-fkc-selected`.",
       "**Editing:** `interaction=\"cell-edit\"` makes editable columns (`editable`) start a text input on F2, Enter or double click; the value comes from `editValue` (raw/sort value by default). Editing implies grid mode, so all keyboard navigation stays available around the input.",
       "**Commit and cancel:** Enter or blur validates with `validate(value, row)` and then calls `onCellEdit({ row, rowId, columnId, value })`; Escape cancels without reporting. A validation error keeps the editor open, sets `aria-invalid`, describes the message and announces it.",
       "**Edit announcement and focus:** a polite live region announces `editing` and `editSaved`/`editCanceled`; focus returns to the cell after Enter/Escape, while a blur/Tab commit leaves focus where the user moved it.",
-      "**Non-editable cells:** Enter keeps the primary row action (`onRowActivate`) and F2 does nothing; grid cells expose `aria-readonly` when editing is enabled.",
+      "**Non-editable cells:** Enter keeps the primary row action (`onOpen`) and F2 does nothing; grid cells expose `aria-readonly` when editing is enabled.",
       "**Container layout:** the root observes its own inline size. At 64rem or more every column is shown; between 40 and 64rem columns with priority 4 or 5 are removed from the table (and from `aria-colcount`), the table scrolls horizontally and its first column stays in view; below 40rem the table is replaced by the card list. Priority 1 is never hidden; the default priority is 3.",
       "**Card list:** one card per visible row; priority-1 columns form the card title and priorities 2–3 become label/value pairs. Selection, inline editing (each editable field has an `editCell` button), sorting, page size and pagination still work, and the empty/loading message is rendered as a card.",
       "**Toolbar:** one row above the table. Left: the search field and the quick filters (toggle chips). Right: `Filter` (a count badge while filters are active; it opens the field menu), `Sort by` (a popover listing the sortable columns: choosing the active column flips its direction, any other column starts ascending), `Columns` and the `filterBarEnd` slot (for example Export). Below 40rem these buttons show their icon only; the label stays in the accessible name and as a tooltip. The row wraps on small widths and the page never scrolls horizontally.",
@@ -298,10 +298,34 @@
     {
       "name": "selection",
       "kind": "prop",
-      "type": "'none' | 'single' | 'multiple' | DataTableSelectionConfig",
+      "type": "'none' | 'single' | 'multiple'",
       "required": false,
       "default": "'none'",
-      "description": "`none` (default), `single`, `multiple`, or a config with value and change handler."
+      "description": "Row selection mode: `none` (default), `single` or `multiple`."
+    },
+    {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Ids of the selected rows (controlled)."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string[]",
+      "required": false,
+      "default": null,
+      "description": "Ids selected on first render when uncontrolled."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(ids: string[]) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the ids of the selected rows after every change."
     },
     {
       "name": "expansion",
@@ -320,7 +344,7 @@
       "description": "`table` (default), `grid` (APG keyboard grid), `cell-edit` (grid with inline editing) or `row-edit` (edits one row at a time)."
     },
     {
-      "name": "onRowActivate",
+      "name": "onOpen",
       "kind": "event",
       "type": "(row: T) => void",
       "required": false,

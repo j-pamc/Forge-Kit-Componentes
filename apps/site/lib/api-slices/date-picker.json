@@ -286,6 +286,14 @@
       "description": "Selected ISO date or `null` (controlled)."
     },
     {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "ISODate | null",
+      "required": false,
+      "default": null,
+      "description": "Initial date when uncontrolled."
+    },
+    {
       "name": "onChange",
       "kind": "event",
       "type": "(date: ISODate | null) => void",

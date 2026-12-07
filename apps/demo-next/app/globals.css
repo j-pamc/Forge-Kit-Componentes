@@ -9,6 +9,12 @@ body {
   line-height: 1.5;
 }
 
+/* The demo sizes its own pages (.demo-main below), so the shell's reading-column cap is lifted:
+   the workspace split and the showcase tables use the full width on wide screens. */
+.fkc-app-shell {
+  --fkc-app-shell-content-max: none;
+}
+
 .demo-main {
   padding: 1.5rem 1.25rem;
   max-width: 90rem;

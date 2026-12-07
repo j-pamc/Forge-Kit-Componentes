@@ -18,7 +18,7 @@
       "**Instructions.** The board has a visually hidden description of the keyboard moves (`instructions` text) referenced by `aria-describedby` on every card. A card whose column is unknown is not rendered and a card of an unknown lane goes to the first lane.",
       "**Filtering.** `applyFilters` runs before layout, so non-matching cards disappear but every column stays visible; a column with no matching cards shows the `noMatches` hint. `filters` is controlled, `defaultFilters` seeds the uncontrolled state, and `onFiltersChange` receives the complete next state. The board renders only the `filterBar` element it is given (see Filtering), so an external bar can drive the same state. The built-in field set covers `title` and `column`; a consumer needing label or assignee fields passes them through `filterBar`.",
       "**Card content.** A card shows its title, a description clamped to two lines, and a meta row with the assignee avatar (initials), ISO due date (an overdue date gets the danger colour and an `Overdue` accessible label), a priority icon and one chip per label. Hover lifts the card with the shadow token; `:focus-visible` keeps a focus ring. `density=\"compact\"` tightens the card and column spacing through `data-fkc-density`.",
-      "**Column chrome.** Each heading carries a `color` dot, the title and the count (`n` or `n / limit`); exceeding the limit (not merely reaching it) adds the `WIP limit exceeded` warning and `data-fkc-wip-exceeded`. A native `<details>` collapses a column to a narrow vertical strip, and a `+ Add card` button at the bottom calls `onCardAdd(columnId)`. The board is a scroll-snap container and columns use the `--fkc-kanban-column-inline-size` token.",
+      "**Column chrome.** Each heading carries a `color` dot, the title and the count (`n` or `n / limit`); exceeding the limit (not merely reaching it) adds the `WIP limit exceeded` warning and `data-fkc-wip-exceeded`. A native `<details>` collapses a column to a narrow vertical strip, and a `+ Add card` button at the bottom calls `onCreate(columnId)`. The board is a scroll-snap container and columns use the `--fkc-kanban-column-inline-size` token.",
       "**Drag visuals.** During a pointer drag the source card is replaced by a placeholder of its measured height with a drop line at the top. The board scrolls when the pointer approaches either edge. After a drop the card settles with a short animation; `prefers-reduced-motion: reduce` removes the animation, the hover lift and smooth scrolling.",
       "**Keyboard grab.** Space picks up a focused card, arrows move the target, Space drops it and Escape cancels. Pickup, movement over a column, cancellation and drop are all announced politely. `Alt+arrows` keeps the direct-move shortcut from rule 3; `readOnly` disables both.",
       "**Empty and loading states.** A column without visible cards shows the `empty` hint (unless filtering, which uses `noMatches`); `loading` replaces the cards with a shimmering skeleton and sets `data-fkc-loading`."
@@ -111,6 +111,7 @@
       "data-fkc-over-limit",
       "data-fkc-overdue",
       "data-fkc-readonly",
+      "data-fkc-selected",
       "data-fkc-settle",
       "data-fkc-wip",
       "data-fkc-wip-exceeded"
@@ -944,6 +945,30 @@
       "description": "Cards of the board."
     },
     {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Selected id. Controlled when given."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Initially selected id when uncontrolled."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string | null) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the id when an item is selected, and with `null` when the selection is cleared."
+    },
+    {
       "name": "lanes",
       "kind": "prop",
       "type": "KanbanLane[]",
@@ -1024,7 +1049,7 @@
       "description": "Accessible name of the board region."
     },
     {
-      "name": "onCardOpen",
+      "name": "onOpen",
       "kind": "event",
       "type": "(cardId: string) => void",
       "required": false,
@@ -1032,7 +1057,7 @@
       "description": "Called with the card id when the card content is activated."
     },
     {
-      "name": "onCardAdd",
+      "name": "onCreate",
       "kind": "event",
       "type": "(columnId: string) => void",
       "required": false,
@@ -1129,7 +1154,7 @@
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onMove'>, KanbanPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onMove' | 'onSelect'>, KanbanPartsProps"
   ],
   "contract": {
     "tier": "A",

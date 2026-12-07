@@ -1492,3 +1492,34 @@ html {
     color: inherit;
   }
 }
+
+/* API area: props grouped by purpose, with a filter and the controlled/uncontrolled helper. */
+.site-api-panel {
+  display: grid;
+  gap: var(--fkc-space-3);
+}
+
+.site-api-group {
+  display: grid;
+  gap: var(--fkc-space-1);
+}
+
+.site-api-group .site-api-scroll {
+  margin-block: var(--fkc-space-2) var(--fkc-space-3);
+}
+
+.site-api-count {
+  margin-inline-start: var(--fkc-space-1);
+  color: var(--fkc-color-text-muted);
+  font-size: var(--fkc-text-xs);
+  font-weight: var(--fkc-weight-regular);
+}
+
+.site-api-state {
+  display: grid;
+  gap: var(--fkc-space-2);
+  padding: var(--fkc-space-3);
+  border: 1px solid var(--fkc-color-border);
+  border-radius: var(--fkc-radius-md);
+  background: var(--fkc-color-surface-subtle, transparent);
+}

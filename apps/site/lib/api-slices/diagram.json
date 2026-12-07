@@ -728,10 +728,18 @@
     {
       "name": "selected",
       "kind": "prop",
-      "type": "string",
+      "type": "string | null",
       "required": false,
       "default": null,
-      "description": "Id of the selected node."
+      "description": "Id of the selected node (controlled)."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Initial selected node when uncontrolled; also makes the nodes buttons."
     },
     {
       "name": "onSelect",

@@ -1,10 +1,10 @@
 'use client';
 
-import { createElement, type ReactNode } from 'react';
-import { ErrorBoundary, Heading, Text } from '@forgekc/react';
+import { createElement, useEffect, useState, type ReactNode } from 'react';
+import { ErrorBoundary, Heading, Skeleton, Text } from '@forgekc/react';
 import { useLazyComponent } from '@/lib/component-loaders';
 import { exampleCode, exampleId, exampleTitle, isInlineExample, type ExampleArgs } from '@/lib/example-code';
-import { CodeBlock } from './code-block';
+import { ExampleCode } from './example-code';
 
 /** The examples that are actually rendered (inline, at most eight). */
 export function visibleExamples(
@@ -63,6 +63,9 @@ export function ComponentExamples({
   viewProps?: ReadonlySet<string>;
 }) {
   const Component = useLazyComponent(component);
+  // Rows inside a <table> mount after hydration: the loading fallback of a lazy component is a <span>.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const shown = visibleExamples(component, examples, matrix, viewProps);
   if (!Component || shown.length === 0) return null;
 
@@ -77,9 +80,9 @@ export function ComponentExamples({
               {exampleTitle(example.name)}
             </Heading>
             <div className="site-example__preview">
-              <ErrorBoundary>{(exampleWrappers[component] ?? ((children: ReactNode) => children))(createElement(Component, example.args), (example.args ?? {}) as Record<string, unknown>)}</ErrorBoundary>
+              <ErrorBoundary>{(exampleWrappers[component] ?? ((children: ReactNode) => children))(component === 'Skeleton' ? (mounted ? <Skeleton {...(example.args as object)} /> : null) : createElement(Component, example.args), (example.args ?? {}) as Record<string, unknown>)}</ErrorBoundary>
             </div>
-            <CodeBlock code={exampleCode(component, example.args)} />
+            <ExampleCode component={component} code={exampleCode(component, example.args)} />
           </article>
         ))}
       </div>

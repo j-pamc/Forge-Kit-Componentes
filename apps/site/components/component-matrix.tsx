@@ -1,10 +1,10 @@
 'use client';
 
-import { createElement, useState } from 'react';
-import { Button, ErrorBoundary, Heading, Text } from '@forgekc/react';
+import { createElement, useEffect, useState } from 'react';
+import { Button, ErrorBoundary, Heading, Skeleton, Text } from '@forgekc/react';
 import { useLazyComponent } from '@/lib/component-loaders';
 import { groupId, matrixCode, type ExampleArgs } from '@/lib/example-code';
-import { CodeBlock } from './code-block';
+import { ExampleCode } from './example-code';
 
 export interface MatrixGroup {
   group: string;
@@ -72,6 +72,23 @@ const BLOCK_LEVEL = new Set([
   'Nav'
 ]);
 
+/** A table-row Skeleton needs a table around it; its loading fallback (a span) is invalid inside one,
+ * so the rows mount after hydration. */
+function Cell({ component, args }: { component: string; args: ExampleArgs }) {
+  const Component = useLazyComponent(component);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (component === 'Skeleton' && args['preset'] === 'table-row') {
+    return (
+      <table>
+        <tbody>{mounted ? <Skeleton {...(args as object)} /> : null}</tbody>
+      </table>
+    );
+  }
+  if (!Component) return null;
+  return createElement(Component, args);
+}
+
 function OverlayCell({ component, label, args }: { component: string; label: string; args: ExampleArgs }) {
   const [open, setOpen] = useState(false);
   const Component = useLazyComponent(component);
@@ -127,13 +144,13 @@ export function ComponentMatrix({
                       {overlay ? (
                         <OverlayCell component={component} label={value.label} args={value.args} />
                       ) : (
-                        createElement(Component, named(value.args, value.label))
+                        <Cell component={component} args={named(value.args, value.label)} />
                       )}
                     </ErrorBoundary>
                   </span>
                 ))}
               </div>
-              <CodeBlock code={rowCode(component, group, base)} />
+              <ExampleCode component={component} code={rowCode(component, group, base)} />
             </div>
           ) : (
             <div className={STACKED.has(component) ? 'site-matrix site-matrix--stack' : 'site-matrix'}>
@@ -143,9 +160,9 @@ export function ComponentMatrix({
                     {value.label}
                   </Heading>
                   <div className="site-example__preview">
-                    <ErrorBoundary>{createElement(Component, named(value.args, value.label))}</ErrorBoundary>
+                    <ErrorBoundary>{<Cell component={component} args={named(value.args, value.label)} />}</ErrorBoundary>
                   </div>
-                  <CodeBlock code={matrixCode(component, value.args, base)} />
+                  <ExampleCode component={component} code={matrixCode(component, value.args, base)} />
                 </article>
               ))}
             </div>

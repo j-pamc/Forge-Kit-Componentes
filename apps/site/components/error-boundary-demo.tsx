@@ -19,7 +19,7 @@ export function ErrorBoundaryDemo() {
   return (
     <div
       className="site-preview__card"
-      style={{ display: 'grid', gap: 'var(--fkc-space-2)', minInlineSize: '18rem' }}
+      style={{ display: 'grid', gap: 'var(--fkc-space-2)', minInlineSize: 0, inlineSize: 'min(100%, 18rem)' }}
     >
       <Button variant="danger" onClick={() => setBroken(true)}>
         Break this widget

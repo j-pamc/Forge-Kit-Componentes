@@ -1,7 +1,7 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { Tabs, Text } from '@forgekc/react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Heading, Input, Tabs, Text } from '@forgekc/react';
 import type { ApiProp, ComponentApi } from '@/lib/api';
 import type { ComponentContract } from '@/lib/contracts';
 import { CodeBlock } from './code-block';
@@ -56,13 +56,142 @@ function Table({ component, kind, rows }: { component: string; kind: ApiProp['ki
   );
 }
 
-/** One kind of API rows: a sentence on how to use them and the whole table, with no pagination. */
-function KindPanel({ component, kind, rows, baseKeys }: { component: string; kind: ApiProp['kind']; rows: ApiProp[]; baseKeys: string[] }) {
-  const ordered = kind === 'prop' ? [...rows].sort((a, b) => Number(isMain(b, baseKeys)) - Number(isMain(a, baseKeys))) : rows;
+/** Props are read by purpose, so a long list (DataTable has 40+) is never one flat wall. */
+const GROUPS: Array<{ id: string; title: string; hint: string; match: (prop: ApiProp) => boolean }> = [
+  {
+    id: 'required',
+    title: 'Required',
+    hint: 'Without these the component has nothing to render.',
+    match: (prop) => prop.required
+  },
+  {
+    id: 'data',
+    title: 'Data and content',
+    hint: 'What the component shows.',
+    match: (prop) =>
+      /^(data|items|options|columns|tasks|events|nodes|rows|slides|steps|files|sources?|model|root|cards|stages|resources|presets|actions|children)$/.test(prop.name) ||
+      /\[\]$/.test(prop.type.trim())
+  },
+  {
+    id: 'state',
+    title: 'State',
+    hint: 'Controlled with the value, uncontrolled with its default; both report changes through the matching event.',
+    match: (prop) =>
+      /^(value|checked|open|selected|page|view|date|query|expanded|collapsed|active|current|pressed|scale|sort)$/.test(prop.name) || /^default[A-Z]/.test(prop.name)
+  },
+  {
+    id: 'appearance',
+    title: 'Appearance and layout',
+    hint: 'Look, size and arrangement.',
+    match: (prop) =>
+      /^(variant|size|color|background|tone|density|className|classNames|style|styles|unstyled|fullWidth|width|height|fill|compact|layout|orientation|align|placement|side|icon|iconEnd|iconOnly)$/.test(prop.name)
+  },
+  {
+    id: 'text',
+    title: 'Text, labels and accessibility',
+    hint: 'Names, messages and translations.',
+    match: (prop) =>
+      /^(label|hint|error|errorMessage|placeholder|texts|caption|locale|title|description|tooltip|name|id|aria-.*|message)$/.test(prop.name)
+  }
+];
+
+function groupProps(rows: ApiProp[], baseKeys: string[]): Array<{ id: string; title: string; hint: string; rows: ApiProp[] }> {
+  const taken = new Set<string>();
+  const out: Array<{ id: string; title: string; hint: string; rows: ApiProp[] }> = [];
+  for (const group of GROUPS) {
+    const found = rows.filter((prop) => !taken.has(prop.name) && group.match(prop));
+    found.forEach((prop) => taken.add(prop.name));
+    if (found.length > 0) out.push({ id: group.id, title: group.title, hint: group.hint, rows: found });
+  }
+  const rest = rows.filter((prop) => !taken.has(prop.name)).sort((a, b) => Number(isMain(b, baseKeys)) - Number(isMain(a, baseKeys)));
+  if (rest.length > 0) out.push({ id: 'behavior', title: 'Behavior', hint: 'Switches and options that change how it works.', rows: rest });
+  return out;
+}
+
+/** `value`/`defaultValue` pairs the component offers, with the event that reports them. */
+function statePairs(rows: ApiProp[], events: ApiProp[]): Array<{ name: string; event: string | null }> {
+  const names = new Set(rows.map((prop) => prop.name));
+  const eventNames = new Set(events.map((prop) => prop.name));
+  const pairs: Array<{ name: string; event: string | null }> = [];
+  for (const prop of rows) {
+    const match = /^default([A-Z]\w*)$/.exec(prop.name);
+    if (!match) continue;
+    const base = match[1]!.charAt(0).toLowerCase() + match[1]!.slice(1);
+    if (!names.has(base)) continue;
+    const handlers = [`on${match[1]}Change`, base === 'value' || base === 'checked' ? 'onChange' : '', base === 'selected' ? 'onSelect' : ''].filter(Boolean);
+    pairs.push({ name: base, event: handlers.find((handler) => eventNames.has(handler)) ?? null });
+  }
+  return pairs;
+}
+
+function StateHelper({ component, pairs }: { component: string; pairs: Array<{ name: string; event: string | null }> }) {
+  const first = pairs[0]!;
+  const cap = first.name.charAt(0).toUpperCase() + first.name.slice(1);
+  const handler = first.event ?? `on${cap}Change`;
+  const code = [
+    `// Uncontrolled: the component keeps ${first.name} itself`,
+    `<${component} default${cap}={initial} />`,
+    '',
+    `// Controlled: you own ${first.name}`,
+    `<${component} ${first.name}={${first.name}} ${handler}={set${cap}} />`
+  ].join('\n');
+  return (
+    <div className="site-api-state">
+      <Text size="sm" color="muted">
+        Controlled or not: {pairs.map((pair) => `${pair.name} / default${pair.name.charAt(0).toUpperCase()}${pair.name.slice(1)}`).join(', ')}.
+      </Text>
+      <CodeBlock code={code} />
+    </div>
+  );
+}
+
+/** One kind of API rows: a sentence on how to use them, a filter, then the tables grouped by purpose. */
+function KindPanel({
+  component,
+  kind,
+  rows,
+  baseKeys,
+  events
+}: {
+  component: string;
+  kind: ApiProp['kind'];
+  rows: ApiProp[];
+  baseKeys: string[];
+  events: ApiProp[];
+}) {
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  const visible = useMemo(
+    () => (needle ? rows.filter((prop) => `${prop.name} ${prop.description} ${prop.type}`.toLowerCase().includes(needle)) : rows),
+    [rows, needle]
+  );
+  const grouped = kind === 'prop' && rows.length > 8;
+  const pairs = kind === 'prop' ? statePairs(rows, events) : [];
+  const ordered = kind === 'prop' ? [...visible].sort((a, b) => Number(isMain(b, baseKeys)) - Number(isMain(a, baseKeys))) : visible;
   return (
     <div className="site-api-panel">
       <Text color="muted">{LEAD[kind]}</Text>
-      <Table component={component} kind={kind} rows={ordered} />
+      {pairs.length > 0 ? <StateHelper component={component} pairs={pairs} /> : null}
+      {rows.length > 8 ? (
+        <Input type="search" label={`Filter ${TITLES[kind].toLowerCase()}`} placeholder={`Filter ${rows.length} ${TITLES[kind].toLowerCase()} by name or description`} value={query} onChange={setQuery} />
+      ) : null}
+      {visible.length === 0 ? (
+        <Text color="muted">Nothing matches “{query}”.</Text>
+      ) : grouped ? (
+        groupProps(visible, baseKeys).map((group) => (
+          <section key={group.id} className="site-api-group" aria-labelledby={`${component}-${kind}-${group.id}`}>
+            <Heading level={4} size="sm" id={`${component}-${kind}-${group.id}`}>
+              {group.title} <span className="site-api-count">{group.rows.length}</span>
+            </Heading>
+            <Text size="sm" color="muted">
+              {group.hint}
+            </Text>
+            <Table component={`${component} ${group.title.toLowerCase()}`} kind={kind} rows={group.rows} />
+          </section>
+        ))
+      ) : (
+        <Table component={component} kind={kind} rows={ordered} />
+      )}
     </div>
   );
 }
@@ -181,7 +310,7 @@ export function ApiChapters({
       items.push({
         id: kind,
         label: `${TITLES[kind]} (${rows.length})`,
-        content: <KindPanel component={component} kind={kind} rows={rows} baseKeys={baseKeys} />
+        content: <KindPanel component={component} kind={kind} rows={rows} baseKeys={baseKeys} events={api?.props.filter((prop) => prop.kind === 'event') ?? []} />
       });
     }
   }

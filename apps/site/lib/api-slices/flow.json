@@ -1136,6 +1136,14 @@
       "description": "Id of the selected node."
     },
     {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial selected node when uncontrolled."
+    },
+    {
       "name": "onSelect",
       "kind": "event",
       "type": "(id: string | null) => void",

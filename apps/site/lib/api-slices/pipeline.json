@@ -13,7 +13,7 @@
       "`value` / `defaultValue` / `onChange` replace `stages` (kept as alias). `editable`: add a stage after the",
       "Parallel stages share a column (a lane) and are joined by a fork/merge connector with arrowheads. `group` marks",
       "`startedAt` and `endedAt` (ISO strings, timestamps or `Date`) are shown as `HH:MM` and `elapsed` in milliseconds as",
-      "`onStageClick` fires with `onSelect`; activating a stage opens a small menu with `onRetry` and `onOpenLog` (using",
+      "`onOpen` fires with `onSelect`; activating a stage opens a small menu with `onRetry` and `onOpenLog` (using",
       "A legend lists the five statuses by text and a coloured dot, so status is never colour alone. Status, time and",
       "Keyboard navigation (arrows, Home/End, +/-/0) is unchanged; the toggle of a collapsed group is a focusable button."
     ],
@@ -576,7 +576,7 @@
       "description": ""
     },
     {
-      "name": "onStageClick",
+      "name": "onOpen",
       "kind": "event",
       "type": "(id: string) => void",
       "required": false,
@@ -646,6 +646,14 @@
       "required": false,
       "default": null,
       "description": "Node height in svg units (default 56)."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Initial selected node when uncontrolled; also makes the nodes buttons."
     },
     {
       "name": "fitKey",

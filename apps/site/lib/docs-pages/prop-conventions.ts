@@ -55,6 +55,11 @@ Shortcuts        shortcuts`
   hint="Only you can see this"
   texts={{ clear: 'Clear' }}
 />`
+    },
+    {
+      id: 'checking',
+      title: 'Where to check a name',
+      body: 'Each component page lists its props, events and parts in the API tabs. Those tables are generated from the source, so they always show the current names. The same list is also checked by a test on every component, so a new component cannot use a different name for one of these ideas.'
     }
   ]
 };

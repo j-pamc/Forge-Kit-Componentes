@@ -92,6 +92,15 @@
             "value": "pro",
             "checked": true
           }
+        },
+        {
+          "label": "Default checked",
+          "args": {
+            "label": "Pro plan",
+            "name": "plan",
+            "value": "pro",
+            "defaultChecked": true
+          }
         }
       ]
     }
@@ -104,6 +113,14 @@
       "required": false,
       "default": null,
       "description": "Checked state (controlled)."
+    },
+    {
+      "name": "defaultChecked",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Initial state when uncontrolled."
     },
     {
       "name": "onChange",
@@ -123,7 +140,7 @@
     }
   ],
   "extends": [
-    "Omit< InputHTMLAttributes<HTMLInputElement>, 'checked' | 'defaultChecked' | 'onChange' | 'children' | 'color' | 'size' >, RadioPartsProps"
+    "Omit< InputHTMLAttributes<HTMLInputElement>, 'checked' | 'onChange' | 'children' | 'color' | 'size' >, RadioPartsProps"
   ],
   "contract": null
 }

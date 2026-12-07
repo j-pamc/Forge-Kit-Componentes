@@ -75,6 +75,155 @@ function findInterface(typeName) {
   return null;
 }
 
+/** Index of the text right after the balanced bracket that opens at `start`. */
+function closeOf(text, start) {
+  const open = text[start];
+  const close = { '{': '}', '<': '>', '(': ')', '[': ']' }[open];
+  let depth = 0;
+  for (let i = start; i < text.length; i += 1) {
+    if (text[i] === open) depth += 1;
+    else if (text[i] === close && !(close === '>' && text[i - 1] === '=')) {
+      depth -= 1;
+      if (depth === 0) return i + 1;
+    }
+  }
+  return text.length;
+}
+
+/** `import { A as B } from './x'` in `file`: B -> { name: A, file: resolved path }. */
+function importedAs(file, local) {
+  const text = texts.get(file) ?? '';
+  for (const m of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*'([^']+)'/g)) {
+    for (let part of m[1].split(',')) {
+      part = part.trim().replace(/^type\s+/, '');
+      const [original, alias] = part.split(/\s+as\s+/).map((x) => x.trim());
+      if ((alias ?? original) !== local) continue;
+      if (!m[2].startsWith('.')) return null;
+      const base = path.resolve(path.dirname(file), m[2]);
+      for (const candidate of [base + '.ts', base + '.tsx', path.join(base, 'index.ts'), path.join(base, 'index.tsx')]) {
+        if (texts.has(candidate)) return { name: original, file: candidate };
+      }
+      return null;
+    }
+  }
+  return null;
+}
+
+/** Where `typeName` is declared, looking in `file` first, then through its imports, then anywhere. */
+function declarationOf(typeName, file) {
+  // Declarations start a line; `import { type X }` must not count as one.
+  const re = new RegExp('^(?:export[ ]+)?(interface|type)[ ]+' + typeName + '(?![A-Za-z0-9_])(?:<[^>{=]*>)?([^{=;]*)(=)?', 'm');
+  const search = (f) => {
+    const t = texts.get(f);
+    const m = t && re.exec(t);
+    return m ? { file: f, text: t, kind: m[1], head: m[2].trim(), at: m.index + m[0].length } : null;
+  };
+  if (file) {
+    const local = search(file);
+    if (local) return local;
+    const imported = importedAs(file, typeName);
+    if (imported) return declarationOf(imported.name, imported.file);
+  }
+  for (const f of texts.keys()) {
+    const found = search(f);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** The named types and inline object bodies of a type expression, with the keys an Omit removes. */
+function partsOf(expression) {
+  const refs = [];
+  const bodies = [];
+  let i = 0;
+  while (i < expression.length) {
+    const c = expression[i];
+    if (c === '{') {
+      const end = closeOf(expression, i);
+      bodies.push(expression.slice(i + 1, end - 1));
+      i = end;
+      continue;
+    }
+    const id = /^[A-Za-z_$][A-Za-z0-9_$.]*/.exec(expression.slice(i));
+    if (id) {
+      const name = id[0];
+      i += name.length;
+      if (expression[i] === '<') {
+        const end = closeOf(expression, i);
+        const args = expression.slice(i + 1, end - 1);
+        i = end;
+        if (name === 'Omit' || name === 'Pick') {
+          const comma = (() => {
+            let depth = 0;
+            for (let k = 0; k < args.length; k += 1) {
+              if ('<{(['.includes(args[k])) depth += 1;
+              else if ('>})]'.includes(args[k]) && args[k - 1] !== '=') depth -= 1;
+              else if (args[k] === ',' && depth === 0) return k;
+            }
+            return -1;
+          })();
+          const inner = partsOf(comma < 0 ? args : args.slice(0, comma));
+          const keys = comma < 0 ? [] : [...args.slice(comma + 1).matchAll(/'([^']+)'/g)].map((k) => k[1]);
+          for (const ref of inner.refs) refs.push({ ...ref, omit: name === 'Omit' ? [...(ref.omit ?? []), ...keys] : ref.omit, pick: name === 'Pick' ? keys : ref.pick });
+          bodies.push(...inner.bodies);
+        }
+        continue;
+      }
+      refs.push({ name });
+      continue;
+    }
+    i += 1;
+  }
+  return { refs, bodies };
+}
+
+/** Library types only: DOM and React attribute types are not listed as component props. */
+const isLibraryType = (name) => /Props$|Props[A-Z]|Options$/.test(name) && !/^(React\.|HTML|SVG|Aria|DOM)/.test(name) && !name.startsWith('React');
+
+/**
+ * Members of a props type, following `extends`, intersections, unions, Omit/Pick and import
+ * aliases, so `type XProps = Base & { … }` or `A | B` lists every prop, not only the last literal.
+ */
+function propsMembers(typeName, file, seen = new Set()) {
+  const key = typeName + '@' + (file ?? '');
+  if (seen.has(key)) return [];
+  seen.add(key);
+  const found = declarationOf(typeName, file);
+  if (!found) return [];
+  const own = [];
+  const nested = [];
+  if (found.kind === 'interface') {
+    const open = found.text.indexOf('{', found.at);
+    own.push(...members(found.text.slice(open + 1, closeOf(found.text, open) - 1)));
+    const ext = found.head.startsWith('extends ') ? found.head.slice(8) : '';
+    nested.push(...partsOf(ext).refs);
+  } else {
+    let end = found.at;
+    let depth = 0;
+    for (; end < found.text.length; end += 1) {
+      const ch = found.text[end];
+      if ('{<(['.includes(ch)) depth += 1;
+      else if ('}>)]'.includes(ch) && !(ch === '>' && found.text[end - 1] === '=')) depth -= 1;
+      else if (ch === ';' && depth === 0) break;
+      else if (ch === '\n' && depth === 0 && /^\n(export|type|interface|const|function|\/\*\*)/.test(found.text.slice(end, end + 12))) break;
+    }
+    const parts = partsOf(found.text.slice(found.at, end));
+    for (const body of parts.bodies) own.push(...members(body));
+    nested.push(...parts.refs);
+  }
+  const result = new Map(own.map((p) => [p.name, p]));
+  for (const ref of nested) {
+    if (!isLibraryType(ref.name) && !declarationOf(ref.name, found.file)?.file.startsWith(src)) continue;
+    if (!isLibraryType(ref.name)) continue;
+    for (const p of propsMembers(ref.name, found.file, seen)) {
+      if (ref.omit?.includes(p.name)) continue;
+      if (ref.pick && !ref.pick.includes(p.name)) continue;
+      if (!result.has(p.name)) result.set(p.name, p);
+    }
+  }
+  return [...result.values()];
+}
+
 /** Defaults written in the component's parameter destructuring: `    name = value,`. */
 function parameterDefaults(source, component) {
   const result = new Map();
@@ -211,13 +360,13 @@ for (const name of [...names].sort()) {
   let props = [];
   const notes = specPropNotes(name);
   let extendsList = [];
-  if (found) {
-    const source = texts.get(found.file);
-    props = members(found.body).map((p) => {
+  const declared = declarationOf(`${name}Props`);
+  if (found || declared) {
+    props = propsMembers(`${name}Props`, (found ?? declared).file).map((p) => {
       const def = defaultsOf(name).get(p.name) ?? null;
       return { name: p.name, kind: kindOf(p), type: p.type, required: !p.optional, default: def ?? null, description: publicText(p.doc || notes.get(p.name) || CONVENTIONS[p.name] || '') };
     });
-    extendsList = found.head.startsWith('extends ') ? [found.head.slice(8).trim()] : [];
+    extendsList = found?.head.startsWith('extends ') ? [found.head.slice(8).trim()] : [];
   }
   const examples = examplesOf(name).filter((example) => props.filter((p) => p.required && p.kind !== 'slot').every((p) => p.name in example.args));
   api[name] = {

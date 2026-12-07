@@ -217,7 +217,8 @@ export function TypographyScale() {
         {COLORS.map((color) => (
           <li className="site-type__tile" key={color}>
             <Text as="span" color={color}>
-              Readable on the surface
+              {/* Disabled text is below 4.5:1 on purpose: WCAG 1.4.3 exempts inactive controls. */}
+              {color === 'disabled' ? 'Inactive controls only' : 'Readable on the surface'}
             </Text>
             <span className="site-type__caption">{color}</span>
           </li>

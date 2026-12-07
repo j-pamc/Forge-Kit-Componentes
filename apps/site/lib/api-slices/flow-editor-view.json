@@ -118,6 +118,14 @@
       "description": "Node height in svg units (default 56)."
     },
     {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Initial selected node when uncontrolled; also makes the nodes buttons."
+    },
+    {
       "name": "controls",
       "kind": "prop",
       "type": "boolean",

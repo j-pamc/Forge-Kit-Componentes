@@ -1,7 +1,7 @@
 # Spec: Date kit (Gregorian civil dates)
 
 - Layer: L3 `@forgekc/core` · Tier: primitive (no DOM)
-- Spec source: ADR-0003 (accepted 2026-11-08); ECMA-402 for the `Intl` formatter; APG Date Picker Dialog for the grid shape (consumed by Calendar in a later slice)
+- Spec source: ADR-0003 (accepted 2026-11-08); ECMA-402 for the `Intl` formatter; APG Date Picker Dialog for the grid shape (consumed by the DatePicker calendar)
 - Status: approved for implementation (2026-11-08)
 - Vectors: `spec/test-vectors/dates.json` (generated from V8 `Date` in UTC as an independent reference; consumed here in Vitest and later in xUnit — T8)
 

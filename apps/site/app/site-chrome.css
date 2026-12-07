@@ -101,8 +101,9 @@
   }
 }
 
-/* The drawer copy is a column: selectors first, then the whole docs tree. */
-.site-header .fkc-navbar__actions--drawer {
+/* The drawer is portaled to <body>, so these rules cannot depend on `.site-header`.
+   The copy is a column: the selectors as an even two-column grid, then the whole docs tree. */
+.fkc-navbar__actions--drawer {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -111,8 +112,32 @@
   margin-inline-start: 0;
 }
 
-.site-header .fkc-navbar__actions--drawer .site-nav-search {
+/* The search button stays in the bar beside the menu button. */
+.fkc-navbar__actions--drawer .site-nav-search {
   display: none;
+}
+
+.fkc-navbar__actions--drawer .site-header__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fkc-space-2);
+}
+
+.fkc-navbar__actions--drawer .site-header__controls > * {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.fkc-navbar__actions--drawer .site-header__controls .fkc-menu-root {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.fkc-navbar__actions--drawer .site-header__controls .fkc-button {
+  flex: 1;
+  justify-content: flex-start;
+  border: 1px solid var(--fkc-color-border);
 }
 
 .site-header__tree {
@@ -125,14 +150,15 @@
   background: transparent;
 }
 
-/* Inside the drawer the library's own mobile toggle would be redundant. */
+/* Inside the drawer the tree is always open: no collapse toggle, no library mobile toggle. */
 .site-header__tree .fkc-sidebar__nav,
 .site-header__tree .fkc-sidebar__footer,
 .site-header__tree .fkc-sidebar__header {
   display: block;
 }
 
-.site-header__tree .fkc-sidebar__mobile-toggle {
+.site-header__tree .fkc-sidebar__mobile-toggle,
+.site-header__tree .fkc-sidebar__toggle {
   display: none;
 }
 
@@ -291,3 +317,4 @@
 .site-templates > .site-templates__options {
   margin-block-start: var(--fkc-space-4);
 }
+

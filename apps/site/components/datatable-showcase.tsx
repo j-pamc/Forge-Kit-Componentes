@@ -519,11 +519,9 @@ function DataTableShowcaseInner() {
             ]
           }}
           columnMenu
-          selection={
-            selectionEnabled
-              ? { mode: 'multiple', value: selectedIds, onChange: setSelectedIds }
-              : 'none'
-          }
+          selection={selectionEnabled ? 'multiple' : 'none'}
+          selected={selectedIds}
+          onSelect={setSelectedIds}
           expansion={
             virtualMode
               ? undefined

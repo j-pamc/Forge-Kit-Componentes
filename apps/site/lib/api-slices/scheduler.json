@@ -6,12 +6,12 @@
       "The header has previous, next, today and a view switcher (`role=\"radiogroup\"` of buttons); the title is the Intl-formatted visible range. All calendar maths goes through the `@forgekc/core` date helpers.",
       "The agenda view is a chronological `ul` grouped by day with every event as a button; it is always offered by the view switcher.",
       "Week and day views render a time grid (`role=\"grid\"`) with events as buttons positioned by time; month renders a grid of days with event chips and a `+n more` indicator. Grids scroll inside their own container and never widen the page. Day lanes keep a minimum width so slots and overlapping event buttons stay at least 24 px by 24 px targets.",
-      "Arrow keys move the focused slot or event cell by day or step (mirrored under `dir=\"rtl\"`); Enter on a slot creates a one-step range, Enter on an event opens it; Alt+Arrow moves an event by step or day and Alt+Shift+Arrow resizes it, with the new ISO values sent to `onEventMove` / `onEventResize`; moves are announced in a polite live region. A slot covered by an event is `aria-hidden` and not a tab stop — the event button is its accessible and pointer target — but the grid's arrow keys can still focus it.",
+      "Arrow keys move the focused slot or event cell by day or step (mirrored under `dir=\"rtl\"`); Enter on a slot creates a one-step range, Enter on an event opens it; Alt+Arrow moves an event by step or day and Alt+Shift+Arrow resizes it, with the new ISO values sent to `onMove` / `onResize`; moves are announced in a polite live region. A slot covered by an event is `aria-hidden` and not a tab stop — the event button is its accessible and pointer target — but the grid's arrow keys can still focus it.",
       "Pointer down on an empty slot then drag creates a range; dragging an event body moves it; dragging its bottom edge resizes it. Every pointer action has the keyboard equivalent above.",
       "Overlapping events share the column width. All times are local, with no time zone conversion.",
       "The previous and next chevrons mirror in right-to-left.",
       "**Filtering.** `applyFilters` runs before layout from `filters` / `defaultFilters`, so non-matching events disappear from every view. `filters` is controlled, `defaultFilters` seeds the uncontrolled state and `onFiltersChange` receives the complete next state. The scheduler renders only the `filterBar` element it is given (see Filtering), so an external bar can drive the same state.",
-      "**Month overflow.** A day shows at most `maxEventsPerDay` chips (default 3); the remaining count is a `+n more` button. Clicking or pressing Enter on it opens a `role=\"dialog\"` popover anchored to the day cell with the day title, a close button and ALL that day's events (time, title, colour). Popover events call `onEventOpen` like grid events; Escape closes the popover and returns focus to the trigger. `onMoreClick` overrides the popover with the day (for example to switch to day view). On narrow screens the chips are replaced by dots and a count, and tapping the day cell opens the same list."
+      "**Month overflow.** A day shows at most `maxEventsPerDay` chips (default 3); the remaining count is a `+n more` button. Clicking or pressing Enter on it opens a `role=\"dialog\"` popover anchored to the day cell with the day title, a close button and ALL that day's events (time, title, colour). Popover events call `onOpen` like grid events; Escape closes the popover and returns focus to the trigger. `onMoreClick` overrides the popover with the day (for example to switch to day view). On narrow screens the chips are replaced by dots and a count, and tapping the day cell opens the same list."
     ],
     "a11y": []
   },
@@ -80,6 +80,7 @@
       "data-fkc-more-trigger",
       "data-fkc-outside",
       "data-fkc-popover",
+      "data-fkc-selected",
       "data-fkc-view=agenda"
     ]
   },
@@ -650,6 +651,44 @@
           }
         }
       ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Team calendar",
+            "defaultDate": "2026-11-12",
+            "events": [
+              {
+                "id": "a",
+                "title": "Sprint planning",
+                "start": "2026-11-12T09:00",
+                "end": "2026-11-12T10:00",
+                "color": "#2563eb"
+              },
+              {
+                "id": "b",
+                "title": "Design review",
+                "start": "2026-11-13T14:00",
+                "end": "2026-11-13T15:30",
+                "color": "#9333ea"
+              },
+              {
+                "id": "c",
+                "title": "Retrospective",
+                "start": "2026-11-12T11:00",
+                "end": "2026-11-12T12:00",
+                "color": "#16a34a"
+              }
+            ],
+            "defaultView": "week",
+            "readOnly": true
+          }
+        }
+      ]
     }
   ],
   "props": [
@@ -660,6 +699,46 @@
       "required": true,
       "default": null,
       "description": "Events to display."
+    },
+    {
+      "name": "today",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "ISO date treated as today by the Today button, its shortcut and the initial date. Defaults to the system date."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables creating, moving and resizing events; selecting and opening still work."
+    },
+    {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Selected id. Controlled when given."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Initially selected id when uncontrolled."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string | null) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the id when an item is selected, and with `null` when the selection is cleared."
     },
     {
       "name": "filterBar",
@@ -750,7 +829,7 @@
       "description": "Resources shown as columns in the day view."
     },
     {
-      "name": "onEventCreate",
+      "name": "onCreate",
       "kind": "event",
       "type": "(range: { start: string; end: string; resourceId?: string }) => void",
       "required": false,
@@ -758,7 +837,7 @@
       "description": "Called with the range of an empty slot activated with Enter or the pointer."
     },
     {
-      "name": "onEventMove",
+      "name": "onMove",
       "kind": "event",
       "type": "(id: string, start: string, end: string) => void",
       "required": false,
@@ -766,7 +845,7 @@
       "description": "Called with the new ISO start and end when an event is moved."
     },
     {
-      "name": "onEventResize",
+      "name": "onResize",
       "kind": "event",
       "type": "(id: string, start: string, end: string) => void",
       "required": false,
@@ -774,7 +853,7 @@
       "description": "Called with the new ISO start and end when an event is resized."
     },
     {
-      "name": "onEventOpen",
+      "name": "onOpen",
       "kind": "event",
       "type": "(id: string) => void",
       "required": false,
@@ -903,7 +982,7 @@
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>, SchedulerPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onSelect'>, SchedulerPartsProps"
   ],
   "contract": {
     "tier": "A",

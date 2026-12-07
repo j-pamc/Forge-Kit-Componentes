@@ -17,7 +17,7 @@ import { ComponentExamples, visibleExamples } from './component-examples';
 import { ComponentMatrix } from './component-matrix';
 import { ApiChapters } from './api-tables';
 import { ComponentPreview, ModePreview } from './component-preview';
-import { CodeBlock } from './code-block';
+import { ExampleCode } from './example-code';
 import { A11yCallout, BuiltWith } from './component-meta';
 
 interface TocItem {
@@ -139,6 +139,21 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
               Replaces: {mode.replaces.join(', ')}
             </Text>
           ) : null}
+          {(() => {
+            // Snippets carry no imports, so a mode that comes from another entry says where.
+            const entries = [...new Set([...mode.migration.matchAll(/from '(@forgekc\/[^']+)'/g)].map((match) => match[1]))];
+            return entries.length > 0 ? (
+              <Text size="sm" color="muted">
+                Import from{' '}
+                {entries.map((entry, index) => (
+                  <span key={entry}>
+                    {index > 0 ? ', ' : ''}
+                    <code>{entry}</code>
+                  </span>
+                ))}
+              </Text>
+            ) : null;
+          })()}
           <div className="site-example__preview">
             <ModeView
               component={name}
@@ -146,7 +161,7 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
               args={mode.example ? api?.examples.find((example) => example.name === mode.example)?.args : undefined}
             />
           </div>
-          <CodeBlock code={mode.migration} />
+          <ExampleCode component={name} code={mode.migration} />
         </article>
       ))}
     </div>
@@ -231,7 +246,7 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
             <Heading level={2}>When to use</Heading>
             {whenToUse ? <Text>{whenToUse}</Text> : null}
             {comparison ? (
-              <div className="site-api-scroll">
+              <div className="site-api-scroll" role="region" aria-label="When to use" tabIndex={0}>
                 <table className="site-api-table">
                   <thead>
                     <tr>
@@ -305,7 +320,8 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
           <section id="usage" className="site-docs-section">
             <Heading level={2}>Usage</Heading>
             <Text color="muted">Copy this snippet into your app and change the props you need.</Text>
-            <CodeBlock
+            <ExampleCode
+              component={name}
               code={singleExample ? code : firstExample ? exampleCode(name, firstExample.args) : code}
             />
           </section>

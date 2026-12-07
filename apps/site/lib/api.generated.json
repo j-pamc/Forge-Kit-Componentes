@@ -9337,12 +9337,12 @@
         "**Range selection:** Shift+click, Shift+Space or Shift+ArrowUp/Down extends from the last anchor to the target across the visible page and unions with the existing selection. Selection logic comes from the P8 CollectionModel.",
         "**Grid semantics:** `grid` renders `role=\"grid\"` with named table, `aria-multiselectable` for multiple selection and `aria-selected` on data rows. The header/body are `rowgroup`, headers `columnheader` and data cells `gridcell`; the selection column counts in `aria-colcount` and the empty row `colspan`.",
         "**Grid focus:** exactly one cell is tabbable (`tabindex=\"0\"`, the rest `-1`); pointer focus moves the active cell; when rows or page change and the active row is gone, focus state resets to the first data cell. Interactive content inside a cell keeps its own keys.",
-        "**Grid keys:** Arrow keys move one cell and swap horizontally under `dir=rtl`; Home/End go to the first/last cell of the row, Ctrl+Home/Ctrl+End to the first/last cell of the grid, PageUp/PageDown move a page (clamped); Space toggles the row selection, Ctrl+A selects the visible page, Enter calls `onRowActivate` and Tab leaves the grid.",
+        "**Grid keys:** Arrow keys move one cell and swap horizontally under `dir=rtl`; Home/End go to the first/last cell of the row, Ctrl+Home/Ctrl+End to the first/last cell of the grid, PageUp/PageDown move a page (clamped); Space toggles the row selection, Ctrl+A selects the visible page, Enter calls `onOpen` and Tab leaves the grid.",
         "**Selection announcement:** a polite live region reports `n selected` in the selection bar, which is rendered only while rows are selected and has a Clear selection button (never rendered while `selection=\"none\"`); the selected row also has `data-fkc-selected`.",
         "**Editing:** `interaction=\"cell-edit\"` makes editable columns (`editable`) start a text input on F2, Enter or double click; the value comes from `editValue` (raw/sort value by default). Editing implies grid mode, so all keyboard navigation stays available around the input.",
         "**Commit and cancel:** Enter or blur validates with `validate(value, row)` and then calls `onCellEdit({ row, rowId, columnId, value })`; Escape cancels without reporting. A validation error keeps the editor open, sets `aria-invalid`, describes the message and announces it.",
         "**Edit announcement and focus:** a polite live region announces `editing` and `editSaved`/`editCanceled`; focus returns to the cell after Enter/Escape, while a blur/Tab commit leaves focus where the user moved it.",
-        "**Non-editable cells:** Enter keeps the primary row action (`onRowActivate`) and F2 does nothing; grid cells expose `aria-readonly` when editing is enabled.",
+        "**Non-editable cells:** Enter keeps the primary row action (`onOpen`) and F2 does nothing; grid cells expose `aria-readonly` when editing is enabled.",
         "**Container layout:** the root observes its own inline size. At 64rem or more every column is shown; between 40 and 64rem columns with priority 4 or 5 are removed from the table (and from `aria-colcount`), the table scrolls horizontally and its first column stays in view; below 40rem the table is replaced by the card list. Priority 1 is never hidden; the default priority is 3.",
         "**Card list:** one card per visible row; priority-1 columns form the card title and priorities 2–3 become label/value pairs. Selection, inline editing (each editable field has an `editCell` button), sorting, page size and pagination still work, and the empty/loading message is rendered as a card.",
         "**Toolbar:** one row above the table. Left: the search field and the quick filters (toggle chips). Right: `Filter` (a count badge while filters are active; it opens the field menu), `Sort by` (a popover listing the sortable columns: choosing the active column flips its direction, any other column starts ascending), `Columns` and the `filterBarEnd` slot (for example Export). Below 40rem these buttons show their icon only; the label stays in the accessible name and as a tooltip. The row wraps on small widths and the page never scrolls horizontally.",
@@ -9614,10 +9614,34 @@
       {
         "name": "selection",
         "kind": "prop",
-        "type": "'none' | 'single' | 'multiple' | DataTableSelectionConfig",
+        "type": "'none' | 'single' | 'multiple'",
         "required": false,
         "default": "'none'",
-        "description": "`none` (default), `single`, `multiple`, or a config with value and change handler."
+        "description": "Row selection mode: `none` (default), `single` or `multiple`."
+      },
+      {
+        "name": "selected",
+        "kind": "prop",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Ids of the selected rows (controlled)."
+      },
+      {
+        "name": "defaultSelected",
+        "kind": "prop",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Ids selected on first render when uncontrolled."
+      },
+      {
+        "name": "onSelect",
+        "kind": "event",
+        "type": "(ids: string[]) => void",
+        "required": false,
+        "default": null,
+        "description": "Called with the ids of the selected rows after every change."
       },
       {
         "name": "expansion",
@@ -9636,7 +9660,7 @@
         "description": "`table` (default), `grid` (APG keyboard grid), `cell-edit` (grid with inline editing) or `row-edit` (edits one row at a time)."
       },
       {
-        "name": "onRowActivate",
+        "name": "onOpen",
         "kind": "event",
         "type": "(row: T) => void",
         "required": false,
@@ -10212,6 +10236,14 @@
         "required": false,
         "default": null,
         "description": "Selected ISO date or `null` (controlled)."
+      },
+      {
+        "name": "defaultValue",
+        "kind": "prop",
+        "type": "ISODate | null",
+        "required": false,
+        "default": null,
+        "description": "Initial date when uncontrolled."
       },
       {
         "name": "onChange",
@@ -11224,10 +11256,18 @@
       {
         "name": "selected",
         "kind": "prop",
-        "type": "string",
+        "type": "string | null",
         "required": false,
         "default": null,
-        "description": "Id of the selected node."
+        "description": "Id of the selected node (controlled)."
+      },
+      {
+        "name": "defaultSelected",
+        "kind": "prop",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": "Initial selected node when uncontrolled; also makes the nodes buttons."
       },
       {
         "name": "onSelect",
@@ -18262,6 +18302,14 @@
         "description": "Id of the selected node."
       },
       {
+        "name": "defaultSelected",
+        "kind": "prop",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Initial selected node when uncontrolled."
+      },
+      {
         "name": "onSelect",
         "kind": "event",
         "type": "(id: string | null) => void",
@@ -18654,6 +18702,14 @@
         "required": false,
         "default": null,
         "description": "Node height in svg units (default 56)."
+      },
+      {
+        "name": "defaultSelected",
+        "kind": "prop",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": "Initial selected node when uncontrolled; also makes the nodes buttons."
       },
       {
         "name": "controls",
@@ -19413,7 +19469,7 @@
     "spec": {
       "purpose": "A project timeline of tasks drawn as white cards on a date scale, with curved dependencies, a sticky compact header and one popover with the details of the selected task. It follows the Timeline view of a Notion database: the component sits flush, the canvas is white and the rows are quiet.",
       "behavior": [
-        "The drawing renders a header of date ticks plus one bar per task; every decorative layer (shading, connectors, today line, labels, draft) is `aria-hidden`. Each bar is a focusable `button` whose accessible name carries the task name, its dates and `Overdue`; activating it (click, Enter or Space) opens a `Popover` (role `dialog`, titled with the task name) with the facts the task has: group, dates and duration, assignee, progress (when set), predecessor names, slack (with `showCritical`) and the critical, conflict and overdue flags written in words. A second activation, Escape or an outside click closes it. The popover ends with an Open action: an `<a href>` when the task has `href`, otherwise a button that calls `onTaskOpen(id)`, otherwise nothing. There is no side table.",
+        "The drawing renders a header of date ticks plus one bar per task; every decorative layer (shading, connectors, today line, labels, draft) is `aria-hidden`. Each bar is a focusable `button` whose accessible name carries the task name, its dates and `Overdue`; activating it (click, Enter or Space) opens a `Popover` (role `dialog`, titled with the task name) with the facts the task has: group, dates and duration, assignee, progress (when set), predecessor names, slack (with `showCritical`) and the critical, conflict and overdue flags written in words. A second activation, Escape or an outside click closes it. The popover ends with an Open action: an `<a href>` when the task has `href`, otherwise a button that calls `onOpen(id)`, otherwise nothing. There is no side table.",
         "Bars sit at their start and end on the chosen scale using the `@forgekc/core` date helpers. Progress is drawn only with `showProgress`, as a subtle fill of the task colour at 12 %, and is available as a percentage in the details. Dependencies are cubic bezier connectors from the end of each predecessor to the start of the task.",
         "Keyboard: bars are all in the tab order; `ArrowUp`, `ArrowDown`, `Home` and `End` walk between them, `Enter` and `Space` open the details, `ArrowLeft`/`ArrowRight` move the task, `Shift+ArrowLeft`/`Shift+ArrowRight` move its end and `Alt+ArrowLeft`/`Alt+ArrowRight` move its start, one day at a time and mirrored under `dir=\"rtl\"`. Every change calls `onTaskChange` with ISO dates and is announced politely.",
         "Pointer: dragging a bar moves it by whole days and dragging either 6 px edge handle resizes it, with a tooltip of the new dates and duration above the bar that disappears on release. Hovering or focusing a bar reveals both resize handles. The round dot on the right edge is dragged onto another bar to add a dependency: a temporary curve follows the pointer, and the drop calls `onDependencyCreate({ from, to })` when given, otherwise `onTaskChange` with the new dependency ids. The keyboard path above is always equivalent. A task whose new end is before its start is rejected and announced. A press that moves less than 3 px is a click and opens the details; a real drag closes them and never opens them.",
@@ -19427,7 +19483,7 @@
         "**DragSession.** Bar drags use `createDragSession`: a press becomes a drag after 3 px, the whole timeline is the one target, the horizontal distance becomes a number of days, and a pointer cancel drops the drag. Moving and resizing by pointer and by keyboard share the same `onTaskChange` path and announcements.",
         "**Canvas and header.** The height is the toolbar (44 px), the header (32 px), the 40 px rows and one \"+ New\" row; it scrolls vertically only when taller than `maxHeight` (default 560 px). Horizontal scrolling is the norm and its thin scrollbar appears on hover. The header is sticky, holds the bold month name above the first day of each month and the muted day numbers, and marks today's number with a red filled circle. The red 1.5 px today line starts under that circle and crosses the rows.",
         "**Bar anatomy.** A bar is 28 px high, radius 6 px, white (`--fkc-color-surface`), with a 1 px border and the small shadow; hover raises the shadow and darkens the border. It holds a 6 px task-colour dot and the medium task name, plus the assignee initials at the right when they fit. Without `showProgress` there is no progress element. When the bar is narrower than its text, the name is drawn to its right in the muted colour. Hovering or focusing the bar reveals two 6 px resize handles, and hover also reveals the round dependency dot.",
-        "**\"+ New\" row.** When `onTaskCreate` is given, a muted row with a plus icon closes the canvas and calls `onTaskCreate()`; dragging on empty canvas draws a draft bar and calls `onTaskCreate({ start, end })` with inclusive ISO dates. Without the prop the row is absent.",
+        "**\"+ New\" row.** When `onCreate` is given, a muted row with a plus icon closes the canvas and calls `onCreate()`; dragging on empty canvas draws a draft bar and calls `onCreate({ start, end })` with inclusive ISO dates. Without the prop the row is absent.",
         "**Dependencies and grid.** Connectors are cubic beziers (`C`) in the muted colour at 60 % opacity and 1.5 px, with a small arrowhead; hovering a bar highlights its connectors. Grid lines are faint vertical lines at each day (day scale) or week start (week scale), weekends are a very light tint, and row separators use the border colour at 50 %. Rows are 40 px with no heavy borders.",
         "**One working component.** The toolbar owns Today, previous/next, the Day/Week/Month/Quarter/Year menu, and an optional `filterBar` slot under it; a page shows one Gantt, never one copy per scale. Changing scale restores the date that was centred in the viewport; Today clears the previous/next offset and centres the real today date. The month range ends with the month of the last task, so a project spanning months is never clipped.",
         "**Live manipulation.** A pointer drag or resize previews the new dates on both the bar and its connectors in the same render, commits through the same `onTaskChange` path on drop, and keeps the resize handles when a resize collapses the bar to one day. A dropped dependency adds the arrow without moving the bars; when an overlay (tooltip) covers the target bar, a geometric hit test on the bar rectangles finds it anyway.",
@@ -22827,6 +22883,180 @@
             }
           }
         ]
+      },
+      {
+        "group": "States",
+        "prop": "",
+        "values": [
+          {
+            "label": "Read only",
+            "args": {
+              "label": "Apollo release plan",
+              "defaultScale": "week",
+              "showProgress": true,
+              "maxHeight": 440,
+              "today": "2026-11-27",
+              "tasks": [
+                {
+                  "id": "research",
+                  "name": "Customer research",
+                  "group": "Discovery",
+                  "start": "2026-11-02",
+                  "end": "2026-11-06",
+                  "progress": 100,
+                  "color": 1,
+                  "assignee": "Maya Chen"
+                },
+                {
+                  "id": "interviews",
+                  "name": "User interviews",
+                  "group": "Discovery",
+                  "start": "2026-11-09",
+                  "end": "2026-11-20",
+                  "progress": 90,
+                  "color": 1,
+                  "assignee": "Maya Chen",
+                  "dependsOn": [
+                    "research"
+                  ]
+                },
+                {
+                  "id": "journey",
+                  "name": "Journey map",
+                  "group": "Design",
+                  "start": "2026-11-16",
+                  "end": "2026-11-20",
+                  "progress": 80,
+                  "color": 2,
+                  "assignee": "Leo Martins",
+                  "dependsOn": [
+                    "interviews"
+                  ]
+                },
+                {
+                  "id": "visual",
+                  "name": "Visual design",
+                  "group": "Design",
+                  "start": "2026-11-18",
+                  "end": "2026-11-25",
+                  "progress": 75,
+                  "color": 3,
+                  "assignee": "Leo Martins",
+                  "dependsOn": [
+                    "journey"
+                  ]
+                },
+                {
+                  "id": "prototype",
+                  "name": "Interactive prototype",
+                  "group": "Design",
+                  "start": "2026-11-23",
+                  "end": "2026-12-02",
+                  "progress": 35,
+                  "color": 4,
+                  "assignee": "Leo Martins",
+                  "dependsOn": [
+                    "visual"
+                  ]
+                },
+                {
+                  "id": "api",
+                  "name": "API contract",
+                  "group": "Delivery",
+                  "start": "2026-11-16",
+                  "end": "2026-11-20",
+                  "progress": 40,
+                  "color": 5,
+                  "assignee": "Priya Nair",
+                  "dependsOn": [
+                    "journey"
+                  ]
+                },
+                {
+                  "id": "frontend",
+                  "name": "Frontend build",
+                  "group": "Delivery",
+                  "start": "2026-11-24",
+                  "end": "2026-12-08",
+                  "progress": 15,
+                  "color": 6,
+                  "assignee": "Sam Okafor",
+                  "dependsOn": [
+                    "prototype",
+                    "api"
+                  ]
+                },
+                {
+                  "id": "content",
+                  "name": "Help centre content",
+                  "group": "Delivery",
+                  "start": "2026-11-23",
+                  "end": "2026-12-04",
+                  "progress": 20,
+                  "color": 8,
+                  "assignee": "Noah Kim",
+                  "dependsOn": [
+                    "interviews"
+                  ]
+                },
+                {
+                  "id": "docs",
+                  "name": "Release notes",
+                  "group": "Delivery",
+                  "start": "2026-12-07",
+                  "end": "2026-12-11",
+                  "progress": 0,
+                  "color": 8,
+                  "assignee": "Noah Kim",
+                  "dependsOn": [
+                    "api",
+                    "content"
+                  ]
+                },
+                {
+                  "id": "qa",
+                  "name": "QA and accessibility",
+                  "group": "Delivery",
+                  "start": "2026-12-09",
+                  "end": "2026-12-14",
+                  "progress": 0,
+                  "color": 7,
+                  "assignee": "Rina Sato",
+                  "dependsOn": [
+                    "frontend",
+                    "docs"
+                  ]
+                },
+                {
+                  "id": "launch",
+                  "name": "Launch",
+                  "group": "Release",
+                  "start": "2026-12-16",
+                  "end": "2026-12-16",
+                  "milestone": true,
+                  "color": "success",
+                  "assignee": "Maya Chen",
+                  "dependsOn": [
+                    "qa"
+                  ]
+                },
+                {
+                  "id": "retro",
+                  "name": "Retrospective",
+                  "group": "Release",
+                  "start": "2026-12-18",
+                  "end": "2026-12-18",
+                  "color": 2,
+                  "assignee": "Sam Okafor",
+                  "dependsOn": [
+                    "launch"
+                  ]
+                }
+              ],
+              "readOnly": true
+            }
+          }
+        ]
       }
     ],
     "props": [
@@ -22865,10 +23095,42 @@
       {
         "name": "filterBar",
         "kind": "slot",
-        "type": "ReactNode",
+        "type": "ReactElement<FilterBarProps>",
         "required": false,
         "default": null,
-        "description": "A `<FilterBar fields={…} />` element rendered under the toolbar; the caller filters `tasks`."
+        "description": "A `<FilterBar fields={…} />` element rendered under the toolbar; cloned with `value`, `onChange` and `count`, and the tasks are filtered by it."
+      },
+      {
+        "name": "filters",
+        "kind": "prop",
+        "type": "FilterState",
+        "required": false,
+        "default": null,
+        "description": "Controlled filter state."
+      },
+      {
+        "name": "defaultFilters",
+        "kind": "prop",
+        "type": "FilterState",
+        "required": false,
+        "default": null,
+        "description": "Initial filter state when uncontrolled."
+      },
+      {
+        "name": "onFiltersChange",
+        "kind": "event",
+        "type": "(state: FilterState) => void",
+        "required": false,
+        "default": null,
+        "description": "Called with the complete next filter state on every change."
+      },
+      {
+        "name": "readOnly",
+        "kind": "prop",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Disables moving, resizing, linking and creating tasks; selecting and opening still work."
       },
       {
         "name": "onTaskChange",
@@ -22887,7 +23149,31 @@
         "description": "Called when the dependency dot is dropped on another bar, with the source and target task ids."
       },
       {
-        "name": "onTaskOpen",
+        "name": "selected",
+        "kind": "prop",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": "Selected task id: the task whose details popover is open. Controlled when given."
+      },
+      {
+        "name": "defaultSelected",
+        "kind": "prop",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": "Initially selected task id when uncontrolled."
+      },
+      {
+        "name": "onSelect",
+        "kind": "event",
+        "type": "(id: string | null) => void",
+        "required": false,
+        "default": null,
+        "description": "Called with the task id when a task is selected, and with `null` when the selection is cleared."
+      },
+      {
+        "name": "onOpen",
         "kind": "event",
         "type": "(id: string) => void",
         "required": false,
@@ -22895,7 +23181,7 @@
         "description": "Called with the task id when the Open action of the details popover is used (when the task has no `href`)."
       },
       {
-        "name": "onTaskCreate",
+        "name": "onCreate",
         "kind": "event",
         "type": "(draft?: { start: string; end: string }) => void",
         "required": false,
@@ -23008,7 +23294,7 @@
       }
     ],
     "extends": [
-      "HTMLAttributes<HTMLDivElement>, GanttPartsProps"
+      "Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'>, GanttPartsProps"
     ],
     "contract": {
       "tier": "A",
@@ -24350,10 +24636,18 @@
       {
         "name": "selected",
         "kind": "prop",
-        "type": "string",
+        "type": "string | null",
         "required": false,
         "default": null,
-        "description": "Id of the selected node."
+        "description": "Id of the selected node (controlled)."
+      },
+      {
+        "name": "defaultSelected",
+        "kind": "prop",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": "Initial selected node when uncontrolled; also makes the nodes buttons."
       },
       {
         "name": "onSelect",
@@ -26273,7 +26567,7 @@
         "**Instructions.** The board has a visually hidden description of the keyboard moves (`instructions` text) referenced by `aria-describedby` on every card. A card whose column is unknown is not rendered and a card of an unknown lane goes to the first lane.",
         "**Filtering.** `applyFilters` runs before layout, so non-matching cards disappear but every column stays visible; a column with no matching cards shows the `noMatches` hint. `filters` is controlled, `defaultFilters` seeds the uncontrolled state, and `onFiltersChange` receives the complete next state. The board renders only the `filterBar` element it is given (see Filtering), so an external bar can drive the same state. The built-in field set covers `title` and `column`; a consumer needing label or assignee fields passes them through `filterBar`.",
         "**Card content.** A card shows its title, a description clamped to two lines, and a meta row with the assignee avatar (initials), ISO due date (an overdue date gets the danger colour and an `Overdue` accessible label), a priority icon and one chip per label. Hover lifts the card with the shadow token; `:focus-visible` keeps a focus ring. `density=\"compact\"` tightens the card and column spacing through `data-fkc-density`.",
-        "**Column chrome.** Each heading carries a `color` dot, the title and the count (`n` or `n / limit`); exceeding the limit (not merely reaching it) adds the `WIP limit exceeded` warning and `data-fkc-wip-exceeded`. A native `<details>` collapses a column to a narrow vertical strip, and a `+ Add card` button at the bottom calls `onCardAdd(columnId)`. The board is a scroll-snap container and columns use the `--fkc-kanban-column-inline-size` token.",
+        "**Column chrome.** Each heading carries a `color` dot, the title and the count (`n` or `n / limit`); exceeding the limit (not merely reaching it) adds the `WIP limit exceeded` warning and `data-fkc-wip-exceeded`. A native `<details>` collapses a column to a narrow vertical strip, and a `+ Add card` button at the bottom calls `onCreate(columnId)`. The board is a scroll-snap container and columns use the `--fkc-kanban-column-inline-size` token.",
         "**Drag visuals.** During a pointer drag the source card is replaced by a placeholder of its measured height with a drop line at the top. The board scrolls when the pointer approaches either edge. After a drop the card settles with a short animation; `prefers-reduced-motion: reduce` removes the animation, the hover lift and smooth scrolling.",
         "**Keyboard grab.** Space picks up a focused card, arrows move the target, Space drops it and Escape cancels. Pickup, movement over a column, cancellation and drop are all announced politely. `Alt+arrows` keeps the direct-move shortcut from rule 3; `readOnly` disables both.",
         "**Empty and loading states.** A column without visible cards shows the `empty` hint (unless filtering, which uses `noMatches`); `loading` replaces the cards with a shimmering skeleton and sets `data-fkc-loading`."
@@ -26366,6 +26660,7 @@
         "data-fkc-over-limit",
         "data-fkc-overdue",
         "data-fkc-readonly",
+        "data-fkc-selected",
         "data-fkc-settle",
         "data-fkc-wip",
         "data-fkc-wip-exceeded"
@@ -27199,6 +27494,30 @@
         "description": "Cards of the board."
       },
       {
+        "name": "selected",
+        "kind": "prop",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": "Selected id. Controlled when given."
+      },
+      {
+        "name": "defaultSelected",
+        "kind": "prop",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": "Initially selected id when uncontrolled."
+      },
+      {
+        "name": "onSelect",
+        "kind": "event",
+        "type": "(id: string | null) => void",
+        "required": false,
+        "default": null,
+        "description": "Called with the id when an item is selected, and with `null` when the selection is cleared."
+      },
+      {
         "name": "lanes",
         "kind": "prop",
         "type": "KanbanLane[]",
@@ -27279,7 +27598,7 @@
         "description": "Accessible name of the board region."
       },
       {
-        "name": "onCardOpen",
+        "name": "onOpen",
         "kind": "event",
         "type": "(cardId: string) => void",
         "required": false,
@@ -27287,7 +27606,7 @@
         "description": "Called with the card id when the card content is activated."
       },
       {
-        "name": "onCardAdd",
+        "name": "onCreate",
         "kind": "event",
         "type": "(columnId: string) => void",
         "required": false,
@@ -27384,7 +27703,7 @@
       }
     ],
     "extends": [
-      "Omit<HTMLAttributes<HTMLDivElement>, 'onMove'>, KanbanPartsProps"
+      "Omit<HTMLAttributes<HTMLDivElement>, 'onMove' | 'onSelect'>, KanbanPartsProps"
     ],
     "contract": {
       "tier": "A",
@@ -32803,9 +33122,17 @@
         "name": "page",
         "kind": "prop",
         "type": "number",
-        "required": true,
+        "required": false,
         "default": null,
-        "description": "Current page, starting at 1."
+        "description": "Current page, starting at 1 (controlled)."
+      },
+      {
+        "name": "defaultPage",
+        "kind": "prop",
+        "type": "number",
+        "required": false,
+        "default": "1",
+        "description": "Initial page when uncontrolled (default 1)."
       },
       {
         "name": "pageSize",
@@ -32962,7 +33289,7 @@
         "`value` / `defaultValue` / `onChange` replace `stages` (kept as alias). `editable`: add a stage after the",
         "Parallel stages share a column (a lane) and are joined by a fork/merge connector with arrowheads. `group` marks",
         "`startedAt` and `endedAt` (ISO strings, timestamps or `Date`) are shown as `HH:MM` and `elapsed` in milliseconds as",
-        "`onStageClick` fires with `onSelect`; activating a stage opens a small menu with `onRetry` and `onOpenLog` (using",
+        "`onOpen` fires with `onSelect`; activating a stage opens a small menu with `onRetry` and `onOpenLog` (using",
         "A legend lists the five statuses by text and a coloured dot, so status is never colour alone. Status, time and",
         "Keyboard navigation (arrows, Home/End, +/-/0) is unchanged; the toggle of a collapsed group is a focusable button."
       ],
@@ -33525,7 +33852,7 @@
         "description": ""
       },
       {
-        "name": "onStageClick",
+        "name": "onOpen",
         "kind": "event",
         "type": "(id: string) => void",
         "required": false,
@@ -33595,6 +33922,14 @@
         "required": false,
         "default": null,
         "description": "Node height in svg units (default 56)."
+      },
+      {
+        "name": "defaultSelected",
+        "kind": "prop",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": "Initial selected node when uncontrolled; also makes the nodes buttons."
       },
       {
         "name": "fitKey",
@@ -34493,6 +34828,15 @@
               "value": "pro",
               "checked": true
             }
+          },
+          {
+            "label": "Default checked",
+            "args": {
+              "label": "Pro plan",
+              "name": "plan",
+              "value": "pro",
+              "defaultChecked": true
+            }
           }
         ]
       }
@@ -34505,6 +34849,14 @@
         "required": false,
         "default": null,
         "description": "Checked state (controlled)."
+      },
+      {
+        "name": "defaultChecked",
+        "kind": "prop",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Initial state when uncontrolled."
       },
       {
         "name": "onChange",
@@ -34524,7 +34876,7 @@
       }
     ],
     "extends": [
-      "Omit< InputHTMLAttributes<HTMLInputElement>, 'checked' | 'defaultChecked' | 'onChange' | 'children' | 'color' | 'size' >, RadioPartsProps"
+      "Omit< InputHTMLAttributes<HTMLInputElement>, 'checked' | 'onChange' | 'children' | 'color' | 'size' >, RadioPartsProps"
     ],
     "contract": null
   },
@@ -36395,12 +36747,12 @@
         "The header has previous, next, today and a view switcher (`role=\"radiogroup\"` of buttons); the title is the Intl-formatted visible range. All calendar maths goes through the `@forgekc/core` date helpers.",
         "The agenda view is a chronological `ul` grouped by day with every event as a button; it is always offered by the view switcher.",
         "Week and day views render a time grid (`role=\"grid\"`) with events as buttons positioned by time; month renders a grid of days with event chips and a `+n more` indicator. Grids scroll inside their own container and never widen the page. Day lanes keep a minimum width so slots and overlapping event buttons stay at least 24 px by 24 px targets.",
-        "Arrow keys move the focused slot or event cell by day or step (mirrored under `dir=\"rtl\"`); Enter on a slot creates a one-step range, Enter on an event opens it; Alt+Arrow moves an event by step or day and Alt+Shift+Arrow resizes it, with the new ISO values sent to `onEventMove` / `onEventResize`; moves are announced in a polite live region. A slot covered by an event is `aria-hidden` and not a tab stop — the event button is its accessible and pointer target — but the grid's arrow keys can still focus it.",
+        "Arrow keys move the focused slot or event cell by day or step (mirrored under `dir=\"rtl\"`); Enter on a slot creates a one-step range, Enter on an event opens it; Alt+Arrow moves an event by step or day and Alt+Shift+Arrow resizes it, with the new ISO values sent to `onMove` / `onResize`; moves are announced in a polite live region. A slot covered by an event is `aria-hidden` and not a tab stop — the event button is its accessible and pointer target — but the grid's arrow keys can still focus it.",
         "Pointer down on an empty slot then drag creates a range; dragging an event body moves it; dragging its bottom edge resizes it. Every pointer action has the keyboard equivalent above.",
         "Overlapping events share the column width. All times are local, with no time zone conversion.",
         "The previous and next chevrons mirror in right-to-left.",
         "**Filtering.** `applyFilters` runs before layout from `filters` / `defaultFilters`, so non-matching events disappear from every view. `filters` is controlled, `defaultFilters` seeds the uncontrolled state and `onFiltersChange` receives the complete next state. The scheduler renders only the `filterBar` element it is given (see Filtering), so an external bar can drive the same state.",
-        "**Month overflow.** A day shows at most `maxEventsPerDay` chips (default 3); the remaining count is a `+n more` button. Clicking or pressing Enter on it opens a `role=\"dialog\"` popover anchored to the day cell with the day title, a close button and ALL that day's events (time, title, colour). Popover events call `onEventOpen` like grid events; Escape closes the popover and returns focus to the trigger. `onMoreClick` overrides the popover with the day (for example to switch to day view). On narrow screens the chips are replaced by dots and a count, and tapping the day cell opens the same list."
+        "**Month overflow.** A day shows at most `maxEventsPerDay` chips (default 3); the remaining count is a `+n more` button. Clicking or pressing Enter on it opens a `role=\"dialog\"` popover anchored to the day cell with the day title, a close button and ALL that day's events (time, title, colour). Popover events call `onOpen` like grid events; Escape closes the popover and returns focus to the trigger. `onMoreClick` overrides the popover with the day (for example to switch to day view). On narrow screens the chips are replaced by dots and a count, and tapping the day cell opens the same list."
       ],
       "a11y": []
     },
@@ -36469,6 +36821,7 @@
         "data-fkc-more-trigger",
         "data-fkc-outside",
         "data-fkc-popover",
+        "data-fkc-selected",
         "data-fkc-view=agenda"
       ]
     },
@@ -37039,6 +37392,44 @@
             }
           }
         ]
+      },
+      {
+        "group": "States",
+        "prop": "",
+        "values": [
+          {
+            "label": "Read only",
+            "args": {
+              "label": "Team calendar",
+              "defaultDate": "2026-11-12",
+              "events": [
+                {
+                  "id": "a",
+                  "title": "Sprint planning",
+                  "start": "2026-11-12T09:00",
+                  "end": "2026-11-12T10:00",
+                  "color": "#2563eb"
+                },
+                {
+                  "id": "b",
+                  "title": "Design review",
+                  "start": "2026-11-13T14:00",
+                  "end": "2026-11-13T15:30",
+                  "color": "#9333ea"
+                },
+                {
+                  "id": "c",
+                  "title": "Retrospective",
+                  "start": "2026-11-12T11:00",
+                  "end": "2026-11-12T12:00",
+                  "color": "#16a34a"
+                }
+              ],
+              "defaultView": "week",
+              "readOnly": true
+            }
+          }
+        ]
       }
     ],
     "props": [
@@ -37049,6 +37440,46 @@
         "required": true,
         "default": null,
         "description": "Events to display."
+      },
+      {
+        "name": "today",
+        "kind": "prop",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "ISO date treated as today by the Today button, its shortcut and the initial date. Defaults to the system date."
+      },
+      {
+        "name": "readOnly",
+        "kind": "prop",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Disables creating, moving and resizing events; selecting and opening still work."
+      },
+      {
+        "name": "selected",
+        "kind": "prop",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": "Selected id. Controlled when given."
+      },
+      {
+        "name": "defaultSelected",
+        "kind": "prop",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": "Initially selected id when uncontrolled."
+      },
+      {
+        "name": "onSelect",
+        "kind": "event",
+        "type": "(id: string | null) => void",
+        "required": false,
+        "default": null,
+        "description": "Called with the id when an item is selected, and with `null` when the selection is cleared."
       },
       {
         "name": "filterBar",
@@ -37139,7 +37570,7 @@
         "description": "Resources shown as columns in the day view."
       },
       {
-        "name": "onEventCreate",
+        "name": "onCreate",
         "kind": "event",
         "type": "(range: { start: string; end: string; resourceId?: string }) => void",
         "required": false,
@@ -37147,7 +37578,7 @@
         "description": "Called with the range of an empty slot activated with Enter or the pointer."
       },
       {
-        "name": "onEventMove",
+        "name": "onMove",
         "kind": "event",
         "type": "(id: string, start: string, end: string) => void",
         "required": false,
@@ -37155,7 +37586,7 @@
         "description": "Called with the new ISO start and end when an event is moved."
       },
       {
-        "name": "onEventResize",
+        "name": "onResize",
         "kind": "event",
         "type": "(id: string, start: string, end: string) => void",
         "required": false,
@@ -37163,7 +37594,7 @@
         "description": "Called with the new ISO start and end when an event is resized."
       },
       {
-        "name": "onEventOpen",
+        "name": "onOpen",
         "kind": "event",
         "type": "(id: string) => void",
         "required": false,
@@ -37292,7 +37723,7 @@
       }
     ],
     "extends": [
-      "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>, SchedulerPartsProps"
+      "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onSelect'>, SchedulerPartsProps"
     ],
     "contract": {
       "tier": "A",

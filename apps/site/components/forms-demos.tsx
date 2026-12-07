@@ -184,7 +184,7 @@ const comparison: Array<{ situation: string; use: string; why: string }> = [
 /** The "use X when" table for the Forms guide. */
 export function FormsComparison() {
   return (
-    <div className="site-api-scroll">
+    <div className="site-api-scroll" role="region" aria-label="When to use each forms layer" tabIndex={0}>
       <table className="site-api-table">
         <caption className="fkc-visually-hidden">When to use each forms layer</caption>
         <thead>

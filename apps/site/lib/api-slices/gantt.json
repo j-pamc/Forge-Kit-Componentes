@@ -3,7 +3,7 @@
   "spec": {
     "purpose": "A project timeline of tasks drawn as white cards on a date scale, with curved dependencies, a sticky compact header and one popover with the details of the selected task. It follows the Timeline view of a Notion database: the component sits flush, the canvas is white and the rows are quiet.",
     "behavior": [
-      "The drawing renders a header of date ticks plus one bar per task; every decorative layer (shading, connectors, today line, labels, draft) is `aria-hidden`. Each bar is a focusable `button` whose accessible name carries the task name, its dates and `Overdue`; activating it (click, Enter or Space) opens a `Popover` (role `dialog`, titled with the task name) with the facts the task has: group, dates and duration, assignee, progress (when set), predecessor names, slack (with `showCritical`) and the critical, conflict and overdue flags written in words. A second activation, Escape or an outside click closes it. The popover ends with an Open action: an `<a href>` when the task has `href`, otherwise a button that calls `onTaskOpen(id)`, otherwise nothing. There is no side table.",
+      "The drawing renders a header of date ticks plus one bar per task; every decorative layer (shading, connectors, today line, labels, draft) is `aria-hidden`. Each bar is a focusable `button` whose accessible name carries the task name, its dates and `Overdue`; activating it (click, Enter or Space) opens a `Popover` (role `dialog`, titled with the task name) with the facts the task has: group, dates and duration, assignee, progress (when set), predecessor names, slack (with `showCritical`) and the critical, conflict and overdue flags written in words. A second activation, Escape or an outside click closes it. The popover ends with an Open action: an `<a href>` when the task has `href`, otherwise a button that calls `onOpen(id)`, otherwise nothing. There is no side table.",
       "Bars sit at their start and end on the chosen scale using the `@forgekc/core` date helpers. Progress is drawn only with `showProgress`, as a subtle fill of the task colour at 12 %, and is available as a percentage in the details. Dependencies are cubic bezier connectors from the end of each predecessor to the start of the task.",
       "Keyboard: bars are all in the tab order; `ArrowUp`, `ArrowDown`, `Home` and `End` walk between them, `Enter` and `Space` open the details, `ArrowLeft`/`ArrowRight` move the task, `Shift+ArrowLeft`/`Shift+ArrowRight` move its end and `Alt+ArrowLeft`/`Alt+ArrowRight` move its start, one day at a time and mirrored under `dir=\"rtl\"`. Every change calls `onTaskChange` with ISO dates and is announced politely.",
       "Pointer: dragging a bar moves it by whole days and dragging either 6 px edge handle resizes it, with a tooltip of the new dates and duration above the bar that disappears on release. Hovering or focusing a bar reveals both resize handles. The round dot on the right edge is dragged onto another bar to add a dependency: a temporary curve follows the pointer, and the drop calls `onDependencyCreate({ from, to })` when given, otherwise `onTaskChange` with the new dependency ids. The keyboard path above is always equivalent. A task whose new end is before its start is rejected and announced. A press that moves less than 3 px is a click and opens the details; a real drag closes them and never opens them.",
@@ -17,7 +17,7 @@
       "**DragSession.** Bar drags use `createDragSession`: a press becomes a drag after 3 px, the whole timeline is the one target, the horizontal distance becomes a number of days, and a pointer cancel drops the drag. Moving and resizing by pointer and by keyboard share the same `onTaskChange` path and announcements.",
       "**Canvas and header.** The height is the toolbar (44 px), the header (32 px), the 40 px rows and one \"+ New\" row; it scrolls vertically only when taller than `maxHeight` (default 560 px). Horizontal scrolling is the norm and its thin scrollbar appears on hover. The header is sticky, holds the bold month name above the first day of each month and the muted day numbers, and marks today's number with a red filled circle. The red 1.5 px today line starts under that circle and crosses the rows.",
       "**Bar anatomy.** A bar is 28 px high, radius 6 px, white (`--fkc-color-surface`), with a 1 px border and the small shadow; hover raises the shadow and darkens the border. It holds a 6 px task-colour dot and the medium task name, plus the assignee initials at the right when they fit. Without `showProgress` there is no progress element. When the bar is narrower than its text, the name is drawn to its right in the muted colour. Hovering or focusing the bar reveals two 6 px resize handles, and hover also reveals the round dependency dot.",
-      "**\"+ New\" row.** When `onTaskCreate` is given, a muted row with a plus icon closes the canvas and calls `onTaskCreate()`; dragging on empty canvas draws a draft bar and calls `onTaskCreate({ start, end })` with inclusive ISO dates. Without the prop the row is absent.",
+      "**\"+ New\" row.** When `onCreate` is given, a muted row with a plus icon closes the canvas and calls `onCreate()`; dragging on empty canvas draws a draft bar and calls `onCreate({ start, end })` with inclusive ISO dates. Without the prop the row is absent.",
       "**Dependencies and grid.** Connectors are cubic beziers (`C`) in the muted colour at 60 % opacity and 1.5 px, with a small arrowhead; hovering a bar highlights its connectors. Grid lines are faint vertical lines at each day (day scale) or week start (week scale), weekends are a very light tint, and row separators use the border colour at 50 %. Rows are 40 px with no heavy borders.",
       "**One working component.** The toolbar owns Today, previous/next, the Day/Week/Month/Quarter/Year menu, and an optional `filterBar` slot under it; a page shows one Gantt, never one copy per scale. Changing scale restores the date that was centred in the viewport; Today clears the previous/next offset and centres the real today date. The month range ends with the month of the last task, so a project spanning months is never clipped.",
       "**Live manipulation.** A pointer drag or resize previews the new dates on both the bar and its connectors in the same render, commits through the same `onTaskChange` path on drop, and keeps the resize handles when a resize collapses the bar to one day. A dropped dependency adds the arrow without moving the bars; when an overlay (tooltip) covers the target bar, a geometric hit test on the bar rectangles finds it anyway.",
@@ -3417,6 +3417,180 @@
           }
         }
       ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Apollo release plan",
+            "defaultScale": "week",
+            "showProgress": true,
+            "maxHeight": 440,
+            "today": "2026-11-27",
+            "tasks": [
+              {
+                "id": "research",
+                "name": "Customer research",
+                "group": "Discovery",
+                "start": "2026-11-02",
+                "end": "2026-11-06",
+                "progress": 100,
+                "color": 1,
+                "assignee": "Maya Chen"
+              },
+              {
+                "id": "interviews",
+                "name": "User interviews",
+                "group": "Discovery",
+                "start": "2026-11-09",
+                "end": "2026-11-20",
+                "progress": 90,
+                "color": 1,
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "research"
+                ]
+              },
+              {
+                "id": "journey",
+                "name": "Journey map",
+                "group": "Design",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 80,
+                "color": 2,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "visual",
+                "name": "Visual design",
+                "group": "Design",
+                "start": "2026-11-18",
+                "end": "2026-11-25",
+                "progress": 75,
+                "color": 3,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "prototype",
+                "name": "Interactive prototype",
+                "group": "Design",
+                "start": "2026-11-23",
+                "end": "2026-12-02",
+                "progress": 35,
+                "color": 4,
+                "assignee": "Leo Martins",
+                "dependsOn": [
+                  "visual"
+                ]
+              },
+              {
+                "id": "api",
+                "name": "API contract",
+                "group": "Delivery",
+                "start": "2026-11-16",
+                "end": "2026-11-20",
+                "progress": 40,
+                "color": 5,
+                "assignee": "Priya Nair",
+                "dependsOn": [
+                  "journey"
+                ]
+              },
+              {
+                "id": "frontend",
+                "name": "Frontend build",
+                "group": "Delivery",
+                "start": "2026-11-24",
+                "end": "2026-12-08",
+                "progress": 15,
+                "color": 6,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "prototype",
+                  "api"
+                ]
+              },
+              {
+                "id": "content",
+                "name": "Help centre content",
+                "group": "Delivery",
+                "start": "2026-11-23",
+                "end": "2026-12-04",
+                "progress": 20,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "interviews"
+                ]
+              },
+              {
+                "id": "docs",
+                "name": "Release notes",
+                "group": "Delivery",
+                "start": "2026-12-07",
+                "end": "2026-12-11",
+                "progress": 0,
+                "color": 8,
+                "assignee": "Noah Kim",
+                "dependsOn": [
+                  "api",
+                  "content"
+                ]
+              },
+              {
+                "id": "qa",
+                "name": "QA and accessibility",
+                "group": "Delivery",
+                "start": "2026-12-09",
+                "end": "2026-12-14",
+                "progress": 0,
+                "color": 7,
+                "assignee": "Rina Sato",
+                "dependsOn": [
+                  "frontend",
+                  "docs"
+                ]
+              },
+              {
+                "id": "launch",
+                "name": "Launch",
+                "group": "Release",
+                "start": "2026-12-16",
+                "end": "2026-12-16",
+                "milestone": true,
+                "color": "success",
+                "assignee": "Maya Chen",
+                "dependsOn": [
+                  "qa"
+                ]
+              },
+              {
+                "id": "retro",
+                "name": "Retrospective",
+                "group": "Release",
+                "start": "2026-12-18",
+                "end": "2026-12-18",
+                "color": 2,
+                "assignee": "Sam Okafor",
+                "dependsOn": [
+                  "launch"
+                ]
+              }
+            ],
+            "readOnly": true
+          }
+        }
+      ]
     }
   ],
   "props": [
@@ -3455,10 +3629,42 @@
     {
       "name": "filterBar",
       "kind": "slot",
-      "type": "ReactNode",
+      "type": "ReactElement<FilterBarProps>",
       "required": false,
       "default": null,
-      "description": "A `<FilterBar fields={…} />` element rendered under the toolbar; the caller filters `tasks`."
+      "description": "A `<FilterBar fields={…} />` element rendered under the toolbar; cloned with `value`, `onChange` and `count`, and the tasks are filtered by it."
+    },
+    {
+      "name": "filters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Controlled filter state."
+    },
+    {
+      "name": "defaultFilters",
+      "kind": "prop",
+      "type": "FilterState",
+      "required": false,
+      "default": null,
+      "description": "Initial filter state when uncontrolled."
+    },
+    {
+      "name": "onFiltersChange",
+      "kind": "event",
+      "type": "(state: FilterState) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the complete next filter state on every change."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Disables moving, resizing, linking and creating tasks; selecting and opening still work."
     },
     {
       "name": "onTaskChange",
@@ -3477,7 +3683,31 @@
       "description": "Called when the dependency dot is dropped on another bar, with the source and target task ids."
     },
     {
-      "name": "onTaskOpen",
+      "name": "selected",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Selected task id: the task whose details popover is open. Controlled when given."
+    },
+    {
+      "name": "defaultSelected",
+      "kind": "prop",
+      "type": "string | null",
+      "required": false,
+      "default": null,
+      "description": "Initially selected task id when uncontrolled."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string | null) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the task id when a task is selected, and with `null` when the selection is cleared."
+    },
+    {
+      "name": "onOpen",
       "kind": "event",
       "type": "(id: string) => void",
       "required": false,
@@ -3485,7 +3715,7 @@
       "description": "Called with the task id when the Open action of the details popover is used (when the task has no `href`)."
     },
     {
-      "name": "onTaskCreate",
+      "name": "onCreate",
       "kind": "event",
       "type": "(draft?: { start: string; end: string }) => void",
       "required": false,
@@ -3598,7 +3828,7 @@
     }
   ],
   "extends": [
-    "HTMLAttributes<HTMLDivElement>, GanttPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'>, GanttPartsProps"
   ],
   "contract": {
     "tier": "A",

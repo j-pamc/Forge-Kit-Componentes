@@ -1,13 +1,16 @@
 'use client';
 
-import { createElement, useState } from 'react';
-import { Button, ErrorBoundary, Text } from '@forgekc/react';
+import { createElement, useEffect, useState } from 'react';
+import { Button, ErrorBoundary, Skeleton, Text } from '@forgekc/react';
 import { useLazyComponent } from '@/lib/component-loaders';
 import { Preview, type ModePreviewProps } from '../shell';
 
 export default function ModeModule(props: ModePreviewProps) {
   const { component, mode, args } = props;
-const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  // A lazy component's loading fallback is a <span>, which is not valid inside <tbody>: the rows mount after hydration.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const Component = useLazyComponent(component);
   if (!Component || !args) {
@@ -29,7 +32,7 @@ const [open, setOpen] = useState(false);
     return (
       <Preview name="skeleton-table-row">
         <table>
-          <tbody>{createElement(Component, args)}</tbody>
+          <tbody>{mounted ? <Skeleton {...(args as object)} /> : null}</tbody>
         </table>
       </Preview>
     );
