@@ -24,6 +24,30 @@
       "required": false,
       "default": null,
       "description": "CSP nonce, when the app uses one."
+    },
+    {
+      "name": "cookieName",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Cookie that stores the visitor's choice."
+    },
+    {
+      "name": "attribute",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Attribute written on <html>."
+    },
+    {
+      "name": "defaultMode",
+      "kind": "prop",
+      "type": "'system' | 'light' | 'dark'",
+      "required": false,
+      "default": null,
+      "description": "Value used when the cookie is absent."
     }
   ],
   "extends": [

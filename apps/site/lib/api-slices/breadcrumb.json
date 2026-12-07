@@ -1,7 +1,7 @@
 {
   "entry": "@forgekc/react",
   "spec": {
-    "purpose": "Location trail built from explicit items or from a pathname, with automatic collapsing (`maxItems`) and an expand affordance. Pathname mode absorbs the AutoBreadcrumb behaviour; AutoBreadcrumb is now a deprecated wrapper around this component.",
+    "purpose": "Location trail built from explicit items or from a pathname, with automatic collapsing (`maxItems`) and an expand affordance. Pathname mode builds the trail from a route.",
     "behavior": [
       "**`nav` + `aria-label`** (`breadcrumb.label`) and an ordered list — hierarchy is semantic, not visual.",
       "**Either source:** `items` renders the supplied trail; `pathname` builds it exactly as AutoBreadcrumb did (root at `/`, cumulative segments, route labels, humanised unknown segments, invalid percent escapes repaired, no raw slugs or `%` shown). The **last crumb is always the current page**: it renders as `span.fkc-breadcrumb__text[aria-current=\"page\"]` and is never a link or a button, even when `href` or `onClick` is supplied (T1297). Every other crumb is an `<a>` when `href` is given, a `<button>` when `onClick` is given, and static text when neither is given.",

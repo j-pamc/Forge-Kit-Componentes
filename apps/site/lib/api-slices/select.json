@@ -1,7 +1,7 @@
 {
   "entry": "@forgekc/react",
   "spec": {
-    "purpose": "The single choice-list component. It picks one value from a fixed list; `multiple` picks several values and shows them as chips (with `+N` overflow, clear-all, select-all and a maximum); and `editable` (with `onSearch` and `creatable`) is the free-text field with suggestions, local or loaded as the user types. **Which one to use.** Select with no extra prop replaces the old Select. `Select multiple` replaces MultiSelect; `Select editable` replaces Combobox (add `creatable` to keep free text). All modes share the popup list (`OptionListbox`), the positioning, the windowing of long lists, the `ListOption` model (`description`, `icon`, `group`, `keywords`), `renderOption`/`renderValue`, check marks and grouped options. MultiSelect and Combobox remain exported as deprecated thin wrappers for one major version (decision 2026-11-27, T1021). ## When to use Use Select with `multiple` when the user picks values from a known list, such as team members. Add `creatable` for the occasional new value. | Question | Select `multiple` | TagsInput | | --- | --- | --- | | Free text? | No — picks from the options | Yes — the typed text becomes a tag | | List of options? | Yes — a known list of options | Optional suggestions only | | Validation per tag? | No — the options are already known | Yes — `validate` checks each tag | See [TagsInput](./TagsInput.md) when the user types free text — emails, keywords or labels — and anything typed becomes a tag.",
+    "purpose": "The single choice-list component. It picks one value from a fixed list; `multiple` picks several values and shows them as chips (with `+N` overflow, clear-all, select-all and a maximum); and `editable` (with `onSearch` and `creatable`) is the free-text field with suggestions, local or loaded as the user types. **Which one to use.** Select with no extra prop replaces the old Select. `Select multiple` replaces MultiSelect; `Select editable` replaces Combobox (add `creatable` to keep free text). All modes share the popup list (`OptionListbox`), the positioning, the windowing of long lists, the `ListOption` model (`description`, `icon`, `group`, `keywords`), `renderOption`/`renderValue`, check marks and grouped options. `multiple` and `editable` replace the former MultiSelect and Combobox components. ## When to use Use Select with `multiple` when the user picks values from a known list, such as team members. Add `creatable` for the occasional new value. | Question | Select `multiple` | TagsInput | | --- | --- | --- | | Free text? | No — picks from the options | Yes — the typed text becomes a tag | | List of options? | Yes — a known list of options | Optional suggestions only | | Validation per tag? | No — the options are already known | Yes — `validate` checks each tag | See [TagsInput](./TagsInput.md) when the user types free text — emails, keywords or labels — and anything typed becomes a tag.",
     "behavior": [
       "**Open:** click on trigger toggles; `Alt+ArrowDown`/`Alt+ArrowUp` open; with focus closed, `ArrowDown`/`ArrowUp` open. **`Enter`/`Space` are handled in keydown in both states with `preventDefault`** — deterministic in every environment and immune to the native click double-toggle race (spec amendment during test design, 2026-11-08).",
       "**While open, focus stays on the trigger** (APG select-only): `aria-activedescendant` points at the active option; the active option renders `data-fkc-state=\"active\"` and is scrolled into view (`scrollIntoView({ block: 'nearest' })`, guarded).",
@@ -395,7 +395,240 @@
       }
     }
   ],
-  "matrix": [],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "fullWidth": true
+          }
+        },
+        {
+          "label": "Clearable",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "clearable": true
+          }
+        },
+        {
+          "label": "Loading",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "loading": true
+          }
+        },
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "disabled": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "readOnly": true
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "required": true
+          }
+        }
+      ]
+    }
+  ],
   "props": [
     {
       "name": "color",
@@ -412,6 +645,406 @@
       "required": false,
       "default": null,
       "description": "Surface color for the trigger: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "multiple",
+      "kind": "prop",
+      "type": "false",
+      "required": false,
+      "default": "false",
+      "description": "chips in the trigger with `+N` overflow and clear-all; selects several values; selecting keeps the list open"
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "defaultValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(value: string | undefined) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the value (or the edited text in editable mode), not the event."
+    },
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Fill the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "options",
+      "kind": "prop",
+      "type": "SelectOption[]",
+      "required": true,
+      "default": null,
+      "description": "flat model; groups derived via `groupBy` or `option.group`"
+    },
+    {
+      "name": "searchValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "The search text of `editable` + `multiple` (where `value` holds the selected values). Controlled equivalent of the text the user types in the trigger."
+    },
+    {
+      "name": "defaultSearchValue",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Initial search text of `editable` + `multiple` when it is uncontrolled."
+    },
+    {
+      "name": "onSearchValueChange",
+      "kind": "event",
+      "type": "(text: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives the next search text of `editable` + `multiple`."
+    },
+    {
+      "name": "placeholder",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "clearable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "loading",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "`loading` sets `aria-busy` on the trigger"
+    },
+    {
+      "name": "emptyText",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Overrides the empty and no-results text in every mode (`emptyMessage` remains the editable alias)."
+    },
+    {
+      "name": "groupBy",
+      "kind": "prop",
+      "type": "(option: SelectOption) => string | undefined",
+      "required": false,
+      "default": null,
+      "description": "Groups in first-appearance order; undefined → ungrouped tail. `option.group` is the fallback."
+    },
+    {
+      "name": "renderOption",
+      "kind": "slot",
+      "type": "( option: SelectOption, state: { selected: boolean; active: boolean; disabled: boolean; query?: string } ) => ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Full control over the option row content. The row keeps its role, state and click handling."
+    },
+    {
+      "name": "renderValue",
+      "kind": "slot",
+      "type": "(option: SelectOption | undefined) => ReactNode",
+      "required": false,
+      "default": null,
+      "description": "Full control over the trigger value; in multiple mode it renders each chip's content."
+    },
+    {
+      "name": "searchable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows a search field above the options. Defaults to true when there are more than 10 options. Filtering is accent-insensitive over label, description and keywords."
+    },
+    {
+      "name": "editable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Turns the trigger into a text input (Combobox mode): local filtering, or a remote source through `onSearch`. With `multiple`, the input doubles as the chip entry field."
+    },
+    {
+      "name": "creatable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Free text is kept on Enter when no option matches (Combobox `allowCustomValue`)."
+    },
+    {
+      "name": "onCreate",
+      "kind": "event",
+      "type": "(value: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Receives a free value accepted by Enter when `creatable` is on."
+    },
+    {
+      "name": "closeOnSelect",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Closes the popup after a selection. Defaults to true in single mode and false in multiple mode, where toggling rows keeps the list open."
+    },
+    {
+      "name": "onSearch",
+      "kind": "event",
+      "type": "(query: string) => SelectOption[] | Promise<SelectOption[]>",
+      "required": false,
+      "default": null,
+      "description": "Remote source for `editable`; debounced and stale-cancelled. Local `options` are ignored."
+    },
+    {
+      "name": "minChars",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "0",
+      "description": "Minimum text length before the editable list opens or the remote search runs."
+    },
+    {
+      "name": "debounce",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "300",
+      "description": "Debounce of the remote search, in milliseconds (default 300)."
+    },
+    {
+      "name": "highlightMatch",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "description": "Wrap the first match in the option label (editable, default true)."
+    },
+    {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(option: SelectOption) => void",
+      "required": false,
+      "default": null,
+      "description": "Fires when an option is picked (editable and multiple modes)."
+    },
+    {
+      "name": "emptyMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Overrides the editable no-matches text."
+    },
+    {
+      "name": "native",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Native <select> path (mobile-friendly), no popup. Single mode only."
+    },
+    {
+      "name": "open",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Controlled open state; pair with onOpenChange."
+    },
+    {
+      "name": "defaultOpen",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Initial open state when uncontrolled."
+    },
+    {
+      "name": "onOpenChange",
+      "kind": "event",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the next open state."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the message."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message (overrides a string `error`)."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": "'md'",
+      "description": "Control height token."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the component."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "The value can be read, focused and copied but not changed: the list never opens and `onChange` never fires."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name. Multiple form values render one hidden input per selected value."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks the field as required."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "SelectTexts",
+      "required": false,
+      "default": null,
+      "description": "keys in messages.en.json"
+    },
+    {
+      "name": "virtual",
+      "kind": "prop",
+      "type": "boolean | number",
+      "required": false,
+      "default": null,
+      "description": "Window the options (only visible rows in the DOM). `true` or a number = minimum option count; default 100; `false` disables. Ignored with groups."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Applied to the root; `data-*`, `id` and other attributes also land on the root."
+    },
+    {
+      "name": "style",
+      "kind": "prop",
+      "type": "CSSProperties",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "id",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Id of the root element (the trigger keeps its generated id and ARIA wiring)."
+    },
+    {
+      "name": "controlRef",
+      "kind": "prop",
+      "type": "Ref<HTMLButtonElement | HTMLInputElement>",
+      "required": false,
+      "default": null,
+      "description": "Ref to the interactive control (the button, or the input in editable/multiple modes)."
+    },
+    {
+      "name": "maxSelections",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Maximum number of selected values in multiple mode; further options become disabled."
+    },
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Alias of `maxSelections`, for a compact multiple Select (`max={3}`)."
+    },
+    {
+      "name": "selectAll",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Adds a first row that selects or clears every enabled option in multiple mode (default false)."
+    },
+    {
+      "name": "maxVisibleChips",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": "3",
+      "description": "Chips shown before the `+N` overflow chip in multiple mode (default 3)."
     }
   ],
   "extends": [],

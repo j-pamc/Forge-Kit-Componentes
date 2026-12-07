@@ -1,7 +1,7 @@
 {
   "entry": "@forgekc/react",
   "spec": {
-    "purpose": "One image component with three modes: a plain image (`variant=\"image\"`), a small tinted icon (`variant=\"icon\"`, formerly ImageIcon) and a brand logo that switches with the theme (`variant=\"logo\"`, formerly Logo). All modes load lazily, keep their box stable and fall back when the image fails. `ImageIcon` and `Logo` are deprecated aliases that forward to this component.",
+    "purpose": "One image component with three modes: a plain image (`variant=\"image\"`), a small tinted icon (`variant=\"icon\"`) and a brand logo that switches with the theme (`variant=\"logo\"`). All modes load lazily, keep their box stable and fall back when the image fails.",
     "behavior": [
       "Renders an `img` with `loading=\"lazy\"`, `decoding=\"async\"`, the given `alt` and the `width`/`height` attributes; the wrapper carries the CSS `aspect-ratio`, so nothing shifts.",
       "On `error` the `img` is replaced by the fallback, and `role=\"img\"` with the alt text is kept for assistive technology.",

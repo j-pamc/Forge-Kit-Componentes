@@ -826,8 +826,8 @@
       "kind": "prop",
       "type": "number",
       "required": false,
-      "default": "1",
-      "description": "0 = Sunday.. 6 = Saturday."
+      "default": null,
+      "description": "0 = Sunday.. 6 = Saturday (defaults from the locale, like DatePicker)."
     },
     {
       "name": "locale",

@@ -800,6 +800,168 @@
       ]
     },
     {
+      "group": "Direction",
+      "prop": "direction",
+      "values": [
+        {
+          "label": "down",
+          "args": {
+            "label": "Expense approval",
+            "defaultValue": {
+              "version": 1,
+              "notation": "flowchart",
+              "name": "Expense approval",
+              "nodes": [
+                {
+                  "id": "start",
+                  "kind": "start",
+                  "label": "Receipt received"
+                },
+                {
+                  "id": "check",
+                  "kind": "process",
+                  "label": "Check the receipt"
+                },
+                {
+                  "id": "ok",
+                  "kind": "decision",
+                  "label": "Valid?"
+                },
+                {
+                  "id": "pay",
+                  "kind": "io",
+                  "label": "Send the payment"
+                },
+                {
+                  "id": "reject",
+                  "kind": "process",
+                  "label": "Ask for a new receipt"
+                },
+                {
+                  "id": "end",
+                  "kind": "end",
+                  "label": "Done"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e1",
+                  "from": "start",
+                  "to": "check"
+                },
+                {
+                  "id": "e2",
+                  "from": "check",
+                  "to": "ok"
+                },
+                {
+                  "id": "e3",
+                  "from": "ok",
+                  "to": "pay",
+                  "label": "yes"
+                },
+                {
+                  "id": "e4",
+                  "from": "ok",
+                  "to": "reject",
+                  "label": "no"
+                },
+                {
+                  "id": "e5",
+                  "from": "pay",
+                  "to": "end"
+                },
+                {
+                  "id": "e6",
+                  "from": "reject",
+                  "to": "check"
+                }
+              ]
+            },
+            "direction": "down"
+          }
+        },
+        {
+          "label": "right",
+          "args": {
+            "label": "Expense approval",
+            "defaultValue": {
+              "version": 1,
+              "notation": "flowchart",
+              "name": "Expense approval",
+              "nodes": [
+                {
+                  "id": "start",
+                  "kind": "start",
+                  "label": "Receipt received"
+                },
+                {
+                  "id": "check",
+                  "kind": "process",
+                  "label": "Check the receipt"
+                },
+                {
+                  "id": "ok",
+                  "kind": "decision",
+                  "label": "Valid?"
+                },
+                {
+                  "id": "pay",
+                  "kind": "io",
+                  "label": "Send the payment"
+                },
+                {
+                  "id": "reject",
+                  "kind": "process",
+                  "label": "Ask for a new receipt"
+                },
+                {
+                  "id": "end",
+                  "kind": "end",
+                  "label": "Done"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e1",
+                  "from": "start",
+                  "to": "check"
+                },
+                {
+                  "id": "e2",
+                  "from": "check",
+                  "to": "ok"
+                },
+                {
+                  "id": "e3",
+                  "from": "ok",
+                  "to": "pay",
+                  "label": "yes"
+                },
+                {
+                  "id": "e4",
+                  "from": "ok",
+                  "to": "reject",
+                  "label": "no"
+                },
+                {
+                  "id": "e5",
+                  "from": "pay",
+                  "to": "end"
+                },
+                {
+                  "id": "e6",
+                  "from": "reject",
+                  "to": "check"
+                }
+              ]
+            },
+            "direction": "right"
+          }
+        }
+      ]
+    },
+    {
       "group": "States",
       "prop": "",
       "values": [
@@ -1003,7 +1165,7 @@
       "type": "number",
       "required": false,
       "default": null,
-      "description": "How many steps back undo can go (deprecated: kept for the FlowEditor wrapper, defaults to 100)."
+      "description": "How many steps back undo can go (defaults to 100)."
     },
     {
       "name": "editor",
@@ -1036,6 +1198,78 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "direction",
+      "kind": "prop",
+      "type": "DiagramDirection",
+      "required": false,
+      "default": null,
+      "description": "Main axis: down or right (default down)."
+    },
+    {
+      "name": "nodeWidth",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Node width in svg units (default 160)."
+    },
+    {
+      "name": "nodeHeight",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Node height in svg units (default 56)."
+    },
+    {
+      "name": "controls",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows the zoom and fit buttons (default true)."
+    },
+    {
+      "name": "minimap",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows a minimap (default false)."
+    },
+    {
+      "name": "export",
+      "kind": "prop",
+      "type": "boolean | DiagramExportFormat[]",
+      "required": false,
+      "default": null,
+      "description": "Download buttons: true for SVG, PNG and JSON, or a list of formats (default false)."
+    },
+    {
+      "name": "exportable",
+      "kind": "prop",
+      "type": "ComponentType<DiagramExportProps>",
+      "required": false,
+      "default": null,
+      "description": "Supplies the toolbar for `export`; pass `DiagramExporter` from `Diagram/export` to enable downloads."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Height of the plot in pixels (default 360)."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "DiagramTexts",
+      "required": false,
+      "default": null,
+      "description": "Overrides for the built-in texts."
     }
   ],
   "extends": [

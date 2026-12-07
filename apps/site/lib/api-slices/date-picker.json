@@ -8,10 +8,10 @@
       "**Commit points:** `Enter` (any segment) or completing the last segment → if valid: `onChange(iso)`, segments normalised (zero-padded), error cleared. Empty date + `Enter` → `onChange(null)`.",
       "**`Escape`** on the segments reverts them to the last committed value (the explicit undo of a bad edit).",
       "**Clear** (only when `clearable` and a value exists) → `onChange(null)`, segments emptied, popover closed.",
-      "**Toggle** (`datepicker.open`): `aria-haspopup=\"dialog\"` + `aria-expanded` (from `Popover`), opens the `Calendar` positioned by P7; **focus moves into the calendar's active day** (APG dialog); `Escape`/outside click closes through LayerStack with focus returned to the toggle (WCAG 2.4.3).",
+      "**Toggle** (`datepicker.open`): `aria-haspopup=\"dialog\"` + `aria-expanded` (from `Popover`), opens the calendar positioned by P7; **focus moves into the calendar's active day** (APG dialog); `Escape`/outside click closes through LayerStack with focus returned to the toggle (WCAG 2.4.3).",
       "**Selecting a day** → `onChange(iso)`, segments updated, popover closes, **focus returns to the first segment** (APG date picker dialog).",
       "**Disabled:** every segment and the toggle are `disabled`; no popover opens.",
-      "**Bounds/`disabledDates`/`disabledDays`/`firstDayOfWeek`/`showWeekNumbers`** are forwarded to `Calendar` unchanged.",
+      "**Bounds/`disabledDates`/`disabledDays`/`firstDayOfWeek`/`showWeekNumbers`** are forwarded to the calendar unchanged.",
       "**No loose strings:** visible text is only the Intl-derived separators and the icons; every user-facing word comes from `texts`/context keys (`datepicker.open`, `datepicker.clear`, `datepicker.day`, `datepicker.month`, `datepicker.year`).",
       "A typed date that the calendar would refuse (before `min`, after `max`, or in `disabledDates`) is invalid and is not committed, on Enter and on auto-commit alike. `required` is set on the first segment only, so one native error is raised. A disabled picker has a disabled clear button and closes its popup."
     ],
@@ -24,6 +24,7 @@
   "css": {
     "file": "packages/styles/src/components/date-picker.css",
     "classes": [
+      "fkc-calendar",
       "fkc-date-picker",
       "fkc-date-picker--range",
       "fkc-date-picker__clear",
@@ -39,7 +40,8 @@
       "fkc-date-picker__separator",
       "fkc-date-picker__toggle",
       "fkc-date-picker__wrap",
-      "fkc-divider"
+      "fkc-divider",
+      "fkc-popover"
     ],
     "tokens": [
       "--fkc-date-picker-bg",
@@ -139,6 +141,16 @@
       }
     },
     {
+      "name": "TwoMonths",
+      "args": {
+        "label": "Travel dates",
+        "today": "2026-11-20",
+        "inline": true,
+        "numberOfMonths": 2,
+        "defaultMonth": "2026-11-01"
+      }
+    },
+    {
       "name": "RangeMode",
       "args": {
         "label": "Sprint window",
@@ -168,19 +180,336 @@
         "required": true,
         "size": "md"
       }
-    },
-    {
-      "name": "PortugueseOrder",
-      "args": {
-        "label": "Due date",
-        "today": "2026-11-20",
-        "locale": "pt-AO",
-        "value": "2026-11-08"
-      }
     }
   ],
-  "matrix": [],
-  "props": [],
+  "matrix": [
+    {
+      "group": "Sizes",
+      "prop": "size",
+      "values": [
+        {
+          "label": "sm",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "size": "sm"
+          }
+        },
+        {
+          "label": "md",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "size": "md"
+          }
+        },
+        {
+          "label": "lg",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "size": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "group": "States",
+      "prop": "",
+      "values": [
+        {
+          "label": "Full width",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "fullWidth": true
+          }
+        },
+        {
+          "label": "Clearable",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "clearable": true
+          }
+        },
+        {
+          "label": "Disabled",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "disabled": true
+          }
+        },
+        {
+          "label": "Hint",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "hint": "Helpful guidance for this field."
+          }
+        },
+        {
+          "label": "Required",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "required": true
+          }
+        },
+        {
+          "label": "Read only",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "readOnly": true
+          }
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "mode",
+      "kind": "prop",
+      "type": "'single'",
+      "required": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "kind": "prop",
+      "type": "ISODate | null",
+      "required": false,
+      "default": null,
+      "description": "Selected ISO date or `null` (controlled)."
+    },
+    {
+      "name": "onChange",
+      "kind": "event",
+      "type": "(date: ISODate | null) => void",
+      "required": false,
+      "default": null,
+      "description": "null = cleared."
+    },
+    {
+      "name": "presets",
+      "kind": "prop",
+      "type": "DatePreset[]",
+      "required": false,
+      "default": null,
+      "description": "Shortcut buttons that set the date (e.g. Today, Next Monday)."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "fullWidth",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Fill the container instead of the intrinsic width (default false)."
+    },
+    {
+      "name": "clearable",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows a clear button."
+    },
+    {
+      "name": "disabled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Disables the component."
+    },
+    {
+      "name": "size",
+      "kind": "prop",
+      "type": "'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": null,
+      "description": "Control height, like Input (default md)."
+    },
+    {
+      "name": "locale",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "BCP-47 tag (defaults to provider regional.locale → en)."
+    },
+    {
+      "name": "label",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Group name for the segment group (otherwise each segment is named)."
+    },
+    {
+      "name": "hint",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Help text linked by `aria-describedby`."
+    },
+    {
+      "name": "error",
+      "kind": "prop",
+      "type": "boolean | string",
+      "required": false,
+      "default": null,
+      "description": "Marks the field invalid; a string is also used as the message when errorMessage is absent."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Visible error message; takes precedence over the `error` string."
+    },
+    {
+      "name": "required",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Marks the field as required (native `required` on the segments)."
+    },
+    {
+      "name": "name",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Form field name; hidden inputs submit the selected ISO date(s)."
+    },
+    {
+      "name": "readOnly",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Read-only: the value can be read, focused and copied but not changed."
+    },
+    {
+      "name": "texts",
+      "kind": "prop",
+      "type": "DatePickerTexts",
+      "required": false,
+      "default": null,
+      "description": "Per-instance text overrides; context texts and built-in defaults apply to the keys you omit."
+    },
+    {
+      "name": "today",
+      "kind": "prop",
+      "type": "CalendarGridProps['today']",
+      "required": false,
+      "default": null,
+      "description": "Overrides today (useful in tests)."
+    },
+    {
+      "name": "defaultMonth",
+      "kind": "prop",
+      "type": "CalendarGridProps['defaultMonth']",
+      "required": false,
+      "default": null,
+      "description": "Month shown first when there is no value."
+    },
+    {
+      "name": "min",
+      "kind": "prop",
+      "type": "CalendarGridProps['min']",
+      "required": false,
+      "default": null,
+      "description": "Earliest selectable date."
+    },
+    {
+      "name": "max",
+      "kind": "prop",
+      "type": "CalendarGridProps['max']",
+      "required": false,
+      "default": null,
+      "description": "Latest selectable date."
+    },
+    {
+      "name": "disabledDates",
+      "kind": "prop",
+      "type": "CalendarGridProps['disabledDates']",
+      "required": false,
+      "default": null,
+      "description": "Dates that cannot be selected."
+    },
+    {
+      "name": "disabledDays",
+      "kind": "prop",
+      "type": "CalendarGridProps['disabledDays']",
+      "required": false,
+      "default": null,
+      "description": "Weekdays that cannot be selected, 0 = Sunday.. 6 = Saturday."
+    },
+    {
+      "name": "firstDayOfWeek",
+      "kind": "prop",
+      "type": "CalendarGridProps['firstDayOfWeek']",
+      "required": false,
+      "default": null,
+      "description": "First weekday of the grid, 0 = Sunday.. 6 = Saturday (defaults from the locale)."
+    },
+    {
+      "name": "showWeekNumbers",
+      "kind": "prop",
+      "type": "CalendarGridProps['showWeekNumbers']",
+      "required": false,
+      "default": null,
+      "description": "Shows the ISO week number column."
+    },
+    {
+      "name": "numberOfMonths",
+      "kind": "prop",
+      "type": "CalendarGridProps['numberOfMonths']",
+      "required": false,
+      "default": null,
+      "description": "Months drawn side by side in the calendar (default 1); they stack when the space is narrow."
+    },
+    {
+      "name": "shortcuts",
+      "kind": "prop",
+      "type": "CalendarGridProps['shortcuts']",
+      "required": false,
+      "default": null,
+      "description": "Per-instance shortcut overrides keyed by action (`today` in the calendar); `false` disables one."
+    },
+    {
+      "name": "inline",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Keep the calendar in the page flow instead of a popover."
+    }
+  ],
   "extends": [],
   "contract": {
     "tier": "A",

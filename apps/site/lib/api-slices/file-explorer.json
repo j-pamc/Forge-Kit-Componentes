@@ -4,9 +4,9 @@
     "purpose": "A two-pane file browser: a folder tree on one side and the contents of the selected folder on the other, with rename, delete, new-folder and move actions and no real file system. The folder pane renders the library `Tree`, using the same shared tree model (id/label/children, parent map) and APG keyboard behaviour; the browser does not keep a second tree implementation.",
     "behavior": [
       "Renders `role=\"group\"` with the library Tree for folders, a Breadcrumb of the current path with clickable segments and a labelled `role=\"listbox\"` showing the current folder contents (name, size, modified).",
-      "No row is selected on mount: the first row carries `data-fkc-active` as the focus target only. Selection changes only after a user action, and controlled `currentId`/`selected` (including the deprecated `selectedId`/`selectedIds` aliases) are never written to internal state — callbacks report the intent instead.",
+      "No row is selected on mount: the first row carries `data-fkc-active` as the focus target only. Selection changes only after a user action, and controlled `currentId`/`selected` are never written to internal state — callbacks report the intent instead.",
       "Opening is consistent in both panes: a single click selects a folder or file; a double click or `Enter` opens it (`onNavigate` for folders, `onOpen` for files). The tree keeps its APG keyboard behaviour (arrows, expand/collapse, type-ahead) through the shared Tree.",
-      "`Backspace` goes to the parent folder; `F2` starts an inline rename by activating InplaceEdit through its ref (never by an internal class selector) and confirming calls `onRename`; `Delete` asks through AlertDialog and confirming calls `onDelete`.",
+      "`Backspace` goes to the parent folder; `F2` starts an inline rename by activating InplaceEdit through its ref (never by an internal class selector) and confirming calls `onRename`; `Delete` asks through a Dialog with `role=\"alertdialog\"` and confirming calls `onDelete`.",
       "`ArrowDown`/`ArrowUp` move the selection in the contents list, `Home`/`End` jump to the first and last items; Ctrl/Cmd+click toggles a row and Shift+click selects the range. The tree and the listbox are separate tab stops and both carry an accessible name.",
       "The toolbar switches between list and grid views and sorts by name, date or size; clicking a column header toggles the direction. Folders sort before files. Sizes are formatted as B, KB or MB from the registry texts and modified dates are shown as text.",
       "Rows show a file-type icon from the core icon set (folder, image, code, script or document). The ContextMenu offers Rename, Delete and New folder for the right-clicked row or the folder background. Dragging a file onto a folder (in either pane) calls `onMove` with the item and destination ids. An empty folder shows the empty message.",
@@ -1861,38 +1861,6 @@
       "required": false,
       "default": null,
       "description": "Initial selection when the component is uncontrolled: one id or a list of ids."
-    },
-    {
-      "name": "selectedId",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "@deprecated Use `selected`."
-    },
-    {
-      "name": "defaultSelectedId",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "@deprecated Use `defaultSelected`."
-    },
-    {
-      "name": "selectedIds",
-      "kind": "prop",
-      "type": "string[]",
-      "required": false,
-      "default": null,
-      "description": "@deprecated Use `selected`."
-    },
-    {
-      "name": "defaultSelectedIds",
-      "kind": "prop",
-      "type": "string[]",
-      "required": false,
-      "default": null,
-      "description": "@deprecated Use `defaultSelected`."
     },
     {
       "name": "onSelect",

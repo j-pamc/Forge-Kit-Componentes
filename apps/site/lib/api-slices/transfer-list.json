@@ -6,7 +6,7 @@
       "Renders a `role=\"group\"` with two `aria-multiselectable` listboxes and a column of four buttons: move selected right, move selected left, move all right, move all left. Every button takes its accessible name from the registry and is disabled when it has nothing to move.",
       "Options are selected with click, Ctrl/Meta+click, Shift+click ranges or Space; ArrowUp/ArrowDown move the active option; Enter moves the focused option to the other list.",
       "The buttons are the primary path (no drag and drop); moves are announced through a polite live region with counts.",
-      "`filterable` filters each list by label; the chosen order follows the order of `items`.",
+      "`searchable` filters each list by label; the chosen order follows the order of `items`.",
       "The move arrows mirror in right-to-left so they keep pointing at the target pane."
     ],
     "a11y": []
@@ -1190,14 +1190,6 @@
       "required": false,
       "default": null,
       "description": "Shows a search field above each pane. Defaults to true when a pane has more than 8 items."
-    },
-    {
-      "name": "filterable",
-      "kind": "prop",
-      "type": "boolean",
-      "required": false,
-      "default": null,
-      "description": "Alias of `searchable`, kept for existing callers."
     },
     {
       "name": "maxHeight",

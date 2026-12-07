@@ -4,7 +4,7 @@
     "purpose": "Two panes with a keyboard- and pointer-resizable separator. The splitter follows the APG Window Splitter pattern: a focusable `separator` with value semantics, arrow/Home/End support and a visible focus style. It can keep the last size in local storage until the versioned persistence driver lands.",
     "behavior": [
       "**Clamp:** the percentage is clamped to `min…max`; invalid/NaN falls back to `defaultValue`; `min > max` is normalised.",
-      "**Controlled/uncontrolled:** `value` wins (over the deprecated `size`); `onChange` reports every requested value but never mutates it.",
+      "**Controlled/uncontrolled:** `value` wins over internal state; `onChange` reports every requested value but never mutates it.",
       "**Keyboard:** focus on the separator; ArrowRight/ArrowUp increase by `step`, ArrowLeft/ArrowDown decrease; Home = min, End = max; RTL swaps only the horizontal arrows.",
       "**Pointer:** `pointerdown` captures the pointer on the handle, `pointermove` maps the pointer position over the root to a percentage, and `pointerup`/`pointercancel` releases. A double click resets to `defaultValue`.",
       "**ARIA:** the handle is a focusable `separator` with `aria-orientation` (vertical handle for a horizontal split), `aria-valuemin/max/now` and an accessible name; `disabled` removes it from the tab order and marks `aria-disabled`.",
@@ -215,30 +215,6 @@
       "required": false,
       "default": null,
       "description": "Called with the clamped percentage after a change."
-    },
-    {
-      "name": "size",
-      "kind": "prop",
-      "type": "number",
-      "required": false,
-      "default": null,
-      "description": "@deprecated Use `value`."
-    },
-    {
-      "name": "defaultSize",
-      "kind": "prop",
-      "type": "number",
-      "required": false,
-      "default": "50",
-      "description": "@deprecated Use `defaultValue`."
-    },
-    {
-      "name": "onSizeChange",
-      "kind": "event",
-      "type": "(size: number) => void",
-      "required": false,
-      "default": null,
-      "description": "@deprecated Use `onChange`."
     },
     {
       "name": "min",

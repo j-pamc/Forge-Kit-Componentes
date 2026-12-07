@@ -1064,6 +1064,22 @@
       "description": "Replaces cards with a shimmering skeleton while data loads."
     },
     {
+      "name": "locale",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "BCP-47 tag for the due dates (defaults to provider regional.locale → en)."
+    },
+    {
+      "name": "today",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "ISO date that counts as today for the overdue colour (defaults to the current date)."
+    },
+    {
       "name": "color",
       "kind": "prop",
       "type": "string",

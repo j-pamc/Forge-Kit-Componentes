@@ -46,7 +46,12 @@
       "data-fkc-status=away",
       "data-fkc-status=busy",
       "data-fkc-status=offline",
-      "data-fkc-status=online"
+      "data-fkc-status=online",
+      "data-fkc-tone",
+      "data-fkc-tone=2",
+      "data-fkc-tone=4",
+      "data-fkc-tone=7",
+      "data-fkc-tone=8"
     ]
   },
   "examples": [

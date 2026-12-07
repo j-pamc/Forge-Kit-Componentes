@@ -1,7 +1,7 @@
 {
   "entry": "@forgekc/react",
   "spec": {
-    "purpose": "A hierarchical list whose branches expand and collapse, with optional selection and checkboxes (APG tree view). When `columns` is given the same hierarchy renders as a treegrid (APG treegrid): the first column holds the tree and the remaining columns hold the node cells. `TreeTable` is now a deprecated wrapper around this mode.",
+    "purpose": "A hierarchical list whose branches expand and collapse, with optional selection and checkboxes (APG tree view). When `columns` is given the same hierarchy renders as a treegrid (APG treegrid): the first column holds the tree and the remaining columns hold the node cells.",
     "behavior": [
       "Root has `role=\"tree\"` with `aria-label`; each node is `role=\"treeitem\"` with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` for branches and `aria-selected`; children sit in `role=\"group\"`.",
       "Only one treeitem is in the tab order (roving tabindex); `ArrowDown`/`ArrowUp` move between visible nodes, `ArrowRight` expands a closed branch or moves to its first child, `ArrowLeft` collapses an open branch or moves to the parent (mirrored under `dir=\"rtl\"`), `Home`/`End` go to the first and last visible node, `*` expands all siblings, `Enter` or `Space` selects, `Space` toggles the checkbox when checkable.",
@@ -712,14 +712,6 @@
       "required": false,
       "default": null,
       "description": "Called with the next checked ids after a checkbox toggles."
-    },
-    {
-      "name": "onCheckedChange",
-      "kind": "event",
-      "type": "(ids: string[]) => void",
-      "required": false,
-      "default": null,
-      "description": "@deprecated Use `onChange`."
     },
     {
       "name": "label",
