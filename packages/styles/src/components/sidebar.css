@@ -230,24 +230,26 @@
     }
   }
 
-  /* The docs-style sidebar sticks inside its own container and scrolls the tree, not the page. */
+  /* The docs-style sidebar sticks inside its own container and scrolls the tree, not the page.
+     Only the tree scrolls: the header and the filter stay above it instead of covering links
+     that pass underneath (WCAG 2.5.8 counts a covered target as too small). */
   .fkc-sidebar[data-fkc-sticky] {
     position: sticky;
     inset-block-start: var(--fkc-sidebar-sticky-top, var(--_sticky-top));
     max-block-size: var(--fkc-sidebar-max-block-size, var(--_max-block-size));
     overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
+    overflow-y: hidden;
   }
 
-  /* In the scrolling docs sidebar the filter stays at the top while the tree scrolls under it. */
-  .fkc-sidebar[data-fkc-sticky] .fkc-sidebar__filter-wrap {
-    position: sticky;
-    inset-block-start: calc(-1 * var(--fkc-space-3));
-    z-index: 1;
-    margin-block: calc(-1 * var(--fkc-space-3)) calc(-1 * var(--fkc-space-1));
-    padding-block: var(--fkc-space-3) var(--fkc-space-1);
-    background: var(--fkc-sidebar-bg, var(--_bg));
+  .fkc-sidebar[data-fkc-sticky] > .fkc-sidebar__nav {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    /* Room for the focus ring of the links at the edges of the scrolling box. */
+    padding: var(--fkc-space-1);
+    margin: calc(-1 * var(--fkc-space-1));
   }
 
   .fkc-sidebar__filter-wrap {
@@ -265,7 +267,7 @@
   .fkc-sidebar__filter {
     inline-size: 100%;
     min-block-size: var(--fkc-sidebar-link-h, var(--_link-h));
-    padding: 0 var(--fkc-space-2) 0 calc(var(--fkc-space-2) + var(--fkc-size-16));
+    padding: 0 var(--fkc-space-2) 0 calc(var(--fkc-space-2) * 2 + var(--fkc-size-16));
     background: var(--fkc-color-surface);
     color: var(--fkc-color-text);
     border: 1px solid var(--fkc-sidebar-border, var(--_border));

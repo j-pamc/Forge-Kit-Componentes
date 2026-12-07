@@ -249,12 +249,16 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
     [branchesKey, sessionKey, isControlled]
   );
 
+  // The element that scrolls: the tree in a sticky sidebar, otherwise the root.
+  const scroller = () =>
+    rootRef.current?.querySelector<HTMLElement>(':scope > .fkc-sidebar__nav') ?? rootRef.current;
+
   // Applied on the render after the restored branches, so a taller tree does not clamp it.
   // Declared before the restore effect so that it skips the mount commit.
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root || pendingScroll.current === null) return;
-    root.scrollTop = pendingScroll.current;
+    const target = scroller();
+    if (!target || pendingScroll.current === null) return;
+    target.scrollTop = pendingScroll.current;
     pendingScroll.current = null;
   });
 
@@ -276,14 +280,13 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
     if (typeof session?.scroll === 'number') pendingScroll.current = session.scroll;
   }, [storageKey, branchesKey, sessionKey, isControlled]);
 
+  const saveScroll = (top: number) => {
+    if (sessionKey) writeSession(sessionKey, { ...readStored('sessionStorage', sessionKey), scroll: top });
+  };
+
   const onRootScroll = (event: ReactUIEvent<HTMLDivElement>) => {
     onScroll?.(event);
-    if (sessionKey) {
-      writeSession(sessionKey, {
-        ...readStored('sessionStorage', sessionKey),
-        scroll: event.currentTarget.scrollTop
-      });
-    }
+    if (event.target === event.currentTarget) saveScroll(event.currentTarget.scrollTop);
   };
 
   // An active item is always reachable, even if the reader collapsed its branches earlier.
@@ -640,6 +643,7 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
       style={part('nav').style}
       aria-label={label}
       onKeyDown={onNavKeyDown}
+      onScroll={id === navId ? (event) => saveScroll(event.currentTarget.scrollTop) : undefined}
     >
       {!hasVisibleItems(visibleEntries) ? (
         <p className={part('empty').className} style={part('empty').style} role="status">

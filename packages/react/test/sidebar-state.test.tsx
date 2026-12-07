@@ -42,6 +42,8 @@ afterEach(() => {
 });
 
 const sidebarRoot = () => document.querySelector<HTMLElement>('.fkc-sidebar')!;
+/** The scrolling part of a sticky sidebar: the tree, under the filter. */
+const sidebarScroller = () => document.querySelector<HTMLElement>('.fkc-sidebar > .fkc-sidebar__nav')!;
 const groupSummary = (index: number): HTMLElement => {
   const summary = document.querySelectorAll<HTMLElement>('summary.fkc-sidebar__group-summary')[index];
   if (!summary) throw new Error(`No group summary at index ${index}`);
@@ -53,13 +55,13 @@ describe('Sidebar state across navigations', () => {
     const { rerender } = render(<Sidebar groups={groups} activeHref="/" defaultGroupOpen={false} />);
     const before = sidebarRoot();
     fireEvent.click(groupSummary(1));
-    before.scrollTop = 120;
-    fireEvent.scroll(before);
+    sidebarScroller().scrollTop = 120;
+    fireEvent.scroll(sidebarScroller());
 
     rerender(<Sidebar groups={groups} activeHref="/docs/card" defaultGroupOpen={false} />);
 
     expect(sidebarRoot()).toBe(before);
-    expect(before.scrollTop).toBe(120);
+    expect(sidebarScroller().scrollTop).toBe(120);
     expect(groupSummary(1).getAttribute('aria-expanded')).toBe('true');
     expect(document.querySelector('[aria-current="page"]')?.textContent).toContain('Card');
   });
@@ -67,13 +69,13 @@ describe('Sidebar state across navigations', () => {
   it('restores open groups and scroll position after a remount under the same persist key', () => {
     const first = render(<Sidebar groups={groups} persist="nav-test" defaultGroupOpen={false} />);
     fireEvent.click(groupSummary(1));
-    sidebarRoot().scrollTop = 64;
-    fireEvent.scroll(sidebarRoot());
+    sidebarScroller().scrollTop = 64;
+    fireEvent.scroll(sidebarScroller());
     first.unmount();
 
     render(<Sidebar groups={groups} persist="nav-test" defaultGroupOpen={false} />);
 
     expect(groupSummary(1).getAttribute('aria-expanded')).toBe('true');
-    expect(sidebarRoot().scrollTop).toBe(64);
+    expect(sidebarScroller().scrollTop).toBe(64);
   });
 });

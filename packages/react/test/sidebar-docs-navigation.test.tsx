@@ -330,7 +330,9 @@ describe('Sidebar — docs navigation CSS', () => {
     expect(css).toMatch(/\.fkc-sidebar\[data-fkc-sticky\] \{[^}]*overflow-x: hidden;/);
   });
 
-  it('the filter stays at the top of the sticky sidebar while the tree scrolls', () => {
-    expect(css).toMatch(/\.fkc-sidebar\[data-fkc-sticky\] \.fkc-sidebar__filter-wrap \{[^}]*position: sticky;/);
+  it('only the tree scrolls in the sticky sidebar, so the filter never covers a link', () => {
+    expect(css).toMatch(/\.fkc-sidebar\[data-fkc-sticky\] \{[^}]*overflow-y: hidden;/);
+    expect(css).toMatch(/\.fkc-sidebar\[data-fkc-sticky\] > \.fkc-sidebar__nav \{[^}]*overflow-y: auto;/);
+    expect(css).not.toMatch(/\.fkc-sidebar__filter-wrap \{[^}]*position: sticky;/);
   });
 });
