@@ -235,10 +235,8 @@ export const NotificationCenter = forwardRef<HTMLElement, NotificationCenterProp
           >
             {groups.map((group) => (
               <Fragment key={group.key}>
-                <li
-                  className="fkc-notification-center__group fkc-notification-center__group-label"
-                  role="presentation"
-                >
+                {/* A plain list item: role="presentation" on an <li> breaks the list for assistive tech. */}
+                <li className="fkc-notification-center__group fkc-notification-center__group-label">
                   {group.label}
                 </li>
                 {group.items.map((item) => {

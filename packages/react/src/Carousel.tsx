@@ -15,6 +15,7 @@ import {
   type ReactNode
 } from 'react';
 import { useForgeKC } from './context';
+import { useHydrating } from './shared/hydration';
 import { ForgeKCProvider } from './provider';
 import { Icon } from './Icon';
 import { isRtl } from './dir';
@@ -141,8 +142,9 @@ const ASPECT_RATIO = /^\s*\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?\s*$/;
 
 /** Reports the current prefers-reduced-motion setting and keeps it in sync. */
 function useReducedMotion(): boolean {
+  const hydrating = useHydrating();
   const [reduced, setReduced] = useState(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    if (hydrating || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
@@ -150,6 +152,7 @@ function useReducedMotion(): boolean {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => setReduced(media.matches);
+    sync();
     media.addEventListener?.('change', sync);
     return () => media.removeEventListener?.('change', sync);
   }, []);

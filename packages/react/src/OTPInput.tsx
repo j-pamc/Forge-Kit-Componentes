@@ -281,7 +281,6 @@ export const OTPInput = forwardRef<HTMLDivElement, OTPInputProps>(function OTPIn
       ref={setRootRef}
       role="group"
       aria-label={label ?? textOf('group')}
-      aria-required={required || undefined}
       aria-disabled={disabled || undefined}
       aria-describedby={meta.describedBy}
       data-fkc-size={size}

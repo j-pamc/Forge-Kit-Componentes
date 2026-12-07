@@ -10,7 +10,7 @@
     --_fg: inherit;
     --_fg-tab: var(--fkc-color-text-muted);
     --_fg-tab-hover: var(--fkc-color-text);
-    --_fg-tab-active: var(--fkc-color-primary);
+    --_fg-tab-active: var(--fkc-color-primary-text);
     --_fg-panel: var(--fkc-color-text);
 
     display: flex;

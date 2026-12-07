@@ -132,6 +132,19 @@ export function NativeDialog({
     }
   }, [open, modal]);
 
+  // Unmounted while still open (a parent rendered it conditionally, or a route changed): close the
+  // native dialog and give focus back, as a regular close would.
+  useEffect(() => {
+    const element = ref.current;
+    return () => {
+      if (!element?.open) return;
+      if (typeof element.close === 'function') element.close();
+      else element.removeAttribute('open');
+      const target = returnFocusRef.current?.current ?? openerRef.current;
+      if (target?.isConnected) target.focus();
+    };
+  }, []);
+
   // Open dialogs join the overlay composition registry (OV1): Portals move their content into
   // the dialog that currently owns the browser top layer. Modal dialogs also join the layer
   // stack while open: Escape closes the TOP layer (spec rule 2) — the dialog itself only closes

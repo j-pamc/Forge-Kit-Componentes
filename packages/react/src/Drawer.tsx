@@ -198,7 +198,6 @@ export function Drawer(inputProps: DrawerProps) {
   const [state, setState] = useState<DrawerState>(open ? 'open' : 'closed');
   const stateRef = useRef(state);
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const unmountTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const applyState = (next: DrawerState) => {
     stateRef.current = next;
@@ -206,19 +205,20 @@ export function Drawer(inputProps: DrawerProps) {
   };
   const clearTimers = () => {
     if (exitTimer.current !== null) clearTimeout(exitTimer.current);
-    if (unmountTimer.current !== null) clearTimeout(unmountTimer.current);
     exitTimer.current = null;
-    unmountTimer.current = null;
   };
   const finishExit = () => {
     if (stateRef.current !== 'closing') return;
     clearTimers();
     applyState('closed');
-    unmountTimer.current = setTimeout(() => {
-      setMounted(false);
-      unmountTimer.current = null;
-    }, 0);
   };
+
+  // Unmount the panel only once 'closed' is committed: the native frame's effect (a child, so it
+  // runs first) has then closed the dialog and returned focus. A timer could win the race and
+  // remove the dialog while it was still open, dropping focus on <body>.
+  useEffect(() => {
+    if (state === 'closed' && !open) setMounted(false);
+  }, [state, open]);
 
   useEffect(() => {
     clearTimers();

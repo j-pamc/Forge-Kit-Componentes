@@ -238,8 +238,11 @@ describe('OTPInput — audit fixes', () => {
     expect(screen.getByLabelText('Dígito 1 de 4')).toBeTruthy();
   });
 
-  it('marks the group required when required is set', () => {
+  it('marks every digit required when required is set (aria-required is not allowed on a group)', () => {
     render(<OTPInput label="Code" length={4} required />);
-    expect(screen.getByRole('group', { name: 'Code' }).getAttribute('aria-required')).toBe('true');
+    expect(screen.getByRole('group', { name: 'Code' }).hasAttribute('aria-required')).toBe(false);
+    for (const input of screen.getByRole('group', { name: 'Code' }).querySelectorAll('input')) {
+      expect((input as HTMLInputElement).required).toBe(true);
+    }
   });
 });

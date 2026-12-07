@@ -85,6 +85,26 @@
     font-size: inherit;
   }
 
+  /* Initials on a chart tone: black or white, whichever reads at 4.5:1 on that tone. The dark
+     palette is light, so every tone takes black there. Set --fkc-avatar-fg to override. */
+  .fkc-avatar[data-fkc-tone] {
+    --_fg: #000000;
+  }
+
+  .fkc-avatar:is([data-fkc-tone="2"], [data-fkc-tone="4"], [data-fkc-tone="7"], [data-fkc-tone="8"]) {
+    --_fg: #ffffff;
+  }
+
+  [data-mode="dark"] .fkc-avatar[data-fkc-tone] {
+    --_fg: #000000;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-mode]) .fkc-avatar[data-fkc-tone] {
+      --_fg: #000000;
+    }
+  }
+
   .fkc-avatar__fallback {
     display: inline-flex;
     align-items: center;

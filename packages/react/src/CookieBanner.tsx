@@ -10,6 +10,7 @@ import {
   type HTMLAttributes
 } from 'react';
 import { useForgeKC } from './context';
+import { useHydrating } from './shared/hydration';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
 import { Button } from './Button';
@@ -120,9 +121,10 @@ export const CookieBanner = forwardRef<HTMLDivElement, CookieBannerProps>(functi
     },
     [ref]
   );
-  // Lazy initializer: a returning visitor never sees the banner flash on the first
-  // client render. The server has no storage, so SSR still renders the banner.
-  const [answered, setAnswered] = useState(() => readAnswered(storageKey));
+  // A returning visitor never sees the banner flash on a client mount. The server has no
+  // storage, so SSR renders the banner and hydration keeps it until the effect below reads storage.
+  const hydrating = useHydrating();
+  const [answered, setAnswered] = useState(() => !hydrating && readAnswered(storageKey));
   const [customizing, setCustomizing] = useState(false);
   const [optional, setOptional] = useState<Record<string, boolean>>({});
 
@@ -155,7 +157,7 @@ export const CookieBanner = forwardRef<HTMLDivElement, CookieBannerProps>(functi
       /* storage unavailable — the answer only lasts for this mount */
     }
     setAnswered(true);
-    onConsent(accepted);
+    onConsent?.(accepted);
   };
 
   const acceptAll = () => persist(categories.map((category) => category.id));

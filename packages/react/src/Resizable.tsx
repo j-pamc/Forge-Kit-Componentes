@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -10,6 +11,7 @@ import {
   type ReactNode
 } from 'react';
 import { useForgeKC } from './context';
+import { useHydrating } from './shared/hydration';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
 
 export type ResizableOrientation = 'horizontal' | 'vertical';
@@ -97,7 +99,15 @@ export function Resizable(inputProps: ResizableProps) {
   const controlledValue = value;
   const initialValue = defaultValue ?? 50;
   const fallback = clamp(Number.isFinite(initialValue) ? initialValue : 50, low, high);
-  const [innerSize, setInnerSize] = useState(() => readStored(persist, fallback, low, high));
+  const hydrating = useHydrating();
+  const [innerSize, setInnerSize] = useState(() => (hydrating ? fallback : readStored(persist, fallback, low, high)));
+  // After hydration, pick up the stored size the server could not read.
+  const restored = useRef(!hydrating);
+  useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+    if (persist) setInnerSize(readStored(persist, fallback, low, high));
+  }, [persist, fallback, low, high]);
   const current = clamp(controlledValue ?? innerSize, low, high);
   const rootRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);

@@ -186,6 +186,8 @@
     margin: calc((var(--fkc-radio-size, var(--_size)) - max(var(--fkc-radio-size, var(--_size)), var(--fkc-hit-min))) / 2);
     opacity: 0;
     cursor: pointer;
+    /* Above the indicator, which comes later and is positioned: the whole hit area takes the click. */
+    z-index: 1;
   }
 
   .fkc-radio__indicator {

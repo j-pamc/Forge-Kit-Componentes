@@ -123,6 +123,22 @@ function CodeSurface({
   const [copied, setCopied] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // A body that scrolls must be reachable with the keyboard (WCAG 2.1.1): it joins the tab order
+  // only while its content overflows.
+  const [scrollable, setScrollable] = useState(false);
+
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const measure = () =>
+      setScrollable(body.scrollWidth > body.clientWidth + 1 || body.scrollHeight > body.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, [source, wrap]);
 
   useEffect(
     () => () => {
@@ -192,6 +208,10 @@ function CodeSurface({
       ) : null}
       <div
         {...part('body')}
+        ref={bodyRef}
+        tabIndex={scrollable ? 0 : undefined}
+        role={scrollable && label ? 'region' : undefined}
+        aria-label={scrollable && label ? label : undefined}
         data-fkc-line-numbers={lineNumbers ? '' : undefined}
         data-fkc-wrap={wrap ? '' : undefined}
       >

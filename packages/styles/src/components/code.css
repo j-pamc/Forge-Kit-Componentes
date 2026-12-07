@@ -134,6 +134,12 @@
     padding-block: var(--fkc-space-3);
   }
 
+  /* A scrolling body joins the tab order; show where the keyboard is. */
+  .fkc-code__body:focus-visible {
+    outline: none;
+    box-shadow: inset var(--fkc-focus-ring);
+  }
+
   .fkc-code__body .fkc-code__pre {
     margin: 0;
     padding-inline: var(--fkc-space-3);

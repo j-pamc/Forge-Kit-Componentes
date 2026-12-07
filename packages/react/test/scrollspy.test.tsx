@@ -158,6 +158,27 @@ describe('Scrollspy — active section detection (behaviour 2)', () => {
     expect(onActiveChange).toHaveBeenCalledWith('intro');
   });
 
+  it('keeps the topmost visible section active when a later section scrolls into view', () => {
+    (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver =
+      MockIntersectionObserver;
+    addSections({ intro: 10, usage: 300, api: 600 });
+    render(<Scrollspy items={items} offset={80} />);
+    const observer = ioInstances[0]!;
+
+    act(() => {
+      observer.callback([entry('intro', 10), entry('usage', 300)], observer as unknown as IntersectionObserver);
+    });
+    // Only `api` changed (it entered); `usage` is still visible and comes first, so it stays active.
+    act(() => {
+      observer.callback(
+        [{ ...entry('intro', -200), isIntersecting: false }, entry('api', 500)] as IntersectionObserverEntry[],
+        observer as unknown as IntersectionObserver
+      );
+    });
+
+    expect(screen.getByRole('link', { name: 'Usage' }).getAttribute('aria-current')).toBe('location');
+  });
+
   it('falls back to a scroll handler when IntersectionObserver is unavailable', () => {
     delete (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver;
     addSections({ intro: -200, usage: 40, api: 600 });

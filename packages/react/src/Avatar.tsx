@@ -66,18 +66,6 @@ function initials(name: string): string {
   return letters.join('').toUpperCase() || '?';
 }
 
-/** Light-theme chart palette, used when CSS custom properties cannot be read (SSR/jsdom). */
-const CHART_LIGHT = [
-  '#E66D0A',
-  '#3F6C8F',
-  '#7A8B3A',
-  '#8A4F7D',
-  '#C9A23A',
-  '#2F8F83',
-  '#B5475A',
-  '#6B625B'
-] as const;
-
 /** Stable 32-bit string hash: the same name always lands on the same chart token. */
 function hashName(value: string): number {
   let hash = 0;
@@ -85,16 +73,6 @@ function hashName(value: string): number {
     hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
   }
   return hash;
-}
-
-function resolvedChartColor(index: number): string {
-  if (typeof document !== 'undefined' && typeof getComputedStyle === 'function') {
-    const value = getComputedStyle(document.documentElement)
-      .getPropertyValue(`--fkc-chart-${index}`)
-      .trim();
-    if (value) return value;
-  }
-  return CHART_LIGHT[index - 1] ?? CHART_LIGHT[0];
 }
 
 /** Black or white, whichever reaches the higher contrast against the chart surface. */
@@ -154,14 +132,18 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(i
 
   const toneIndex = (hashName(name ?? label ?? '') % 8) + 1;
   const chartBackground = `var(--fkc-chart-${toneIndex})`;
-  const resolvedBackground =
-    background !== undefined ? (cssColor(background) ?? background) : resolvedChartColor(toneIndex);
+  // On a chart tone the stylesheet picks black or white per tone and per mode, so the text stays
+  // readable when the mode changes after render. A custom background gets its pair computed here.
   const foreground =
-    color !== undefined ? cssColor(color) : readableForeground(resolvedBackground);
+    color !== undefined
+      ? cssColor(color)
+      : background !== undefined
+        ? readableForeground(cssColor(background) ?? background)
+        : undefined;
   const avatarStyle: CSSProperties = {
     ...(colorStyle('avatar', color, background) ?? {}),
     ...(background !== undefined ? {} : { '--fkc-avatar-bg': chartBackground }),
-    ...(color !== undefined ? {} : { '--fkc-avatar-fg': foreground })
+    ...(color === undefined && foreground !== undefined ? { '--fkc-avatar-fg': foreground } : {})
   } as CSSProperties;
 
   return withTooltip(
@@ -176,7 +158,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(i
       data-fkc-size={size}
       data-fkc-shape={shape}
       data-fkc-status={status}
-      data-fkc-tone={toneIndex}
+      data-fkc-tone={background === undefined ? toneIndex : undefined}
     >
       {showImg ? (
         <Image

@@ -130,13 +130,21 @@ export const Scrollspy = forwardRef<HTMLElement, ScrollspyProps>(function Scroll
 
     let observer: IntersectionObserver | undefined;
     if (typeof IntersectionObserver !== 'undefined') {
+      // A callback only lists the sections whose visibility changed, so keep the state of every
+      // section and pick the first visible one in document order, not the first that changed.
+      const visible = new Set<Element>();
       observer = new IntersectionObserver(
         (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-          const first = visible[0];
-          if (first) activate(first.target.id);
+          for (const entry of entries) {
+            if (entry.isIntersecting) visible.add(entry.target);
+            else visible.delete(entry.target);
+          }
+          // The current section is the last visible one whose top has reached the reading line; before
+          // any has, the first visible one. A section whose tail still shows above does not win.
+          const shown = panels.filter((panel) => visible.has(panel));
+          const reached = shown.filter((panel) => panel.getBoundingClientRect().top <= safeOffset + 8);
+          const current = reached[reached.length - 1] ?? shown[0];
+          if (current) activate(current.id);
         },
         { root: root ?? null, rootMargin: `-${safeOffset}px 0px 0px 0px`, threshold: 0 }
       );

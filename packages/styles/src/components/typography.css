@@ -28,7 +28,7 @@
   .fkc-text[data-fkc-color="default"] { color: var(--fkc-text-fg, var(--_fg)); }
   .fkc-text[data-fkc-color="muted"] { color: var(--fkc-text-fg, var(--fkc-color-text-muted)); }
   .fkc-text[data-fkc-color="disabled"] { color: var(--fkc-text-fg, var(--fkc-color-text-disabled)); }
-  .fkc-text[data-fkc-color="primary"] { color: var(--fkc-text-fg, var(--fkc-color-primary)); }
+  .fkc-text[data-fkc-color="primary"] { color: var(--fkc-text-fg, var(--fkc-color-primary-text)); }
   .fkc-text[data-fkc-color="success"] { color: var(--fkc-text-fg, var(--fkc-color-success-text)); }
   .fkc-text[data-fkc-color="warning"] { color: var(--fkc-text-fg, var(--fkc-color-warning-text)); }
   .fkc-text[data-fkc-color="danger"] { color: var(--fkc-text-fg, var(--fkc-color-danger-text)); }

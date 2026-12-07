@@ -372,8 +372,8 @@
     display: none;
   }
 
-  .fkc-color-picker[data-fkc-disabled],
-  .fkc-color-picker[data-fkc-readonly] {
+  /* Read-only is still content to read (WCAG 1.4.3): only the disabled picker is dimmed. */
+  .fkc-color-picker[data-fkc-disabled] {
     color: var(--fkc-color-text-disabled);
   }
 

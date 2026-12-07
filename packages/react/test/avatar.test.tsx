@@ -74,10 +74,10 @@ describe('Avatar — image and fallback', () => {
     const { rerender } = render(<Avatar name="Anna Smith" />);
     const root = document.querySelector('.fkc-avatar') as HTMLElement;
     const background = root.style.getPropertyValue('--fkc-avatar-bg');
-    const foreground = root.style.getPropertyValue('--fkc-avatar-fg');
     expect(background).toMatch(/^var\(--fkc-chart-[1-8]\)$/);
     expect(root.getAttribute('data-fkc-tone')).toMatch(/^[1-8]$/);
-    expect(['#ffffff', '#000000']).toContain(foreground);
+    // The initials colour comes from the stylesheet, per tone and per mode, not from an inline value.
+    expect(root.style.getPropertyValue('--fkc-avatar-fg')).toBe('');
 
     rerender(<Avatar name="Anna Smith" />);
     expect((document.querySelector('.fkc-avatar') as HTMLElement).style.getPropertyValue('--fkc-avatar-bg')).toBe(
@@ -318,5 +318,19 @@ describe('Avatar — customization contract', () => {
     const root = document.querySelector('.fkc-avatar') as HTMLElement;
     expect(root.style.getPropertyValue('--fkc-avatar-fg')).toBe('#111111');
     expect(root.style.getPropertyValue('--fkc-avatar-bg')).toBe('var(--brand-bg)');
+  });
+
+  it('a custom background without a colour gets a readable black or white', () => {
+    render(<Avatar alt="A" background="#111111" />);
+    const root = document.querySelector('.fkc-avatar') as HTMLElement;
+    expect(root.style.getPropertyValue('--fkc-avatar-fg')).toBe('#ffffff');
+    expect(root.hasAttribute('data-fkc-tone')).toBe(false);
+  });
+
+  it('the stylesheet gives every chart tone readable initials in light and dark', () => {
+    const css = readFileSync(path.join(__dirname, '../../styles/src/components/avatar.css'), 'utf8');
+    expect(css).toMatch(/\.fkc-avatar\[data-fkc-tone\] \{\s*--_fg: #000000;/);
+    expect(css).toMatch(/\[data-fkc-tone="2"\], \[data-fkc-tone="4"\], \[data-fkc-tone="7"\], \[data-fkc-tone="8"\]\) \{\s*--_fg: #ffffff;/);
+    expect(css).toMatch(/\[data-mode="dark"\] \.fkc-avatar\[data-fkc-tone\] \{\s*--_fg: #000000;/);
   });
 });
