@@ -16,11 +16,13 @@ type RadioPartsProps = PartsProps<RadioPart>;
 export interface RadioProps
   extends Omit<
       InputHTMLAttributes<HTMLInputElement>,
-      'checked' | 'defaultChecked' | 'onChange' | 'children' | 'color' | 'size'
+      'checked' | 'onChange' | 'children' | 'color' | 'size'
     >,
     RadioPartsProps {
   /** Checked state (controlled). */
   checked?: boolean;
+  /** Initial state when uncontrolled. */
+  defaultChecked?: boolean;
   /** Receives the boolean, not the event. */
   onChange?: (checked: boolean) => void;
   /** Visible label; the wrapping `<label>` also labels the native control. */
@@ -33,6 +35,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(inp
   const {
     label,
     checked,
+    defaultChecked,
     onChange,
     name,
     value,
@@ -63,6 +66,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(inp
         name={name}
         value={value}
         checked={checked}
+        defaultChecked={checked === undefined ? defaultChecked : undefined}
         disabled={disabled}
         onChange={(event) => {
           if (!disabled) onChange?.(event.target.checked);

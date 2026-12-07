@@ -18,6 +18,7 @@ import { fitBounds, identityView, pan, toWorld, wheelFactor, zoomAt, type View }
 import { messagesFor } from '@forgekc/core';
 import { useForgeKC } from '../context';
 import { Icon } from '../Icon';
+import { useSelectedId } from '../shared/selection';
 import { fill } from '../Flowchart/text';
 import type { DiagramExportProps } from './export';
 import {
@@ -85,8 +86,10 @@ export interface DiagramProps extends Omit<HTMLAttributes<HTMLElement>, 'childre
   nodeHeight?: number;
   /** Draws an arrowhead at the target of each edge (default true; Hierarchy turns it off). */
   arrows?: boolean;
-  /** Id of the selected node. */
-  selected?: string;
+  /** Id of the selected node (controlled). */
+  selected?: string | null;
+  /** Initial selected node when uncontrolled; also makes the nodes buttons. */
+  defaultSelected?: string | null;
   /** Called with the node id when a node is activated; makes the nodes buttons. */
   onSelect?: (id: string) => void;
   /** Called with the node id when its expand toggle is activated. */
@@ -227,8 +230,9 @@ export const DiagramCore = forwardRef<HTMLElement, DiagramCoreProps>(function Di
     nodeWidth = 160,
     nodeHeight = 56,
     arrows = true,
-    selected,
-    onSelect,
+    selected: selectedProp,
+    defaultSelected,
+    onSelect: onSelectProp,
     onNodeToggle,
     onNodeMove,
     fitKey,
@@ -247,6 +251,8 @@ export const DiagramCore = forwardRef<HTMLElement, DiagramCoreProps>(function Di
   ref
 ) {
   const { texts: ctxTexts } = useForgeKC();
+  const [selected, selectNode] = useSelectedId(selectedProp, defaultSelected, onSelectProp as ((id: string | null) => void) | undefined);
+  const onSelect = onSelectProp || defaultSelected !== undefined ? (id: string) => selectNode(id) : undefined;
   const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const markerId = `fkc-diagram-arrow-${reactId}`;
   const instructionsId = `fkc-diagram-instructions-${reactId}`;

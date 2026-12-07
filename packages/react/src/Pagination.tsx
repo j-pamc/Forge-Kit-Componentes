@@ -1,6 +1,6 @@
 'use client';
 
-import type { HTMLAttributes } from 'react';
+import { useState, type HTMLAttributes } from 'react';
 import { useForgeKC } from './context';
 import { Icon } from './Icon';
 import { Select } from './Select';
@@ -30,8 +30,10 @@ export interface PaginationProps
     PaginationPartsProps {
   /** Total number of items. */
   total: number;
-  /** Current page, starting at 1. */
-  page: number;
+  /** Current page, starting at 1 (controlled). */
+  page?: number;
+  /** Initial page when uncontrolled (default 1). */
+  defaultPage?: number;
   /** Items per page. */
   pageSize?: number;
   /** Choices for the page-size select. */
@@ -95,10 +97,11 @@ export function Pagination(inputProps: PaginationProps) {
   const part = useParts<PaginationPart>('pagination', props);
   const {
     total,
-    page,
+    page: pageProp,
+    defaultPage = 1,
     pageSize = 10,
     pageSizeOptions,
-    onChange,
+    onChange: onChangeProp,
     onPageSizeChange,
     siblings = 1,
     boundaries = 1,
@@ -116,6 +119,12 @@ export function Pagination(inputProps: PaginationProps) {
     background: _background,
     ...rest
   } = props;
+  const [innerPage, setInnerPage] = useState(defaultPage);
+  const page = pageProp ?? innerPage;
+  const onChange = (next: number) => {
+    if (pageProp === undefined) setInnerPage(next);
+    onChangeProp?.(next);
+  };
   const { texts: ctxTexts } = useForgeKC();
   const text = (key: keyof typeof DEFAULT_TEXTS) =>
     ctxTexts?.[`pagination.${key}`] ?? DEFAULT_TEXTS[key];

@@ -55,6 +55,8 @@ export interface FlowProps
   onIssues?: (issues: FlowIssue[]) => void;
   /** Id of the selected node. */
   selected?: string;
+  /** Initial selected node when uncontrolled. */
+  defaultSelected?: string;
   /** Called with the id of the selected node, or null when the selection is cleared. */
   onSelect?: (id: string | null) => void;
   /** Accessible name of the figure. */
@@ -105,6 +107,7 @@ export const Flow = forwardRef<HTMLDivElement, FlowProps>(function Flow(
     validate,
     onIssues,
     selected,
+    defaultSelected,
     onSelect,
     label,
     readOnly = false,
@@ -204,6 +207,7 @@ export const Flow = forwardRef<HTMLDivElement, FlowProps>(function Flow(
       validate={validate}
       onIssues={onIssues}
       selected={selected}
+      defaultSelected={defaultSelected}
       onSelect={onSelect ?? undefined}
     />
   );

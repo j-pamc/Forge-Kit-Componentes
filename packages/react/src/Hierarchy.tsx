@@ -227,6 +227,7 @@ export const Hierarchy = forwardRef<HTMLElement, HierarchyProps>(function Hierar
     collapsible = layout === 'mind',
     defaultCollapsed,
     selected,
+    defaultSelected,
     onSelect,
     onChange: _onChange,
     label,
@@ -303,6 +304,7 @@ export const Hierarchy = forwardRef<HTMLElement, HierarchyProps>(function Hierar
       nodeWidth={width}
       nodeHeight={height}
       selected={selected}
+      defaultSelected={defaultSelected}
       onSelect={onSelect}
       onNodeToggle={toggle}
       texts={mergedTexts}

@@ -141,6 +141,8 @@ export interface DatePickerSingleProps extends DatePickerCommonProps {
   mode?: 'single';
   /** Selected ISO date or `null` (controlled). */
   value?: ISODate | null;
+  /** Initial date when uncontrolled. */
+  defaultValue?: ISODate | null;
   /** null = cleared. */
   onChange?: (date: ISODate | null) => void;
   /** Shortcut buttons that set the date (e.g. Today, Next Monday). */
@@ -151,6 +153,8 @@ export interface DatePickerRangeProps extends DatePickerCommonProps {
   mode: 'range';
   /** Selected range `{ start, end }` (controlled). */
   value?: DateRange;
+  /** Initial range when uncontrolled. */
+  defaultValue?: DateRange;
   /** Called with the new range. */
   onChange?: (value: DateRange) => void;
   /** Quick ranges shown beside the calendar, with consumer-provided labels. */
@@ -178,7 +182,8 @@ function DatePickerSingle(inputProps: DatePickerSingleProps) {
   const partOf = useParts<DatePickerPart>('date-picker', inputProps);
   const {
     mode: _mode,
-    value = null,
+    value: valueProp,
+    defaultValue,
     onChange,
     clearable = true,
     disabled = false,
@@ -227,8 +232,10 @@ function DatePickerSingle(inputProps: DatePickerSingleProps) {
   const [panelMounted, setPanelMounted] = useState(false);
   const { order, separator } = useMemo(() => localeShape(localeTag), [localeTag]);
 
+  const value = valueProp === undefined ? (defaultValue ?? null) : valueProp;
   const [segments, setSegments] = useState<Segments>(() => segmentsFrom(value));
   const [committed, setCommitted] = useState<ISODate | null>(value ?? null);
+  const singleMounted = useRef(false);
   const [invalid, setInvalid] = useState(false);
   const [open, setOpen] = useState(false);
   const meta = useFieldMeta({ hint, error, errorMessage }, { alsoInvalid: invalid });
@@ -236,10 +243,15 @@ function DatePickerSingle(inputProps: DatePickerSingleProps) {
 
   // The parent's value is the source of truth (spec rule 4).
   useEffect(() => {
-    setCommitted(value ?? null);
-    setSegments(segmentsFrom(value));
+    if (valueProp === undefined && !singleMounted.current) {
+      singleMounted.current = true;
+      return;
+    }
+    singleMounted.current = true;
+    setCommitted(valueProp ?? null);
+    setSegments(segmentsFrom(valueProp ?? null));
     setInvalid(false);
-  }, [value]);
+  }, [valueProp]);
 
   // A disabled picker cannot keep its popup open.
   useEffect(() => {
@@ -534,7 +546,8 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
   const partOf = useParts<DatePickerPart>('date-picker', inputProps);
   const {
     mode: _mode,
-    value,
+    value: valueProp,
+    defaultValue,
     onChange,
     presets,
     inline = false,
@@ -581,6 +594,8 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const { order, separator } = useMemo(() => localeShape(localeTag), [localeTag]);
 
+  const value = valueProp ?? defaultValue;
+  const rangeMounted = useRef(false);
   const [startSegs, setStartSegs] = useState<Segments>(() => segmentsFrom(value?.start));
   const [endSegs, setEndSegs] = useState<Segments>(() => segmentsFrom(value?.end));
   const [committed, setCommitted] = useState<DateRange>(() => ({
@@ -600,12 +615,17 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
   // The parent's value is the source of truth (deps on the civil days, not on
   // the object identity — tests pass inline literals).
   useEffect(() => {
-    const next: DateRange = { start: value?.start ?? null, end: value?.end ?? null };
+    if (valueProp === undefined && !rangeMounted.current) {
+      rangeMounted.current = true;
+      return;
+    }
+    rangeMounted.current = true;
+    const next: DateRange = { start: valueProp?.start ?? null, end: valueProp?.end ?? null };
     setCommitted(next);
     setStartSegs(segmentsFrom(next.start));
     setEndSegs(segmentsFrom(next.end));
     setInvalidField(null);
-  }, [value?.start, value?.end]);
+  }, [valueProp?.start, valueProp?.end]);
 
   // A disabled picker cannot keep its popup open.
   useEffect(() => {
