@@ -6,7 +6,7 @@ import { render, cleanup, fireEvent, screen, waitFor } from '@testing-library/re
 import { useRef, useState } from 'react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { DialogProvider, useDialog, ForgeKCProvider, Dialog, AlertDialog, Popover, Button, ConfirmProvider, useConfirm } from '../src';
+import { DialogProvider, useDialog, ForgeKCProvider, Dialog, Popover, Button, ConfirmProvider, useConfirm, type DialogProps } from '../src';
 
 afterEach(() => {
   cleanup();
@@ -355,7 +355,9 @@ describe('confirm API (spec rules 3 and 9)', () => {
   });
 });
 
-describe('AlertDialog (spec sections 3-4)', () => {
+const AlertDialog = (props: DialogProps) => <Dialog role="alertdialog" size="sm" {...props} />;
+
+describe('AlertDialog mode (spec sections 3-4)', () => {
   it('renders role=alertdialog with label, description and tone/action attributes', () => {
     const { container } = render(
       <AlertDialog

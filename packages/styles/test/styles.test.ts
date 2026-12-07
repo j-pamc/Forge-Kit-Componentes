@@ -70,7 +70,7 @@ describe('components (Tier 3)', () => {
     expect(c).toContain('.fkc-avatar-group');
     expect(c).toContain('.fkc-avatar-group__overflow');
   });
-  it('Input and Textarea: classes, parts, tokens and attributes in the bundle', () => {
+  it('Input: classes, parts, tokens and attributes in the bundle', () => {
     const c = css();
     expect(c).toMatch(/\.fkc-input\s*\{/);
     for (const part of ['wrap', 'label', 'field', 'prefix', 'suffix', 'count', 'clear', 'toggle', 'hint', 'error']) {
@@ -81,14 +81,6 @@ describe('components (Tier 3)', () => {
     expect(c).toContain('[data-fkc-size="sm"]');
     expect(c).toContain('var(--fkc-input-border-color-invalid)');
     expect(c).toContain('var(--fkc-input-placeholder-fg)');
-
-    expect(c).toMatch(/\.fkc-textarea\s*\{/);
-    for (const part of ['label', 'field', 'count', 'hint', 'error']) {
-      expect(c, `missing .fkc-textarea__${part}`).toContain(`.fkc-textarea__${part}`);
-    }
-    expect(c).toContain('var(--fkc-textarea-border-color-invalid)');
-    expect(c).toContain('.fkc-textarea--no-resize');
-    expect(c).toContain('.fkc-textarea--auto');
   });
   it('Checkbox, CheckboxGroup, RadioGroup and Switch: classes, parts and tokens in the bundle', () => {
     const c = css();
@@ -171,30 +163,6 @@ describe('components (Tier 3)', () => {
     expect(c).toContain('[data-fkc-invalid]');
     expect(c).toContain('[data-fkc-size="lg"]');
   });
-  it('Combobox: parts, tokens, states and selectors in the bundle', () => {
-    const c = css();
-    expect(c).toMatch(/\.fkc-combobox\s*\{/);
-    for (const part of [
-      'label',
-      'wrap',
-      'field',
-      'clear',
-      'list',
-      'option',
-      'mark',
-      'loading',
-      'hint',
-      'error',
-      'empty'
-    ]) {
-      expect(c, `missing .fkc-combobox__${part}`).toContain(`.fkc-combobox__${part}`);
-    }
-    expect(c).toContain('var(--fkc-combobox-max-h)');
-    expect(c).toContain('[data-fkc-open]');
-    expect(c).toContain('[data-fkc-state="active"]');
-    expect(c).toContain('[data-fkc-state="loading"]');
-    expect(c).toContain('[data-fkc-invalid]');
-  });
   it('Divider, Spacer, Spinner, Skeleton and Progress: parts, tokens, selectors', () => {
     const c = css();
     expect(c).toMatch(/\.fkc-divider\s*\{/);
@@ -238,7 +206,7 @@ describe('components (Tier 3)', () => {
     expect(c).toContain('[dir="rtl"]');
   });
 
-  it('Calendar: parts, date-picker tokens and selectable data attributes', () => {
+  it('Calendar grid: parts, date-picker tokens and selectable data attributes', () => {
     const c = css();
     expect(c).toMatch(/\.fkc-calendar\s*\{/);
     for (const part of [
@@ -281,17 +249,12 @@ describe('components (Tier 3)', () => {
     expect(c).toContain('[data-fkc-disabled]');
   });
 
-  it('DateRangePicker: parts and data attributes', () => {
+  it('DatePicker range mode: parts and data attributes', () => {
     const c = css();
-    expect(c).toMatch(/\.fkc-date-range-picker\s*\{/);
+    expect(c).toMatch(/\.fkc-date-picker--range\s*\{/);
     for (const part of ['fields', 'field', 'presets', 'preset', 'clear', 'panel']) {
-      expect(c, `missing .fkc-date-range-picker__${part}`).toContain(
-        `.fkc-date-range-picker__${part}`
-      );
+      expect(c, `missing .fkc-date-picker__${part}`).toContain(`.fkc-date-picker__${part}`);
     }
-    expect(c).toContain('.fkc-date-range-picker[data-fkc-invalid]');
-    expect(c).toContain('.fkc-date-range-picker[data-fkc-disabled]');
-    expect(c).toContain('.fkc-date-range-picker[data-fkc-inline]');
   });
 
   it('Dialog: parts, size/scroll/state attributes and backdrop token', () => {

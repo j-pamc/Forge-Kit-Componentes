@@ -26,14 +26,6 @@ describe('Menubar — styles', () => {
   });
 });
 
-describe('MultiSelect — styles', () => {
-  it('stops the field transition under reduced motion and keeps focus visible in forced colors', () => {
-    const source = css('multi-select');
-    expect(source).toContain('@media (prefers-reduced-motion: reduce)');
-    expect(source).toContain('@media (forced-colors: active)');
-  });
-});
-
 describe('Nav — styles', () => {
   it('keeps focus and the current page visible in forced colors', () => {
     const source = css('nav');

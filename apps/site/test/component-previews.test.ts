@@ -34,7 +34,7 @@ describe('per-component preview registry', () => {
 
   it('shows a library skeleton while a preview chunk loads', () => {
     expect(registry).toContain("import { Skeleton } from '@forgekc/react';");
-    expect(registry).toContain('<Skeleton variant="text" />');
+    expect(registry).toContain('<Skeleton preset="text" />');
   });
 
   it('keeps preview modules free of the whole-library lookup', () => {

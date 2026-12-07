@@ -11,8 +11,8 @@ export const page: DocsPageDef = {
       title: 'What is enforced',
       body: 'The rules are written once and each one names the test that proves it, so the documentation cannot claim more than the repository does. The automated gates are:',
       bullets: [
-        'axe-core with the WCAG 2.2 AA tags on the demo pages, in the open Dialog, DropdownMenu and Toast states, and over every built Storybook story.',
-        'Real-browser keyboard flows for Radio, Checkbox, Switch, FormField, Tabs, Accordion, Dialog and DropdownMenu.',
+        'axe-core with the WCAG 2.2 AA tags on the demo pages, in the open Dialog, Menu and Toast states, and over every built Storybook story.',
+        'Real-browser keyboard flows for Radio, Checkbox, Switch, FormField, Tabs, Accordion, Dialog and Menu.',
         'Reduced motion and forced colors media emulation, target sizes, 400% zoom reflow and RTL.',
         'Every visible built-in text resolves through the texts registry; English literals in components fail a unit test.'
       ]

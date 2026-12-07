@@ -1,11 +1,11 @@
 /**
- * Spec tests — Calendar (spec/components/Calendar.md)
+ * Spec tests — the calendar grid of DatePicker inline (spec/components/DatePicker.md)
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ForgeKCProvider, Calendar } from '../src';
+import { ForgeKCProvider, DatePicker } from '../src';
 
 afterEach(cleanup);
 
@@ -18,9 +18,9 @@ const activeOf = (container: HTMLElement) =>
 const press = (container: HTMLElement, key: string, options: KeyboardEventInit = {}) =>
   fireEvent.keyDown(activeOf(container), { key, ...options });
 
-describe('Calendar (spec sections 2-4)', () => {
+describe('DatePicker inline calendar (spec sections 2-4)', () => {
   it('renders the APG grid: 7 columnheaders, 6 rows, 42 gridcells, Intl month heading', () => {
-    const { container } = render(<Calendar today={T.today} defaultMonth="2026-11-01" />);
+    const { container } = render(<DatePicker inline today={T.today} defaultMonth="2026-11-01" />);
     expect(container.querySelector('.fkc-calendar')).toBeTruthy();
     const grid = gridOf(container);
     expect(grid.getAttribute('aria-labelledby')).toBeTruthy();
@@ -35,7 +35,7 @@ describe('Calendar (spec sections 2-4)', () => {
   });
 
   it('month select and typed year change the visible grid', () => {
-    const { container } = render(<Calendar today={T.today} defaultMonth="2026-11-01" />);
+    const { container } = render(<DatePicker inline today={T.today} defaultMonth="2026-11-01" />);
 
     const month = screen.getByLabelText('Month') as HTMLSelectElement;
     fireEvent.change(month, { target: { value: '12' } });
@@ -55,7 +55,7 @@ describe('Calendar (spec sections 2-4)', () => {
 
   it('firstDayOfWeek=0 starts the week on Sunday (header labels follow)', () => {
     const { container } = render(
-      <Calendar today={T.today} defaultMonth="2026-11-01" firstDayOfWeek={0} />
+      <DatePicker inline today={T.today} defaultMonth="2026-11-01" firstDayOfWeek={0} />
     );
     const headers = container.querySelectorAll('[role="columnheader"]');
     expect(headers[0]!.getAttribute('aria-label')).toBe('Sunday');
@@ -64,17 +64,17 @@ describe('Calendar (spec sections 2-4)', () => {
   });
 
   it('roving tabindex: exactly one day is a tab stop (value > today > view)', () => {
-    const { container, rerender } = render(<Calendar today={T.today} defaultMonth="2026-11-01" />);
+    const { container, rerender } = render(<DatePicker inline today={T.today} defaultMonth="2026-11-01" />);
     expect(container.querySelectorAll('.fkc-calendar__day[tabindex="0"]')).toHaveLength(1);
     expect(activeOf(container).getAttribute('data-fkc-day')).toBe('2026-11-20');
 
-    rerender(<Calendar today={T.today} value="2026-11-05" defaultMonth="2026-11-01" />);
+    rerender(<DatePicker inline today={T.today} value="2026-11-05" defaultMonth="2026-11-01" />);
     expect(activeOf(container).getAttribute('data-fkc-day')).toBe('2026-11-05');
   });
 
   it('marks selected (aria-selected) and today (aria-current + data flag)', () => {
     const { container } = render(
-      <Calendar today={T.today} value="2026-11-15" defaultMonth="2026-11-01" />
+      <DatePicker inline today={T.today} value="2026-11-15" defaultMonth="2026-11-01" />
     );
     const selected = dayOf(container, '2026-11-15')!;
     expect(selected.getAttribute('aria-selected')).toBe('true');
@@ -86,7 +86,7 @@ describe('Calendar (spec sections 2-4)', () => {
   });
 
   it('flags days outside the visible month', () => {
-    const { container } = render(<Calendar today={T.today} defaultMonth="2026-11-01" />);
+    const { container } = render(<DatePicker inline today={T.today} defaultMonth="2026-11-01" />);
     expect(dayOf(container, '2026-10-26')!.hasAttribute('data-fkc-outside')).toBe(true);
     expect(dayOf(container, '2026-11-01')!.hasAttribute('data-fkc-outside')).toBe(false);
   });
@@ -94,7 +94,7 @@ describe('Calendar (spec sections 2-4)', () => {
   describe('keyboard (spec rule 4, ADR-0003)', () => {
     it('arrows move by day and by week', () => {
       const { container } = render(
-        <Calendar today={T.today} value="2026-11-04" defaultMonth="2026-11-01" />
+        <DatePicker inline today={T.today} value="2026-11-04" defaultMonth="2026-11-01" />
       );
       press(container, 'ArrowRight');
       expect(activeOf(container).getAttribute('data-fkc-day')).toBe('2026-11-05');
@@ -109,7 +109,7 @@ describe('Calendar (spec sections 2-4)', () => {
 
     it('PageUp/PageDown move by month, Shift by year (clamped day)', () => {
       const { container } = render(
-        <Calendar today={T.today} value="2026-11-30" defaultMonth="2026-11-01" />
+        <DatePicker inline today={T.today} value="2026-11-30" defaultMonth="2026-11-01" />
       );
       press(container, 'PageDown');
       expect(activeOf(container).getAttribute('data-fkc-day')).toBe('2026-12-30');
@@ -121,7 +121,7 @@ describe('Calendar (spec sections 2-4)', () => {
 
     it('PageDown clamps the day to the target month length (Jan 31 → Feb 28)', () => {
       const { container } = render(
-        <Calendar today={T.today} value="2026-01-31" defaultMonth="2026-01-01" />
+        <DatePicker inline today={T.today} value="2026-01-31" defaultMonth="2026-01-01" />
       );
       press(container, 'PageDown');
       expect(activeOf(container).getAttribute('data-fkc-day')).toBe('2026-02-28');
@@ -129,7 +129,7 @@ describe('Calendar (spec sections 2-4)', () => {
 
     it('Home/End jump to the first/last day of the week', () => {
       const { container } = render(
-        <Calendar today={T.today} value="2026-11-05" defaultMonth="2026-11-01" />
+        <DatePicker inline today={T.today} value="2026-11-05" defaultMonth="2026-11-01" />
       );
       press(container, 'Home');
       expect(activeOf(container).getAttribute('data-fkc-day')).toBe('2026-11-02'); // Monday
@@ -139,7 +139,7 @@ describe('Calendar (spec sections 2-4)', () => {
 
     it('focus follows the view across the month boundary (no focus loss)', () => {
       const { container } = render(
-        <Calendar today={T.today} value="2026-11-30" defaultMonth="2026-11-01" />
+        <DatePicker inline today={T.today} value="2026-11-30" defaultMonth="2026-11-01" />
       );
       press(container, 'ArrowRight');
       expect(container.querySelector('.fkc-calendar__month')!.textContent).toBe('December 2026');
@@ -152,7 +152,7 @@ describe('Calendar (spec sections 2-4)', () => {
     it('Enter and Space select the active day (Space is the real key)', () => {
       const onChange = vi.fn();
       const { container } = render(
-        <Calendar today={T.today} value="2026-11-04" defaultMonth="2026-11-01" onChange={onChange} />
+        <DatePicker inline today={T.today} value="2026-11-04" defaultMonth="2026-11-01" onChange={onChange} />
       );
       press(container, 'ArrowRight');
       press(container, 'Enter');
@@ -166,7 +166,7 @@ describe('Calendar (spec sections 2-4)', () => {
   describe('disabled rules (spec rule 6)', () => {
     it('marks disabled dates/days/bounds with aria-disabled', () => {
       const { container } = render(
-        <Calendar
+        <DatePicker inline
           today={T.today}
           defaultMonth="2026-11-01"
           value="2026-11-04"
@@ -186,7 +186,7 @@ describe('Calendar (spec sections 2-4)', () => {
 
     it('movement skips disabled days and stops at the bounds', () => {
       const { container } = render(
-        <Calendar
+        <DatePicker inline
           today={T.today}
           defaultMonth="2026-11-01"
           value="2026-11-04"
@@ -206,7 +206,7 @@ describe('Calendar (spec sections 2-4)', () => {
     it('Enter on a disabled day never selects', () => {
       const onChange = vi.fn();
       const { container } = render(
-        <Calendar
+        <DatePicker inline
           today={T.today}
           defaultMonth="2026-11-01"
           value="2026-11-04"
@@ -226,7 +226,7 @@ describe('Calendar (spec sections 2-4)', () => {
     it('prev/next navigate months with labels from context texts', () => {
       const { container } = render(
         <ForgeKCProvider texts={{ 'datepicker.prevMonth': 'Mês anterior', 'datepicker.nextMonth': 'Mês seguinte' }}>
-          <Calendar today={T.today} defaultMonth="2026-11-01" />
+          <DatePicker inline today={T.today} defaultMonth="2026-11-01" />
         </ForgeKCProvider>
       );
       const prev = container.querySelector('[data-fkc-nav="prev"]') as HTMLElement;
@@ -241,7 +241,7 @@ describe('Calendar (spec sections 2-4)', () => {
     });
 
     it('Today jumps the view to today and makes it active', () => {
-      const { container } = render(<Calendar today="2026-03-10" defaultMonth="2026-11-01" />);
+      const { container } = render(<DatePicker inline today="2026-03-10" defaultMonth="2026-11-01" />);
       const todayButton = container.querySelector('.fkc-calendar__today') as HTMLElement;
       expect(todayButton.textContent).toBe('Today');
       fireEvent.click(todayButton);
@@ -251,7 +251,7 @@ describe('Calendar (spec sections 2-4)', () => {
 
     it('showWeekNumbers renders rowheaders with the ISO week of each row', () => {
       const { container } = render(
-        <Calendar today={T.today} defaultMonth="2026-11-01" showWeekNumbers />
+        <DatePicker inline today={T.today} defaultMonth="2026-11-01" showWeekNumbers />
       );
       const weeks = container.querySelectorAll('.fkc-calendar__week');
       expect(weeks).toHaveLength(6);
@@ -260,14 +260,14 @@ describe('Calendar (spec sections 2-4)', () => {
       expect(weeks[1]!.textContent).toBe('45'); // week of 2026-11-02
       // no week column by default
       cleanup();
-      const { container: plain } = render(<Calendar today={T.today} defaultMonth="2026-11-01" />);
+      const { container: plain } = render(<DatePicker inline today={T.today} defaultMonth="2026-11-01" />);
       expect(plain.querySelectorAll('.fkc-calendar__week')).toHaveLength(0);
     });
   });
 });
 
 const calendarSource = readFileSync(
-  path.resolve(process.cwd(), 'src', 'Calendar.tsx'),
+  path.resolve(process.cwd(), 'src', 'CalendarGrid.tsx'),
   'utf8'
 );
 const css = readFileSync(
@@ -275,16 +275,16 @@ const css = readFileSync(
   'utf8'
 );
 
-describe('Calendar — verified regressions', () => {
+describe('DatePicker inline calendar — verified regressions', () => {
   it('derives the year field from the initial month instead of a literal year', () => {
     expect(calendarSource).not.toMatch(/String\(initial\.year\)\s*:\s*'\d{4}'/);
-    render(<Calendar today={T.today} defaultMonth="2026-11-01" />);
+    render(<DatePicker inline today={T.today} defaultMonth="2026-11-01" />);
     expect((screen.getByLabelText('Year') as HTMLInputElement).value).toBe('2026');
   });
 
   it('keeps the tab stop inside the navigated month and off disabled days', () => {
     const { container } = render(
-      <Calendar today={T.today} value="2026-11-04" defaultMonth="2026-11-01" />
+      <DatePicker inline today={T.today} value="2026-11-04" defaultMonth="2026-11-01" />
     );
     fireEvent.click(container.querySelector('[data-fkc-nav="next"]')!);
     expect(container.querySelector('.fkc-calendar__month')!.textContent).toBe('December 2026');
@@ -294,7 +294,7 @@ describe('Calendar — verified regressions', () => {
 
     cleanup();
     const bounded = render(
-      <Calendar today={T.today} value="2026-11-04" defaultMonth="2026-11-01" min="2026-12-10" />
+      <DatePicker inline today={T.today} value="2026-11-04" defaultMonth="2026-11-01" min="2026-12-10" />
     );
     fireEvent.click(bounded.container.querySelector('[data-fkc-nav="next"]')!);
     const boundedStop = activeOf(bounded.container);
@@ -305,7 +305,7 @@ describe('Calendar — verified regressions', () => {
   it('Enter selects the focused day, not a stale active day', () => {
     const onChange = vi.fn();
     const { container } = render(
-      <Calendar today={T.today} value="2026-11-04" defaultMonth="2026-11-01" onChange={onChange} />
+      <DatePicker inline today={T.today} value="2026-11-04" defaultMonth="2026-11-01" onChange={onChange} />
     );
     fireEvent.click(container.querySelector('[data-fkc-nav="next"]')!);
     const stop = activeOf(container);
@@ -316,7 +316,7 @@ describe('Calendar — verified regressions', () => {
 
   it('PageDown moves to the nearest enabled day when the clamped day is disabled', () => {
     const { container } = render(
-      <Calendar
+      <DatePicker inline
         today={T.today}
         value="2026-01-31"
         defaultMonth="2026-01-01"
@@ -330,16 +330,16 @@ describe('Calendar — verified regressions', () => {
 
   it('clearing value returns the view and the active day to today', () => {
     const { container, rerender } = render(
-      <Calendar today="2026-03-10" value="2026-11-15" defaultMonth="2026-11-01" />
+      <DatePicker inline today="2026-03-10" value="2026-11-15" defaultMonth="2026-11-01" />
     );
     expect(container.querySelector('.fkc-calendar__month')!.textContent).toBe('November 2026');
-    rerender(<Calendar today="2026-03-10" value={null} defaultMonth="2026-11-01" />);
+    rerender(<DatePicker inline today="2026-03-10" value={null} defaultMonth="2026-11-01" />);
     expect(container.querySelector('.fkc-calendar__month')!.textContent).toBe('March 2026');
     expect(activeOf(container).getAttribute('data-fkc-day')).toBe('2026-03-10');
   });
 
   it('mirrors the nav chevrons in RTL with the directional icon modifier', () => {
-    const { container } = render(<Calendar today={T.today} defaultMonth="2026-11-01" />);
+    const { container } = render(<DatePicker inline today={T.today} defaultMonth="2026-11-01" />);
     for (const part of ['prev', 'next']) {
       const icon = container.querySelector(`[data-fkc-nav="${part}"] svg`)!;
       expect(icon.classList.contains('fkc-icon--directional')).toBe(true);
@@ -347,9 +347,9 @@ describe('Calendar — verified regressions', () => {
   });
 });
 
-describe('Calendar — T202/T1215–T1217 fixes', () => {
+describe('DatePicker inline — T202/T1215–T1217 fixes', () => {
   it('uses the library Select and NumberInput for the month and year pickers', () => {
-    render(<Calendar today={T.today} defaultMonth="2026-11-01" />);
+    render(<DatePicker inline today={T.today} defaultMonth="2026-11-01" />);
     const month = screen.getByLabelText('Month');
     const year = screen.getByLabelText('Year') as HTMLInputElement;
     expect(month.className).toContain('fkc-select__trigger');
@@ -359,7 +359,7 @@ describe('Calendar — T202/T1215–T1217 fixes', () => {
 
   it('takes the year bounds from min/max instead of a fixed 1900–2100 window', () => {
     render(
-      <Calendar
+      <DatePicker inline
         today={T.today}
         defaultMonth="2026-11-01"
         min="2026-01-01"
@@ -377,7 +377,7 @@ describe('Calendar — T202/T1215–T1217 fixes', () => {
 
   it('disables the Today button when today itself is disabled', () => {
     const { container } = render(
-      <Calendar today={T.today} defaultMonth="2026-11-01" disabledDates={[T.today]} />
+      <DatePicker inline today={T.today} defaultMonth="2026-11-01" disabledDates={[T.today]} />
     );
     const today = container.querySelector('.fkc-calendar__today') as HTMLButtonElement;
     expect(today.disabled).toBe(true);
@@ -388,18 +388,18 @@ describe('Calendar — T202/T1215–T1217 fixes', () => {
 
   it('defaults firstDayOfWeek from the locale', () => {
     const { container } = render(
-      <Calendar today={T.today} locale="en-US" defaultMonth="2026-11-01" />
+      <DatePicker inline today={T.today} locale="en-US" defaultMonth="2026-11-01" />
     );
     expect(container.querySelector('.fkc-calendar__grid')!.getAttribute('data-fkc-first-day')).toBe('0');
     cleanup();
     const { container: pt } = render(
-      <Calendar today={T.today} locale="pt-AO" defaultMonth="2026-11-01" />
+      <DatePicker inline today={T.today} locale="pt-AO" defaultMonth="2026-11-01" />
     );
     expect(pt.querySelector('.fkc-calendar__grid')!.getAttribute('data-fkc-first-day')).toBe('1');
   });
 });
 
-describe('Calendar — layout and token rules', () => {
+describe('DatePicker inline — layout and token rules', () => {
   it('scrolls inside a narrow container instead of overflowing it', () => {
     expect(css).toMatch(/\.fkc-calendar \{[^}]*inline-size: 100%/);
     expect(css).toMatch(/\.fkc-calendar \{[^}]*max-inline-size: 100%/);
@@ -436,7 +436,7 @@ describe('Calendar — layout and token rules', () => {
   });
 
   it('renders short and narrow weekday labels for the container query to swap', () => {
-    const { container } = render(<Calendar today={T.today} defaultMonth="2026-11-01" />);
+    const { container } = render(<DatePicker inline today={T.today} defaultMonth="2026-11-01" />);
     const first = container.querySelector('[role="columnheader"]')!;
     expect(first.querySelector('.fkc-calendar__weekday--short')!.textContent).toBe('Mon');
     expect(first.querySelector('.fkc-calendar__weekday--narrow')!.textContent).toBe('M');
@@ -444,7 +444,7 @@ describe('Calendar — layout and token rules', () => {
 
   it('renders numberOfMonths grids side by side inside a wrapping container', () => {
     const { container } = render(
-      <Calendar today={T.today} defaultMonth="2026-11-01" numberOfMonths={2} />
+      <DatePicker inline today={T.today} defaultMonth="2026-11-01" numberOfMonths={2} />
     );
     expect(container.querySelector('.fkc-calendar__months')!.getAttribute('data-fkc-months')).toBe('2');
     expect(container.querySelectorAll('.fkc-calendar__month-panel')).toHaveLength(2);
@@ -464,12 +464,12 @@ describe('Calendar — layout and token rules', () => {
   });
 });
 
-describe('Calendar — customization contract', () => {
+describe('DatePicker inline — customization contract', () => {
   it('applies config defaults and lets an explicit prop win', () => {
-    const config = { components: { defaults: { Calendar: { numberOfMonths: 2 } } } };
+    const config = { components: { defaults: { DatePicker: { numberOfMonths: 2 } } } };
     const { unmount } = render(
       <ForgeKCProvider config={config}>
-        <Calendar today={T.today} defaultMonth="2026-11-01" />
+        <DatePicker inline today={T.today} defaultMonth="2026-11-01" />
       </ForgeKCProvider>
     );
     expect(document.querySelectorAll('.fkc-calendar__month-panel')).toHaveLength(2);
@@ -477,23 +477,23 @@ describe('Calendar — customization contract', () => {
 
     render(
       <ForgeKCProvider config={config}>
-        <Calendar today={T.today} defaultMonth="2026-11-01" numberOfMonths={1} />
+        <DatePicker inline today={T.today} defaultMonth="2026-11-01" numberOfMonths={1} />
       </ForgeKCProvider>
     );
     expect(document.querySelectorAll('.fkc-calendar__month-panel')).toHaveLength(1);
   });
 
-  it('puts classNames.root on the calendar root', () => {
+  it('puts classNames.root on the date picker root', () => {
     const { container } = render(
-      <Calendar today={T.today} classNames={{ root: 'my-root' }} />
+      <DatePicker inline today={T.today} classNames={{ root: 'my-root' }} />
     );
-    const root = container.querySelector('.fkc-calendar') as HTMLElement;
+    const root = container.querySelector('.fkc-date-picker') as HTMLElement;
     expect(root.classList.contains('my-root')).toBe(true);
   });
 
   it('unstyled keeps consumer classes and data attributes', () => {
     const { container } = render(
-      <Calendar today={T.today} unstyled className="app-calendar" data-testid="cal-root" />
+      <DatePicker inline today={T.today} unstyled className="app-calendar" data-testid="cal-root" />
     );
     const root = container.querySelector('[data-testid="cal-root"]') as HTMLElement;
     // CalendarGrid hardcodes fkc-calendar on its own root and must not be modified here;
@@ -503,8 +503,8 @@ describe('Calendar — customization contract', () => {
   });
 
   it('puts style on the root', () => {
-    const { container } = render(<Calendar today={T.today} style={{ marginTop: 4 }} />);
-    const root = container.querySelector('.fkc-calendar') as HTMLElement;
+    const { container } = render(<DatePicker inline today={T.today} style={{ marginTop: 4 }} />);
+    const root = container.querySelector('.fkc-date-picker') as HTMLElement;
     expect(root.style.marginTop).toBe('4px');
   });
 });

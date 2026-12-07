@@ -149,7 +149,7 @@ test('Dialog: Tab stays inside, Escape closes and returns focus to the trigger',
   await expect(trigger).toBeFocused();
 });
 
-test('DropdownMenu: ArrowDown opens, End reaches the last item, Escape restores focus', async ({
+test('Menu: ArrowDown opens, End reaches the last item, Escape restores focus', async ({
   page
 }) => {
   await page.goto('/showcase');

@@ -70,8 +70,6 @@ export interface TransferListProps
   label?: string;
   /** Shows a search field above each pane. Defaults to true when a pane has more than 8 items. */
   searchable?: boolean;
-  /** Alias of `searchable`, kept for existing callers. */
-  filterable?: boolean;
   /** Maximum height of a pane before it scrolls; a CSS length or a number of pixels. */
   maxHeight?: string | number;
   /** Control height token. */
@@ -133,7 +131,6 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
     chosenLabel,
     label,
     searchable,
-    filterable,
     maxHeight = '20rem',
     size = 'md',
     hint,
@@ -196,7 +193,7 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
   const groupLabel = label ?? textOf('label');
   const availableText = availableLabel ?? textOf('available');
   const chosenText = chosenLabel ?? textOf('chosen');
-  const showSearch = searchable ?? filterable ?? (available.length > 8 || chosenItems.length > 8);
+  const showSearch = searchable ?? (available.length > 8 || chosenItems.length > 8);
 
   const visibleFor = (list: TransferListItem[], query: string) => {
     const needle = query.trim().toLowerCase();
@@ -474,6 +471,7 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
           id={listId}
           role="listbox"
           aria-multiselectable="true"
+          aria-required={required && listName === 'chosen' ? true : undefined}
           aria-labelledby={headingId}
         >
           {visible.length === 0 ? (
@@ -503,15 +501,19 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
                 onFocus={() => setActive((previous) => ({ ...previous, [listName]: item.id }))}
                 onKeyDown={(event) => handleOptionKeyDown(event, listName, item)}
               >
-                <Checkbox
-                  className="fkc-transfer-list__option-check"
-                  size="sm"
-                  checked={selected}
-                  disabled={blocked}
-                  tabIndex={-1}
-                  aria-label={item.label}
-                  onChange={() => undefined}
-                />
+                {/* The option carries the state (aria-selected); the box only mirrors it, so it stays
+                    out of the accessibility tree and of the tab order (no control inside a control). */}
+                <span className="fkc-transfer-list__option-mark" aria-hidden="true" inert>
+                  <Checkbox
+                    className="fkc-transfer-list__option-check"
+                    size="sm"
+                    checked={selected}
+                    disabled={blocked}
+                    tabIndex={-1}
+                    aria-label={item.label}
+                    onChange={() => undefined}
+                  />
+                </span>
                 {item.icon ? (
                   <span className="fkc-transfer-list__option-icon" aria-hidden="true">
                     {item.icon}
@@ -586,7 +588,6 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
       aria-label={groupLabel}
       aria-describedby={meta.describedBy}
       aria-invalid={meta.invalid ? true : undefined}
-      aria-required={required ? true : undefined}
       data-fkc-size={size}
       data-fkc-invalid={meta.invalid ? '' : undefined}
       data-fkc-disabled={disabled ? '' : undefined}

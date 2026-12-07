@@ -1,7 +1,7 @@
 # Spec: Flow
 
 - Tier: C · configKey: `components.defaults.Flow`
-- Status: draft (2026-11-26) — replaces `Flowchart`, `Bpmn` and `FlowEditor` (kept as deprecated aliases)
+- Status: draft (2026-11-26) — one component for flowcharts, BPMN and the editor
 - Entry: `@forgekc/react/diagrams`
 - Engine: `FlowView` over the internal `Diagram` engine (GraphLayout P19, PanZoom P18)
 

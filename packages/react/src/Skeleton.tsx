@@ -21,10 +21,6 @@ type SkeletonPartsProps = PartsProps<SkeletonPart>;
 export interface SkeletonProps extends SkeletonPartsProps {
   /** Shape/layout to render (default: `text`). One component covers every form. */
   preset?: SkeletonPreset;
-  /**
-   * @deprecated Use `preset`. Kept so existing callers keep painting the same primitive.
-   */
-  variant?: SkeletonVariant;
   /** Text lines: per box for `text`, text lines after media/title for `card`, per row for `list`. */
   lines?: number;
   /** Number of rows for `list` and `table-row`. */
@@ -41,10 +37,6 @@ export interface SkeletonProps extends SkeletonPartsProps {
   radius?: string;
   /** Shimmer animation (default on; false renders `data-fkc-static`). */
   animated?: boolean;
-  /**
-   * @deprecated Use `animated`.
-   */
-  animation?: boolean;
   /** Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color. */
   color?: string;
   /** Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color. */
@@ -65,7 +57,6 @@ export function Skeleton(inputProps: SkeletonProps) {
   const part = useParts<SkeletonPart>('skeleton', props);
   const {
     preset: presetProp,
-    variant,
     lines,
     rows,
     columns,
@@ -74,7 +65,6 @@ export function Skeleton(inputProps: SkeletonProps) {
     height,
     radius,
     animated: animatedProp,
-    animation,
     color,
     background,
     className: consumerClassName,
@@ -91,8 +81,8 @@ export function Skeleton(inputProps: SkeletonProps) {
     rootRef.current = node;
   }, []);
   useContrastWarning('Skeleton', rootRef, color, background);
-  const preset = presetProp ?? variant ?? 'text';
-  const animated = animatedProp ?? animation ?? true;
+  const preset = presetProp ?? 'text';
+  const animated = animatedProp ?? true;
   const staticAttr = animated ? undefined : '';
   const isPrimitive = preset === 'text' || preset === 'circle' || preset === 'rect';
   const colorVars = colorStyle('skeleton', color, background);
@@ -237,49 +227,3 @@ export function Skeleton(inputProps: SkeletonProps) {
   return <>{Array.from({ length: lineCount }, (_, i) => primitive(i, preset, undefined))}</>;
 }
 Skeleton.displayName = 'Skeleton';
-
-export interface SkeletonCardProps {
-  /** Number of skeleton boxes: media + title + (`lines` − 2) text lines. */
-  lines?: number;
-  className?: string;
-}
-
-/**
- * @deprecated Use `<Skeleton preset="card" />`.
- */
-export function SkeletonCard({ lines = 3, className }: SkeletonCardProps) {
-  const count = boundedCount(lines, 50);
-  // A count below one used to paint nothing; keep that contract for old callers.
-  if (count === 0) return null;
-  return <Skeleton preset="card" lines={Math.max(0, count - 2)} className={className} />;
-}
-SkeletonCard.displayName = 'SkeletonCard';
-
-export interface SkeletonTableRowProps {
-  /** Number of rows. */
-  rows?: number;
-  /** Number of columns. */
-  columns?: number;
-}
-
-/**
- * @deprecated Use `<Skeleton preset="table-row" />`.
- */
-export function SkeletonTableRow({ rows = 3, columns = 4 }: SkeletonTableRowProps) {
-  return <Skeleton preset="table-row" rows={rows} columns={columns} />;
-}
-SkeletonTableRow.displayName = 'SkeletonTableRow';
-
-export interface SkeletonListProps {
-  /** Number of text lines (one per row). */
-  lines?: number;
-  className?: string;
-}
-
-/**
- * @deprecated Use `<Skeleton preset="list" />`.
- */
-export function SkeletonList({ lines = 4, className }: SkeletonListProps) {
-  return <Skeleton preset="list" rows={boundedCount(lines, 50)} lines={1} className={className} />;
-}
-SkeletonList.displayName = 'SkeletonList';

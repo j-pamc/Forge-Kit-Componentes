@@ -377,8 +377,6 @@ export const COLOR_PROPS_TEXT_ONLY: ReadonlySet<string> = new Set([
   'Nav',
   'Rating',
   'Scrollspy',
-  'Sparkline',
-  'Spinner',
   'Stepper',
   'Text',
   'Timeline'

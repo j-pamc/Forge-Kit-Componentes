@@ -61,7 +61,7 @@ export interface FlowProps
   label?: string;
   /** Disables every editing control and the moving of nodes (only in edit mode). */
   readOnly?: boolean;
-  /** How many steps back undo can go (deprecated: kept for the FlowEditor wrapper, defaults to 100). */
+  /** How many steps back undo can go (defaults to 100). */
   historyLimit?: number;
   /**
    * The editing surface used when `editable` is set. The flow-editor entry supplies it so that this module can stay free of

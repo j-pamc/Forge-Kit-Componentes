@@ -7,7 +7,7 @@
 
 ## 1. Purpose
 
-Location trail built from explicit items or from a pathname, with automatic collapsing (`maxItems`) and an expand affordance. Pathname mode absorbs the AutoBreadcrumb behaviour; AutoBreadcrumb is now a deprecated wrapper around this component.
+Location trail built from explicit items or from a pathname, with automatic collapsing (`maxItems`) and an expand affordance. Pathname mode builds the trail from a route.
 
 ## 2. Structure DOM
 

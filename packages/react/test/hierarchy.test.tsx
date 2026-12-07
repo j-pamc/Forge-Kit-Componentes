@@ -5,7 +5,8 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { Hierarchy, OrgChart, MindMap, type HierarchyNode } from '../src/entries/diagrams';
+import { Hierarchy, type HierarchyNode } from '../src/entries/diagrams';
+import { MindMap, OrgChart } from './diagram-shims';
 import { ForgeKCProvider } from '../src';
 
 afterEach(cleanup);

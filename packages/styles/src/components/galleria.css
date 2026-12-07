@@ -1,8 +1,5 @@
-/* Galleria — deprecated alias layer.
- * Galleria now renders Carousel with thumbnails, fit and fullscreen; the live rules
- * live in carousel.css. These legacy class names and tokens stay for one major
- * version so consumer CSS targeting .fkc-galleria* keeps working.
- * Spec: spec/components/Galleria.md (WAI-ARIA region; WCAG 2.1.1 keyboard).
+/* Carousel gallery mode (thumbnails, fit, fullscreen) · spec: spec/components/Carousel.md
+ * (WAI-ARIA region; WCAG 2.1.1 keyboard). The rules use the `fkc-galleria*` class names the gallery renders.
  */
 
 @layer fkc.components {

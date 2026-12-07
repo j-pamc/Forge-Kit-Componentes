@@ -26,10 +26,8 @@ import { nextEnabledIndex } from './shared/navigation';
 import { colorStyle } from './color-props';
 
 export type DropdownMenuPart = 'trigger';
-type DropdownMenuPartsProps = PartsProps<DropdownMenuPart>;
 
-/** @deprecated Use `MenuProps` with an element `trigger` instead. */
-export interface DropdownMenuProps extends DropdownMenuPartsProps {
+interface DropdownMenuProps {
   /** Menu entries. */
   items: MenuItem[];
   /** The button that opens the menu (cloned with the menu semantics). */
@@ -319,7 +317,7 @@ export function MenuSurface({
   );
 }
 
-/** Click/default mode — the engine shared by `Menu` and the deprecated wrapper. */
+/** Click/default mode — the engine behind `Menu` with an element `trigger`. */
 export function MenuButton({
   items,
   trigger,
@@ -331,8 +329,8 @@ export function MenuButton({
   className,
   style,
   unstyled = false,
-  // Optional part overrides used by the deprecated DropdownMenu wrapper. `Menu`
-  // keeps the engine defaults when it calls this function without them.
+  // Optional part overrides used by `Menu`. It
+  // keeps the engine defaults when they are omitted.
   rootClassName,
   triggerClassName,
   triggerStyle,
@@ -479,48 +477,5 @@ export function MenuButton({
         </Portal>
       ) : null}
     </div>
-  );
-}
-
-/**
- * @deprecated Use `<Menu items={…} trigger={<Button>…</Button>} />` instead
- * (spec/components/Menu.md). This thin wrapper renders the click mode of the
- * Menu engine and will be removed in the next major version; the old
- * `fkc-dropdown-menu` classes stay as aliases on the root and trigger for one
- * major version.
- */
-export function DropdownMenu(inputProps: DropdownMenuProps) {
-  const props = useDefaults('DropdownMenu', inputProps);
-  const part = useParts<DropdownMenuPart>('dropdown-menu', props);
-  const {
-    trigger,
-    // Consumed by useParts; kept out of the shared engine's props.
-    className: _className,
-    style: _style,
-    classNames: _classNames,
-    styles: _styles,
-    unstyled: _unstyled,
-    tooltip: _tooltip,
-    color: _color,
-    background: _background,
-    ...rest
-  } = props;
-  const root = part('root', {
-    className: 'fkc-menu-root',
-    style: colorStyle('dropdown-menu', props.color, props.background)
-  });
-  const triggerPart = part('trigger', { className: 'fkc-menu-trigger' });
-
-  return (
-    <MenuButton
-      {...rest}
-      trigger={trigger}
-      rootClassName={root.className}
-      triggerClassName={triggerPart.className}
-      triggerStyle={triggerPart.style}
-      style={root.style}
-      surfaceStyle={colorStyle('dropdown-menu', props.color, props.background)}
-      unstyled={_unstyled}
-    />
   );
 }

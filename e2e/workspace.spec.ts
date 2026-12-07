@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * T8.7 (G4) — the internal app: AppShell + Navbar + Sidebar + AutoBreadcrumb +
+ * T8.7 (G4) — the internal app: AppShell + Navbar + Sidebar + Breadcrumb +
  * Resizable + DataTable, with the P12 shortcuts live.
  */
 

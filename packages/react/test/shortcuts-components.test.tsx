@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
-  Calendar,
   Command,
+  DatePicker,
   ForgeKCProvider,
   RichTextEditor,
   Scheduler,
@@ -151,11 +151,11 @@ describe('component actions through the shortcut engine', () => {
     expect(screen.getByRole('button', { name: 'Today' })).toBeTruthy();
   });
 
-  it('Calendar jumps to today with its configurable action', () => {
+  it('The DatePicker calendar jumps to today with its configurable action', () => {
     const Wrapper = provider();
     const { container } = render(
       <Wrapper>
-        <Calendar today="2026-03-10" defaultMonth="2026-11-01" />
+        <DatePicker inline today="2026-03-10" defaultMonth="2026-11-01" />
       </Wrapper>
     );
     fireEvent.keyDown(container.querySelector('.fkc-calendar__today') as HTMLElement, {

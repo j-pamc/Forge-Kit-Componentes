@@ -73,9 +73,7 @@ Render closed/open with roles+labels+attrs; showModal fallback sets `open`; clos
 
 ## 7. Merged modes (T1016)
 
-`Dialog` is the single surface. `AlertDialog` and `Drawer` are thin deprecated wrappers that map their
-props to `role="alertdialog"` and `placement="start" | "end" | "top" | "bottom"`. The old
-`.fkc-alert-dialog*` and `.fkc-drawer*` classes remain on the DOM as aliases for one major version.
+`Dialog` is the single surface: `role="alertdialog"` gives the confirmation form and `placement="start" | "end" | "top" | "bottom"` the drawer form (`Drawer` is a thin shortcut for the latter). The `.fkc-alert-dialog*` and `.fkc-drawer*` classes stay on the DOM as styling hooks.
 
 ### 7.1 Center (default Dialog)
 

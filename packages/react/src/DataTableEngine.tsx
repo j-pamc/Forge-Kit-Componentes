@@ -33,9 +33,9 @@ import { Button } from './Button';
 import { Checkbox } from './Checkbox';
 import { Radio } from './Radio';
 import { EmptyState } from './EmptyState';
-import { DropdownMenu } from './DropdownMenu';
 import { InputBase as Input } from './Input/base';
 import type { MenuItem } from './Menu';
+import { MenuButton } from './DropdownMenu';
 import { Progress } from './Progress';
 import { Popover } from './Popover';
 import { Select } from './Select';
@@ -239,8 +239,6 @@ export interface DataTableColumn<T> {
   filterType?: DataTableFilterType;
   /** Options of a select filter; inferred from up to 20 distinct values when omitted. */
   options?: DataTableFilterOption[];
-  /** Options of a select filter (legacy alias of `options`). */
-  filterOptions?: DataTableFilterOption[];
   filterPlaceholder?: string;
   /** Enables the inline editor for this column (requires editing="cell"). */
   editable?: boolean;
@@ -525,7 +523,7 @@ function inferFilterType<T>(
   rows: readonly T[]
 ): DataTableFilterType {
   if (column.filterType) return column.filterType;
-  if (column.options || column.filterOptions) return 'select';
+  if (column.options) return 'select';
   const values = distinctValues(column, rows);
   if (values.length === 0) return 'text';
   if (values.every((value) => typeof value === 'boolean')) return 'boolean';
@@ -546,7 +544,6 @@ function filterOptionsOf<T>(
   type: DataTableFilterType
 ): DataTableFilterOption[] | undefined {
   if (column.options) return column.options;
-  if (column.filterOptions) return column.filterOptions;
   if (type !== 'select') return undefined;
   return distinctValues(column, rows).map((value) => ({
     value: String(value),
@@ -2196,7 +2193,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
                         </button>
                       ) : null}
                       {hasRowActions ? (
-                        <DropdownMenu
+                        <MenuButton
                           label={`${t.rowActions} ${rowNumber}`}
                           items={rowActionItems(row)}
                           trigger={
@@ -2526,7 +2523,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
                         className={both('cell', 'row-actions')}
                         role={isGrid ? 'gridcell' : undefined}
                       >
-                        <DropdownMenu
+                        <MenuButton
                           label={`${t.rowActions} ${rowNumber}`}
                           items={rowActionItems(row)}
                           trigger={

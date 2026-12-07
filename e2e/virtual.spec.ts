@@ -1,16 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-/** R6: a 5,000-option Combobox keeps only a window of rows in the DOM and the list is height-bounded. */
-test('Combobox with 5,000 options is windowed and keeps the active option in view', async ({ page }) => {
+/** R6: a 5,000-option editable Select keeps only a window of rows in the DOM and the list is height-bounded. */
+test('editable Select with 5,000 options is windowed and keeps the active option in view', async ({ page }) => {
   await page.goto('/showcase', { waitUntil: 'networkidle' });
   const combobox = page.getByRole('combobox', { name: /Stress test/ });
   await combobox.scrollIntoViewIfNeeded();
   await combobox.click();
   await combobox.fill('Item');
-  await expect(page.locator('.fkc-combobox__list [role=option]').first()).toBeVisible();
+  await expect(page.locator('.fkc-select__list [role=option]').first()).toBeVisible();
 
-  expect(await page.locator('.fkc-combobox__list [role=option]').count()).toBeLessThan(60);
-  await expect(page.locator('.fkc-combobox__list [role=option]').first()).toHaveAttribute('aria-setsize', '5000');
+  expect(await page.locator('.fkc-select__list [role=option]').count()).toBeLessThan(60);
+  await expect(page.locator('.fkc-select__list [role=option]').first()).toHaveAttribute('aria-setsize', '5000');
 
   for (let i = 0; i < 60; i += 1) await page.keyboard.press('ArrowDown');
   await expect
@@ -18,7 +18,7 @@ test('Combobox with 5,000 options is windowed and keeps the active option in vie
       page.evaluate(() => {
         const id = document.querySelector('[role=combobox][aria-expanded=true]')?.getAttribute('aria-activedescendant');
         const el = id ? document.getElementById(id) : null;
-        const list = document.querySelector('.fkc-combobox__list');
+        const list = document.querySelector('.fkc-select__list');
         if (!el || !list) return false;
         const row = el.getBoundingClientRect();
         const box = list.getBoundingClientRect();
@@ -27,7 +27,7 @@ test('Combobox with 5,000 options is windowed and keeps the active option in vie
     )
     .toBe(true);
 
-  const listHeight = await page.evaluate(() => document.querySelector('.fkc-combobox__list')!.getBoundingClientRect().height);
+  const listHeight = await page.evaluate(() => document.querySelector('.fkc-select__list')!.getBoundingClientRect().height);
   expect(listHeight).toBeLessThanOrEqual(300);
 });
 

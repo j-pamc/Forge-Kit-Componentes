@@ -42,6 +42,11 @@ export const InlineMode: Story = {
   args: { inline: true, label: 'Due date', today: '2026-11-20', defaultMonth: '2026-11-01' }
 };
 
+/** Two months side by side, for picking across a month boundary. */
+export const TwoMonths: Story = {
+  args: { inline: true, numberOfMonths: 2, label: 'Travel dates', today: '2026-11-20', defaultMonth: '2026-11-01' }
+};
+
 /** A start and end date chosen in one calendar. */
 export const RangeMode: Story = {
   args: { mode: 'range', label: 'Sprint window', today: '2026-11-20' }

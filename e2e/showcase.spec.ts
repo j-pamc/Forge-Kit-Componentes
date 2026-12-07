@@ -50,14 +50,14 @@ test('showcase: SPA navigation, dialog, toast, tabs, pagination and context menu
   );
   await expect(page.locator('.fkc-pagination__status')).toHaveText('Page 4 of 6');
 
-  // ContextMenu through the keyboard path (Shift+F10) — never the only path
+  // Context menu through the keyboard path (Shift+F10) — never the only path
   await page.getByRole('button', { name: 'Open board' }).focus();
   await page.keyboard.press('Shift+F10');
   await expect(page.getByRole('menu')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu')).toBeHidden();
 
-  // confirm() API: AlertDialog for the irreversible action
+  // confirm() API: alert dialog for the irreversible action
   await page.getByRole('button', { name: 'Archive…' }).click();
   await expect(page.getByRole('alertdialog')).toBeVisible();
   await page.getByRole('button', { name: 'OK' }).click();

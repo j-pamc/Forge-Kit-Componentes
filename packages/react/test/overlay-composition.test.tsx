@@ -11,7 +11,7 @@ import { useState, type ReactNode } from 'react';
 import {
   Button,
   Dialog,
-  DropdownMenu,
+  Menu as DropdownMenu,
   ForgeKCProvider,
   Popover,
   Select,

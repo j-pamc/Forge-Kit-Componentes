@@ -28,12 +28,6 @@ export interface ResizableProps
   defaultValue?: number;
   /** Called with the clamped percentage after a change. */
   onChange?: (value: number) => void;
-  /** @deprecated Use `value`. */
-  size?: number;
-  /** @deprecated Use `defaultValue`. */
-  defaultSize?: number;
-  /** @deprecated Use `onChange`. */
-  onSizeChange?: (size: number) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -82,8 +76,6 @@ export function Resizable(inputProps: ResizableProps) {
     orientation = 'horizontal',
     value,
     defaultValue,
-    size,
-    defaultSize = 50,
     min = 10,
     max = 90,
     step = 2,
@@ -102,9 +94,8 @@ export function Resizable(inputProps: ResizableProps) {
   const { texts } = useForgeKC();
   const low = Math.min(min, max);
   const high = Math.max(min, max);
-  // The new names win over the deprecated aliases.
-  const controlledValue = value ?? size;
-  const initialValue = defaultValue ?? defaultSize;
+  const controlledValue = value;
+  const initialValue = defaultValue ?? 50;
   const fallback = clamp(Number.isFinite(initialValue) ? initialValue : 50, low, high);
   const [innerSize, setInnerSize] = useState(() => readStored(persist, fallback, low, high));
   const current = clamp(controlledValue ?? innerSize, low, high);
@@ -121,7 +112,6 @@ export function Resizable(inputProps: ResizableProps) {
       if (persist) writeStored(persist, clamped);
     }
     props.onChange?.(clamped);
-    props.onSizeChange?.(clamped);
   };
 
   const isRtl = () => {

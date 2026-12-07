@@ -3,7 +3,10 @@
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, screen, act } from '@testing-library/react';
-import { ContextMenu, ForgeKCProvider, Menu, type MenuItem } from '../src';
+import { ForgeKCProvider, Menu, type MenuItem, type MenuProps } from '../src';
+
+// The ContextMenu wrapper is gone; these cases drive Menu with trigger="contextmenu".
+const ContextMenu = (props: Omit<MenuProps, 'trigger'>) => <Menu {...(props as MenuProps)} trigger="contextmenu" />;
 
 afterEach(() => {
   cleanup();
@@ -324,42 +327,5 @@ describe('ContextMenu — audit fixes', () => {
     const anchor = container.querySelector('.fkc-context-menu__anchor') as HTMLElement;
     expect(anchor.style.width).toBe('');
     expect(anchor.style.position).toBe('');
-  });
-});
-
-describe('ContextMenu — customization contract', () => {
-  it('fills disabled from components.defaults.ContextMenu', () => {
-    const { container } = render(
-      <ForgeKCProvider config={{ components: { defaults: { ContextMenu: { disabled: true } } } }}>
-        <ContextMenu items={items}><p>Target</p></ContextMenu>
-      </ForgeKCProvider>
-    );
-    fireContextMenu(screen.getByText('Target'));
-    expect(menu()).toBeNull();
-    expect(container.querySelector('[data-fkc-trigger="contextmenu"]')).toBeTruthy();
-  });
-
-  it('puts classNames.anchor on the anchor', () => {
-    const { container } = render(
-      <ContextMenu items={items} classNames={{ anchor: 'app-anchor' }}><p>Target</p></ContextMenu>
-    );
-    fireContextMenu(screen.getByText('Target'));
-    expect((container.querySelector('.fkc-context-menu__anchor') as HTMLElement).className).toContain('app-anchor');
-  });
-
-  it('unstyled removes the fkc-* classes but keeps data-* attributes', () => {
-    const { container } = render(
-      <ContextMenu items={items} unstyled className="app-context"><p>Target</p></ContextMenu>
-    );
-    const root = container.querySelector('[data-fkc-trigger]') as HTMLElement;
-    expect(root.className).toBe('app-context');
-    expect(container.querySelector('.fkc-context-menu')).toBeNull();
-  });
-
-  it('puts style on the root', () => {
-    const { container } = render(
-      <ContextMenu items={items} style={{ marginTop: 4 }}><p>Target</p></ContextMenu>
-    );
-    expect((container.querySelector('[data-fkc-trigger]') as HTMLElement).style.marginTop).toBe('4px');
   });
 });

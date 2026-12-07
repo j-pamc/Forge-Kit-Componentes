@@ -7,15 +7,11 @@ import {
   Checkbox,
   CheckboxGroup,
   ColorPicker,
-  Combobox,
   DatePicker,
-  DateRangePicker,
   FileUpload,
-  MaskedInput,
-  MultiSelect,
+  Input,
   NumberInput,
   OTPInput,
-  PasswordInput,
   RadioGroup,
   Rating,
   Select,
@@ -33,8 +29,8 @@ const noop = () => {};
 /** Minimal valid render of each control; `p` carries the props under test. */
 const CASES: Record<string, (p: Record<string, unknown>) => ReactElement> = {
   DatePicker: (p) => <DatePicker label="Date" value={null} onChange={noop} {...p} />,
-  DateRangePicker: (p) => (
-    <DateRangePicker label="Range" value={{ start: null, end: null }} onChange={noop} {...p} />
+  'DatePicker range': (p) => (
+    <DatePicker mode="range" label="Range" value={{ start: null, end: null }} onChange={noop} {...p} />
   ),
   TimePicker: (p) => <TimePicker label="Time" {...p} />,
   Slider: (p) => <Slider label="Volume" {...p} />,
@@ -52,10 +48,10 @@ const CASES: Record<string, (p: Record<string, unknown>) => ReactElement> = {
   OTPInput: (p) => <OTPInput label="Code" {...p} />,
   TagsInput: (p) => <TagsInput label="Tags" {...p} />,
   MultiSelect: (p) => (
-    <MultiSelect label="Pick" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} {...p} />
+    <Select multiple label="Pick" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} {...p} />
   ),
-  PasswordInput: (p) => <PasswordInput label="Password" {...p} />,
-  MaskedInput: (p) => <MaskedInput label="Phone" mask="999-999" {...p} />,
+  PasswordInput: (p) => <Input type="password" label="Password" {...p} />,
+  MaskedInput: (p) => <Input label="Phone" mask="999-999" {...p} />,
   NumberInput: (p) => <NumberInput label="Amount" {...p} />,
   FileUpload: (p) => <FileUpload label="Files" {...p} />,
   Rating: (p) => <Rating label="Score" {...p} />,
@@ -64,14 +60,14 @@ const CASES: Record<string, (p: Record<string, unknown>) => ReactElement> = {
     <Select label="Pick" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} {...p} />
   ),
   Combobox: (p) => (
-    <Combobox label="Find" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} {...p} />
+    <Select editable label="Find" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} {...p} />
   )
 };
 
 /** Which shared props each control must support (the gaps found in the 2026-11-15 audit). */
 const EXPECT: Record<string, string[]> = {
   DatePicker: ['hint', 'required', 'name', 'readOnly'],
-  DateRangePicker: ['hint', 'error', 'required', 'name', 'readOnly'],
+  'DatePicker range': ['hint', 'error', 'required', 'name', 'readOnly'],
   TimePicker: ['fullWidth', 'readOnly'],
   Slider: ['hint', 'error', 'fullWidth'],
   Switch: ['hint', 'error', 'size'],

@@ -3,9 +3,10 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { Flow, Flowchart, Bpmn, type FlowModel } from '../src/entries/diagrams';
+import { Flow, type FlowModel } from '../src/entries/diagrams';
+import { Bpmn, Flowchart, FlowEditor } from './diagram-shims';
 import { ForgeKCProvider } from '../src';
-import { FlowEditor, FlowEditorView } from '../src/entries/flow-editor';
+import { FlowEditorView } from '../src/entries/flow-editor';
 
 afterEach(cleanup);
 

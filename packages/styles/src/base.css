@@ -195,9 +195,7 @@
   .fkc-popover,
   .fkc-tooltip,
   .fkc-menu,
-  .fkc-select__list,
-  .fkc-combobox__list,
-  .fkc-multi-select__list {
+  .fkc-select__list {
     --fkc-pop-from-x: 0px;
     --fkc-pop-from-y: -4px; /* default: a list anchored below its trigger */
     transform-origin: top center;
@@ -207,9 +205,7 @@
   .fkc-popover[data-fkc-placement^="top"],
   .fkc-tooltip[data-fkc-placement^="top"],
   .fkc-menu[data-fkc-placement^="top"],
-  .fkc-select__list[data-fkc-placement^="top"],
-  .fkc-combobox__list[data-fkc-placement^="top"],
-  .fkc-multi-select__list[data-fkc-placement^="top"] {
+  .fkc-select__list[data-fkc-placement^="top"] {
     --fkc-pop-from-y: 4px;
     transform-origin: bottom center;
   }
@@ -217,9 +213,7 @@
   .fkc-popover[data-fkc-placement^="bottom"],
   .fkc-tooltip[data-fkc-placement^="bottom"],
   .fkc-menu[data-fkc-placement^="bottom"],
-  .fkc-select__list[data-fkc-placement^="bottom"],
-  .fkc-combobox__list[data-fkc-placement^="bottom"],
-  .fkc-multi-select__list[data-fkc-placement^="bottom"] {
+  .fkc-select__list[data-fkc-placement^="bottom"] {
     --fkc-pop-from-y: -4px;
     transform-origin: top center;
   }
@@ -227,9 +221,7 @@
   .fkc-popover[data-fkc-placement^="left"],
   .fkc-tooltip[data-fkc-placement^="left"],
   .fkc-menu[data-fkc-placement^="left"],
-  .fkc-select__list[data-fkc-placement^="left"],
-  .fkc-combobox__list[data-fkc-placement^="left"],
-  .fkc-multi-select__list[data-fkc-placement^="left"] {
+  .fkc-select__list[data-fkc-placement^="left"] {
     --fkc-pop-from-x: 4px;
     --fkc-pop-from-y: 0px;
     transform-origin: right center;
@@ -238,9 +230,7 @@
   .fkc-popover[data-fkc-placement^="right"],
   .fkc-tooltip[data-fkc-placement^="right"],
   .fkc-menu[data-fkc-placement^="right"],
-  .fkc-select__list[data-fkc-placement^="right"],
-  .fkc-combobox__list[data-fkc-placement^="right"],
-  .fkc-multi-select__list[data-fkc-placement^="right"] {
+  .fkc-select__list[data-fkc-placement^="right"] {
     --fkc-pop-from-x: -4px;
     --fkc-pop-from-y: 0px;
     transform-origin: left center;
@@ -250,9 +240,7 @@
   .fkc-popover[data-fkc-state="closing"],
   .fkc-tooltip[data-fkc-state="closing"],
   .fkc-menu[data-fkc-state="closing"],
-  .fkc-select__list[data-fkc-state="closing"],
-  .fkc-combobox__list[data-fkc-state="closing"],
-  .fkc-multi-select__list[data-fkc-state="closing"] {
+  .fkc-select__list[data-fkc-state="closing"] {
     pointer-events: none;
     animation: fkc-pop-out var(--fkc-duration-fast) var(--fkc-ease-out) both;
   }
@@ -262,14 +250,10 @@
     .fkc-tooltip,
     .fkc-menu,
     .fkc-select__list,
-    .fkc-combobox__list,
-    .fkc-multi-select__list,
     .fkc-popover[data-fkc-state="closing"],
     .fkc-tooltip[data-fkc-state="closing"],
     .fkc-menu[data-fkc-state="closing"],
-    .fkc-select__list[data-fkc-state="closing"],
-    .fkc-combobox__list[data-fkc-state="closing"],
-    .fkc-multi-select__list[data-fkc-state="closing"] {
+    .fkc-select__list[data-fkc-state="closing"] {
       animation: none;
     }
   }

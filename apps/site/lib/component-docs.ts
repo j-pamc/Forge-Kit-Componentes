@@ -151,9 +151,9 @@ const docs: Record<string, ComponentDocText> = {
     description: 'Separates content horizontally or vertically, with an optional label.',
     code: '<Divider label="or" />'
   },
-  DropdownMenu: {
+  Menu: {
     description: 'A menu button with actions, checkbox and radio items and one level of submenus.',
-    code: "<DropdownMenu\n  trigger={<Button>Actions</Button>}\n  items={[\n    { id: 'edit', label: 'Edit project' },\n    { id: 'duplicate', label: 'Duplicate' },\n    { type: 'separator', id: 'sep' },\n    { id: 'delete', label: 'Delete project', variant: 'danger' }\n  ]}\n/>"
+    code: "<Menu\n  trigger={<Button>Actions</Button>}\n  items={[\n    { id: 'edit', label: 'Edit project' },\n    { id: 'duplicate', label: 'Duplicate' },\n    { type: 'separator', id: 'sep' },\n    { id: 'delete', label: 'Delete project', variant: 'danger' }\n  ]}\n/>"
   },
   EmptyState: {
     description: 'A clear block for no data, no results, errors, offline or custom content, with actions.',
@@ -186,7 +186,7 @@ const docs: Record<string, ComponentDocText> = {
   },
   Gantt: {
     description: 'One working project timeline: Day, Week, Month, Quarter and Year scales, a Today control, a filter bar, a sticky table with a splitter, progress, dependencies, milestones, overdue tasks, a working-day calendar and a critical path. Import it from @forgekc/react/planning.',
-    code: '<Gantt\n  label="Release plan"\n  defaultScale="week"\n  showTable\n  showProgress\n  today="2026-11-27"\n  tasks={[\n    { id: \'a\', name: \'Design\', group: \'Discovery\', start: \'2026-11-02\', end: \'2026-11-06\', progress: 100 },\n    { id: \'b\', name: \'Build\', group: \'Delivery\', start: \'2026-11-09\', end: \'2026-11-20\', progress: 40, dependsOn: [\'a\'] }\n  ]}\n/>'
+    code: '<Gantt\n  label="Release plan"\n  defaultScale="week"\n  showProgress\n  today="2026-11-27"\n  tasks={[\n    { id: \'a\', name: \'Design\', group: \'Discovery\', start: \'2026-11-02\', end: \'2026-11-06\', progress: 100 },\n    { id: \'b\', name: \'Build\', group: \'Delivery\', start: \'2026-11-09\', end: \'2026-11-20\', progress: 40, dependsOn: [\'a\'] }\n  ]}\n/>'
   },
   Grid: {
     description: 'A container-driven grid whose items can span columns at different container widths.',

@@ -103,8 +103,6 @@ export interface TreeProps
   defaultChecked?: string[];
   /** Called with the next checked ids after a checkbox toggles. */
   onChange?: (ids: string[]) => void;
-  /** @deprecated Use `onChange`. */
-  onCheckedChange?: (ids: string[]) => void;
   /** Accessible name of the tree or treegrid. */
   label?: string;
   /** Visible caption rendered above the column headers in treegrid mode. */
@@ -187,7 +185,6 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(inputPro
     checked,
     defaultChecked,
     onChange,
-    onCheckedChange,
     label,
     caption,
     size = 'md',
@@ -455,7 +452,6 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(inputPro
     const values = [...next];
     if (checked === undefined) setInnerChecked(values);
     onChange?.(values);
-    onCheckedChange?.(values);
   };
 
   const focusNode = (id: string) => {

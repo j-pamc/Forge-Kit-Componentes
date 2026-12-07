@@ -21,12 +21,8 @@ import { useDefaults, useParts, type PartsProps } from './shared/contract';
 import { colorStyle } from './color-props';
 
 export type ContextMenuPart = 'anchor';
-type ContextMenuPartsProps = PartsProps<ContextMenuPart>;
 
-/** @deprecated Use `MenuProps` with `trigger="contextmenu"` instead. */
-export interface ContextMenuProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onClose'>,
-    ContextMenuPartsProps {
+interface ContextMenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onClose'> {
   /** Menu entries. */
   items: MenuItem[];
   /** Direct name for the menu (defaults to the surface default). */
@@ -53,7 +49,7 @@ const MOVE_TOLERANCE = 10;
 const mergeClass = (...values: Array<string | false | null | undefined>): string =>
   values.filter(Boolean).join(' ');
 
-/** Context mode — the engine shared by `Menu` and the deprecated wrapper. */
+/** Context mode — the engine behind `Menu trigger="contextmenu"`. */
 export function MenuContext({
   items,
   trigger: _trigger,
@@ -73,8 +69,8 @@ export function MenuContext({
   isSubmenu: _isSubmenu,
   unstyled = false,
   children,
-  // Optional part overrides used by the deprecated ContextMenu wrapper. `Menu`
-  // keeps the engine defaults when it calls this function without them.
+  // Optional part overrides used by `Menu`. It
+  // keeps the engine defaults when they are omitted.
   rootClassName,
   anchorClassName,
   anchorStyle,
@@ -276,49 +272,3 @@ export function MenuContext({
     </div>
   );
 }
-
-/**
- * @deprecated Use `<Menu items={…} trigger="contextmenu">{area}</Menu>` instead
- * (spec/components/Menu.md). This thin wrapper renders the context-menu mode of
- * the Menu engine and will be removed in the next major version; the old
- * `fkc-context-menu` classes stay as aliases on the root and anchor for one major
- * version.
- */
-export function ContextMenu(inputProps: ContextMenuProps) {
-  const props = useDefaults('ContextMenu', inputProps);
-  const part = useParts<ContextMenuPart>('context-menu', props);
-  const {
-    items,
-    // Consumed by useParts; kept out of the shared engine's props.
-    className: _className,
-    style: _style,
-    classNames: _classNames,
-    styles: _styles,
-    unstyled: _unstyled,
-    tooltip: _tooltip,
-    color: _color,
-    background: _background,
-    ...rest
-  } = props;
-  const root = part('root', {
-    className: 'fkc-menu-root',
-    style: colorStyle('context-menu', props.color, props.background)
-  });
-  const anchor = part('anchor', { className: 'fkc-menu-anchor' });
-
-  return (
-    <MenuContext
-      {...rest}
-      items={items}
-      trigger="contextmenu"
-      rootClassName={root.className}
-      anchorClassName={anchor.className}
-      anchorStyle={anchor.style}
-      style={root.style}
-      surfaceStyle={colorStyle('context-menu', props.color, props.background)}
-      unstyled={_unstyled}
-    />
-  );
-}
-
-ContextMenu.displayName = 'ContextMenu';

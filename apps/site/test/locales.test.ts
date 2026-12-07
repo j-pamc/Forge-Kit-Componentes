@@ -124,30 +124,17 @@ describe('T1.12 — site locales', () => {
     }
   });
 
-  it('folds CheckboxGroup, RadioGroup, Menu and Icon into one page each', () => {
+  it('folds CheckboxGroup, RadioGroup and Icon into one page each', () => {
     expect(componentAliases.CheckboxGroup).toEqual({ name: 'Checkbox', section: 'group' });
     expect(componentAliases.RadioGroup).toEqual({ name: 'Radio', section: '' });
-    expect(componentAliases.Menu).toEqual({ name: 'DropdownMenu', section: '' });
     expect(guideAliases.Icon).toEqual({ page: 'icons', section: '' });
-    for (const name of ['CheckboxGroup', 'RadioGroup', 'Menu', 'Icon']) {
+    for (const name of ['CheckboxGroup', 'RadioGroup', 'Icon']) {
       expect(pageNames).not.toContain(name);
       expect(retiredComponents).toContain(name);
     }
-    expect(pageNames).toContain('DropdownMenu');
+    expect(pageNames).toContain('Menu');
     expect((componentModes.Checkbox ?? []).some((mode) => mode.id === 'group')).toBe(true);
     expect((componentModes.Radio ?? []).some((mode) => mode.id === 'single')).toBe(true);
-  });
-
-  it('folds ImageIcon and Logo into one Image page', () => {
-    expect(componentAliases.ImageIcon).toEqual({ name: 'Image', section: 'icon' });
-    expect(componentAliases.Logo).toEqual({ name: 'Image', section: 'logo' });
-    for (const name of ['ImageIcon', 'Logo']) {
-      expect(pageNames).not.toContain(name);
-      expect(retiredComponents).toContain(name);
-    }
-    expect(pageNames).toContain('Image');
-    expect((componentModes.Image ?? []).some((mode) => mode.id === 'icon')).toBe(true);
-    expect((componentModes.Image ?? []).some((mode) => mode.id === 'logo')).toBe(true);
   });
 
   it('has a generated story example for every mode that names one', () => {

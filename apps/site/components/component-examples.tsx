@@ -34,12 +34,15 @@ export function visibleExamples(
 }
 
 /** Components whose output is only valid inside a parent the story decorators provide. */
-const exampleWrappers: Record<string, (children: ReactNode) => ReactNode> = {
-  SkeletonTableRow: (children) => (
-    <table>
-      <tbody>{children}</tbody>
-    </table>
-  )
+const exampleWrappers: Record<string, (children: ReactNode, args: Record<string, unknown>) => ReactNode> = {
+  Skeleton: (children, args) =>
+    args.preset === 'table-row' ? (
+      <table>
+        <tbody>{children}</tbody>
+      </table>
+    ) : (
+      children
+    )
 };
 
 export interface ComponentExample {
@@ -74,7 +77,7 @@ export function ComponentExamples({
               {exampleTitle(example.name)}
             </Heading>
             <div className="site-example__preview">
-              <ErrorBoundary>{(exampleWrappers[component] ?? ((children: ReactNode) => children))(createElement(Component, example.args))}</ErrorBoundary>
+              <ErrorBoundary>{(exampleWrappers[component] ?? ((children: ReactNode) => children))(createElement(Component, example.args), (example.args ?? {}) as Record<string, unknown>)}</ErrorBoundary>
             </div>
             <CodeBlock code={exampleCode(component, example.args)} />
           </article>

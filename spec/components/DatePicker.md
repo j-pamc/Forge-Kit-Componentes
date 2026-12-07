@@ -4,7 +4,7 @@
 - Spec source: APG Date Picker Dialog; ADR-0003 (ISO dates, `Intl`, visible error on invalid input)
 - Status: approved for implementation (2026-11-08)
 - Contract: `packages/react/src/DatePicker/component.json`
-- Composes: `Calendar` (same batch) + `Popover`/`@forgekc/behaviors` Positioner + `@forgekc/core` date kit
+- Composes: the internal `CalendarGrid` + `Popover`/`@forgekc/behaviors` Positioner + `@forgekc/core` date kit
 
 ## 1. Purpose
 
@@ -23,7 +23,7 @@ Date field for forms: three typeable segments (day, month, year) in the **locale
     <button class="fkc-date-picker__toggle" aria-label="Choose date">…calendar icon…</button>
     <button class="fkc-date-picker__clear"  aria-label="Clear">×</button>   <!-- only with a value and clearable -->
   </div>
-  <!-- open: Popover(role=dialog) > Calendar -->
+  <!-- open: Popover(role=dialog) > CalendarGrid -->
 </div>
 ```
 
@@ -50,10 +50,10 @@ Attributes: `data-fkc-part` (`day|month|year`), `data-fkc-open`, `data-fkc-inval
 3. **Commit points:** `Enter` (any segment) or completing the last segment → if valid: `onChange(iso)`, segments normalised (zero-padded), error cleared. Empty date + `Enter` → `onChange(null)`.
 4. **`Escape`** on the segments reverts them to the last committed value (the explicit undo of a bad edit).
 5. **Clear** (only when `clearable` and a value exists) → `onChange(null)`, segments emptied, popover closed.
-6. **Toggle** (`datepicker.open`): `aria-haspopup="dialog"` + `aria-expanded` (from `Popover`), opens the `Calendar` positioned by P7; **focus moves into the calendar's active day** (APG dialog); `Escape`/outside click closes through LayerStack with focus returned to the toggle (WCAG 2.4.3).
+6. **Toggle** (`datepicker.open`): `aria-haspopup="dialog"` + `aria-expanded` (from `Popover`), opens the calendar positioned by P7; **focus moves into the calendar's active day** (APG dialog); `Escape`/outside click closes through LayerStack with focus returned to the toggle (WCAG 2.4.3).
 7. **Selecting a day** → `onChange(iso)`, segments updated, popover closes, **focus returns to the first segment** (APG date picker dialog).
 8. **Disabled:** every segment and the toggle are `disabled`; no popover opens.
-9. **Bounds/`disabledDates`/`disabledDays`/`firstDayOfWeek`/`showWeekNumbers`** are forwarded to `Calendar` unchanged.
+9. **Bounds/`disabledDates`/`disabledDays`/`firstDayOfWeek`/`showWeekNumbers`** are forwarded to the calendar unchanged.
 10. **No loose strings:** visible text is only the Intl-derived separators and the icons; every user-facing word comes from `texts`/context keys (`datepicker.open`, `datepicker.clear`, `datepicker.day`, `datepicker.month`, `datepicker.year`).
 11. A typed date that the calendar would refuse (before `min`, after `max`, or in `disabledDates`) is invalid and is not committed, on Enter and on auto-commit alike. `required` is set on the first segment only, so one native error is raised. A disabled picker has a disabled clear button and closes its popup.
 
@@ -83,7 +83,7 @@ Locale order (en = MDY, pt-AO = DMY) + separators; segment labels from context; 
 
 ## 8. Merged modes (T1020, T1215–T1218)
 
-DatePicker is the single surviving date control. The calendar grid lives in the internal
+DatePicker is the only date control. The calendar grid lives in the internal
 `CalendarGrid` module and is reused by both modes.
 
 ### `mode="single"` (default)
@@ -94,11 +94,11 @@ The typeable field plus the popover calendar described in sections 2–4.
 <DatePicker label="Due date" value={date} onChange={setDate} min="2026-11-01" />
 ```
 
-### `mode="range"` (absorbed DateRangePicker)
+### `mode="range"`
 
 Two typeable fields (start/end) sharing one calendar. `value`/`onChange` use
 `{ start: ISODate | null; end: ISODate | null }`; the cross-field order rule, two-click flow,
-clear and presets are the old DateRangePicker rules. Range presets use
+clear and presets follow the same rules as single mode. Range presets use
 `{ label: string; value: DateRange }[]` and render beside the calendar.
 
 ```tsx
@@ -114,12 +114,11 @@ clear and presets are the old DateRangePicker rules. Range presets use
 Hovering a day while a start is set previews the span (`data-fkc-range-preview` on the day
 cells, T1218).
 
-### `inline` (absorbed Calendar)
+### `inline`
 
 `inline` renders the calendar in the page flow without a popover. In **single** mode it renders
-the grid only — the old Calendar — with no field, segments or toggle. In **range** mode it keeps
-the two fields and renders the shared grid beside the presets (the old DateRangePicker inline
-layout).
+the grid only, with no field, segments or toggle. In **range** mode it keeps the two fields and
+renders the shared grid beside the presets.
 
 ```tsx
 <DatePicker inline label="Due date" value={date} onChange={setDate} />
@@ -135,5 +134,8 @@ layout).
   are absent) instead of the fixed 1900–2100 range.
 - T1217: the Today button is disabled when today itself is disabled by
   `min`/`max`/`disabledDates`/`disabledDays`.
-- T1219: DateRangePicker and Calendar remain exported as deprecated wrappers for one major
-  version; DatePicker/DateRangePicker/Calendar keep their old class names as CSS aliases.
+- `numberOfMonths` (default 1) draws several months side by side in any mode; they stack when
+  the container is narrow. `shortcuts` overrides the calendar's `today` action (`Mod+Shift+C`),
+  `false` disables it.
+- The old `Calendar` and `DateRangePicker` components were removed: use `<DatePicker inline />`
+  and `<DatePicker mode="range" />`.

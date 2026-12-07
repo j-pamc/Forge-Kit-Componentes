@@ -5,7 +5,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, screen, act } from '@testing-library/react';
-import { DropdownMenu, Menu, Button, ForgeKCProvider, type MenuItem } from '../src';
+import { Menu, Button, ForgeKCProvider, type MenuItem } from '../src';
+
+// The DropdownMenu wrapper is gone; these cases drive Menu in click mode.
+const DropdownMenu = Menu;
 
 afterEach(cleanup);
 

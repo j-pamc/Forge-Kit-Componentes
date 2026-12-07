@@ -22,11 +22,10 @@ import {
 import { useForgeKC } from './context';
 import { messagesFor } from '@forgekc/core';
 import { Button } from './Button';
-import { ContextMenu } from './ContextMenu';
 import { Icon } from './Icon';
 import { Input } from './Input';
 import { currentPlatform, Kbd } from './Kbd';
-import type { MenuItem } from './Menu';
+import { Menu, type MenuItem } from './Menu';
 import { Popover } from './Popover';
 import { Select } from './Select';
 import { Tabs } from './Tabs';
@@ -2336,7 +2335,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
           ) : null}
           {linkFallback}
           {readOnly ? (
-            <ContextMenu
+            <Menu trigger="contextmenu"
               items={contextMenuItems}
               label={textOf('contextMenu')}
               disabled={Boolean(disabled)}
@@ -2361,9 +2360,9 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
               >
                 {readOnlyContent}
               </div>
-            </ContextMenu>
+            </Menu>
           ) : renderEditor ? (
-            <ContextMenu
+            <Menu trigger="contextmenu"
               items={contextMenuItems}
               label={textOf('contextMenu')}
               disabled={Boolean(disabled)}
@@ -2387,7 +2386,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
                   </span>
                 ) : null}
               </div>
-            </ContextMenu>
+            </Menu>
           ) : sourceMode ? (
             <textarea
               className={part('source').className}
@@ -2400,7 +2399,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
               onChange={(event) => setSourceDraft(event.target.value)}
             />
           ) : (
-            <ContextMenu
+            <Menu trigger="contextmenu"
               items={contextMenuItems}
               label={textOf('contextMenu')}
               disabled={Boolean(disabled)}
@@ -2432,7 +2431,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
                 onDragOver={handleEditorDragOver}
                 onDrop={handleEditorDrop}
               />
-            </ContextMenu>
+            </Menu>
           )}
           {tableToolbarNode}
           {imageToolbarNode}

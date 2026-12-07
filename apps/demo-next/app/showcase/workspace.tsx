@@ -11,15 +11,11 @@ import {
   Button,
   Checkbox,
   Code,
-  Combobox,
-  ContextMenu,
   DataTable,
   DatePicker,
-  DateRangePicker,
   Dialog,
   Divider,
   Drawer,
-  DropdownMenu,
   EmptyState,
   ErrorBoundary,
   FieldGroup,
@@ -31,18 +27,17 @@ import {
   Kbd,
   Label,
   Link,
+  Menu,
   Pagination,
   Popover,
   Progress,
   RadioGroup,
   Select,
-  SkeletonCard,
+  Skeleton,
   Spacer,
-  Spinner,
   Switch,
   Tabs,
   Text,
-  Textarea,
   Tooltip,
   useConfirm,
   useToast,
@@ -207,7 +202,7 @@ export function Workspace() {
           Last change 2 minutes ago · shortcut <Kbd keys={['Mod', 'K']} platform="mac" />
         </Text>
         <Spacer />
-        <DropdownMenu
+        <Menu
           items={menuItems}
           trigger={<Button variant="secondary">Actions</Button>}
         />
@@ -245,7 +240,7 @@ export function Workspace() {
                     <Input value={name} onChange={setName} placeholder="e.g. Apollo" />
                   </FormField>
                   <FormField label="Description">
-                    <Textarea value={description} onChange={setDescription} rows={3} maxLength={280} showCount />
+                    <Input multiline value={description} onChange={setDescription} rows={3} maxLength={280} showCount />
                   </FormField>
                   <FieldGroup label="Assignment">
                     <Select
@@ -259,31 +254,34 @@ export function Workspace() {
                         { value: 'high', label: 'High', disabled: true }
                       ]}
                     />
-                    <Combobox
+                    <Select
+                      editable
                       label="Assignee"
                       options={ASSIGNEES}
                       value={assignee}
-                      onChange={setAssignee}
+                      onChange={(next) => setAssignee(next ?? "")}
                       onSelect={(option) => setAssignee(option.label)}
                       error={assigneeError}
                       hint="Type to filter the list"
                     />
-                    <Combobox
+                    <Select
+                      editable
                       label="Reviewers"
                       options={ASSIGNEES}
                       multiple
-                      values={reviewers}
-                      onValuesChange={setReviewers}
+                      value={reviewers}
+                      onChange={setReviewers}
                       hint="Search and add more than one person"
                     />
-                    <Combobox
+                    <Select
+                      editable
                       label="Stress test: 5,000 options"
                       options={STRESS_OPTIONS}
                       hint="Windowed list: only the visible rows are in the DOM"
                     />
                   </FieldGroup>
                   <DatePicker label="Due date" value={due} onChange={setDue} />
-                  <DateRangePicker label="Sprint window" value={sprint} onChange={setSprint} />
+                  <DatePicker mode="range" label="Sprint window" value={sprint} onChange={setSprint} />
                   <Checkbox
                     label="Send me status notifications"
                     checked={notify}
@@ -331,7 +329,7 @@ export function Workspace() {
                   Activity
                 </Heading>
                 <div className="demo-row" style={{ alignItems: 'center' }}>
-                  <Spinner size="sm" />
+                  <Progress shape="spinner" size="sm" />
                   <Text as="span" color="muted">
                     Syncing with the remote tracker
                   </Text>
@@ -345,7 +343,7 @@ export function Workspace() {
                 </div>
                 <Progress value={65} showValue label="Sprint progress" />
                 {loading ? (
-                  <SkeletonCard lines={4} />
+                  <Skeleton preset="card" lines={2} />
                 ) : empty ? (
                   <EmptyState
                     variant="no-results"
@@ -398,7 +396,7 @@ export function Workspace() {
       </Heading>
       <Text color="muted">
         Overlays and feedback: <Code>Dialog</Code> (dirty), <Code>Drawer</Code>,{' '}
-        <Code>AlertDialog</Code> through <Code>useConfirm()</Code>, <Code>Toast</Code>,{' '}
+        <Code>Dialog</Code> through <Code>useConfirm()</Code>, <Code>Toast</Code>,{' '}
         <Code>Popover</Code> and <Code>Tooltip</Code>.
       </Text>
       <div className="demo-row">
@@ -446,11 +444,11 @@ export function Workspace() {
       <Heading level={2} size="sm">
         Task board
       </Heading>
-      <ContextMenu items={contextItems}>
+      <Menu trigger="contextmenu" items={contextItems}>
         <div className="demo-card">
           <Text as="span">
             <Icon name="home" size="sm" /> Right-click (or Shift+F10) this card for the{' '}
-            <Code>ContextMenu</Code>
+            <Code>Menu</Code>
           </Text>
           <div className="demo-row">
             {TASKS.map((task) => (
@@ -463,7 +461,7 @@ export function Workspace() {
             </Button>
           </div>
         </div>
-      </ContextMenu>
+      </Menu>
 
       <DataTable
         interaction="cell-edit"
@@ -545,7 +543,7 @@ export function Workspace() {
             sortValue: (task) => task.status,
             filterable: true,
             priority: 2,
-            filterOptions: [
+            options: [
               { value: 'todo', label: 'Todo' },
               { value: 'in-progress', label: 'In progress' },
               { value: 'done', label: 'Done' }

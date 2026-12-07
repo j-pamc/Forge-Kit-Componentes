@@ -129,6 +129,10 @@ interface DatePickerCommonProps
   firstDayOfWeek?: CalendarGridProps['firstDayOfWeek'];
   /** Shows the ISO week number column. */
   showWeekNumbers?: CalendarGridProps['showWeekNumbers'];
+  /** Months drawn side by side in the calendar (default 1); they stack when the space is narrow. */
+  numberOfMonths?: CalendarGridProps['numberOfMonths'];
+  /** Per-instance shortcut overrides keyed by action (`today` in the calendar); `false` disables one. */
+  shortcuts?: CalendarGridProps['shortcuts'];
   /** Keep the calendar in the page flow instead of a popover. */
   inline?: boolean;
 }
@@ -196,6 +200,8 @@ function DatePickerSingle(inputProps: DatePickerSingleProps) {
     disabledDays,
     firstDayOfWeek,
     showWeekNumbers,
+    numberOfMonths,
+    shortcuts,
     presets,
     inline = false,
     color,
@@ -362,13 +368,15 @@ function DatePickerSingle(inputProps: DatePickerSingleProps) {
     disabledDays,
     firstDayOfWeek,
     showWeekNumbers,
+    numberOfMonths,
+    shortcuts,
     locale: localeTag,
     texts: calendarTexts(texts)
   };
 
   const root = partOf('root', { style: colorStyle('date-picker', color, background) });
 
-  // T1020: inline single mode is the old Calendar — the grid without the field.
+  // Inline single mode: the grid without the field.
   if (inline) {
     return withTooltip(
       <div
@@ -550,6 +558,8 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
     disabledDays,
     firstDayOfWeek,
     showWeekNumbers,
+    numberOfMonths,
+    shortcuts,
     color,
     background,
     fullWidth = false,
@@ -743,6 +753,8 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
     disabledDays,
     firstDayOfWeek,
     showWeekNumbers,
+    numberOfMonths,
+    shortcuts,
     locale: localeTag,
     texts: calendarTexts(texts)
   };
@@ -783,7 +795,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
             panelRef.current = node;
             setPanel(node);
           }}
-          {...partOf('panel', { className: 'fkc-date-range-picker__panel' })}
+          {...partOf('panel')}
         >
           <div {...partOf('popover-body')}>
             {presetButtons}
@@ -808,7 +820,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
     const fieldInvalid = invalidField === which || meta.invalid;
     return (
       <div
-        {...partOf('field', { className: 'fkc-date-range-picker__field' })}
+        {...partOf('field')}
         data-fkc-field={which}
         role="group"
         aria-label={labelFor(which)}
@@ -851,12 +863,12 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
 
   const presetButtons =
     presets && presets.length > 0 ? (
-      <div {...partOf('presets', { className: 'fkc-date-range-picker__presets' })}>
+      <div {...partOf('presets')}>
         {presets.map((preset) => (
           <button
             key={preset.label}
             type="button"
-            {...partOf('preset', { className: 'fkc-date-range-picker__preset' })}
+            {...partOf('preset')}
             disabled={disabled || readOnly}
             onClick={() => usePreset(preset)}
           >
@@ -867,7 +879,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
     ) : null;
 
   const root = partOf('root', {
-    className: 'fkc-date-picker--range fkc-date-range-picker',
+    className: 'fkc-date-picker--range',
     style: colorStyle('date-picker', color, background)
   });
 
@@ -885,7 +897,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
       data-fkc-size={size}
     >
       {label ? (
-        <span {...partOf('label', { className: 'fkc-date-range-picker__label' })}>
+        <span {...partOf('label')}>
           {label}
           {required ? (
             <span className="fkc-form-field__required" aria-hidden="true">
@@ -895,7 +907,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
         </span>
       ) : null}
       <div
-        {...partOf('fields', { className: 'fkc-date-range-picker__fields' })}
+        {...partOf('fields')}
         role={label ? 'group' : undefined}
         aria-label={label}
         data-fkc-readonly={readOnly ? '' : undefined}
@@ -906,7 +918,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
         {clearable && hasValue && !readOnly ? (
           <button
             type="button"
-            {...partOf('clear', { className: 'fkc-date-range-picker__clear' })}
+            {...partOf('clear')}
             aria-label={clearLabel}
             disabled={disabled}
             onClick={clear}
@@ -934,7 +946,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
               panelRef.current = node;
               setPanel(node);
             }}
-            {...partOf('panel', { className: 'fkc-date-range-picker__panel' })}
+            {...partOf('panel')}
           >
             <CalendarGrid
               {...calendarProps}
@@ -957,7 +969,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
 /**
  * One date control with two modes: `single` (the typeable field + popover calendar) and
  * `range` (two fields + one shared calendar). `inline` renders the calendar in the page
- * flow; in single mode that is exactly the old Calendar (no field).
+ * flow; in single mode that is the bare calendar (no field).
  */
 export function DatePicker(inputProps: DatePickerProps) {
   const props = useDefaults('DatePicker', inputProps);

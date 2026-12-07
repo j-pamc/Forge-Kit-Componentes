@@ -16,8 +16,7 @@ loaded as the user types.
 replaces MultiSelect; `Select editable` replaces Combobox (add `creatable` to keep free text).
 All modes share the popup list (`OptionListbox`), the positioning, the windowing of long lists,
 the `ListOption` model (`description`, `icon`, `group`, `keywords`), `renderOption`/`renderValue`,
-check marks and grouped options. MultiSelect and Combobox remain exported as deprecated thin
-wrappers for one major version (decision 2026-11-27, T1021).
+check marks and grouped options. `multiple` and `editable` replace the former MultiSelect and Combobox components.
 
 ## When to use
 

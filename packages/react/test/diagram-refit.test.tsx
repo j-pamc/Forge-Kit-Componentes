@@ -8,8 +8,8 @@
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { Diagram, Bpmn, Flowchart, Hierarchy, OrgChart, MindMap, Pipeline, type DiagramNode, type FlowModel, type HierarchyNode } from '../src/entries/diagrams';
-import { FlowEditor } from '../src/entries/flow-editor';
+import { Diagram, Hierarchy, Pipeline, type DiagramNode, type FlowModel, type HierarchyNode } from '../src/entries/diagrams';
+import { Bpmn, Flowchart, FlowEditor, MindMap, OrgChart } from './diagram-shims';
 
 afterEach(cleanup);
 

@@ -1,14 +1,14 @@
 'use client';
 
-import { Skeleton, SkeletonCard } from '@forgekc/react';
+import { Skeleton } from '@forgekc/react';
 import { Preview, type PreviewProps } from './shell';
 
 export default function PreviewModule(props: PreviewProps) {
   const { name, variant, size, text, fallback } = props;
 return (
         <Preview name={name}>
-          <Skeleton variant="text" />
-          <SkeletonCard lines={2} />
+          <Skeleton preset="text" />
+          <Skeleton preset="card" lines={0} />
         </Preview>
       );
 }

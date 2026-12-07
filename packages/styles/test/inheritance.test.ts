@@ -29,7 +29,6 @@ const names = [
   'avatar',
   'chip',
   'select',
-  'textarea',
   'checkbox',
   'switch',
   'tabs',
@@ -87,11 +86,6 @@ const inheritedReads: Record<Name, string[]> = {
     'background: var(--fkc-select-bg, var(--_bg))',
     /* the portaled list carries its own private sizing defaults */
     'max-block-size: var(--fkc-select-list-max-h, var(--_list-max-h))'
-  ],
-  textarea: [
-    'background: var(--fkc-textarea-bg, var(--_bg))',
-    'color: var(--fkc-textarea-fg, var(--_fg))',
-    'border-color: var(--fkc-textarea-border-color-invalid, var(--_border-color-invalid))'
   ],
   checkbox: [
     'background: var(--fkc-checkbox-bg, var(--_bg))',

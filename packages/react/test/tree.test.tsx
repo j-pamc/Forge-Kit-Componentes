@@ -153,27 +153,26 @@ describe('Tree — roving tabindex and navigation', () => {
 
   it('Enter selects and Space selects plus toggles the checkbox', () => {
     const onSelect = vi.fn();
-    const onCheckedChange = vi.fn();
+    const onChange = vi.fn();
     const { rerender } = render(
-      <Tree label="Files" nodes={NODES} checkable onSelect={onSelect} onCheckedChange={onCheckedChange} />
+      <Tree label="Files" nodes={NODES} checkable onSelect={onSelect} onChange={onChange} />
     );
     fireEvent.keyDown(item('README.md'), { key: 'Enter' });
     expect(onSelect).toHaveBeenCalledWith('readme');
     expect(item('README.md').getAttribute('aria-selected')).toBe('true');
-    expect(onCheckedChange).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
 
     rerender(
-      <Tree label="Files" nodes={NODES} checkable onSelect={onSelect} onCheckedChange={onCheckedChange} />
+      <Tree label="Files" nodes={NODES} checkable onSelect={onSelect} onChange={onChange} />
     );
     fireEvent.keyDown(item('README.md'), { key: ' ' });
     expect(onSelect).toHaveBeenCalledWith('readme');
-    expect(onCheckedChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(item('README.md').getAttribute('aria-checked')).toBe('true');
   });
 
-  it('applies controlled checked and fires onChange (plus the deprecated alias)', () => {
+  it('applies controlled checked and fires onChange', () => {
     const onChange = vi.fn();
-    const onCheckedChange = vi.fn();
     const { rerender } = render(
       <Tree
         label="Files"
@@ -181,13 +180,11 @@ describe('Tree — roving tabindex and navigation', () => {
         checkable
         checked={[]}
         onChange={onChange}
-        onCheckedChange={onCheckedChange}
       />
     );
 
     fireEvent.keyDown(item('README.md'), { key: ' ' });
     expect(onChange).toHaveBeenCalledWith(['readme']);
-    expect(onCheckedChange).toHaveBeenCalledWith(['readme']);
     expect(item('README.md').getAttribute('aria-checked')).toBe('false');
 
     rerender(
@@ -197,7 +194,6 @@ describe('Tree — roving tabindex and navigation', () => {
         checkable
         checked={['readme']}
         onChange={onChange}
-        onCheckedChange={onCheckedChange}
       />
     );
     expect(item('README.md').getAttribute('aria-checked')).toBe('true');
@@ -298,7 +294,7 @@ describe('Tree — checkable state', () => {
   });
 
   it('Space on a mixed parent checks the whole branch', () => {
-    const onCheckedChange = vi.fn();
+    const onChange = vi.fn();
     render(
       <Tree
         label="Files"
@@ -306,12 +302,12 @@ describe('Tree — checkable state', () => {
         checkable
         defaultExpanded={['src']}
         defaultChecked={['app']}
-        onCheckedChange={onCheckedChange}
+        onChange={onChange}
       />
     );
     fireEvent.keyDown(item('src'), { key: ' ' });
-    expect(onCheckedChange).toHaveBeenCalledTimes(1);
-    const ids = onCheckedChange.mock.calls[0]![0] as string[];
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const ids = onChange.mock.calls[0]![0] as string[];
     expect(ids).toEqual(expect.arrayContaining(['app', 'index', 'src']));
     expect(item('src').getAttribute('aria-checked')).toBe('true');
     expect(item('app.tsx').getAttribute('aria-checked')).toBe('true');
@@ -340,12 +336,12 @@ describe('Tree — registry texts', () => {
 
 describe('Tree — audit fixes', () => {
   it('unchecking one child unchecks its parent branch', () => {
-    const onCheckedChange = vi.fn();
-    render(<Tree label="Files" nodes={NODES} checkable defaultExpanded={['src']} defaultChecked={['src', 'app', 'index']} onCheckedChange={onCheckedChange} />);
+    const onChange = vi.fn();
+    render(<Tree label="Files" nodes={NODES} checkable defaultExpanded={['src']} defaultChecked={['src', 'app', 'index']} onChange={onChange} />);
     const app = screen.getAllByRole('treeitem').find((item) => item.textContent === 'app.tsx')!;
     app.focus();
     fireEvent.keyDown(app, { key: ' ' });
-    const last = onCheckedChange.mock.calls.at(-1)![0] as string[];
+    const last = onChange.mock.calls.at(-1)![0] as string[];
     expect(last).toContain('index');
     expect(last).not.toContain('src');
     expect(last).not.toContain('app');

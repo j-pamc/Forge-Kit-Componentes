@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { ForgeKCProvider, FormField, Form, FieldGroup, Input, Textarea, Checkbox } from '../src';
+import { ForgeKCProvider, FormField, Form, FieldGroup, Input, Checkbox } from '../src';
 
 afterEach(cleanup);
 
@@ -432,10 +432,10 @@ describe('FormField — control id association (regression, caught by the T6.13 
     expect(document.querySelector(`label[for="${input.id}"]`)).toBeTruthy();
   });
 
-  it('Textarea keeps the FormField id so the label association holds', () => {
+  it('Input multiline keeps the FormField id so the label association holds', () => {
     render(
       <FormField label="Description">
-        <Textarea />
+        <Input multiline />
       </FormField>
     );
     const field = screen.getByLabelText('Description') as HTMLTextAreaElement;

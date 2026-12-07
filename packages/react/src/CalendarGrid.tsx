@@ -1,9 +1,8 @@
 'use client';
 
 /**
- * Internal calendar grid shared by both DatePicker modes. Calendar.tsx is the deprecated
- * public wrapper around `<DatePicker inline />`; this module keeps the APG grid, toolbar and
- * keyboard map in one place (T1020).
+ * Internal calendar grid shared by both DatePicker modes. It keeps the APG grid, toolbar and
+ * keyboard map in one place (T1020); the public entry is `<DatePicker inline />`.
  */
 
 import { isRtl } from './dir';
@@ -28,6 +27,7 @@ import {
   messagesFor
 } from '@forgekc/core';
 import { firstDayOfWeekFor } from './date-field';
+import { useComponentShortcuts, type ComponentShortcutsProp } from './shared/shortcuts';
 
 export interface CalendarGridProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   /** Selected day (civil ISO date, ADR-0003), or the range start in range mode. */
@@ -66,6 +66,8 @@ export interface CalendarGridProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   label?: string;
   /** Months rendered together (default 1); they wrap and stack when the container is narrow. */
   numberOfMonths?: number;
+  /** Per-instance shortcut overrides keyed by action (`today`); `false` disables an action. */
+  shortcuts?: ComponentShortcutsProp;
   texts?: {
     today?: string;
     prevMonth?: string;
@@ -114,6 +116,7 @@ export function CalendarGrid({
   locale,
   label,
   numberOfMonths = 1,
+  shortcuts,
   texts,
   className,
   ...rest
@@ -122,6 +125,19 @@ export function CalendarGrid({
   const headingId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<ISODate | null>(null);
+  useComponentShortcuts(
+    'Calendar',
+    {
+      today: {
+        keys: 'Mod+Shift+C',
+        handler: () => {
+          const button = rootRef.current?.querySelector<HTMLButtonElement>('.fkc-calendar__today');
+          if (button && !button.disabled) button.click();
+        }
+      }
+    },
+    shortcuts
+  );
   const previousValue = useRef<ISODate | null>(value);
 
   const regional = config?.['regional'] as { locale?: string } | undefined;

@@ -41,7 +41,6 @@ Attributes: `data-orientation`, `aria-orientation`, `aria-valuenow/min/max`.
 | orientation | `'horizontal' \| 'vertical'` | `'horizontal'` | horizontal = side-by-side panes |
 | value / defaultValue | number (0–100) | 50 | controlled/uncontrolled start pane percentage |
 | onChange | `(value: number) => void` | — | clamped percentage; never the event |
-| size / defaultSize / onSizeChange (deprecated) | number / `(size: number) => void` | — | deprecated aliases: use `value` / `defaultValue` / `onChange`; the new names win when both are passed, and both callbacks are called |
 | min / max | number | 10 / 90 | clamp range |
 | step | number | 2 | arrow-key step |
 | persist | string | — | localStorage key for uncontrolled size |
@@ -53,7 +52,7 @@ Attributes: `data-orientation`, `aria-orientation`, `aria-valuenow/min/max`.
 ## 4. Behaviour (testable rules)
 
 1. **Clamp:** the percentage is clamped to `min…max`; invalid/NaN falls back to `defaultValue`; `min > max` is normalised.
-2. **Controlled/uncontrolled:** `value` wins (over the deprecated `size`); `onChange` reports every requested value but never mutates it.
+2. **Controlled/uncontrolled:** `value` wins over internal state; `onChange` reports every requested value but never mutates it.
 3. **Keyboard:** focus on the separator; ArrowRight/ArrowUp increase by `step`, ArrowLeft/ArrowDown decrease; Home = min, End = max; RTL swaps only the horizontal arrows.
 4. **Pointer:** `pointerdown` captures the pointer on the handle, `pointermove` maps the pointer position over the root to a percentage, and `pointerup`/`pointercancel` releases. A double click resets to `defaultValue`.
 5. **ARIA:** the handle is a focusable `separator` with `aria-orientation` (vertical handle for a horizontal split), `aria-valuemin/max/now` and an accessible name; `disabled` removes it from the tab order and marks `aria-disabled`.

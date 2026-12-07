@@ -38,7 +38,7 @@ describe('T1314 — controlled state', () => {
   it('does not write internal selection state when selectedId is controlled', () => {
     const onSelect = vi.fn();
     render(
-      <FileExplorer items={ITEMS} selectedId="readme" onSelect={onSelect} />
+      <FileExplorer items={ITEMS} selected="readme" onSelect={onSelect} />
     );
 
     fireEvent.click(row('src'));

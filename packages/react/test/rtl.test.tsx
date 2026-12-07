@@ -1,9 +1,9 @@
 /**
- * Audit 2026-11 (A10): arrow keys follow the text direction in Calendar, Tabs and Menu submenus.
+ * Audit 2026-11 (A10): arrow keys follow the text direction in the DatePicker calendar, Tabs and Menu submenus.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, screen } from '@testing-library/react';
-import { Button, Calendar, DropdownMenu, Tabs, type MenuItem } from '../src';
+import { Button, DatePicker, Menu as DropdownMenu, Tabs, type MenuItem } from '../src';
 
 afterEach(() => {
   cleanup();
@@ -13,11 +13,11 @@ afterEach(() => {
 const activeDay = (container: HTMLElement) =>
   container.querySelector('.fkc-calendar__day[tabindex="0"]') as HTMLElement;
 
-describe('Calendar in RTL', () => {
+describe('DatePicker calendar in RTL', () => {
   it('ArrowLeft goes to the next day and ArrowRight to the previous one', () => {
     const { container } = render(
       <div dir="rtl">
-        <Calendar today="2026-11-20" value="2026-11-10" defaultMonth="2026-11-01" />
+        <DatePicker inline today="2026-11-20" value="2026-11-10" defaultMonth="2026-11-01" />
       </div>
     );
     fireEvent.keyDown(activeDay(container), { key: 'ArrowLeft' });
@@ -27,7 +27,7 @@ describe('Calendar in RTL', () => {
   });
 
   it('keeps ArrowRight = next day in LTR', () => {
-    const { container } = render(<Calendar today="2026-11-20" value="2026-11-10" defaultMonth="2026-11-01" />);
+    const { container } = render(<DatePicker inline today="2026-11-20" value="2026-11-10" defaultMonth="2026-11-01" />);
     fireEvent.keyDown(activeDay(container), { key: 'ArrowRight' });
     expect(activeDay(container).getAttribute('data-fkc-day')).toBe('2026-11-11');
   });

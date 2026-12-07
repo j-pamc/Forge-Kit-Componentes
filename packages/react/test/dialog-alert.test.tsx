@@ -1,12 +1,15 @@
 /**
- * Spec tests — AlertDialog (spec/components/AlertDialog.md)
+ * Spec tests — Dialog in alertdialog mode (spec/components/Dialog.md)
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { useRef, useState } from 'react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { render, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { AlertDialog, ForgeKCProvider } from '../src';
+import { Dialog, ForgeKCProvider, type DialogProps } from '../src';
+
+// The former AlertDialog wrapper is gone: these cases now drive Dialog with role="alertdialog".
+const AlertDialog = (props: DialogProps) => <Dialog role="alertdialog" size="sm" {...props} />;
 
 afterEach(cleanup);
 
@@ -266,7 +269,7 @@ describe('AlertDialog — stylesheet guarantees', () => {
 describe('AlertDialog — customization contract', () => {
   it('fills tone from components.defaults.AlertDialog', () => {
     render(
-      <ForgeKCProvider config={{ components: { defaults: { AlertDialog: { tone: 'danger' } } } }}>
+      <ForgeKCProvider config={{ components: { defaults: { Dialog: { tone: 'danger' } } } }}>
         <AlertDialog open title="Confirm" message="Delete this file?" />
       </ForgeKCProvider>
     );
@@ -293,8 +296,8 @@ describe('AlertDialog — customization contract', () => {
 
   it('feeds color and background into the component tokens', () => {
     render(<AlertDialog open message="Delete?" color="#fff" background="#111" />);
-    const root = document.querySelector('.fkc-alert-dialog') as HTMLElement;
-    expect(root.style.getPropertyValue('--fkc-alert-dialog-fg')).toBe('#fff');
-    expect(root.style.getPropertyValue('--fkc-alert-dialog-bg')).toBe('#111');
+    const root = document.querySelector('.fkc-dialog') as HTMLElement;
+    expect(root.style.getPropertyValue('--fkc-dialog-fg')).toBe('#fff');
+    expect(root.style.getPropertyValue('--fkc-dialog-bg')).toBe('#111');
   });
 });

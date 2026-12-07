@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, DropdownMenu, Icon, type MenuItem } from '@forgekc/react';
+import { Button, Menu, Icon, type MenuItem } from '@forgekc/react';
 import { frameworkLabels, frameworkStatus, frameworks } from '@/lib/frameworks';
 import { useFramework } from '@/lib/use-framework';
 import type { Locale } from '@/lib/locale-utils';
@@ -15,7 +15,7 @@ export function VersionControl({ locale }: { locale: Locale }) {
     { id: 'none', label: t.versionNone, disabled: true }
   ];
   return (
-    <DropdownMenu
+    <Menu
       items={items}
       label={t.version}
       trigger={
@@ -39,7 +39,7 @@ export function SystemControl({ locale }: { locale: Locale }) {
     onChange: () => choose(id)
   }));
   return (
-    <DropdownMenu
+    <Menu
       items={items}
       label={t.system}
       trigger={

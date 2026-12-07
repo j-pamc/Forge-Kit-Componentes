@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Button,
-  DropdownMenu,
+  Menu,
   Icon,
   Navbar,
   ThemeSwitcher,
@@ -91,7 +91,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   }));
 
   const languageControl = (
-    <DropdownMenu
+    <Menu
       items={languageItems}
       trigger={
         <Button

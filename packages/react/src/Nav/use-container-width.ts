@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useHydrating } from '../shared/hydration';
 
 /**
  * Observes the component's own inline size, so responsive components can be placed anywhere
@@ -46,8 +47,10 @@ export function useContainerWidth<T extends HTMLElement>(): readonly [
 
 /** True while a viewport media query matches. `null` when matchMedia is unavailable. */
 export function useMediaQuery(query: string): boolean | null {
+  // Unknown on the server and while hydrating, so the markup matches; known at once on a client mount.
+  const hydrating = useHydrating();
   const [matches, setMatches] = useState<boolean | null>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
+    if (hydrating || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
     return window.matchMedia(query).matches;
   });
 

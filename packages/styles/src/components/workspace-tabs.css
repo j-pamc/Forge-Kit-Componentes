@@ -1,5 +1,4 @@
-/* WorkspaceTabs — Tier 3 · spec: spec/components/WorkspaceTabs.md (deprecated; this sheet is the
-   look of <Tabs variant="document"> and of the WorkspaceTabs wrapper). WCAG 1.4.1: never colour alone. */
+/* Tabs variant="document" — Tier 3 · spec: spec/components/Tabs.md. WCAG 1.4.1: never colour alone. */
 
 @layer fkc.components {
   .fkc-workspace-tabs {

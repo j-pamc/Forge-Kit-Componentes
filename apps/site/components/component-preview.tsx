@@ -10,7 +10,7 @@ function PreviewLoading() {
   return (
     <div className="site-preview">
       <div className="site-preview__surface">
-        <Skeleton variant="text" />
+        <Skeleton preset="text" />
       </div>
     </div>
   );
@@ -68,7 +68,7 @@ const SkeletonPreview = dynamic(() => import('./previews/skeleton'), { loading: 
 const ToastPreview = dynamic(() => import('./previews/toast'), { loading: PreviewLoading });
 const CommandPreview = dynamic(() => import('./previews/command'), { loading: PreviewLoading });
 const DialogPreview = dynamic(() => import('./previews/dialog'), { loading: PreviewLoading });
-const DropdownMenuPreview = dynamic(() => import('./previews/dropdown-menu'), { loading: PreviewLoading });
+const MenuPreview = dynamic(() => import('./previews/menu'), { loading: PreviewLoading });
 const PopoverPreview = dynamic(() => import('./previews/popover'), { loading: PreviewLoading });
 const ShortcutPanelPreview = dynamic(() => import('./previews/shortcut-panel'), { loading: PreviewLoading });
 const BreadcrumbPreview = dynamic(() => import('./previews/breadcrumb'), { loading: PreviewLoading });
@@ -146,7 +146,7 @@ const previews: Record<string, ComponentType<PreviewProps>> = {
   Toast: ToastPreview,
   Command: CommandPreview,
   Dialog: DialogPreview,
-  DropdownMenu: DropdownMenuPreview,
+  Menu: MenuPreview,
   Popover: PopoverPreview,
   ShortcutPanel: ShortcutPanelPreview,
   Breadcrumb: BreadcrumbPreview,

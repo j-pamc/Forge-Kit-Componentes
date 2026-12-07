@@ -32,7 +32,6 @@ const parseRules = (css: string): Rule[] => {
 };
 
 const names = [
-  'announcement-bar',
   'app-shell',
   'avatar',
   'breadcrumb',
@@ -45,7 +44,6 @@ const names = [
   'code',
   'collapse',
   'color-picker',
-  'combobox',
   'command',
   'cookie-banner',
   'data-table',

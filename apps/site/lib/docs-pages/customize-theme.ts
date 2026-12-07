@@ -30,7 +30,7 @@ export const page: DocsPageDef = {
     {
       id: 'theme-axis',
       title: 'The data-theme axis',
-      body: 'Themes are opt-in attributes, not modes, and combine freely with data-mode. No attribute means the default theme. glass uses translucent surfaces with a 16px backdrop blur on Dialog, Popover and DropdownMenu, with an opaque fallback when backdrop-filter is unsupported or prefers-reduced-transparency is reduce; the dark variant uses rgb(3 7 18 / .55). neu is experimental and demos only: it raises the radius scale and adds paired light and dark shadows, and it tends to fail edge contrast. Both are marked EXPERIMENTAL at the top of the stylesheet.',
+      body: 'Themes are opt-in attributes, not modes, and combine freely with data-mode. No attribute means the default theme. glass uses translucent surfaces with a 16px backdrop blur on Dialog, Popover and Menu, with an opaque fallback when backdrop-filter is unsupported or prefers-reduced-transparency is reduce; the dark variant uses rgb(3 7 18 / .55). neu is experimental and demos only: it raises the radius scale and adds paired light and dark shadows, and it tends to fail edge contrast. Both are marked EXPERIMENTAL at the top of the stylesheet.',
       code:
         '<div data-theme="glass" data-mode="dark">\n  <!-- surfaces, dialogs and popovers get the blur -->\n</div>\n\n[data-theme="glass"] { --fkc-glass-blur: blur(16px); }\n[data-theme="neu"] { --fkc-radius-base: 1rem; }'
     },

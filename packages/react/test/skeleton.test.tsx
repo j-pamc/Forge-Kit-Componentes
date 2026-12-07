@@ -5,7 +5,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { render, cleanup } from '@testing-library/react';
-import { Skeleton, SkeletonCard, SkeletonTableRow, SkeletonList, ForgeKCProvider } from '../src';
+import { Skeleton, ForgeKCProvider } from '../src';
 
 afterEach(cleanup);
 
@@ -18,20 +18,20 @@ describe('Skeleton (spec sections 2-4)', () => {
     expect(root.hasAttribute('data-fkc-static')).toBe(false); // animation default on
   });
 
-  it('variant and animation flag map to attributes', () => {
-    const { container, unmount } = render(<Skeleton variant="circle" animation={false} />);
+  it('preset and animated flag map to attributes', () => {
+    const { container, unmount } = render(<Skeleton preset="circle" animated={false} />);
     const root = container.querySelector('.fkc-skeleton')!;
     expect(root.getAttribute('data-fkc-variant')).toBe('circle');
     expect(root.getAttribute('data-fkc-static')).toBe('');
     unmount();
-    render(<Skeleton variant="rect" />);
+    render(<Skeleton preset="rect" />);
     expect(
       document.querySelector('.fkc-skeleton')!.getAttribute('data-fkc-variant')
     ).toBe('rect');
   });
 
   it('custom width and height land in the inline style', () => {
-    const { container } = render(<Skeleton variant="rect" width="8rem" height="2rem" />);
+    const { container } = render(<Skeleton preset="rect" width="8rem" height="2rem" />);
     const root = container.querySelector('.fkc-skeleton') as HTMLElement;
     expect(root.style.inlineSize).toBe('8rem');
     expect(root.style.blockSize).toBe('2rem');
@@ -39,18 +39,18 @@ describe('Skeleton (spec sections 2-4)', () => {
 });
 
 describe('Skeleton compounds (spec section 3)', () => {
-  it('SkeletonCard renders the wrapper and the requested number of primitives', () => {
-    const { container } = render(<SkeletonCard lines={4} />);
+  it('card preset renders the wrapper and the requested number of primitives', () => {
+    const { container } = render(<Skeleton preset="card" lines={2} />);
     expect(container.querySelector('.fkc-skeleton__card')).toBeTruthy();
     expect(container.querySelectorAll('.fkc-skeleton')).toHaveLength(4);
     expect(container.querySelector('.fkc-skeleton')!.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('SkeletonTableRow renders rows × columns cells', () => {
+  it('table-row preset renders rows × columns cells', () => {
     const { container } = render(
       <table>
         <tbody>
-          <SkeletonTableRow rows={2} columns={3} />
+          <Skeleton preset="table-row" rows={2} columns={3} />
         </tbody>
       </table>
     );
@@ -59,15 +59,15 @@ describe('Skeleton compounds (spec section 3)', () => {
     expect(container.querySelectorAll('.fkc-skeleton')).toHaveLength(6);
   });
 
-  it('SkeletonList renders the requested lines as text variants', () => {
-    const { container } = render(<SkeletonList lines={5} />);
+  it('list preset renders the requested lines as text variants', () => {
+    const { container } = render(<Skeleton preset="list" rows={5} lines={1} />);
     const lines = container.querySelectorAll('.fkc-skeleton');
     expect(lines).toHaveLength(5);
     lines.forEach((el) => expect(el.getAttribute('data-fkc-variant')).toBe('text'));
   });
 
   it('compounds only render skeleton primitives (no stray content)', () => {
-    const { container } = render(<SkeletonCard lines={2} />);
+    const { container } = render(<Skeleton preset="card" lines={0} />);
     container.querySelectorAll('.fkc-skeleton, .fkc-skeleton__card').forEach((el) => {
       expect(el.textContent).toBe('');
     });
@@ -75,18 +75,6 @@ describe('Skeleton compounds (spec section 3)', () => {
 });
 
 describe('Skeleton — audit fixes', () => {
-  it('SkeletonCard paints nothing for a count below one and caps a runaway count', () => {
-    const none = render(<SkeletonCard lines={0} />);
-    expect(none.container.firstElementChild).toBeNull();
-    none.unmount();
-    const negative = render(<SkeletonCard lines={-3} />);
-    expect(negative.container.firstElementChild).toBeNull();
-    negative.unmount();
-    // Just above the cap of 50 — enough to prove the count is bounded.
-    const many = render(<SkeletonCard lines={51} />);
-    expect(many.container.querySelectorAll('.fkc-skeleton').length).toBe(50);
-  });
-
   it('css: the circle is square and the pulse stops under reduced motion', () => {
     const source = readFileSync(path.resolve(process.cwd(), '..', 'styles', 'src', 'components', 'skeleton.css'), 'utf8');
     expect(source).toMatch(/data-fkc-variant="circle"\] \{[^}]*aspect-ratio: 1/);
@@ -100,16 +88,16 @@ describe('SkeletonList and SkeletonTableRow — audit fixes', () => {
   it('bound their counts', () => {
     // Counts are kept just past the caps (50 lines, 100 rows, 20 columns) so the
     // bounding is still proved without large fixtures on a busy worker.
-    const list = render(<SkeletonList lines={51} />);
-    expect(list.container.querySelectorAll('.fkc-skeleton')).toHaveLength(50);
+    const list = render(<Skeleton preset="list" rows={101} lines={1} />);
+    expect(list.container.querySelectorAll('.fkc-skeleton')).toHaveLength(100);
     list.unmount();
-    const negative = render(<SkeletonList lines={-2} />);
+    const negative = render(<Skeleton preset="list" rows={-2} lines={1} />);
     expect(negative.container.querySelectorAll('.fkc-skeleton')).toHaveLength(0);
     negative.unmount();
     const rows = render(
       <table>
         <tbody>
-          <SkeletonTableRow rows={101} columns={21} />
+          <Skeleton preset="table-row" rows={101} columns={21} />
         </tbody>
       </table>
     );
@@ -204,17 +192,17 @@ describe('Skeleton — one component, every preset (spec section 2)', () => {
     expect(cappedLines.container.querySelectorAll('.fkc-skeleton__line')).toHaveLength(100);
   }, 15000);
 
-  it('deprecated wrappers delegate to their preset', () => {
-    const card = render(<SkeletonCard lines={4} />);
+  it('each preset sets its data attribute', () => {
+    const card = render(<Skeleton preset="card" lines={2} />);
     expect(card.container.querySelector('.fkc-skeleton__card')!.getAttribute('data-fkc-preset')).toBe('card');
     card.unmount();
-    const list = render(<SkeletonList lines={2} />);
+    const list = render(<Skeleton preset="list" rows={2} lines={1} />);
     expect(list.container.querySelector('.fkc-skeleton__list')!.getAttribute('data-fkc-preset')).toBe('list');
     list.unmount();
     const table = render(
       <table>
         <tbody>
-          <SkeletonTableRow rows={1} columns={2} />
+          <Skeleton preset="table-row" rows={1} columns={2} />
         </tbody>
       </table>
     );

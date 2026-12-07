@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Form, FormField, Heading, Input, Select, Stack, Switch, Tabs, Textarea, useToast } from '@forgekc/react';
+import { Button, Form, FormField, Heading, Input, Select, Stack, Switch, Tabs, useToast } from '@forgekc/react';
 import { useTexts } from '../../i18n';
 import { texts } from './texts';
 
@@ -58,7 +58,7 @@ export default function Settings({
         <Input type="email" value={values.email} onChange={(value) => set('email', value)} autoComplete="email" />
       </FormField>
       <FormField label={t.bio}>
-        <Textarea value={values.bio} onChange={(value) => set('bio', value)} />
+        <Input multiline value={values.bio} onChange={(value) => set('bio', value)} />
       </FormField>
     </Stack>
   );

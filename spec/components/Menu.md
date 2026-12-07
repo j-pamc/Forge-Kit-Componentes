@@ -14,7 +14,7 @@ One menu engine, one public component:
 - **Click** — `Menu` with `trigger={<Button>…</Button>}` renders a trigger and anchors the menu to it (the former `DropdownMenu`).
 - **Context menu** — `Menu` with `trigger="contextmenu"` wraps an area opened from right-click / long-press / Shift+F10 at the cursor (the former `ContextMenu`).
 
-`DropdownMenu` and `ContextMenu` remain as thin deprecated wrappers that render `Menu` with the matching `trigger`, so existing callers keep working for one major version.
+`Menu` is the only menu component: the `trigger` prop selects the mode.
 
 ## 2. Modes
 
@@ -82,7 +82,7 @@ Without `trigger`, `Menu` is the surface used by Menubar and submenus.
 Parts — surface: `root`, `item`, `label`, `shortcut`, `separator`, `chevron`. Click mode: `root`, `trigger`, `presence`. Context mode: `root`, `anchor`.
 Attributes: `data-fkc-trigger` (`contextmenu`), `data-fkc-open`, `data-fkc-state` (`active`), `data-fkc-variant` (`danger`), `data-fkc-placement`, `data-fkc-long-press` (while a touch long-press is pending).
 
-Legacy classes `fkc-dropdown-menu*` and `fkc-context-menu*` are kept as alias selectors (and on the wrapper-rendered root/anchor) for one major version.
+The `fkc-dropdown-menu*` and `fkc-context-menu*` classes stay on the DOM as styling hooks for the click and context modes.
 
 ## 4. Item model (shared by all modes)
 
@@ -115,7 +115,7 @@ type MenuItem =
 13. **Cursor anchoring:** a zero-size fixed anchor at the pointer coordinates (keyboard: at the focused element) positions the menu below-right of the cursor; P7 flips it when it would leave the viewport.
 14. **`open` / `defaultOpen` / `onOpenChange`** work in both trigger modes; `onOpenChange` fires on every open/close. A controlled menu stays where its owner puts it.
 15. **No loose strings:** all visible text is item content from the consumer; no copy of ours (no new message keys).
-16. **Wrapper contract:** `DropdownMenu` and `ContextMenu` are deprecated thin wrappers with unchanged exported prop types (plus `defaultOpen`/`open` where they were missing); they render the matching mode of the same Menu engine (`MenuButton`/`MenuContext`).
+16. **One engine:** the three modes share the same Menu engine (`MenuSurface`, `MenuButton`, `MenuContext`); `defaultOpen`/`open`/`onOpenChange` work in the click and context modes.
 17. **Native attributes:** in context mode `className`, `style` and the remaining `<div>` attributes land on the listening area. In click mode they land on the wrapper root.
 18. **Never the only path (ready-when):** a context menu is additive — the same `items` must be renderable as a visible menu by the consumer, and keyboard invocation (Shift+F10 / ContextMenu key) is supported inside the component. The spec forbids relying on the context menu alone for an action (usage rule, documented).
 19. **Context-menu edge cases:** a right click is handled by the innermost context menu only (the event does not propagate to an outer one); the click that ends a touch long-press is swallowed so it does not activate the control under the menu (a new pointerdown clears the flag, so a suppressed browser click cannot eat the next real click); keyboard invocation with no focused child anchors to the wrapper's first child (the wrapper has no box); setting `disabled` closes an open menu and drops a pending long-press; closing returns focus to the control focused before opening and never to `<body>`.

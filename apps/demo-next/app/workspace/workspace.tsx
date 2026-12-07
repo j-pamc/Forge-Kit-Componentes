@@ -244,7 +244,7 @@ function TasksWorkspace() {
       sortValue: (task) => task.status,
       filterable: true,
       priority: 2,
-      filterOptions: STATUS_OPTIONS
+      options: STATUS_OPTIONS
     },
     {
       id: 'owner',
@@ -283,7 +283,7 @@ function TasksWorkspace() {
       </div>
       <Resizable
         className="demo-tasks__split"
-        defaultSize={58}
+        defaultValue={58}
         min={30}
         max={75}
         persist="demo-workspace-split"

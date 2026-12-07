@@ -77,7 +77,7 @@ const definitions: Record<string, ComponentLoader> = {
   Toast: () => import('@forgekc/react/components/Toast').then((m) => asComponent(m.ToastProvider)),
   Command: () => import('@forgekc/react/components/Command').then((m) => asComponent(m.Command)),
   Dialog: () => import('@forgekc/react/components/Dialog').then((m) => asComponent(m.Dialog)),
-  DropdownMenu: () => import('@forgekc/react/components/DropdownMenu').then((m) => asComponent(m.DropdownMenu)),
+  Menu: () => import('@forgekc/react/components/Menu').then((m) => asComponent(m.Menu)),
   Popover: () => import('@forgekc/react/components/Popover').then((m) => asComponent(m.Popover)),
   ShortcutPanel: () => import('@forgekc/react/components/ShortcutPanel').then((m) => asComponent(m.ShortcutPanel)),
   Breadcrumb: () => import('@forgekc/react/components/Breadcrumb').then((m) => asComponent(m.Breadcrumb)),
@@ -110,7 +110,7 @@ export const componentLoaders: Record<string, ComponentLoader> = Object.fromEntr
 
 /** A token placeholder; the library skeleton is itself a tiny per-file module. */
 function Loading() {
-  return createElement(Skeleton, { variant: 'text' });
+  return createElement(Skeleton, { preset: 'text' });
 }
 
 const dynamicComponents = new Map<string, ExampleComponent>();

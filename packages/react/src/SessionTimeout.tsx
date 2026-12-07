@@ -11,7 +11,7 @@ import {
 import { messagesFor } from '@forgekc/core';
 import { useForgeKC } from './context';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
-import { AlertDialog } from './AlertDialog';
+import { Dialog } from './Dialog';
 import { colorStyle } from './color-props';
 
 export type SessionTimeoutPart = 'message' | 'countdown' | 'live';
@@ -112,7 +112,7 @@ export const SessionTimeout = forwardRef<HTMLDivElement, SessionTimeoutProps>(
     onExpireRef.current = onExpire;
   }, [onExpire]);
 
-  // AlertDialog owns its footer buttons, so the wrapper scopes the query to this instance:
+  // the alert dialog owns its footer buttons, so the wrapper scopes the query to this instance:
   // the confirm action ("Stay signed in") receives the initial focus (spec rule 4).
   useEffect(() => {
     extendRef.current =
@@ -208,7 +208,8 @@ export const SessionTimeout = forwardRef<HTMLDivElement, SessionTimeoutProps>(
 
   return (
     <div {...rest} ref={setHostRef} {...part('root', { style: colorStyle('session-timeout', props.color, props.background) })}>
-      <AlertDialog
+      <Dialog
+        role="alertdialog"
         open={open}
         color={props.color}
         background={props.background}

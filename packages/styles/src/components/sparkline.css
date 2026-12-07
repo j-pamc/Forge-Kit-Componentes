@@ -1,5 +1,4 @@
-/* Sparkline — the compact mode of Charts · spec: spec/components/Charts.md (WCAG 1.1.1, 1.4.1)
-   Kept under the Sparkline name so existing consumer selectors keep working for one major version. */
+/* Charts compact mode (a word-sized sparkline) · spec: spec/components/Charts.md (WCAG 1.1.1, 1.4.1) */
 
 @layer fkc.components {
   .fkc-sparkline {

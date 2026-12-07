@@ -16,7 +16,7 @@ import { colorStyle, useContrastWarning } from './color-props';
 import { useForgeKC, useShortcutEngine } from './context';
 import { CloseButton } from './CloseButton';
 import { Icon } from './Icon';
-import { Spinner } from './Spinner';
+import { Progress } from './Progress';
 import { Portal } from './Portal';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
 import { useComponentShortcuts, type ComponentShortcutsProp } from './shared/shortcuts';
@@ -477,7 +477,7 @@ export function ToastProvider(inputProps: ToastProviderProps) {
             >
               <span {...icon} aria-hidden="true">
                 {entry.variant === 'loading' ? (
-                  <Spinner size="sm" />
+                  <Progress shape="spinner" size="sm" />
                 ) : (
                   <Icon name={ICON_BY_VARIANT[entry.variant]} size="sm" />
                 )}

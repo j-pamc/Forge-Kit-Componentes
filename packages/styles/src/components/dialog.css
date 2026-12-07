@@ -1,6 +1,6 @@
 /* Dialog — Tier 3 · spec: spec/components/Dialog.md
    Single surface for Dialog, AlertDialog (`role="alertdialog"`) and Drawer (side placements), T1016.
-   The old `.fkc-alert-dialog*` and `.fkc-drawer*` classes stay as alias selectors for one major version. */
+   The `.fkc-alert-dialog*` and `.fkc-drawer*` classes stay on the DOM as styling hooks. */
 
 @layer fkc.components {
   .fkc-dialog {

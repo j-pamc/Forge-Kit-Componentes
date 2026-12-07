@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup, screen, fireEvent, waitFor } from '@testing-library/react';
-import { AppShell, Combobox, DataTable, DatePicker, Sidebar, Select, FocusScope, DialogProvider, useDialog } from '../src';
+import { AppShell, DataTable, DatePicker, Sidebar, Select, FocusScope, DialogProvider, useDialog } from '../src';
 
 afterEach(cleanup);
 
@@ -119,13 +119,13 @@ describe('dialog.open (useDialog)', () => {
   });
 });
 
-describe('Combobox virtual (R6)', () => {
+describe('Select editable virtual (R6)', () => {
   // Still far larger than the rendered window (< 60), so virtualization is exercised,
   // without building thousands of option objects on every worker.
   const many = Array.from({ length: 600 }, (_, i) => ({ value: `v${i}`, label: `Option ${i}` }));
 
   it('renders only a window of the options when the list is long', () => {
-    render(<Combobox label="Big" options={many} />);
+    render(<Select editable label="Big" options={many} />);
     fireEvent.focus(screen.getByRole('combobox'));
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Option' } });
     const rendered = screen.getAllByRole('option');
@@ -139,11 +139,11 @@ describe('Combobox virtual (R6)', () => {
   // non-virtual lists (20 + 300) in one go, so give it room under a loaded machine.
   it('keeps every option in the DOM for short lists and with virtual={false}', () => {
     const few = many.slice(0, 20);
-    render(<Combobox label="Few" options={few} />);
+    render(<Select editable label="Few" options={few} />);
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Option' } });
     expect(screen.getAllByRole('option')).toHaveLength(20);
     cleanup();
-    render(<Combobox label="Off" options={many.slice(0, 300)} virtual={false} />);
+    render(<Select editable label="Off" options={many.slice(0, 300)} virtual={false} />);
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Option' } });
     expect(screen.getAllByRole('option')).toHaveLength(300);
   }, 15000);

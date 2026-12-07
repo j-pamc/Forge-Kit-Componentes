@@ -7,7 +7,7 @@
 
 ## 1. Purpose
 
-One image component with three modes: a plain image (`variant="image"`), a small tinted icon (`variant="icon"`, formerly ImageIcon) and a brand logo that switches with the theme (`variant="logo"`, formerly Logo). All modes load lazily, keep their box stable and fall back when the image fails. `ImageIcon` and `Logo` are deprecated aliases that forward to this component.
+One image component with three modes: a plain image (`variant="image"`), a small tinted icon (`variant="icon"`) and a brand logo that switches with the theme (`variant="logo"`). All modes load lazily, keep their box stable and fall back when the image fails.
 
 ## 2. Props
 

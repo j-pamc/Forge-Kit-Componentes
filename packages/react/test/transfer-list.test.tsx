@@ -76,7 +76,7 @@ describe('TransferList — structure (behaviour 1)', () => {
       <TransferList
         label="Team"
         items={items}
-        filterable
+        searchable
         texts={{
           moveRight: 'Add',
           moveLeft: 'Remove',
@@ -93,6 +93,21 @@ describe('TransferList — structure (behaviour 1)', () => {
     expect(screen.getByRole('button', { name: 'Remove all' })).toBeTruthy();
     expect(screen.getByRole('searchbox', { name: 'Find Available' })).toBeTruthy();
     expect(screen.getByRole('searchbox', { name: 'Find Chosen' })).toBeTruthy();
+  });
+});
+
+describe('TransferList — ARIA validity', () => {
+  it('required lives on the chosen listbox, not on the group, and options hold no focusable control', () => {
+    render(<TransferList label="Team" items={items} defaultValue={['ada']} required />);
+    const group = screen.getByRole('group', { name: 'Team' });
+    expect(group.hasAttribute('aria-required')).toBe(false);
+    const listboxes = screen.getAllByRole('listbox');
+    expect(listboxes.map((box) => box.getAttribute('aria-required'))).toEqual([null, 'true']);
+    for (const option of screen.getAllByRole('option')) {
+      const mark = option.querySelector('.fkc-transfer-list__option-mark') as HTMLElement;
+      expect(mark.getAttribute('aria-hidden')).toBe('true');
+      expect(mark.hasAttribute('inert')).toBe(true);
+    }
   });
 });
 
@@ -282,9 +297,9 @@ describe('TransferList — moves and announcement (behaviour 3)', () => {
 });
 
 describe('TransferList — filtering and order (behaviour 4)', () => {
-  it('filters each list by label when filterable', () => {
+  it('filters each list by label when searchable', () => {
     render(
-      <TransferList label="Team" items={items} defaultValue={['ada']} filterable />
+      <TransferList label="Team" items={items} defaultValue={['ada']} searchable />
     );
 
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search Available' }), {

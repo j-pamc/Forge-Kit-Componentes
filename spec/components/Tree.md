@@ -7,7 +7,7 @@
 
 ## 1. Purpose
 
-A hierarchical list whose branches expand and collapse, with optional selection and checkboxes (APG tree view). When `columns` is given the same hierarchy renders as a treegrid (APG treegrid): the first column holds the tree and the remaining columns hold the node cells. `TreeTable` is now a deprecated wrapper around this mode.
+A hierarchical list whose branches expand and collapse, with optional selection and checkboxes (APG tree view). When `columns` is given the same hierarchy renders as a treegrid (APG treegrid): the first column holds the tree and the remaining columns hold the node cells.
 
 ## 2. Structure DOM
 
@@ -61,7 +61,7 @@ Parts: `root`, `item`, `row`, `toggle`, `spacer`, `checkbox`, `label`, `group`; 
 
 ## 3. Props
 
-`nodes: TreeNode[]` (`{ id, label, children?, disabled?, cells? }`, required) · `columns?` (`{ id, header, align? }[]`; when present the tree renders as a treegrid and `cells` supplies each column) · `filterBar?` (`ReactElement<FilterBarProps>` cloned with `value`, `onChange` and `count`) · `filters?` / `defaultFilters?` / `onFiltersChange?` · `expanded?` / `defaultExpanded?` / `onExpandedChange?` · `selected?` / `defaultSelected?` / `onSelect?` · `checkable?` / `checked?` / `defaultChecked?` / `onChange?` (receives the checked id list; `onCheckedChange?` stays as a deprecated alias and both callbacks are called with the same list) · `label?` (accessible name; defaults to the `tree.label` text, or `treeTable.label` in treegrid mode) · `caption?` (visible treegrid caption) · `size?: 'sm' | 'md'` (md).
+`nodes: TreeNode[]` (`{ id, label, children?, disabled?, cells? }`, required) · `columns?` (`{ id, header, align? }[]`; when present the tree renders as a treegrid and `cells` supplies each column) · `filterBar?` (`ReactElement<FilterBarProps>` cloned with `value`, `onChange` and `count`) · `filters?` / `defaultFilters?` / `onFiltersChange?` · `expanded?` / `defaultExpanded?` / `onExpandedChange?` · `selected?` / `defaultSelected?` / `onSelect?` · `checkable?` / `checked?` / `defaultChecked?` / `onChange?` (receives the checked id list) · `label?` (accessible name; defaults to the `tree.label` text, or `treeTable.label` in treegrid mode) · `caption?` (visible treegrid caption) · `size?: 'sm' | 'md'` (md).
 
 ## 4. Behaviour (testable rules)
 

@@ -31,7 +31,7 @@ export const page: DocsPageDef = {
         "Invalid hook call: two copies of React were bundled. This appeared in the check because the linked packages resolved their own React. Add resolve.dedupe: ['react', 'react-dom'] to the Vite config; a normal install with a single React does not need it.",
         'Import @forgekc/styles once, in the entry file. Importing it from a lazy route loads the layers late and causes a flash of unstyled content.',
         'Keep the inline theme script free of external files so it runs before the CSS; a strict Content Security Policy needs a nonce or a hash for it.',
-        'Portals (Dialog, Toast, DropdownMenu) mount after the first render, so they do not exist in the initial HTML.'
+        'Portals (Dialog, Toast, Menu) mount after the first render, so they do not exist in the initial HTML.'
       ]
     },
     {

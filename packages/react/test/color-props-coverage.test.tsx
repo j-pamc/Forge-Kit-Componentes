@@ -17,7 +17,6 @@ import {
 import {
   CloseButton,
   Code,
-  Combobox,
   FileExplorer,
   InplaceEdit,
   Pagination,

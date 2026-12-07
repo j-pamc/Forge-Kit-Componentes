@@ -36,12 +36,6 @@ interface Deviation {
 /** Sorted by component, then prop. These are today's deviations, not new names to copy. */
 const KNOWN_EXCEPTIONS: readonly Exception[] = [
   {
-    component: 'AlertDialog',
-    prop: 'size',
-    canonical: 'size: sm | md | lg',
-    reason: 'Dialog size scale predates the three-step convention; xs/xl/fullscreen stay for now.'
-  },
-  {
     component: 'Avatar',
     prop: 'status',
     canonical: 'tone',
@@ -52,24 +46,6 @@ const KNOWN_EXCEPTIONS: readonly Exception[] = [
     prop: 'onSelectedChange',
     canonical: 'onSelect',
     reason: 'Boolean select callback; rename to onSelect when Chip is next changed.'
-  },
-  {
-    component: 'Combobox',
-    prop: 'defaultValues',
-    canonical: 'defaultValue',
-    reason: 'Multi-select mode needs plural props alongside the single value/onChange pair.'
-  },
-  {
-    component: 'Combobox',
-    prop: 'onValuesChange',
-    canonical: 'onChange',
-    reason: 'Multi-select mode needs a second callback alongside the single text onChange.'
-  },
-  {
-    component: 'Combobox',
-    prop: 'values',
-    canonical: 'value',
-    reason: 'Multi-select mode needs plural props alongside the single value/onChange pair.'
   },
   {
     component: 'Container',

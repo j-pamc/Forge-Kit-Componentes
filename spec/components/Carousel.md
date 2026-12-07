@@ -52,8 +52,6 @@ Example:
 />
 ```
 
-`Galleria` is now a thin, deprecated wrapper over this mode; see `spec/components/Galleria.md`.
-
 ## 6. Provenance
 
 ```json

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { AppShell, AutoBreadcrumb, Icon, Sidebar } from '@forgekc/react';
+import { AppShell, Breadcrumb, Icon, Sidebar } from '@forgekc/react';
 import { DemoNavbar } from './navbar';
 import { WORKSPACE_ROUTES } from './workspace/sections';
 
@@ -74,7 +74,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
     >
       <div className="demo-main">
         {inWorkspace ? (
-          <AutoBreadcrumb pathname={pathname} routes={WORKSPACE_ROUTES} linkComponent={Link} />
+          <Breadcrumb pathname={pathname} routes={WORKSPACE_ROUTES} linkComponent={Link} />
         ) : null}
         {children}
       </div>

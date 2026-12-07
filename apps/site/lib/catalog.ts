@@ -89,7 +89,7 @@ export const componentGroups: CatalogGroup[] = [
   {
     id: 'overlays',
     title: 'Overlays and menus',
-    items: ['Command', 'Dialog', 'DropdownMenu', 'Popover', 'ShortcutPanel']
+    items: ['Command', 'Dialog', 'Menu', 'Popover', 'ShortcutPanel']
   },
   {
     id: 'navigation',

@@ -93,21 +93,7 @@ describe('customisation contract — deprecated aliases are exempt', () => {
   const srcDir = path.resolve(process.cwd(), 'src');
 
   it('the listed aliases forward to another component and need no contract of their own', () => {
-    const aliases = [
-      'AlertDialog',
-      'AutoBreadcrumb',
-      'Bpmn',
-      'Diagram',
-      'FlowEditor',
-      'Flowchart',
-      'ImageIcon',
-      'Logo',
-      'MaskedInput',
-      'MindMap',
-      'OrgChart',
-      'PasswordInput',
-      'WorkspaceTabs'
-    ];
+    const aliases = ['Diagram'];
     for (const name of aliases) {
       const file = readdirSync(srcDir).find((candidate) => candidate === `${name}.tsx`)!;
       const source = readFileSync(path.join(srcDir, file), 'utf8');

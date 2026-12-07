@@ -1,31 +1,31 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-import { ForgeKCProvider, Spinner, Combobox, Pagination, Badge, Icon } from '../src';
+import { ForgeKCProvider, Progress, Select, Pagination, Badge, Icon } from '../src';
 
 afterEach(cleanup);
 
 describe('ForgeKCProvider locale (T3.7)', () => {
   it('without locale the English defaults apply', () => {
-    render(<Spinner />);
+    render(<Progress shape="spinner" />);
     expect(screen.getByRole('status').getAttribute('aria-label')).toBe('Loading…');
   });
 
   it('pt-AO, fr and es switch the built-in texts', () => {
     const { rerender } = render(
       <ForgeKCProvider locale="pt-AO">
-        <Spinner />
+        <Progress shape="spinner" />
       </ForgeKCProvider>
     );
     expect(screen.getByRole('status').getAttribute('aria-label')).toBe('A carregar…');
     rerender(
       <ForgeKCProvider locale="fr">
-        <Spinner />
+        <Progress shape="spinner" />
       </ForgeKCProvider>
     );
     expect(screen.getByRole('status').getAttribute('aria-label')).toBe('Chargement…');
     rerender(
       <ForgeKCProvider locale="es-MX">
-        <Spinner />
+        <Progress shape="spinner" />
       </ForgeKCProvider>
     );
     expect(screen.getByRole('status').getAttribute('aria-label')).toBe('Cargando…');
@@ -34,13 +34,13 @@ describe('ForgeKCProvider locale (T3.7)', () => {
   it('texts override the pack and an unknown locale falls back to English', () => {
     const { rerender } = render(
       <ForgeKCProvider locale="fr" texts={{ 'spinner.label': 'Patientez' }}>
-        <Spinner />
+        <Progress shape="spinner" />
       </ForgeKCProvider>
     );
     expect(screen.getByRole('status').getAttribute('aria-label')).toBe('Patientez');
     rerender(
       <ForgeKCProvider locale="de">
-        <Spinner />
+        <Progress shape="spinner" />
       </ForgeKCProvider>
     );
     expect(screen.getByRole('status').getAttribute('aria-label')).toBe('Loading…');
@@ -51,7 +51,7 @@ describe('ForgeKCProvider locale (T3.7)', () => {
       <ForgeKCProvider locale="pt-AO">
         <Pagination total={30} pageSize={10} page={1} onChange={() => {}} />
         <Badge removable onRemove={() => {}}>Novo</Badge>
-        <Combobox label="Pesquisa" options={[]} />
+        <Select editable label="Pesquisa" options={[]} />
       </ForgeKCProvider>
     );
     expect(screen.getByRole('navigation', { name: 'Paginação' })).toBeTruthy();
@@ -64,14 +64,14 @@ describe('ForgeKCProvider manageTheme', () => {
     document.documentElement.setAttribute('data-mode', 'dark');
     render(
       <ForgeKCProvider mode="light" manageTheme={false}>
-        <Spinner />
+        <Progress shape="spinner" />
       </ForgeKCProvider>
     );
     expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
     cleanup();
     render(
       <ForgeKCProvider mode="light">
-        <Spinner />
+        <Progress shape="spinner" />
       </ForgeKCProvider>
     );
     expect(document.documentElement.getAttribute('data-mode')).toBe('light');

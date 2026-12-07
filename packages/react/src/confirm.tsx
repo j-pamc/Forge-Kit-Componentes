@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlertDialog } from './AlertDialog';
+import { Dialog } from './Dialog';
 
 export interface ConfirmOptions {
   title?: string;
@@ -26,7 +26,7 @@ interface PendingConfirm {
 }
 
 /**
- * Hosts the confirm AlertDialog for `useConfirm` (spec: spec/components/Dialog.md,
+ * Hosts the confirm alert dialog for `useConfirm` (spec: spec/components/Dialog.md,
  * rules 3 and 9). The promise settles exactly once: confirm → true, cancel,
  * Escape or unmount → false. A call made while a prompt is open waits in a
  * first-in-first-out queue instead of replacing the open one.
@@ -84,7 +84,9 @@ export function ConfirmProvider({ children }: { children?: ReactNode }) {
   return (
     <ConfirmContext.Provider value={{ confirm }}>
       {children}
-      <AlertDialog
+      <Dialog
+        role="alertdialog"
+        size="sm"
         open={pending !== null}
         onOpenChange={(open) => {
           if (!open) settle(false);

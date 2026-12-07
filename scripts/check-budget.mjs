@@ -12,13 +12,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DATA_TABLE_BUDGET_BYTES = 50 * 1024;
-/** The @forgekc/react/charts entry (ADR-0006): Charts and Sparkline with Button. */
+/** The @forgekc/react/charts entry (ADR-0006): Charts with Button. */
 export const CHARTS_BUDGET_BYTES = 12 * 1024;
-/** The @forgekc/react/planning entry (ADR-0006): Kanban and Gantt with DropdownMenu and Resizable. */
-export const PLANNING_BUDGET_BYTES = 18.5 * 1024;
-/** The @forgekc/react/diagrams entry (ADR-0006): Diagram, OrgChart, MindMap and Pipeline. */
+/** The @forgekc/react/planning entry (ADR-0006): Kanban and Gantt with DropdownMenu, Popover and Resizable. */
+export const PLANNING_BUDGET_BYTES = 21 * 1024;
+/** The @forgekc/react/diagrams entry (ADR-0006): Diagram, Hierarchy, Flow and Pipeline. */
 export const DIAGRAMS_BUDGET_BYTES = 16 * 1024;
-/** The @forgekc/react/flow-editor entry (ADR-0006): FlowEditor with the Diagram, Input and Select it uses. */
+/** The @forgekc/react/flow-editor entry (ADR-0006): the Flow editor view with the Diagram, Input and Select it uses. */
 export const FLOW_EDITOR_BUDGET_BYTES = 22 * 1024;
 const EXTERNAL = [
   'react',
@@ -55,16 +55,16 @@ export const measureDataTable = () =>
   measureEntry("export { DataTable } from './packages/react/src/index.ts';", 'data-table-budget.ts');
 
 export const measureDiagrams = () =>
-  measureEntry("export { Diagram, OrgChart, MindMap, Pipeline, Flowchart, Bpmn } from './packages/react/src/entries/diagrams.ts';", 'diagrams-budget.ts');
+  measureEntry("export { Diagram, Hierarchy, Pipeline, Flow } from './packages/react/src/entries/diagrams.ts';", 'diagrams-budget.ts');
 
 export const measureFlowEditor = () =>
-  measureEntry("export { FlowEditor } from './packages/react/src/entries/flow-editor.ts';", 'flow-editor-budget.ts');
+  measureEntry("export { FlowEditorView } from './packages/react/src/entries/flow-editor.ts';", 'flow-editor-budget.ts');
 
 export const measurePlanning = () =>
   measureEntry("export { Kanban, Gantt } from './packages/react/src/entries/planning.ts';", 'planning-budget.ts');
 
 export const measureCharts = () =>
-  measureEntry("export { Charts, Sparkline } from './packages/react/src/entries/charts.ts';", 'charts-budget.ts');
+  measureEntry("export { Charts } from './packages/react/src/entries/charts.ts';", 'charts-budget.ts');
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
@@ -86,10 +86,10 @@ if (isMain) {
   console.log(`[budget] charts entry ${(charts.gzip / 1024).toFixed(1)} KB gzip (limit 12 KB)`);
   const planning = await measurePlanning();
   if (planning.gzip > PLANNING_BUDGET_BYTES) {
-    console.error(`[budget] planning entry ${(planning.gzip / 1024).toFixed(1)} KB gzip exceeds the 18.5 KB budget`);
+    console.error(`[budget] planning entry ${(planning.gzip / 1024).toFixed(1)} KB gzip exceeds the 21 KB budget`);
     process.exit(1);
   }
-  console.log(`[budget] planning entry ${(planning.gzip / 1024).toFixed(1)} KB gzip (limit 18.5 KB)`);
+  console.log(`[budget] planning entry ${(planning.gzip / 1024).toFixed(1)} KB gzip (limit 21 KB)`);
   const diagrams = await measureDiagrams();
   if (diagrams.gzip > DIAGRAMS_BUDGET_BYTES) {
     console.error(`[budget] diagrams entry ${(diagrams.gzip / 1024).toFixed(1)} KB gzip exceeds the 16 KB budget`);

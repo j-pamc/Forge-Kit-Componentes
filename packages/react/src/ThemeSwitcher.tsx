@@ -19,8 +19,7 @@ import { messagesFor } from '@forgekc/core';
 import { isRtl } from './dir';
 import { Button } from './Button';
 import { Icon } from './Icon';
-import { DropdownMenu } from './DropdownMenu';
-import type { MenuItem } from './Menu';
+import { Menu, type MenuItem } from './Menu';
 import { colorStyle } from './color-props';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -540,7 +539,7 @@ export const ThemeSwitcher = forwardRef<HTMLDivElement, ThemeSwitcherProps>(func
           ))}
         </>
       ) : variant === 'toggle' ? (
-        <DropdownMenu
+        <Menu
           items={toggleItems}
           trigger={toggleTrigger}
           label={groupLabel}
@@ -549,7 +548,7 @@ export const ThemeSwitcher = forwardRef<HTMLDivElement, ThemeSwitcherProps>(func
         />
       ) : (
         <>
-          <DropdownMenu
+          <Menu
             items={modeItems}
             trigger={menuTrigger}
             label={groupLabel}

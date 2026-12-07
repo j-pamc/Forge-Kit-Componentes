@@ -15,12 +15,11 @@ import {
 } from 'react';
 import { messagesFor } from '@forgekc/core';
 import { useForgeKC, useShortcutEngine } from './context';
-import { AlertDialog } from './AlertDialog';
+import { Dialog } from './Dialog';
 import { Breadcrumb, type BreadcrumbItem } from './Breadcrumb';
-import { ContextMenu } from './ContextMenu';
 import { Icon } from './Icon';
 import { InplaceEdit } from './InplaceEdit';
-import type { MenuItem } from './Menu';
+import { Menu, type MenuItem } from './Menu';
 import { Tree } from './Tree';
 import {
   expandedFolders,
@@ -133,14 +132,6 @@ export interface FileExplorerProps
   selected?: string | string[];
   /** Initial selection when the component is uncontrolled: one id or a list of ids. */
   defaultSelected?: string | string[];
-  /** @deprecated Use `selected`. */
-  selectedId?: string;
-  /** @deprecated Use `defaultSelected`. */
-  defaultSelectedId?: string;
-  /** @deprecated Use `selected`. */
-  selectedIds?: string[];
-  /** @deprecated Use `defaultSelected`. */
-  defaultSelectedIds?: string[];
   /** Called with the item id when a contents row is selected. */
   onSelect?: (id: string) => void;
   /** Called with the complete selection after a row is selected. */
@@ -210,10 +201,6 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
     onNavigate,
     selected,
     defaultSelected,
-    selectedId,
-    defaultSelectedId,
-    selectedIds,
-    defaultSelectedIds,
     onSelect,
     onSelectionChange,
     onOpen,
@@ -254,9 +241,8 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
   const [innerCurrent, setInnerCurrent] = useState<string | null>(defaultCurrentId ?? null);
   const current: string | null = controlledCurrent ? (currentId ?? null) : innerCurrent;
 
-  // The new names win over the deprecated aliases; the plural alias wins over the singular one.
-  const selectedProp = selected ?? selectedIds ?? selectedId;
-  const defaultSelectedProp = defaultSelected ?? defaultSelectedIds ?? defaultSelectedId;
+  const selectedProp = selected;
+  const defaultSelectedProp = defaultSelected;
   const controlledSelection = selectedProp !== undefined;
   const [innerSelectedIds, setInnerSelectedIds] = useState<string[]>(() =>
     toIdList(defaultSelectedProp)
@@ -653,7 +639,7 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
               </button>
             </div>
 
-            <ContextMenu className="fkc-file-explorer__context" label={text('contextMenu')} items={menuItems}>
+            <Menu trigger="contextmenu" className="fkc-file-explorer__context" label={text('contextMenu')} items={menuItems}>
               <div
                 className="fkc-file-explorer__list"
                 onContextMenu={(event) => {
@@ -765,7 +751,7 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
                   </div>
                 ) : null}
               </div>
-            </ContextMenu>
+            </Menu>
           </div>
 
           {renderPreview && selectedItem?.kind === 'file' ? (
@@ -776,7 +762,9 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
         </div>
       </div>
 
-      <AlertDialog
+      <Dialog
+        role="alertdialog"
+        size="sm"
         open={pendingDelete !== null}
         title={text('deleteTitle').replace('{name}', deleteItem?.name ?? '')}
         message={text('deleteMessage')}

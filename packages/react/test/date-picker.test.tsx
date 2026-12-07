@@ -348,7 +348,7 @@ describe('DatePicker — merged modes (T1020, T1215–T1218)', () => {
     expect(document.querySelector('[data-fkc-day="2026-11-12"]')!.hasAttribute('data-fkc-range-preview')).toBe(false);
   });
 
-  it('inline single mode is the old Calendar: grid only, no field or toggle', () => {
+  it('inline single mode: grid only, no field or toggle', () => {
     const onChange = vi.fn();
     const { container } = render(
       <DatePicker inline today={T.today} defaultMonth="2026-11-01" value="2026-11-08" onChange={onChange} />

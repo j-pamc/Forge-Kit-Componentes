@@ -233,7 +233,7 @@ const COMMON_PASSWORDS = new Set([
 
 /**
  * Pure local score from 0 (empty or very common) to 4 (long, mixed classes).
- * No network and no dependency. Also re-exported by the deprecated PasswordInput.
+ * No network and no dependency.
  */
 export function passwordStrength(value: string): PasswordStrength {
   if (value.length === 0) return 0;

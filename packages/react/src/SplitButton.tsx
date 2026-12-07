@@ -11,7 +11,7 @@ import { messagesFor } from '@forgekc/core';
 import { useForgeKC } from './context';
 import { Button } from './Button';
 import { ButtonGroup } from './ButtonGroup';
-import { DropdownMenu } from './DropdownMenu';
+import { Menu } from './Menu';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
 import { colorStyle } from './color-props';
 
@@ -108,7 +108,7 @@ export const SplitButton = forwardRef<HTMLDivElement, SplitButtonProps>(function
 
   const openMenu = () => {
     if (disabled || items.length === 0) return; // an empty menu would open with nothing to focus
-    // A fresh instance resets DropdownMenu's initial focus to the first item.
+    // A fresh instance resets the menu's initial focus to the first item.
     setMenuInstance((instance) => instance + 1);
     setMenuOpen(true);
   };
@@ -148,7 +148,7 @@ export const SplitButton = forwardRef<HTMLDivElement, SplitButtonProps>(function
       >
         {label}
       </Button>
-      <DropdownMenu
+      <Menu
         key={menuInstance}
         color={props.color}
         background={props.background}

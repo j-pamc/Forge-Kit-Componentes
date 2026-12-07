@@ -20,14 +20,12 @@ const parseRules = (css: string): Rule[] => {
 };
 
 const names = [
-  'multi-select',
   'nav',
   'navbar',
   'notification-center',
   'number-input',
   'otpinput',
   'pagination',
-  'password-input',
   'progress',
   'radio-group',
   'rating',

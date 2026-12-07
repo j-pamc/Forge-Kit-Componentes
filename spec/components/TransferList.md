@@ -11,7 +11,7 @@ Two lists that move items between an available pane and a chosen pane with expli
 
 ## 2. Props
 
-`items: Array<{ id: string; label: string; disabled?: boolean }>` (required) · `value?: string[]` / `defaultValue?: string[]` (ids in the chosen list) · `onChange?: (ids: string[]) => void` · `availableLabel?: string` / `chosenLabel?: string` / `label?: string` (accessible name of the group) · `filterable?: boolean` (false) · `size?: 'sm' | 'md'` (md) · `texts?: { moveRight?, moveLeft?, moveAllRight?, moveAllLeft?, search? }`.
+`items: Array<{ id: string; label: string; disabled?: boolean }>` (required) · `value?: string[]` / `defaultValue?: string[]` (ids in the chosen list) · `onChange?: (ids: string[]) => void` · `availableLabel?: string` / `chosenLabel?: string` / `label?: string` (accessible name of the group) · `searchable?: boolean` (true when a pane has more than 8 items) · `size?: 'sm' | 'md'` (md) · `texts?: { moveRight?, moveLeft?, moveAllRight?, moveAllLeft?, search? }`.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Two lists that move items between an available pane and a chosen pane with expli
 1. Renders a `role="group"` with two `aria-multiselectable` listboxes and a column of four buttons: move selected right, move selected left, move all right, move all left. Every button takes its accessible name from the registry and is disabled when it has nothing to move.
 2. Options are selected with click, Ctrl/Meta+click, Shift+click ranges or Space; ArrowUp/ArrowDown move the active option; Enter moves the focused option to the other list.
 3. The buttons are the primary path (no drag and drop); moves are announced through a polite live region with counts.
-4. `filterable` filters each list by label; the chosen order follows the order of `items`.
+4. `searchable` filters each list by label; the chosen order follows the order of `items`.
 5. The move arrows mirror in right-to-left so they keep pointing at the target pane.
 
 ## 4. A11y

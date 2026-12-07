@@ -185,7 +185,7 @@ const filterColumns: DataTableColumn<Person>[] = [
   {
     ...columns[2]!,
     filterable: true,
-    filterOptions: [
+    options: [
       { value: 'active', label: 'Active' },
       { value: 'invited', label: 'Invited' }
     ]

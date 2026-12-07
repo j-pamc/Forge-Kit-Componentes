@@ -245,6 +245,12 @@
     gap: var(--fkc-space-1);
   }
 
+  /* Popover mode: the calendar is a size container (inline-size containment), so its
+     intrinsic width is 0 and the shrink-to-fit popover collapsed to its padding. */
+  .fkc-popover .fkc-date-picker__panel .fkc-calendar {
+    min-inline-size: min(19rem, calc(100vw - 2rem));
+  }
+
   /* inline mode: the calendar sits in the flow */
   .fkc-date-picker[data-fkc-inline] {
     inline-size: min(100%, var(--fkc-field-w-lg));

@@ -17,10 +17,10 @@ const named = (args: ExampleArgs, label: string): ExampleArgs =>
   args.iconOnly && !args['aria-label'] && !args['aria-labelledby'] ? { ...args, 'aria-label': label } : args;
 
 /** Components that open over the page: shown as a button that opens the configuration. */
-const OVERLAYS = new Set(['Dialog', 'AlertDialog', 'Drawer']);
+const OVERLAYS = new Set(['Dialog', 'Drawer']);
 
 /** Components too wide to sit side by side: one card per value, stacked one above the other. */
-const STACKED = new Set(['Accordion', 'Tabs', 'Navbar', 'Sidebar', 'Calendar', 'Resizable', 'Alert', 'Progress', 'EmptyState', 'Pagination', 'Breadcrumb', 'AutoBreadcrumb', 'DataTable', 'Card', 'DatePicker', 'DateRangePicker', 'Charts', 'Menubar', 'Tree', 'NotificationCenter', 'Timeline', 'FileUpload', 'Stepper', 'Carousel', 'Toolbar', 'CookieBanner', 'AnnouncementBar', 'ListGroup', 'Collapse', 'ScrollArea', 'Gantt', 'Scheduler', 'RichTextEditor', 'Kanban', 'TreeTable', 'FileExplorer', 'OrgChart', 'TransferList', 'Galleria', 'ColorPicker', 'VirtualList', 'WorkspaceTabs', 'Scrollspy', 'Nav']);
+const STACKED = new Set(['Accordion', 'Tabs', 'Navbar', 'Sidebar', 'Resizable', 'Alert', 'Progress', 'EmptyState', 'Pagination', 'Breadcrumb', 'DataTable', 'Card', 'DatePicker', 'Charts', 'Menubar', 'Tree', 'NotificationCenter', 'Timeline', 'FileUpload', 'Stepper', 'Carousel', 'Toolbar', 'CookieBanner', 'ListGroup', 'Collapse', 'ScrollArea', 'Gantt', 'Scheduler', 'RichTextEditor', 'Kanban', 'FileExplorer', 'TransferList', 'ColorPicker', 'VirtualList', 'Scrollspy', 'Nav']);
 
 /** Wide or block-level components keep one card per value; everything else shares a single row. */
 const BLOCK_LEVEL = new Set([
@@ -28,19 +28,15 @@ const BLOCK_LEVEL = new Set([
   'Tabs',
   'Navbar',
   'Sidebar',
-  'Calendar',
   'Resizable',
   'Alert',
   'Progress',
   'EmptyState',
   'Pagination',
   'Breadcrumb',
-  'Combobox',
   'Select',
   'Input',
-  'Textarea',
   'DatePicker',
-  'DateRangePicker',
   'CheckboxGroup',
   'RadioGroup',
   'Container',
@@ -60,24 +56,18 @@ const BLOCK_LEVEL = new Set([
   'Carousel',
   'Toolbar',
   'CookieBanner',
-  'AnnouncementBar',
   'ListGroup',
   'Collapse',
   'ScrollArea',
-  'MultiSelect',
   'TagsInput',
   'Gantt',
   'Scheduler',
   'RichTextEditor',
   'Kanban',
-  'TreeTable',
   'FileExplorer',
-  'OrgChart',
   'TransferList',
-  'Galleria',
   'ColorPicker',
   'VirtualList',
-  'WorkspaceTabs',
   'Scrollspy',
   'Nav'
 ]);

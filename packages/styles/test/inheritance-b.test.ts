@@ -46,7 +46,6 @@ const names = [
   'kanban',
   'list-group',
   'logo',
-  'masked-input',
   'menu',
   'menubar'
 ] as const;

@@ -136,8 +136,7 @@ const stripLibraryClassesDeep = (element: HTMLElement) => {
 /**
  * One menu component for all three modes: omit `trigger` for the bare
  * `role="menu"` surface, pass an element for the click mode, or pass
- * `"contextmenu"` to wrap an area. The old `DropdownMenu` and `ContextMenu`
- * components are deprecated wrappers over the same engine.
+ * `"contextmenu"` to wrap an area.
  */
 export function Menu(inputProps: MenuProps) {
   const props = useDefaults('Menu', inputProps);

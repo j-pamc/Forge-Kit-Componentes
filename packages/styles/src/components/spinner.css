@@ -1,6 +1,5 @@
-/* Spinner — @deprecated thin wrapper over Progress shape="spinner" (spec: spec/components/Spinner.md).
-   The wrapper renders `fkc-progress` classes and the ring styles live in progress.css. These rules
-   keep the old `fkc-spinner*` classes and tokens as aliases for one major version. */
+/* Progress shape="spinner" · spec: spec/components/Progress.md. The ring styles live in progress.css;
+   these rules carry the `fkc-spinner*` classes and tokens the spinner shape renders. */
 
 @layer fkc.components {
   .fkc-spinner {

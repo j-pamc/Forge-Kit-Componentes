@@ -1,7 +1,6 @@
 /* Tree — treegrid (columns) mode · spec: spec/components/Tree.md (APG treegrid).
- * TreeTable is now a thin wrapper over Tree; the look lives on the Tree classes. The
- * `fkc-tree-table*` names and `--fkc-tree-table-*` tokens stay as aliases for one major
- * version so consumer CSS and the deprecated contract keep working.
+ * The look lives on the Tree classes; the `fkc-tree-table*` classes and `--fkc-tree-table-*` tokens
+ * belong to the treegrid mode.
  */
 
 @layer fkc.components {

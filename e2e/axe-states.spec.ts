@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 /**
  * G3 evidence — axe must stay clean in the *open* overlay states, not only on
- * the initial page: Dialog, Drawer, DropdownMenu and Toast.
+ * the initial page: Dialog, Drawer, Menu and Toast.
  */
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 

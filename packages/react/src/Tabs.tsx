@@ -250,7 +250,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(inputPro
   const lastEnabled = items.map((item) => !item.disabled).lastIndexOf(true);
 
   // Keyboard reordering follows `onReorder` unless it is explicitly disabled;
-  // pointer dragging is opt-in via `reorderable` (the deprecated wrapper stays keyboard-only).
+  // pointer dragging is opt-in via `reorderable`.
   const canReorder = Boolean(onReorder && reorderable !== false);
   const canDrag = Boolean(onReorder && reorderable === true);
 

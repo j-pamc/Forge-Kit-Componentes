@@ -15,7 +15,7 @@ export const page: DocsPageDef = {
     {
       id: 'z-index-tokens',
       title: 'z-index tokens',
-      body: 'Only surfaces that stay outside the top layer use a z-index. The semantic tokens are --fkc-z-sticky (1100), --fkc-z-dropdown (1200) and --fkc-z-toast (1400). Popover, Tooltip, DropdownMenu and both modes of Select use --fkc-z-dropdown; the Toast region uses --fkc-z-toast. The values are checked by packages/tokens/test/tokens.test.ts.',
+      body: 'Only surfaces that stay outside the top layer use a z-index. The semantic tokens are --fkc-z-sticky (1100), --fkc-z-dropdown (1200) and --fkc-z-toast (1400). Popover, Tooltip, Menu and both modes of Select use --fkc-z-dropdown; the Toast region uses --fkc-z-toast. The values are checked by packages/tokens/test/tokens.test.ts.',
       code: ".fkc-popover { z-index: var(--fkc-z-dropdown); }\n.fkc-toast-region { z-index: var(--fkc-z-toast); }"
     },
     {

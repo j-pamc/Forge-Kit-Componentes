@@ -33,7 +33,7 @@ export const page: DocsPageDef = {
     {
       id: 'arrows-and-popups',
       title: 'Arrow keys and popups in RTL',
-      body: 'Arrow keys follow the direction: ArrowLeft moves to the next item and ArrowRight to the previous one when the nearest ancestor is right-to-left. e2e/rtl.spec.ts sets dir="rtl" on the document after load and checks three things: no page scrolls horizontally at 360px and 1440px, a Select list lines up with its field within 2px, and Tabs move with the reversed arrow keys. Unit tests in packages/react/test/rtl.test.tsx cover the DatePicker inline mode, Tabs and DropdownMenu submenus with dir="rtl" on a wrapper.',
+      body: 'Arrow keys follow the direction: ArrowLeft moves to the next item and ArrowRight to the previous one when the nearest ancestor is right-to-left. e2e/rtl.spec.ts sets dir="rtl" on the document after load and checks three things: no page scrolls horizontally at 360px and 1440px, a Select list lines up with its field within 2px, and Tabs move with the reversed arrow keys. Unit tests in packages/react/test/rtl.test.tsx cover the DatePicker inline mode, Tabs and Menu submenus with dir="rtl" on a wrapper.',
       code: "await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));\nawait first.focus();\nawait page.keyboard.press('ArrowLeft'); // RTL: left is \"next\"\nawait expect(tabs.nth(1)).toBeFocused();"
     },
     {

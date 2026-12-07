@@ -40,7 +40,7 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'banner',
       title: 'Announcement banner',
-      replaces: ['AnnouncementBar'],
+      replaces: [],
       example: 'Banner',
       migration: '<Alert variant="banner" tone="info" title="Version 2 is available." />'
     }
@@ -59,7 +59,7 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'pathname',
       title: 'Built from the pathname',
-      replaces: ['AutoBreadcrumb'],
+      replaces: [],
       example: 'Pathname',
       migration: "<Breadcrumb pathname=\"/workspace/tasks\" routes={{ '/workspace': 'Workspace' }} />"
     }
@@ -94,7 +94,7 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'gallery',
       title: 'Gallery',
-      replaces: ['Galleria'],
+      replaces: [],
       example: 'Gallery',
       migration: '<Carousel thumbnails fullscreen fit="contain" slides={slides} />'
     }
@@ -103,7 +103,7 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'compact',
       title: 'Compact sparkline',
-      replaces: ['Sparkline'],
+      replaces: [],
       example: 'Compact',
       migration: '<Charts compact type="line" title="Visits" data={data} x="index" y="value" />'
     }
@@ -232,14 +232,14 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'range',
       title: 'Date range',
-      replaces: ['DateRangePicker'],
+      replaces: [],
       example: 'RangeMode',
       migration: '<DatePicker mode="range" label="Sprint window" presets={presets} />'
     },
     {
       id: 'inline',
       title: 'Inline calendar',
-      replaces: ['Calendar'],
+      replaces: [],
       example: 'InlineMode',
       migration: '<DatePicker inline label="Due date" today="2026-11-20" />'
     }
@@ -255,7 +255,7 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'alertdialog',
       title: 'Alert dialog',
-      replaces: ['AlertDialog'],
+      replaces: [],
       example: 'AlertDialogMode',
       migration: '<Dialog role="alertdialog" title="Delete project?" message="This cannot be undone." onConfirm={remove} />'
     }
@@ -264,24 +264,28 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'read-only',
       title: 'Read-only diagram',
-      replaces: ['Diagram', 'Flowchart'],
+      replaces: ['Diagram'],
       example: 'Default',
       migration: '<Flow notation="flowchart" defaultValue={model} />'
     },
     {
       id: 'bpmn',
       title: 'BPMN',
-      replaces: ['Bpmn'],
+      replaces: [],
       example: 'Bpmn',
       migration: '<Flow notation="bpmn" source={xml} />'
     },
     {
       id: 'editor',
       title: 'Editor',
-      replaces: ['FlowEditor', 'FlowEditorView'],
+      replaces: ['FlowEditorView'],
       example: 'Editable',
       preview: 'flow-editor',
-      migration: '<Flow editable defaultValue={model} />'
+      // The editing surface lives in its own entry: without `editor`, Flow draws the read-only view.
+      migration: `import { Flow } from '@forgekc/react/diagrams';
+import { FlowEditorView } from '@forgekc/react/flow-editor';
+
+<Flow editable editor={FlowEditorView} defaultValue={model} />`
     }
   ],
   Gantt: [
@@ -325,7 +329,7 @@ export const componentModes: Record<string, ComponentMode[]> = {
       title: 'Dependencies',
       replaces: [],
       example: 'Dependencies',
-      migration: '<Gantt showTable tasks={tasks} onDependencyCreate={addLink} />'
+      migration: '<Gantt tasks={tasks} onDependencyCreate={addLink} />'
     },
     {
       id: 'critical-path',
@@ -339,28 +343,28 @@ export const componentModes: Record<string, ComponentMode[]> = {
       title: 'Milestones',
       replaces: [],
       example: 'Milestones',
-      migration: '<Gantt showTable tasks={[{ id: \'launch\', name: \'Public launch\', start: \'2026-12-16\', end: \'2026-12-16\', milestone: true }]} />'
+      migration: '<Gantt tasks={[{ id: \'launch\', name: \'Public launch\', start: \'2026-12-16\', end: \'2026-12-16\', milestone: true }]} />'
     },
     {
       id: 'read-only',
       title: 'Read-only',
       replaces: [],
       example: 'ReadOnly',
-      migration: '<Gantt showTable tasks={tasks} />'
+      migration: '<Gantt tasks={tasks} />'
     }
   ],
   Hierarchy: [
     {
       id: 'org',
       title: 'Org chart',
-      replaces: ['OrgChart'],
+      replaces: [],
       example: 'Org',
       migration: '<Hierarchy layout="org" value={root} />'
     },
     {
       id: 'mind',
       title: 'Mind map',
-      replaces: ['MindMap'],
+      replaces: [],
       example: 'Mind',
       migration: '<Hierarchy layout="mind" value={root} />'
     }
@@ -369,14 +373,14 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'icon',
       title: 'Icon',
-      replaces: ['ImageIcon'],
+      replaces: [],
       example: 'IconMode',
       migration: '<Image variant="icon" src="/icons/rocket.svg" alt="Launch" />'
     },
     {
       id: 'logo',
       title: 'Logo',
-      replaces: ['Logo'],
+      replaces: [],
       example: 'LogoMode',
       migration: '<Image variant="logo" src="/logo.svg" srcDark="/logo-dark.svg" alt="ForgeKC" />'
     }
@@ -385,37 +389,37 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'password',
       title: 'Password with strength',
-      replaces: ['PasswordInput'],
+      replaces: [],
       example: 'PasswordWithStrength',
       migration: '<Input type="password" strength label="Password" />'
     },
     {
       id: 'mask',
       title: 'Masked value',
-      replaces: ['MaskedInput'],
+      replaces: [],
       example: 'Masked',
       migration: '<Input mask="+244 999 999 999" unmask label="Phone" />'
     },
     {
       id: 'area',
       title: 'Multi-line area',
-      replaces: ['Textarea'],
+      replaces: [],
       example: 'Multiline',
       migration: '<Input multiline rows={4} autoResize maxRows={10} label="Notes" />'
     }
   ],
-  DropdownMenu: [
+  Menu: [
     {
       id: 'dropdown-trigger',
       title: 'Element trigger',
-      replaces: ['Menu'],
+      replaces: [],
       preview: 'menu-click',
-      migration: '<DropdownMenu items={items} trigger={<Button>Actions</Button>} />'
+      migration: '<Menu items={items} trigger={<Button>Actions</Button>} />'
     },
     {
       id: 'context-trigger',
       title: 'Context menu',
-      replaces: ['ContextMenu'],
+      replaces: [],
       preview: 'menu-context',
       migration: '<Menu items={items} trigger="contextmenu">Right-click here</Menu>'
     }
@@ -447,7 +451,7 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'spinner',
       title: 'Spinner',
-      replaces: ['Spinner'],
+      replaces: [],
       example: 'Spinner',
       migration: '<Progress shape="spinner" size="md" label="Saving…" />'
     }
@@ -466,21 +470,21 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'multiple',
       title: 'Multiple values',
-      replaces: ['MultiSelect'],
+      replaces: [],
       example: 'Multiple',
       migration: '<Select multiple label="Assignees" options={people} defaultValue={[ada]} />'
     },
     {
       id: 'editable',
       title: 'Searchable text field',
-      replaces: ['Combobox'],
+      replaces: [],
       example: 'Editable',
       migration: '<Select editable label="Assignee" options={people} placeholder="Search people" />'
     },
     {
       id: 'creatable',
       title: 'Creatable values',
-      replaces: ['Combobox'],
+      replaces: [],
       example: 'EditableCreatable',
       migration: '<Select editable creatable label="Tag" options={tags} />'
     }
@@ -489,21 +493,21 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'card',
       title: 'Card preset',
-      replaces: ['SkeletonCard'],
+      replaces: [],
       example: 'Card',
       migration: '<Skeleton preset="card" lines={2} />'
     },
     {
       id: 'list',
       title: 'List preset',
-      replaces: ['SkeletonList'],
+      replaces: [],
       example: 'List',
       migration: '<Skeleton preset="list" rows={4} />'
     },
     {
       id: 'table-row',
       title: 'Table row preset',
-      replaces: ['SkeletonTableRow'],
+      replaces: [],
       example: 'TableRowPreset',
       migration: '<Skeleton preset="table-row" rows={2} columns={3} />'
     }
@@ -512,7 +516,7 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'document',
       title: 'Document strip',
-      replaces: ['WorkspaceTabs'],
+      replaces: [],
       example: 'DocumentMode',
       migration: '<Tabs variant="document" items={files} closable onClose={close} />'
     }
@@ -521,7 +525,7 @@ export const componentModes: Record<string, ComponentMode[]> = {
     {
       id: 'columns',
       title: 'Tree grid',
-      replaces: ['TreeTable'],
+      replaces: [],
       example: 'Columns',
       migration: '<Tree columns={columns} nodes={nodes} defaultExpanded={["dev"]} />'
     }

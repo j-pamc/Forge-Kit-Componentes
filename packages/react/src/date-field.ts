@@ -1,7 +1,6 @@
 /**
  * Shared pure helpers for the typeable date fields (DatePicker and
- * DateRangePicker). Spec: spec/components/DatePicker.md section 2-4 and
- * spec/components/DateRangePicker.md section 4.
+ * the range mode). Spec: spec/components/DatePicker.md.
  *
  * The segment order and separator come from Intl — the DOM follows the
  * locale's reading order (en → MDY, pt-AO → DMY, de → DD.MM.YYYY).

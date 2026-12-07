@@ -5,7 +5,8 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within, act } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { Diagram, OrgChart, MindMap, Pipeline, type DiagramNode, type DiagramEdge } from '../src/entries/diagrams';
+import { OrgChart } from './diagram-shims';
+import { Diagram, Pipeline, type DiagramNode, type DiagramEdge } from '../src/entries/diagrams';
 import { DiagramExporter } from '../src/Diagram/export';
 import * as main from '../src';
 
@@ -36,11 +37,9 @@ const view = () => {
 describe('Diagram — entry', () => {
   it('lives in the diagrams entry and no longer in the main entry (ADR-0006)', () => {
     expect(typeof Diagram).toBe('object');
-    for (const name of ['Diagram', 'OrgChart', 'MindMap', 'Pipeline']) {
+    for (const name of ['Diagram', 'Pipeline']) {
       expect((main as Record<string, unknown>)[name]).toBeUndefined();
     }
-    expect(typeof OrgChart).toBe('object');
-    expect(typeof MindMap).toBe('object');
     expect(typeof Pipeline).toBe('object');
   });
 });

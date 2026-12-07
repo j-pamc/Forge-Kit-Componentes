@@ -116,7 +116,7 @@ describe('FileExplorer — open, navigate and row actions', () => {
       <FileExplorer
         items={ITEMS}
         currentId={null}
-        selectedId="readme"
+        selected="readme"
         onRename={onRename}
       />
     );
@@ -136,7 +136,7 @@ describe('FileExplorer — open, navigate and row actions', () => {
       <FileExplorer
         items={ITEMS}
         currentId={null}
-        selectedId="readme"
+        selected="readme"
         onDelete={onDelete}
       />
     );
@@ -230,7 +230,7 @@ describe('FileExplorer — preview and reflow', () => {
       <FileExplorer
         items={ITEMS}
         currentId={null}
-        selectedId="readme"
+        selected="readme"
         renderPreview={(item) => <span>{`Preview: ${item.name}`}</span>}
       />
     );
@@ -243,7 +243,7 @@ describe('FileExplorer — preview and reflow', () => {
       <FileExplorer
         items={ITEMS}
         currentId={null}
-        selectedId="docs"
+        selected="docs"
         renderPreview={(item) => <span>{item.name}</span>}
       />
     );
@@ -309,13 +309,12 @@ describe('FileExplorer — customization contract', () => {
 });
 
 describe('FileExplorer — canonical prop names', () => {
-  it('applies controlled selected, lets it win over selectedId and fires onSelect', () => {
+  it('applies controlled selected, fires onSelect', () => {
     const onSelect = vi.fn();
     render(
       <FileExplorer
         items={ITEMS}
         selected={['readme', 'docs']}
-        selectedId="src"
         onSelect={onSelect}
       />
     );

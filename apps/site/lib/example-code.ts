@@ -1,6 +1,6 @@
 export type ExampleArgs = Record<string, unknown>;
 
-const OVERLAYS = new Set(['Dialog', 'AlertDialog', 'Drawer', 'Popover', 'Tooltip', 'ContextMenu', 'DropdownMenu', 'Menu', 'ToastProvider']);
+const OVERLAYS = new Set(['Dialog', 'AlertDialog', 'Drawer', 'Popover', 'Tooltip', 'Menu', 'ToastProvider']);
 
 /** A one-line JSX element may not grow past this length. */
 const MAX_LINE = 80;

@@ -51,8 +51,6 @@ export { Sidebar } from './Sidebar';
 export type { SidebarProps, SidebarItem, SidebarGroup } from './Sidebar';
 export { Resizable } from './Resizable';
 export type { ResizableProps, ResizableOrientation } from './Resizable';
-export { AutoBreadcrumb } from './AutoBreadcrumb';
-export type { AutoBreadcrumbProps, BreadcrumbRoute } from './AutoBreadcrumb';
 export { Button } from './Button';
 export type { ButtonProps, ButtonVariant, ButtonSize } from './Button';
 export { Badge } from './Badge';
@@ -64,21 +62,12 @@ export type { SchedulerProps, SchedulerEvent, SchedulerResource, SchedulerView }
 export { RichTextEditor, type RichTextEditorProps } from './RichTextEditor';
 export { FileExplorer } from './FileExplorer';
 export type { FileExplorerProps, FileExplorerItem, FileExplorerItemKind, FileExplorerTexts } from './FileExplorer';
-/** @deprecated Use `Tree` with `columns` instead. */
-export { TreeTable } from './TreeTable';
-/** @deprecated Use `TreeProps` with `columns` instead. */
-export type { TreeTableProps } from './TreeTable';
 export { Nav } from './Nav';
 export type { NavProps } from './Nav';
 export { Toggler } from './Toggler';
 export type { TogglerProps, TogglerVariant, TogglerSize } from './Toggler';
-export { WorkspaceTabs } from './WorkspaceTabs';
-export type { WorkspaceTabsProps } from './WorkspaceTabs';
 export { Scrollspy } from './Scrollspy';
 export type { ScrollspyProps } from './Scrollspy';
-/** @deprecated Use `Carousel` with `thumbnails`, `fit` and `fullscreen` instead. */
-export { Galleria } from './Galleria';
-export type { GalleriaProps, GalleriaImage } from './Galleria';
 export { ColorPicker } from './ColorPicker';
 export type { ColorPickerProps } from './ColorPicker';
 export { TransferList } from './TransferList';
@@ -99,8 +88,6 @@ export { Command } from './Command';
 export type { CommandProps, CommandItem } from './Command';
 export { Tree } from './Tree';
 export type { TreeProps, TreeNode, TreeSize, TreeColumn, TreeColumnAlign } from './Tree';
-export { MultiSelect } from './MultiSelect';
-export type { MultiSelectProps, MultiSelectOption } from './MultiSelect';
 export { FileUpload } from './FileUpload';
 export type { FileUploadProps, FileUploadSize } from './FileUpload';
 export { TimePicker } from './TimePicker';
@@ -110,9 +97,6 @@ export type {
   TimePickerSize,
   TimePickerTexts
 } from './TimePicker';
-/** @deprecated Use `<Input mask="…" />` instead. */
-export { MaskedInput } from './MaskedInput';
-export type { MaskedInputProps, MaskedInputSize } from './MaskedInput';
 export { CookieBanner } from './CookieBanner';
 export type { CookieBannerProps } from './CookieBanner';
 export { InplaceEdit } from './InplaceEdit';
@@ -141,8 +125,6 @@ export type {
   ListGroupVariant,
   ListGroupSize
 } from './ListGroup';
-export { AnnouncementBar } from './AnnouncementBar';
-export type { AnnouncementBarProps, AnnouncementBarVariant } from './AnnouncementBar';
 export { Toolbar } from './Toolbar';
 export type { ToolbarProps, ToolbarOrientation, ToolbarSize } from './Toolbar';
 export { Slider } from './Slider';
@@ -166,12 +148,6 @@ export { Timeline } from './Timeline';
 export type { TimelineProps, TimelineItem, TimelineTone, TimelineAlign } from './Timeline';
 export { Chip } from './Chip';
 export type { ChipProps, ChipVariant, ChipSize } from './Chip';
-/** @deprecated Use `Image` with `variant="icon"` instead. */
-export { ImageIcon } from './ImageIcon';
-export type { ImageIconProps, ImageIconSize } from './ImageIcon';
-/** @deprecated Use `Image` with `variant="logo"` instead. */
-export { Logo } from './Logo';
-export type { LogoProps, LogoHeight } from './Logo';
 export { Carousel } from './Carousel';
 export type { CarouselProps, CarouselSlide } from './Carousel';
 export { Stepper } from './Stepper';
@@ -180,12 +156,8 @@ export { TagsInput } from './TagsInput';
 export type { TagsInputProps, TagsInputSize } from './TagsInput';
 export { OTPInput } from './OTPInput';
 export type { OTPInputProps, OTPInputType, OTPInputSize } from './OTPInput';
-export { PasswordInput, passwordStrength } from './PasswordInput';
-export type {
-  PasswordInputProps,
-  PasswordInputSize,
-  PasswordStrength
-} from './PasswordInput';
+export { passwordStrength } from './Input';
+export type { PasswordStrength } from './Input';
 export { Card } from './Card';
 export type { CardProps, CardVariant, CardPadding } from './Card';
 export { ButtonGroup } from './ButtonGroup';
@@ -198,9 +170,6 @@ export { Avatar, AvatarGroup } from './Avatar';
 export type { AvatarProps, AvatarGroupProps, AvatarSize, AvatarShape, AvatarStatus } from './Avatar';
 export { Input } from './Input';
 export type { InputProps, InputType, InputSize, ValidateFn, ValidateResult } from './Input';
-/** @deprecated Use `<Input multiline />` instead. */
-export { Textarea } from './Textarea';
-export type { TextareaProps, TextareaSize } from './Textarea';
 export { Checkbox } from './Checkbox';
 export type { CheckboxProps } from './Checkbox';
 export { CheckboxGroup } from './CheckboxGroup';
@@ -221,13 +190,9 @@ export { FieldGroup } from './FieldGroup';
 export type { FieldGroupProps } from './FieldGroup';
 export { Select, type SelectOption } from './Select';
 export type { SelectProps } from './Select';
-export { Combobox, type ComboboxOption } from './Combobox';
-export type { ComboboxProps } from './Combobox';
 export { Divider, type DividerProps } from './Divider';
 export { Spacer, type SpacerProps } from './Spacer';
-export { Spinner, type SpinnerProps } from './Spinner';
-export { Skeleton, SkeletonCard, SkeletonTableRow, SkeletonList } from './Skeleton';
-export type { SkeletonProps, SkeletonCardProps, SkeletonTableRowProps, SkeletonListProps } from './Skeleton';
+export { Skeleton } from './Skeleton';
 export {
   Progress,
   type ProgressProps,
@@ -241,17 +206,14 @@ export { Link, type LinkProps } from './Link';
 export { Kbd, type KbdProps } from './Kbd';
 export { Code, type CodeProps } from './Code';
 export { Icon, type IconProps } from './Icon';
-/** @deprecated Use `<DatePicker inline … />` instead. */
-export { Calendar, type CalendarProps } from './Calendar';
 export {
   DatePicker,
   type DatePickerProps,
   type DatePickerMode,
   type DatePreset,
+  type DateRange,
   type DateRangePreset
 } from './DatePicker';
-/** @deprecated Use `<DatePicker mode="range" … />` instead. */
-export { DateRangePicker, type DateRangePickerProps, type DateRange } from './DateRangePicker';
 export {
   Dialog,
   type DialogProps,
@@ -260,13 +222,10 @@ export {
   type DialogSize,
   type DialogTexts
 } from './Dialog';
-export { AlertDialog, type AlertDialogProps } from './AlertDialog';
 export { DialogProvider, useDialog, type DialogApi, type DialogController, type DialogOpenOptions } from './dialog-host';
 export { ConfirmProvider, useConfirm, type ConfirmOptions, type ConfirmFn } from './confirm';
 export { Drawer, type DrawerProps } from './Drawer';
 export { Menu, type MenuProps, type MenuTrigger, type MenuItem, type MenuItemAction, type MenuItemCheckbox, type MenuItemRadio, type MenuItemSeparator, type MenuItemSubmenu } from './Menu';
-export { DropdownMenu, type DropdownMenuProps } from './DropdownMenu';
-export { ContextMenu, type ContextMenuProps } from './ContextMenu';
 export {
   Alert,
   type AlertProps,
@@ -275,7 +234,7 @@ export {
 } from './Alert';
 export { Tabs, type TabsProps, type TabItem } from './Tabs';
 export { Accordion, type AccordionProps, type AccordionItem } from './Accordion';
-export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from './Breadcrumb';
+export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem, type BreadcrumbRoute } from './Breadcrumb';
 export { Pagination, type PaginationProps } from './Pagination';
 export {
   DataTable,
