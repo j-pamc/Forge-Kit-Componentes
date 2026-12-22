@@ -95,7 +95,7 @@
 
   .fkc-form-field__required {
     margin-inline-start: var(--fkc-space-1);
-    color: var(--fkc-color-danger);
+    color: var(--fkc-color-danger-text);
   }
 
   .fkc-form-field__hint {

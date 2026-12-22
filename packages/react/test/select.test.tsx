@@ -63,6 +63,15 @@ describe('Select — rendering and aria (spec sections 2-5)', () => {
     expect(document.querySelector('.fkc-select')!.hasAttribute('data-fkc-disabled')).toBe(true);
   });
 
+  it('closes the listbox when it becomes disabled while open', () => {
+    const { rerender } = render(<Select label="Plan" options={OPTIONS} />);
+    openByClick();
+    expect(screen.getByRole('listbox')).toBeTruthy();
+
+    rerender(<Select label="Plan" options={OPTIONS} disabled />);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
   it('works inside FormField (clone wires label, describedby, invalid)', () => {
     render(
       <FormField label="Plan" error="Required">
@@ -71,6 +80,7 @@ describe('Select — rendering and aria (spec sections 2-5)', () => {
     );
     const trigger = screen.getByRole('combobox', { name: 'Plan' });
     expect(trigger.getAttribute('aria-invalid')).toBe('true');
+    expect(document.querySelector('.fkc-select')!.hasAttribute('data-fkc-invalid')).toBe(true);
     const ids = trigger.getAttribute('aria-describedby')!.split(' ');
     expect(ids).toContain(screen.getByText('Required').id);
   });
@@ -352,7 +362,7 @@ describe('Select — error prop and errorMessage', () => {
   });
 
   it('errorMessage only: invalid, message shown and referenced', () => {
-    render(<Select label="Plan" options={OPTIONS} errorMessage="Pick a plan" />);
+    render(<Select label="Plan" options={OPTIONS} error="Pick a plan" />);
     const trigger = screen.getByRole('combobox', { name: 'Plan' });
     expect(trigger.getAttribute('aria-invalid')).toBe('true');
     expect(document.querySelector('.fkc-select')!.hasAttribute('data-fkc-invalid')).toBe(true);
@@ -369,12 +379,10 @@ describe('Select — error prop and errorMessage', () => {
     expect(trigger.getAttribute('aria-describedby')!.split(' ')).toContain(message.id);
   });
 
-  it('error true plus errorMessage: message shown (errorMessage wins)', () => {
-    const { rerender } = render(
-      <Select label="Plan" options={OPTIONS} error errorMessage="New" />
-    );
-    expect(screen.getByText('New')).toBeTruthy();
-    rerender(<Select label="Plan" options={OPTIONS} error="Old" errorMessage="New" />);
+  it('updating the error string replaces the visible message', () => {
+    const { rerender } = render(<Select label="Plan" options={OPTIONS} error="Old" />);
+    expect(screen.getByText('Old')).toBeTruthy();
+    rerender(<Select label="Plan" options={OPTIONS} error="New" />);
     expect(screen.getByText('New')).toBeTruthy();
     expect(screen.queryByText('Old')).toBeNull();
   });
@@ -991,7 +999,14 @@ describe('Select — SE2 props', () => {
   it('max aliases maxSelections and disables further options', () => {
     const onChange = vi.fn();
     render(
-      <Select label="Assignees" multiple max={1} options={PEOPLE} defaultValue={['ada']} onChange={onChange} />
+      <Select
+        label="Assignees"
+        multiple
+        maxSelections={1}
+        options={PEOPLE}
+        defaultValue={['ada']}
+        onChange={onChange}
+      />
     );
     fireEvent.focus(fieldOf());
     const alan = screen.getByRole('option', { name: 'Alan Turing' });

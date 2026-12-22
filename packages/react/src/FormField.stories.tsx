@@ -25,9 +25,9 @@ export const Required: Story = { args: { required: true } };
 /** A string `error` marks the field invalid and shows the message. */
 export const WithError: Story = { args: { error: 'Project name is required' } };
 
-/** `errorMessage` takes precedence over an `error` string. */
-export const WithErrorMessage: Story = {
-  args: { error: 'Old message', errorMessage: 'Use a name of at least 3 characters.' }
+/** A string `error` is the visible message. */
+export const WithErrorString: Story = {
+  args: { error: 'Use a name of at least 3 characters.' }
 };
 
 /** Boolean error without a message: invalid state, no visible reason. */

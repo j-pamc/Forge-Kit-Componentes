@@ -13,7 +13,7 @@ A desktop-style horizontal menu bar whose items open drop-down menus.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| menus | Array<{ id: string; label: string; items: Array<{ id: string; label: string; onSelect?: () => void; disabled?: boolean; shortcut?: string[] }> }> | — | **Required**: top-level menus and their entries |
+| items | Array<{ id: string; label: string; items: Array<{ id: string; label: string; onSelect?: () => void; disabled?: boolean; shortcut?: string[] }> }> | - | **Required**: top-level menus and their entries |
 | label | string | — | **Required**: accessible name of the menu bar |
 | size | sm \| md | md | Height and text size token |
 | className | string | — | Extra class names on the root |
@@ -24,7 +24,7 @@ A desktop-style horizontal menu bar whose items open drop-down menus.
 2. ArrowRight/ArrowLeft move between top-level items (mirrored under `dir="rtl"`) and, when a menu is open, open the neighbour menu; ArrowDown, Enter or Space open the menu with the first item focused; Escape closes and returns focus to the top-level item; Home/End go to the first and last item. With `orientation="vertical"` ArrowDown/ArrowUp move between items, ArrowRight (ArrowLeft under `dir="rtl"`) opens the menu beside the item, and the root exposes `aria-orientation="vertical"`.
 3. The drop-downs reuse the existing Menu component (roles, roving focus, type-ahead and submenus are not reimplemented); choosing an entry calls its `onSelect` and closes the menu.
 4. Hovering a top-level item while another menu is open opens it; the bar scrolls inside its own container on narrow screens and never makes the page scroll sideways.
-5. The roving tab stop follows the `menus` list and a removed open menu is closed; transitions stop under reduced motion and the open menu keeps an outline in forced-colors mode.
+5. The roving tab stop follows the `items` list and a removed open menu is closed; transitions stop under reduced motion and the open menu keeps an outline in forced-colors mode.
 
 ## 4.1 Responsive behaviour (RS1)
 

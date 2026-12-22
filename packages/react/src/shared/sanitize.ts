@@ -19,6 +19,14 @@ export function isSafeLinkUrl(value: string): boolean {
   return SAFE_LINK_SCHEME.test(compact);
 }
 
+/**
+ * Returns the URL when it is safe, otherwise `undefined` so the caller can drop the href.
+ * Use this for consumer-supplied URLs (`Link.href`, `Image` logo link).
+ */
+export function safeHref(value: string): string | undefined {
+  return isSafeLinkUrl(value) ? value : undefined;
+}
+
 export interface SafeLinkAttributes {
   href: string;
   target?: string;

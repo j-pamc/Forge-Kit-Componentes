@@ -4,7 +4,8 @@
   .fkc-rating {
     --_star-size: var(--fkc-size-20);
     --_gap: var(--fkc-space-1);
-    --_color: var(--fkc-color-primary);
+    /* 4.10:1 on white (brand-600); brand-400 was 2.58:1 and failed WCAG 1.4.11. */
+    --_color: var(--fkc-p-brand-600);
     --_empty-color: var(--fkc-color-control-border);
     --_radius: var(--fkc-radius-sm);
 

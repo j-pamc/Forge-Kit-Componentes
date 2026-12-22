@@ -29,6 +29,14 @@ export interface Typeahead {
 
 const DEFAULT_TIMEOUT_MS = 500;
 
+/**
+ * Lowercases and removes combining marks so typeahead is accent-insensitive:
+ * "Configuração" folds to "configuracao". Shared with the Command palette filter.
+ */
+export function foldText(value: string): string {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
 export function createTypeahead(options: TypeaheadOptions): Typeahead {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   let buf = '';
@@ -68,9 +76,9 @@ export function createTypeahead(options: TypeaheadOptions): Typeahead {
    */
   const effectiveNeedle = (): string => {
     if (buf.length > 1 && buf.slice(1).split('').every((c) => c === buf[0])) {
-      return buf[0]!.toLowerCase();
+      return foldText(buf[0]!);
     }
-    return buf.toLowerCase();
+    return foldText(buf);
   };
 
   const match = () => {
@@ -84,7 +92,7 @@ export function createTypeahead(options: TypeaheadOptions): Typeahead {
       const i = (start + step) % n;
       const item = list[i]!;
       if (item.disabled) continue; // skip disabled (spec rule 2)
-      if (item.text.toLowerCase().startsWith(needle)) {
+      if (foldText(item.text).startsWith(needle)) {
         options.onMatch(i);
         return;
       }

@@ -31,7 +31,7 @@ Parts: `root`, `label`, `toolbar`, `editor`, `content`, `editable`, `image-toolb
 
 ## 3. Props
 
-`renderEditor?: (api: { id; value; onChange; disabled; labelId }) => ReactNode` · `value?: string` · `defaultValue?: string` · `onChange?: (html: string) => void` · `onSave?: (html: string) => void` · `label?: string` · `hint?: string` · `error?: boolean | string` · `errorMessage?: string` · `disabled?: boolean` · `readOnly?: boolean` · `name?: string` · `toolbar?: (string | string[])[] | false | ReactNode` · `minHeight?: number | string` · `maxHeight?: number | string` · `showCount?: boolean` · `placeholder?: string` · `allowedTags?: string[]` · `allowedAttributes?: Record<string, string[]>` · `onImageUpload?: (file: File) => Promise<{ src: string; alt?: string }>`. When `renderEditor` is omitted the built-in engine mounts. The module also exports `htmlToMarkdown(html)`.
+`renderEditor?: (api: { id; value; onChange; disabled; labelId }) => ReactNode` · `value?: string` · `defaultValue?: string` · `onChange?: (html: string) => void` · `onSave?: (html: string) => void` · `label?: string` · `hint?: string` · `error?: boolean | string` · `disabled?: boolean` · `readOnly?: boolean` · `name?: string` · `toolbar?: (string | string[])[] | false | ReactNode` · `minHeight?: number | string` · `maxHeight?: number | string` · `showCount?: boolean` · `placeholder?: string` · `allowedTags?: string[]` · `allowedAttributes?: Record<string, string[]>` · `onImageUpload?: (file: File) => Promise<{ src: string; alt?: string }>`. When `renderEditor` is omitted the built-in engine mounts. The module also exports `htmlToMarkdown(html)`.
 
 ## 4. Behaviour (testable rules)
 

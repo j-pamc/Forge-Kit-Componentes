@@ -14,6 +14,22 @@ const css = readFileSync(
   'utf8'
 );
 
+describe('Checkbox — DOM props land on the native control', () => {
+  it('keeps tabIndex and focus handlers on the input', () => {
+    const onFocus = vi.fn();
+    render(
+      <Checkbox label="Terms" tabIndex={-1} onFocus={onFocus} />
+    );
+    const input = screen.getByRole('checkbox', { name: 'Terms' }) as HTMLInputElement;
+    expect(input.getAttribute('tabindex')).toBe('-1');
+    fireEvent.focus(input);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+
+    const root = input.closest('.fkc-checkbox') as HTMLElement;
+    expect(root.hasAttribute('tabindex')).toBe(false);
+  });
+});
+
 const rule = (selector: string) => {
   const marker = `\n  ${selector} {`;
   const start = css.indexOf(marker);
@@ -130,7 +146,7 @@ describe('Checkbox — render and state', () => {
   });
 
   it('errorMessage only: invalid and message linked by aria-describedby', () => {
-    render(<Checkbox label="M" errorMessage="Must accept" />);
+    render(<Checkbox label="M" error="Must accept" />);
     const field = screen.getByLabelText('M');
     expect(field.getAttribute('aria-invalid')).toBe('true');
     expect(document.querySelector('.fkc-checkbox')!.hasAttribute('data-fkc-invalid')).toBe(true);
@@ -147,7 +163,7 @@ describe('Checkbox — render and state', () => {
   });
 
   it('error true plus errorMessage: the message is shown', () => {
-    render(<Checkbox label="W" error errorMessage="Fill this" />);
+    render(<Checkbox label="W" error="Fill this" />);
     const field = screen.getByLabelText('W');
     expect(field.getAttribute('aria-invalid')).toBe('true');
     const message = screen.getByText('Fill this');
@@ -272,7 +288,7 @@ describe('CheckboxGroup (spec sections 3 and 4)', () => {
         options={options}
         value={[]}
         onChange={() => {}}
-        errorMessage="Pick at least one"
+        error="Pick at least one"
       />
     );
     const group = document.querySelector('.fkc-checkbox-group')!;
@@ -299,8 +315,7 @@ describe('CheckboxGroup (spec sections 3 and 4)', () => {
         options={options}
         value={[]}
         onChange={() => {}}
-        error
-        errorMessage="Fill the group"
+        error="Fill the group"
       />
     );
     const group = document.querySelector('.fkc-checkbox-group')!;

@@ -53,6 +53,8 @@ export interface FlowEditorViewProps
   kinds?: FlowKind[];
   /** Draws with this notation while keeping the model's own (default: the model's notation). */
   notation?: FlowNotation;
+  /** Id of the selected node (controlled). */
+  selected?: string;
   /** Called with the id of the selected node, or null. */
   onSelect?: (id: string | null) => void;
   /** Disables every editing control and the moving of nodes. */
@@ -140,7 +142,7 @@ const nodeAt = (target: EventTarget | null): string | null =>
 
 /** The editing surface of Flow: add, move, connect, rename and delete, with undo, redo and validation (spec: spec/components/Flow.md). */
 export const FlowEditorView = forwardRef<HTMLDivElement, FlowEditorViewProps>(function FlowEditorView(
-  { value: valueProp, defaultValue, onChange, label, kinds, notation: notationProp, onSelect, readOnly = false, historyLimit = 100, height = 480, validate = true, className, ...rest },
+  { value: valueProp, defaultValue, onChange, label, kinds, notation: notationProp, selected: selectedProp, defaultSelected, onSelect, readOnly = false, historyLimit = 100, height: heightProp, validate = true, className, ...rest },
   ref
 ) {
   const { texts: ctxTexts } = useForgeKC();
@@ -182,7 +184,7 @@ export const FlowEditorView = forwardRef<HTMLDivElement, FlowEditorViewProps>(fu
     }
   }, [value, history]);
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(defaultSelected ?? null);
   const [connecting, setConnecting] = useState(false);
   const [status, setStatus] = useState('');
   const [target, setTarget] = useState<string | undefined>(undefined);
@@ -199,8 +201,22 @@ export const FlowEditorView = forwardRef<HTMLDivElement, FlowEditorViewProps>(fu
   const [pendingFocus, setPendingFocus] = useState<'label' | 'canvas' | null>(null);
 
   const shown = useMemo(() => placeNodes(value), [value]);
+  // Adding a step puts it below the lowest node. Grow the canvas with the model so the
+  // new node is visible instead of landing outside a fixed 480px viewport.
+  const contentBottom = shown.nodes.reduce(
+    (bottom, node) => Math.max(bottom, (node.y ?? 0) + NODE_HEIGHT),
+    0
+  );
+  const height = heightProp ?? Math.max(480, Math.min(900, contentBottom + 80));
   const drawing = notation === shown.notation ? shown : { ...shown, notation };
-  const selected = selectedId && value.nodes.some((node) => node.id === selectedId) ? selectedId : null;
+  const selected =
+    selectedProp !== undefined
+      ? value.nodes.some((node) => node.id === selectedProp)
+        ? selectedProp
+        : null
+      : selectedId && value.nodes.some((node) => node.id === selectedId)
+        ? selectedId
+        : null;
   const selectedNode = selected ? shown.nodes.find((node) => node.id === selected) : undefined;
   const palette = kinds ?? (kindsOf(notation) as FlowKind[]);
 
@@ -233,20 +249,13 @@ export const FlowEditorView = forwardRef<HTMLDivElement, FlowEditorViewProps>(fu
     const at = worldAt(clientX, clientY);
     return at && { x: at.x - NODE_WIDTH / 2, y: at.y - NODE_HEIGHT / 2 };
   };
-  const viewportCentre = () => {
-    const svg = svgOf();
-    const rect = svg?.getBoundingClientRect();
-    if (!svg || !rect || rect.width === 0 || rect.height === 0) return undefined;
-    return worldPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-  };
-
   const stopConnecting = () => {
     setConnecting(false);
     setKeyTarget(null);
   };
 
   const select = (id: string | null) => {
-    setSelectedId(id);
+    if (selectedProp === undefined) setSelectedId(id);
     setTarget(undefined);
     stopConnecting();
     onSelect?.(id);
@@ -271,10 +280,9 @@ export const FlowEditorView = forwardRef<HTMLDivElement, FlowEditorViewProps>(fu
 
   const add = (kind: FlowKind, at?: { x: number; y: number }) => {
     let id = '';
-    const position = at ?? viewportCentre();
     const done = edit(
       (model) => {
-        const result = addNode(model, kind, { label: kindText(kind), ...position });
+        const result = addNode(model, kind, { label: kindText(kind), ...(at ?? {}) });
         id = result.id;
         return result.model;
       },
@@ -283,6 +291,21 @@ export const FlowEditorView = forwardRef<HTMLDivElement, FlowEditorViewProps>(fu
     if (!done) return;
     select(id);
     setPendingFocus('label');
+    // The new node can be taller than the visible canvas: bring it into view without
+    // stealing focus from the label field.
+    const reveal = () => {
+      const node = rootRef.current?.querySelector(`[data-fkc-node="${id}"]`);
+      node?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      // A taller model can leave the new node outside the current pan/zoom; the fit
+      // control is the same action the user has, and it keeps the whole graph visible.
+      const fit = rootRef.current?.querySelector<HTMLButtonElement>(
+        '.fkc-flow-editor__canvas .fkc-diagram__controls button:last-child'
+      );
+      fit?.click();
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => requestAnimationFrame(reveal));
+    }
   };
 
   const link = (from: string, to: string) => {
@@ -294,7 +317,8 @@ export const FlowEditorView = forwardRef<HTMLDivElement, FlowEditorViewProps>(fu
       (model) => connect(model, from, to).model,
       (next) => fill(text('statusConnected'), { from: labelOf(from, next), to: labelOf(to, next) })
     );
-    if (!done) setStatus(text('statusRefused'));
+    if (done) setTarget(undefined);
+    else setStatus(text('statusRefused'));
   };
 
   const remove = (id: string) => {
@@ -647,6 +671,18 @@ export const FlowEditorView = forwardRef<HTMLDivElement, FlowEditorViewProps>(fu
       <div className="fkc-flow-editor__body">
         <div
           className="fkc-flow-editor__canvas"
+          onClick={(event) => {
+            if (readOnly) return;
+            const target = event.target as Element;
+            if (
+              target.closest(
+                '.fkc-diagram__node, .fkc-flow-editor__port, .fkc-diagram__toggle, .fkc-diagram__controls'
+              )
+            ) {
+              return;
+            }
+            select(null);
+          }}
           onDragOver={(event) => {
             if (readOnly || !dragKind.current) return;
             event.preventDefault();
@@ -798,10 +834,12 @@ export const FlowEditorView = forwardRef<HTMLDivElement, FlowEditorViewProps>(fu
                 <NativeSelect
                   label={text('connectTo')}
                   placeholder={text('pickTarget')}
-                  value={target}
+                  // Always controlled: `undefined` would switch NativeSelect to uncontrolled
+                  // and keep its internal value after a successful connection.
+                  value={target ?? ''}
                   disabled={readOnly}
                   options={targets.map((node) => ({ value: node.id, label: node.label || node.id }))}
-                  onChange={setTarget}
+                  onChange={(next) => setTarget(next || undefined)}
                 />
                 <Button
                   size="sm"

@@ -234,6 +234,12 @@ describe('Scrollspy — link activation (behaviour 3)', () => {
     expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
     expect(target.getAttribute('tabindex')).toBe('-1');
     expect(document.activeElement).toBe(target);
+    expect(window.location.hash).toBe('#usage');
+  });
+
+  it('ignores an invalid container selector instead of crashing', () => {
+    addSections({ intro: 0, usage: 300, api: 600 });
+    expect(() => render(<Scrollspy items={items} container="[invalid" />)).not.toThrow();
   });
 
   it('uses instant scrolling when prefers-reduced-motion is set', () => {

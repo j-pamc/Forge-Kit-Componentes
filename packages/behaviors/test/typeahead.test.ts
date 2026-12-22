@@ -61,6 +61,16 @@ describe('Typeahead (P6) — matching', () => {
     expect(h.onMatch).toHaveBeenCalledWith(1);
   });
 
+  it('matching ignores accents on either side', () => {
+    const h = harness(['Configuração', 'Sessão'], -1);
+    for (const char of 'configuracao') h.ta.handleKey(key(char));
+    expect(h.onMatch).toHaveBeenCalledWith(0);
+
+    vi.advanceTimersByTime(500);
+    for (const char of 'sessao') h.ta.handleKey(key(char));
+    expect(h.onMatch).toHaveBeenLastCalledWith(1);
+  });
+
   it('multi-character buffer matches by full prefix', () => {
     const h = harness(['Blue sky', 'Banana']);
     expect(h.ta.handleKey(key('b'))).toBe(true);

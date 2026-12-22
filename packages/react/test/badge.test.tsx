@@ -209,6 +209,30 @@ describe('Badge — root semantics (spec rules 4 and 5)', () => {
     fireEvent.keyDown(el, { key: ' ' });
     expect(onClick).toHaveBeenCalledTimes(2);
   });
+
+  it('clickable + removable keeps the two actions as siblings', () => {
+    const onClick = vi.fn();
+    const onRemove = vi.fn();
+    render(
+      <Badge onClick={onClick} removable onRemove={onRemove}>
+        Filter
+      </Badge>
+    );
+
+    const label = screen.getByRole('button', { name: 'Filter' });
+    expect(label.closest('[role="group"]')).toBeTruthy();
+    expect(label.querySelector('button')).toBeNull();
+
+    const remove = screen.getByRole('button', { name: 'Remove' });
+    expect(remove.parentElement).toBe(label.parentElement);
+
+    fireEvent.keyDown(label, { key: 'Enter' });
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(remove);
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('Badge — CSS contracts (spec rules 6-8)', () => {

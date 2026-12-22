@@ -34,7 +34,7 @@ const menuItem = (name: string) => within(menu()).getByRole('menuitem', { name }
 
 describe('Menubar — structure and roving tabindex (spec rule 1)', () => {
   it('root is a named menubar; items expose menu semantics and one tab stop', () => {
-    render(<Menubar label="Application" menus={menus} />);
+    render(<Menubar label="Application" items={menus} />);
     const root = screen.getByRole('menubar');
     expect(root.getAttribute('aria-label')).toBe('Application');
     expect(root.getAttribute('data-fkc-size')).toBe('md');
@@ -52,14 +52,14 @@ describe('Menubar — structure and roving tabindex (spec rule 1)', () => {
   });
 
   it('size maps to data-fkc-size', () => {
-    render(<Menubar label="Application" menus={menus} size="sm" />);
+    render(<Menubar label="Application" items={menus} size="sm" />);
     expect(screen.getByRole('menubar').getAttribute('data-fkc-size')).toBe('sm');
   });
 });
 
 describe('Menubar — top-level keyboard (spec rule 2)', () => {
   it('ArrowRight/ArrowLeft move with a roving tabindex and are mirrored under RTL', () => {
-    const { unmount } = render(<Menubar label="Application" menus={menus} />);
+    const { unmount } = render(<Menubar label="Application" items={menus} />);
     const file = trigger('File');
     const edit = trigger('Edit');
     file.focus();
@@ -73,7 +73,7 @@ describe('Menubar — top-level keyboard (spec rule 2)', () => {
 
     render(
       <div dir="rtl">
-        <Menubar label="Application" menus={menus} />
+        <Menubar label="Application" items={menus} />
       </div>
     );
     const rtlFile = trigger('File');
@@ -84,7 +84,7 @@ describe('Menubar — top-level keyboard (spec rule 2)', () => {
   });
 
   it('Home and End go to the first and last item', () => {
-    render(<Menubar label="Application" menus={menus} />);
+    render(<Menubar label="Application" items={menus} />);
     const items = screen.getAllByRole('menuitem');
     items[1]!.focus();
     fireEvent.keyDown(items[1]!, { key: 'End' });
@@ -94,24 +94,24 @@ describe('Menubar — top-level keyboard (spec rule 2)', () => {
   });
 
   it('ArrowDown, Enter and Space open with the first item focused', () => {
-    const { unmount } = render(<Menubar label="Application" menus={menus} />);
+    const { unmount } = render(<Menubar label="Application" items={menus} />);
     fireEvent.keyDown(trigger('File'), { key: 'ArrowDown' });
     expect(trigger('File').getAttribute('aria-expanded')).toBe('true');
     expect(document.activeElement).toBe(menuItem('New'));
     unmount();
 
-    render(<Menubar label="Application" menus={menus} />);
+    render(<Menubar label="Application" items={menus} />);
     fireEvent.keyDown(trigger('File'), { key: 'Enter' });
     expect(document.activeElement).toBe(menuItem('New'));
     cleanup();
 
-    render(<Menubar label="Application" menus={menus} />);
+    render(<Menubar label="Application" items={menus} />);
     fireEvent.keyDown(trigger('File'), { key: ' ' });
     expect(document.activeElement).toBe(menuItem('New'));
   });
 
   it('Escape closes and returns focus to the top-level item', () => {
-    render(<Menubar label="Application" menus={menus} />);
+    render(<Menubar label="Application" items={menus} />);
     const file = trigger('File');
     fireEvent.keyDown(file, { key: 'ArrowDown' });
     fireEvent.keyDown(menuItem('New'), { key: 'Escape' });
@@ -121,7 +121,7 @@ describe('Menubar — top-level keyboard (spec rule 2)', () => {
   });
 
   it('arrows open the neighbour menu while one is open', () => {
-    render(<Menubar label="Application" menus={menus} />);
+    render(<Menubar label="Application" items={menus} />);
     fireEvent.keyDown(trigger('File'), { key: 'ArrowDown' });
     fireEvent.keyDown(menuItem('New'), { key: 'ArrowRight' });
     expect(trigger('Edit').getAttribute('aria-expanded')).toBe('true');
@@ -132,14 +132,14 @@ describe('Menubar — top-level keyboard (spec rule 2)', () => {
 
 describe('Menubar — orientation', () => {
   it('horizontal is the default and is exposed on the root', () => {
-    render(<Menubar label="Application" menus={menus} />);
+    render(<Menubar label="Application" items={menus} />);
     const bar = screen.getByRole('menubar');
     expect(bar.getAttribute('aria-orientation')).toBe('horizontal');
     expect(bar.getAttribute('data-fkc-orientation')).toBe('horizontal');
   });
 
   it('vertical moves with ArrowDown/ArrowUp and opens with ArrowRight', () => {
-    render(<Menubar label="Application" menus={menus} orientation="vertical" />);
+    render(<Menubar label="Application" items={menus} orientation="vertical" />);
     expect(screen.getByRole('menubar').getAttribute('aria-orientation')).toBe('vertical');
     const items = screen.getAllByRole('menuitem');
     items[0]!.focus();
@@ -160,7 +160,7 @@ describe('Menubar — menus reuse Menu (spec rule 3)', () => {
       { id: 'file', label: 'File', items: [{ id: 'new', label: 'New', onSelect }] },
       { id: 'edit', label: 'Edit', items: [{ id: 'undo', label: 'Undo' }] }
     ];
-    render(<Menubar label="Application" menus={local} />);
+    render(<Menubar label="Application" items={local} />);
     const file = trigger('File');
     fireEvent.click(file);
     const item = menuItem('New');
@@ -176,7 +176,7 @@ describe('Menubar — menus reuse Menu (spec rule 3)', () => {
     const local = [
       { id: 'file', label: 'File', items: [{ id: 'new', label: 'New', onSelect }] }
     ];
-    render(<Menubar label="Application" menus={local} />);
+    render(<Menubar label="Application" items={local} />);
     fireEvent.keyDown(trigger('File'), { key: 'ArrowDown' });
     fireEvent.keyDown(menuItem('New'), { key: 'Enter' });
     expect(onSelect).toHaveBeenCalledTimes(1);
@@ -192,7 +192,7 @@ describe('Menubar — menus reuse Menu (spec rule 3)', () => {
         items: [{ id: 'new', label: 'New', disabled: true, onSelect }]
       }
     ];
-    render(<Menubar label="Application" menus={local} />);
+    render(<Menubar label="Application" items={local} />);
     fireEvent.click(trigger('File'));
     const item = menuItem('New');
     expect(item.getAttribute('aria-disabled')).toBe('true');
@@ -206,7 +206,7 @@ describe('Menubar — hover and containment (spec rule 4)', () => {
   it('hovering another top-level item switches menus only after a 100ms intent delay', () => {
     vi.useFakeTimers();
     try {
-      render(<Menubar label="Application" menus={menus} />);
+      render(<Menubar label="Application" items={menus} />);
       const file = trigger('File');
       const edit = trigger('Edit');
       fireEvent.click(file);
@@ -227,7 +227,7 @@ describe('Menubar — hover and containment (spec rule 4)', () => {
   it('leaving a trigger before the delay cancels the pending switch', () => {
     vi.useFakeTimers();
     try {
-      render(<Menubar label="Application" menus={menus} />);
+      render(<Menubar label="Application" items={menus} />);
       fireEvent.click(trigger('File'));
       fireEvent.mouseEnter(trigger('Edit'));
       fireEvent.mouseLeave(trigger('Edit'));
@@ -240,7 +240,7 @@ describe('Menubar — hover and containment (spec rule 4)', () => {
   });
 
   it('the bar keeps its own scroll container class', () => {
-    render(<Menubar label="Application" menus={menus} />);
+    render(<Menubar label="Application" items={menus} />);
     expect(screen.getByRole('menubar').className).toContain('fkc-menubar');
   });
 });
@@ -250,7 +250,7 @@ describe('Menubar — audit BG4', () => {
     render(
       <Menubar
         label="Application"
-        menus={[
+        items={[
           {
             id: 'file',
             label: 'File',
@@ -271,7 +271,7 @@ describe('Menubar — audit BG4', () => {
     render(
       <Menubar
         label="Application"
-        menus={[
+        items={[
           {
             id: 'view',
             label: 'View',
@@ -301,11 +301,11 @@ describe('Menubar — audit BG4', () => {
 
 describe('Menubar — audit fixes', () => {
   it('keeps one roving tab stop when the list changes and closes a menu that was removed', () => {
-    const { rerender } = render(<Menubar label="App" menus={menus} />);
+    const { rerender } = render(<Menubar label="App" items={menus} />);
     const first = screen.getAllByRole('menuitem')[0]!;
     fireEvent.click(first);
     expect(document.querySelector('[role="menu"]')).toBeTruthy();
-    rerender(<Menubar label="App" menus={menus.slice(1)} />);
+    rerender(<Menubar label="App" items={menus.slice(1)} />);
     expect(document.querySelector('[role="menu"]')).toBeNull();
     const stops = screen.getAllByRole('menuitem').filter((item) => item.getAttribute('tabindex') === '0');
     expect(stops).toHaveLength(1);
@@ -314,7 +314,7 @@ describe('Menubar — audit fixes', () => {
 
 describe('Menubar — responsive layout (RS1)', () => {
   it('a wide container keeps the full menubar', () => {
-    render(<Menubar label="Application" menus={menus} />);
+    render(<Menubar label="Application" items={menus} />);
     expect(screen.getByRole('menubar')).toBeTruthy();
     expect(screen.getAllByRole('menuitem')).toHaveLength(menus.length);
     expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull();
@@ -332,7 +332,7 @@ describe('Menubar — responsive layout (RS1)', () => {
     );
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320);
 
-    render(<Menubar label="Application" menus={menus} />);
+    render(<Menubar label="Application" items={menus} />);
     expect(screen.queryByRole('menubar')).toBeNull();
     expect(document.querySelector('.fkc-menubar')!.hasAttribute('data-fkc-collapsed')).toBe(true);
     const button = screen.getByRole('button', { name: 'Menu' });
@@ -360,7 +360,7 @@ describe('Menubar — customization contract', () => {
     };
     const { unmount } = render(
       <ForgeKCProvider config={config}>
-        <Menubar menus={menus} label="Main menu" />
+        <Menubar items={menus} label="Main menu" />
       </ForgeKCProvider>
     );
     const root = screen.getByRole('menubar', { name: 'Main menu' });
@@ -370,7 +370,7 @@ describe('Menubar — customization contract', () => {
 
     render(
       <ForgeKCProvider config={config}>
-        <Menubar menus={menus} label="Main menu" size="md" orientation="horizontal" />
+        <Menubar items={menus} label="Main menu" size="md" orientation="horizontal" />
       </ForgeKCProvider>
     );
     const explicit = screen.getByRole('menubar', { name: 'Main menu' });
@@ -381,7 +381,7 @@ describe('Menubar — customization contract', () => {
   it('puts classNames.root on the root and classNames.<part> on the parts', () => {
     render(
       <Menubar
-        menus={menus}
+        items={menus}
         label="Main menu"
         className="root-class"
         classNames={{ root: 'named-root', item: 'item-class' }}
@@ -393,7 +393,7 @@ describe('Menubar — customization contract', () => {
   });
 
   it('unstyled removes the fkc-* classes but keeps data-* and ARIA', () => {
-    render(<Menubar unstyled className="app-menubar" menus={menus} label="Main menu" />);
+    render(<Menubar unstyled className="app-menubar" items={menus} label="Main menu" />);
     const root = screen.getByRole('menubar', { name: 'Main menu' });
     expect(root.className).toBe('app-menubar');
     expect(root.hasAttribute('data-fkc-size')).toBe(true);
@@ -405,7 +405,7 @@ describe('Menubar — customization contract', () => {
   it('puts style on the root and styles.<part> on the part', () => {
     render(
       <Menubar
-        menus={menus}
+        items={menus}
         label="Main menu"
         data-testid="menubar-root"
         style={{ width: '12rem' }}

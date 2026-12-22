@@ -8,7 +8,7 @@ export interface ConfirmOptions {
   message: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
-  tone?: 'default' | 'danger';
+  tone?: 'neutral' | 'danger';
 }
 
 export type ConfirmFn = (options: ConfirmOptions) => Promise<boolean>;

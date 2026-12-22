@@ -78,8 +78,6 @@ export interface TransferListProps
   hint?: string;
   /** Marks the group invalid; a string is also used as the visible message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over a string `error`. */
-  errorMessage?: string;
   /** Marks the group as required (`aria-required`) and shows the shared required marker. */
   required?: boolean;
   /** Disables every interactive element and marks the root with `data-fkc-disabled`. */
@@ -135,7 +133,6 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
     size = 'md',
     hint,
     error,
-    errorMessage,
     required,
     disabled,
     name,
@@ -156,7 +153,7 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
   const baseId = useId();
   const availableHeadingId = `${baseId}-available-heading`;
   const chosenHeadingId = `${baseId}-chosen-heading`;
-  const meta = useFieldMeta({ hint, error, errorMessage });
+  const meta = useFieldMeta({ hint, error });
 
   const controlled = value !== undefined;
   const [inner, setInner] = useState<string[]>(defaultValue ?? []);
@@ -181,6 +178,14 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
     chosen: null
   });
   const dragRef = useRef<DragState | null>(null);
+  /** Panels are programmatically focusable so focus survives a move that unmounts the option. */
+  const listRefs = useRef<Record<ListName, HTMLUListElement | null>>({
+    available: null,
+    chosen: null
+  });
+  const focusList = (listName: ListName) => {
+    requestAnimationFrame(() => listRefs.current[listName]?.focus());
+  };
   const [dragging, setDragging] = useState(false);
   const [dropTarget, setDropTarget] = useState<ListName | null>(null);
 
@@ -214,10 +219,11 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
     list.filter((item) => !disabled && !item.disabled);
   const selectedIn = (list: TransferListItem[]) =>
     list.filter((item) => !disabled && !item.disabled && selection.has(item.id));
-  const selectedAvailable = selectedIn(available);
-  const selectedChosen = selectedIn(chosenItems);
-  const movableAvailable = movableIn(available);
-  const movableChosen = movableIn(chosenItems);
+  const selectedAvailable = selectedIn(visibleAvailable);
+  const selectedChosen = selectedIn(visibleChosen);
+  // Moving/“select all” only acts on what the user can see: a filtered-out item must not move.
+  const movableAvailable = movableIn(visibleAvailable);
+  const movableChosen = movableIn(visibleChosen);
 
   const countOf = (selected: number, total: number) =>
     textOf('count')
@@ -240,6 +246,7 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
     if (ids.length === 0) return;
     commit([...chosen, ...ids]);
     announce('movedRight', ids.length);
+    focusList('available');
   };
 
   const moveLeft = (ids: string[]) => {
@@ -247,6 +254,7 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
     const removing = new Set(ids);
     commit(chosen.filter((id) => !removing.has(id)));
     announce('movedLeft', ids.length);
+    focusList('chosen');
   };
 
   const toggleSelection = (id: string) => {
@@ -470,6 +478,10 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
           className={part('list').className}
           id={listId}
           role="listbox"
+          tabIndex={-1}
+          ref={(node) => {
+            listRefs.current[listName] = node;
+          }}
           aria-multiselectable="true"
           aria-required={required && listName === 'chosen' ? true : undefined}
           aria-labelledby={headingId}

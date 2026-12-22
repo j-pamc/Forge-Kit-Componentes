@@ -9,7 +9,7 @@ const meta = {
   args: {
     label: 'Team calendar',
     defaultDate: '2026-11-12',
-    events: [
+    items: [
       {
         id: 'a',
         title: 'Sprint planning',
@@ -70,7 +70,7 @@ export const WithResources: Story = {
       { id: 'ana', title: 'Ana' },
       { id: 'bruno', title: 'Bruno' }
     ],
-    events: [
+    items: [
       { id: 'a', title: 'Planning', start: '2026-11-12T09:00', end: '2026-11-12T10:00', resourceId: 'ana' },
       { id: 'b', title: 'Review', start: '2026-11-12T14:00', end: '2026-11-12T15:30', resourceId: 'bruno' }
     ]
@@ -92,7 +92,7 @@ export const MoreEvents: Story = {
 
 /** Empty calendar; use it before the first meeting is scheduled. */
 export const Empty: Story = {
-  args: { defaultView: 'month', events: [] },
+  args: { defaultView: 'month', items: [] },
   parameters: { docs: { description: { story: 'Show an empty calendar instead of a fake event.' } } }
 };
 
@@ -107,11 +107,11 @@ export const Realistic: Story = {
     dayEndHour: 18,
     step: 30,
     resources: [
-      { id: 'ana', title: 'Ana — Account owner' },
-      { id: 'bruno', title: 'Bruno — Solutions' },
-      { id: 'carla', title: 'Carla — Support' }
+      { id: 'ana', title: 'Ana â€” Account owner' },
+      { id: 'bruno', title: 'Bruno â€” Solutions' },
+      { id: 'carla', title: 'Carla â€” Support' }
     ],
-    events: [
+    items: [
       {
         id: 'kickoff',
         title: 'Acme kickoff',

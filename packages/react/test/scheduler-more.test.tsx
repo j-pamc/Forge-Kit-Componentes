@@ -22,7 +22,7 @@ const renderMonth = (props: Partial<ComponentProps<typeof Scheduler>> = {}) =>
       defaultDate="2026-11-12"
       defaultView="month"
       locale="en-GB"
-      events={BUSY}
+      items={BUSY}
       {...props}
     />
   );
@@ -136,7 +136,7 @@ describe('Scheduler — multi-day and out-of-hours events', () => {
         date="2026-11-12"
         dayStartHour={8}
         dayEndHour={20}
-        events={[
+        items={[
           { id: 'trip', title: 'Trip', start: '2026-11-12T09:00', end: '2026-11-14T17:00' },
           { id: 'early', title: 'Early', start: '2026-11-11T06:00', end: '2026-11-11T07:00' }
         ]}

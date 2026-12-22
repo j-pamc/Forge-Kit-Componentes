@@ -201,6 +201,19 @@
     pointer-events: none;
   }
 
+  /* SVG text inherits direction from the page; an English label in an RTL page must
+     keep its punctuation in the right place. plaintext still lets Arabic/Hebrew labels
+     follow their own first strong character. */
+  .fkc-diagram__label,
+  .fkc-diagram__description,
+  .fkc-diagram__duration,
+  .fkc-diagram__badge,
+  .fkc-diagram__edgelabel,
+  .fkc-diagram__glyph {
+    direction: ltr;
+    unicode-bidi: plaintext;
+  }
+
   .fkc-diagram__label {
     fill: var(--fkc-diagram-node-fg, var(--_node-fg));
     font-size: var(--fkc-text-sm);

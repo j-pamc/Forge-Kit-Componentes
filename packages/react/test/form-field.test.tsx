@@ -305,7 +305,7 @@ describe('FormField — boolean error and errorMessage', () => {
 
   it('errorMessage only: invalid, message shown and linked by aria-describedby', () => {
     render(
-      <FormField label="Only message" errorMessage="Too short">
+      <FormField label="Only message" error="Too short">
         <input />
       </FormField>
     );
@@ -329,7 +329,7 @@ describe('FormField — boolean error and errorMessage', () => {
 
   it('error true plus errorMessage: errorMessage wins as the message', () => {
     render(
-      <FormField label="Both" error errorMessage="Message wins">
+      <FormField label="Both" error="Message wins">
         <input />
       </FormField>
     );
@@ -370,7 +370,7 @@ describe('FieldGroup — boolean error and errorMessage', () => {
 
   it('errorMessage only: invalid, message shown and linked by aria-describedby', () => {
     render(
-      <FieldGroup label="Group message" errorMessage="Too short">
+      <FieldGroup label="Group message" error="Too short">
         <input />
       </FieldGroup>
     );
@@ -395,7 +395,7 @@ describe('FieldGroup — boolean error and errorMessage', () => {
 
   it('error true plus errorMessage: errorMessage wins as the message', () => {
     render(
-      <FieldGroup label="Group both" error errorMessage="Group message wins">
+      <FieldGroup label="Group both" error="Group message wins">
         <input />
       </FieldGroup>
     );
@@ -469,7 +469,7 @@ describe('FieldGroup — audit fixes', () => {
 
   it('adds the error message after the caller ids', () => {
     const { container } = render(
-      <FieldGroup label="Address" aria-describedby="help" errorMessage="Required">
+      <FieldGroup label="Address" aria-describedby="help" error="Required">
         <input aria-label="Street" />
       </FieldGroup>
     );

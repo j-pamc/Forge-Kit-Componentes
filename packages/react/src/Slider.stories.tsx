@@ -22,7 +22,7 @@ export const Disabled: Story = { args: { disabled: true } };
 
 /** A value that breaks a constraint, with a message below the track. */
 export const Invalid: Story = {
-  args: { error: 'Choose a value between 0 and 100', errorMessage: 'The value is outside the allowed range.' }
+  args: { error: 'The value is outside the allowed range.' }
 };
 
 /** Dense settings rows. */

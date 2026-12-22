@@ -14,7 +14,7 @@ const meta = {
       { id: 'review', title: 'Review', limit: 2 },
       { id: 'done', title: 'Done' }
     ],
-    cards: [
+    items: [
       {
         id: 'a',
         columnId: 'todo',
@@ -60,7 +60,7 @@ export const AtLimit: Story = {
       { id: 'doing', title: 'Doing', limit: 2 },
       { id: 'done', title: 'Done' }
     ],
-    cards: [
+    items: [
       { id: 'a', columnId: 'todo', title: 'Write spec' },
       { id: 'b', columnId: 'doing', title: 'Build component' },
       { id: 'c', columnId: 'doing', title: 'Review pull request' }
@@ -76,7 +76,7 @@ export const WithLanes: Story = {
       { id: 'web', title: 'Web' },
       { id: 'api', title: 'API' }
     ],
-    cards: [
+    items: [
       { id: 'a', columnId: 'todo', laneId: 'web', title: 'Page layout' },
       { id: 'b', columnId: 'doing', laneId: 'web', title: 'Form validation' },
       { id: 'c', columnId: 'todo', laneId: 'api', title: 'Endpoint' },
@@ -95,7 +95,7 @@ export const Compact: Story = {
 /** Card metadata; use assignees, priorities, labels and dates to make cards scannable. */
 export const WithCardMeta: Story = {
   args: {
-    cards: [
+    items: [
       {
         id: 'a',
         columnId: 'todo',
@@ -114,7 +114,7 @@ export const WithCardMeta: Story = {
 
 /** Empty board; use it for a new sprint with no cards yet. */
 export const Empty: Story = {
-  args: { cards: [] },
+  args: { items: [] },
   parameters: { docs: { description: { story: 'Show an empty board for a sprint that has not started.' } } }
 };
 
@@ -139,7 +139,7 @@ export const WithoutUndo: Story = {
 /** Sprint board with WIP limits, lanes, owners, priorities and due dates. */
 export const Realistic: Story = {
   args: {
-    label: 'Sprint 24 — CRM release',
+    label: 'Sprint 24 â€” CRM release',
     lanes: [
       { id: 'web', title: 'Web app' },
       { id: 'api', title: 'API' }
@@ -150,7 +150,7 @@ export const Realistic: Story = {
       { id: 'review', title: 'Review', limit: 2, color: '#d97706' },
       { id: 'done', title: 'Done', color: '#16a34a' }
     ],
-    cards: [
+    items: [
       {
         id: 't1',
         columnId: 'todo',

@@ -11,7 +11,7 @@ A time field made of typeable segments (hours, minutes, optional seconds and AM/
 
 ## 2. Props
 
-`value?: string | null` (HH:mm or HH:mm:ss) · `defaultValue?: string | null` · `onChange?: (value: string | null) => void` · `label?: string` · `hint?: string` · `error?: boolean | string` · `errorMessage?: string` · `disabled?: boolean` · `required?: boolean` · `name?: string` · `format?: '24h' | '12h'` (24h) · `seconds?: boolean` (false) · `step?: number` (1) · `min?: string` · `max?: string` · `size?: 'sm' | 'md' | 'lg'` (md) · `fullWidth?: boolean` (false) · `readOnly?: boolean` (false) · `clearable?: boolean` (true) · `texts?: { group?, hours?, minutes?, seconds?, period?, am?, pm?, placeholderHours?, placeholderMinutes?, placeholderSeconds?, placeholderPeriod?, clear?, open?, now? }`.
+`value?: string | null` (HH:mm or HH:mm:ss) · `defaultValue?: string | null` · `onChange?: (value: string | null) => void` · `label?: string` · `hint?: string` · `error?: boolean | string` · `disabled?: boolean` · `required?: boolean` · `name?: string` · `format?: '24h' | '12h'` (24h) · `seconds?: boolean` (false) · `step?: number` (1) · `min?: string` · `max?: string` · `size?: 'sm' | 'md' | 'lg'` (md) · `fullWidth?: boolean` (false) · `readOnly?: boolean` (false) · `clearable?: boolean` (true) · `texts?: { group?, hours?, minutes?, seconds?, period?, am?, pm?, placeholderHours?, placeholderMinutes?, placeholderSeconds?, placeholderPeriod?, clear?, open?, now? }`.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |

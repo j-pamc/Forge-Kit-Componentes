@@ -56,7 +56,6 @@ Parts: `root`, `label`, `control`, `list`, `chip`, `remove`, `input`, `suggestio
 | placeholder | string | — | Placeholder for the text input |
 | hint | string | — | Help text below the control |
 | error | boolean \| string | — | Invalid; a string is also the message |
-| errorMessage | string | — | Visible error message; takes precedence over the `error` string |
 | disabled | boolean | false | Disables the input and the chip remove buttons |
 | required | boolean | false | `aria-required="true"` plus the shared required marker on the label |
 | fullWidth | boolean | false | `data-fkc-full` on the root; fills the container inline size |

@@ -37,7 +37,7 @@ Parts: `root`, `label`, `control`, `field`, `increment`, `decrement`, `hint`, `e
 
 ## 3. Props
 
-`value?: number | null` · `defaultValue?: number | null` · `onChange?: (value: number | null) => void` · `min?: number` · `max?: number` · `step?: number` (default 1) · `precision?: number` · `label?: string` · `hint?: string` · `error?: boolean | string` · `errorMessage?: string` · `disabled?: boolean` · `readOnly?: boolean` · `required?: boolean` · `name?: string` · `locale?: string` · `format?: Intl.NumberFormatOptions` · `showButtons?: boolean` (default true) · `size?: 'sm' | 'md' | 'lg'` (md) · `fullWidth?: boolean` (default false; fills the container inline size) · `texts?: { increment?; decrement? }`.
+`value?: number | null` · `defaultValue?: number | null` · `onChange?: (value: number | null) => void` · `min?: number` · `max?: number` · `step?: number` (default 1) · `precision?: number` · `label?: string` · `hint?: string` · `error?: boolean | string` · `disabled?: boolean` · `readOnly?: boolean` · `required?: boolean` · `name?: string` · `locale?: string` · `format?: Intl.NumberFormatOptions` · `showButtons?: boolean` (default true) · `size?: 'sm' | 'md' | 'lg'` (md) · `fullWidth?: boolean` (default false; fills the container inline size) · `texts?: { increment?; decrement? }`.
 
 The `texts` keys carry English defaults (`Increment`, `Decrement`) and accept a `ForgeKCProvider` override under the `numberInput.*` namespace. `locale` defaults to the provider locale.
 

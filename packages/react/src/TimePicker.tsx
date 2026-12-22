@@ -84,8 +84,6 @@ export interface TimePickerProps
   hint?: string;
   /** Marks the field invalid; a string is also used as the message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the `error` string. */
-  errorMessage?: string;
   /** Fill the container instead of the intrinsic width (default false). */
   fullWidth?: boolean;
   /** Disables every segment. */
@@ -218,7 +216,6 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(function T
     label,
     hint,
     error,
-    errorMessage,
     disabled = false,
     readOnly = false,
     fullWidth = false,
@@ -631,7 +628,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(function T
   const complete = parts.every((part) => segments[part] !== '');
   const outOfRange = complete && (assembled === null || !withinRange(assembled, min, max));
   const errorText = typeof error === 'string' && error.length > 0 ? error : undefined;
-  const message = errorMessage && errorMessage.length > 0 ? errorMessage : errorText;
+  const message = errorText;
   const invalid = error === true || Boolean(errorText) || Boolean(message) || outOfRange;
   const describedBy =
     [hint ? hintId : null, message ? errorId : null].filter(Boolean).join(' ') || undefined;

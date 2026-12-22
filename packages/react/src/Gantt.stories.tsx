@@ -15,7 +15,7 @@ const meta = {
     showProgress: true,
     maxHeight: 440,
     today: '2026-11-27',
-    tasks: [
+    items: [
       {
         id: 'research',
         name: 'Customer research',
@@ -165,7 +165,7 @@ export const CriticalPath: Story = {
   }
 };
 
-export const Empty: Story = { args: { tasks: [] } };
+export const Empty: Story = { args: { items: [] } };
 
 export const DayScale: Story = { args: { defaultScale: 'day' } };
 export const WeekScale: Story = { args: { defaultScale: 'week' } };
@@ -181,7 +181,7 @@ export const Milestones: Story = {
   args: {
     label: 'Release milestones',
     defaultScale: 'month',
-    tasks: [
+    items: [
       {
         id: 'kickoff',
         name: 'Kickoff',

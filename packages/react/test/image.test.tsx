@@ -247,6 +247,14 @@ describe('Image — icon and logo modes (absorbed components)', () => {
     expect(images[0]!.getAttribute('loading')).toBe('lazy');
   });
 
+  it('logo mode drops an unsafe href instead of linking it', () => {
+    render(
+      <Image variant="logo" src="/logo.svg" alt="ForgeKC" href="javascript:alert(1)" />
+    );
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(document.querySelector('.fkc-logo img')).toBeTruthy();
+  });
+
   it('icon mode falls back to initials on error, or to the supplied fallback', () => {
     const view = render(<Image variant="icon" src="/broken.svg" alt="Ada Lovelace" />);
     const icon = view.container.querySelector('.fkc-image-icon') as HTMLElement;

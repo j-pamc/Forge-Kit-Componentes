@@ -222,6 +222,28 @@ describe('Tabs — document variant (WorkspaceTabs absorbed)', () => {
     expect(onClose).toHaveBeenNthCalledWith(3, 'c');
   });
 
+  it('does not treat the close button as a tab on Enter', () => {
+    const onChange = vi.fn();
+    render(
+      <Tabs
+        items={documentItems}
+        variant="document"
+        defaultValue="a"
+        onChange={onChange}
+        onClose={() => {}}
+      />
+    );
+    const close = screen.getByRole('button', { name: 'Close index.ts' });
+    fireEvent.keyDown(close, { key: 'Enter' });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('selects the first enabled tab when value points at a disabled one', () => {
+    render(<Tabs items={items} value="advanced" />);
+    expect(selected()).toBe(tab('General'));
+    expect(tab('General').getAttribute('aria-selected')).toBe('true');
+  });
+
   it('reorders with pointer drag and reports the new ids', () => {
     const onReorder = vi.fn();
     render(

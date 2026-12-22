@@ -47,8 +47,6 @@ export interface InplaceEditProps
   validate?: InplaceEditValidate;
   /** Marks the value invalid; a string is also used as the reason. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the `error` string. */
-  errorMessage?: string;
   /** Overrides for the visible texts. */
   texts?: {
     edit?: string;
@@ -84,7 +82,6 @@ export const InplaceEdit = forwardRef<HTMLDivElement, InplaceEditProps>(function
     saveOnBlur = true,
     validate,
     error,
-    errorMessage,
     texts,
     // Consumed by useParts; kept out of the DOM rest props.
     className: _className,
@@ -120,8 +117,7 @@ export const InplaceEdit = forwardRef<HTMLDivElement, InplaceEditProps>(function
   const textOf = (key: keyof typeof DEFAULT_TEXTS) =>
     texts?.[key] ?? ctxTexts?.[`inplaceEdit.${key}`] ?? DEFAULT_TEXTS[key];
 
-  const externalMessage =
-    errorMessage || (typeof error === 'string' && error ? error : undefined) || undefined;
+  const externalMessage = typeof error === 'string' && error ? error : undefined;
   const shownError = externalMessage ?? validationError ?? undefined;
   const invalid = error === true || Boolean(externalMessage) || Boolean(shownError);
 

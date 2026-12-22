@@ -10,7 +10,6 @@ import {
   type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent
 } from 'react';
-import { layerStack } from '@forgekc/behaviors';
 import { messagesFor } from '@forgekc/core';
 import { useForgeKC } from './context';
 import { Kbd, currentPlatform } from './Kbd';
@@ -19,6 +18,7 @@ import { Portal } from './Portal';
 import { isRtl } from './dir';
 import { useContainerWidth } from './Nav/use-container-width';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
+import { useOverlay } from './shared/overlay';
 import { colorStyle } from './color-props';
 
 /** Menu item types are shared with Menu; `shortcut` also accepts the legacy array form. */
@@ -40,6 +40,9 @@ export interface MenubarMenu {
 export type MenubarSize = 'sm' | 'md';
 
 /** Real parts of the component, from the `fkc-menubar__*` classes it renders. */
+/** The layer only needs a hit test; Menubar resolves its panel by id. */
+const NO_PANEL: { current: HTMLElement | null } = { current: null };
+
 export type MenubarPart = 'item' | 'collapsed';
 type MenubarPartsProps = PartsProps<MenubarPart>;
 
@@ -47,7 +50,7 @@ export interface MenubarProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'aria-label'>,
     MenubarPartsProps {
   /** Top-level menus, each with its own drop-down entries. */
-  menus: MenubarMenu[];
+  items: MenubarMenu[];
   /** Accessible name of the menu bar. */
   label: string;
   /** Height and text size token. */
@@ -126,7 +129,7 @@ export const Menubar = forwardRef<HTMLDivElement, MenubarProps>(function Menubar
   const props = useDefaults('Menubar', inputProps);
   const part = useParts<MenubarPart>('menubar', props);
   const {
-    menus,
+    items,
     label,
     size = 'md',
     orientation = 'horizontal',
@@ -141,6 +144,7 @@ export const Menubar = forwardRef<HTMLDivElement, MenubarProps>(function Menubar
     background: _background,
     ...rest
   } = props;
+  const menus = items;
   const { texts: ctxTexts } = useForgeKC();
   const baseId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -193,35 +197,38 @@ export const Menubar = forwardRef<HTMLDivElement, MenubarProps>(function Menubar
   }, [collapsed]);
 
   // One layer for the open menu: Escape closes it and focus returns to the trigger.
-  useEffect(() => {
-    if (!openId) return;
-    const trigger = triggerRefs.current.get(openId) ?? null;
-    const menuNode = () => (menuDomId ? document.getElementById(menuDomId) : null);
-    return layerStack.open({
-      onClose: (reason) => {
-        setOpenId(null);
-        if (reason === 'escape') trigger?.focus();
-      },
-      contains: (target) =>
-        Boolean(trigger?.contains(target) || menuNode()?.contains(target)),
-      closeOnOutside: true
-    });
-  }, [openId, menuDomId]);
+  useOverlay({
+    open: Boolean(openId),
+    panelRef: NO_PANEL,
+    returnFocus: false,
+    contains: (target) => {
+      const trigger = openId ? triggerRefs.current.get(openId) : null;
+      const menu = menuDomId ? document.getElementById(menuDomId) : null;
+      return Boolean(trigger?.contains(target) || menu?.contains(target));
+    },
+    onClose: (reason) => {
+      const trigger = openId ? triggerRefs.current.get(openId) : null;
+      setOpenId(null);
+      if (reason === 'escape') trigger?.focus();
+    }
+  });
 
   // The collapsed menu is owned by one layer: Escape closes it and focus returns to the button.
-  useEffect(() => {
-    if (!collapsed || !collapsedOpen) return;
-    const trigger = toggleRef.current;
-    return layerStack.open({
-      onClose: (reason) => {
-        setCollapsedOpen(false);
-        if (reason === 'escape') trigger?.focus();
-      },
-      contains: (target) =>
-        Boolean(trigger?.contains(target) || document.getElementById(collapsedMenuId)?.contains(target)),
-      closeOnOutside: true
-    });
-  }, [collapsed, collapsedOpen, collapsedMenuId]);
+  useOverlay({
+    open: Boolean(collapsed && collapsedOpen),
+    panelRef: NO_PANEL,
+    returnFocus: false,
+    contains: (target) => {
+      const trigger = toggleRef.current;
+      const menu = document.getElementById(collapsedMenuId);
+      return Boolean(trigger?.contains(target) || menu?.contains(target));
+    },
+    onClose: (reason) => {
+      const trigger = toggleRef.current;
+      setCollapsedOpen(false);
+      if (reason === 'escape') trigger?.focus();
+    }
+  });
 
   const closeMenu = (focusTrigger: boolean) => {
     const trigger = openId ? triggerRefs.current.get(openId) : undefined;

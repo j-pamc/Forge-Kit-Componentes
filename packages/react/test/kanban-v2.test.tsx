@@ -63,7 +63,7 @@ describe('Kanban — entry', () => {
 describe('Kanban — DragSession pointer drags (rule 7)', () => {
   it('a press that never moves 3 px is a click and moves nothing', () => {
     const onMove = vi.fn();
-    render(<Kanban columns={columns} cards={cards} onMove={onMove} />);
+    render(<Kanban columns={columns} items={cards} onMove={onMove} />);
     const card = cardEl('Write spec');
     fireEvent.pointerDown(card, { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
     fireEvent.pointerMove(cell('doing'), { pointerId: 1, clientX: 11, clientY: 11 });
@@ -77,7 +77,7 @@ describe('Kanban — DragSession pointer drags (rule 7)', () => {
     render(
       <Kanban
         columns={columns}
-        cards={[...cards, { id: 'd', columnId: 'doing', title: 'Test component' }]}
+        items={[...cards, { id: 'd', columnId: 'doing', title: 'Test component' }]}
         onMove={onMove}
       />
     );
@@ -89,7 +89,7 @@ describe('Kanban — DragSession pointer drags (rule 7)', () => {
   it('dropping below every card appends, above every card inserts first', () => {
     stubLayout();
     const onMove = vi.fn();
-    render(<Kanban columns={columns} cards={cards} onMove={onMove} />);
+    render(<Kanban columns={columns} items={cards} onMove={onMove} />);
     drag('Write spec', cell('doing'), 500);
     expect(onMove).toHaveBeenLastCalledWith(expect.objectContaining({ toColumnId: 'doing', index: 1 }));
     drag('Write spec', cell('doing'), 2);
@@ -99,7 +99,7 @@ describe('Kanban — DragSession pointer drags (rule 7)', () => {
   it('reorders inside the same column by pointer', () => {
     stubLayout();
     const onMove = vi.fn();
-    render(<Kanban columns={columns} cards={cards} onMove={onMove} />);
+    render(<Kanban columns={columns} items={cards} onMove={onMove} />);
     drag('Write spec', cell('todo'), 500);
     expect(onMove).toHaveBeenCalledWith(expect.objectContaining({ cardId: 'a', fromColumnId: 'todo', toColumnId: 'todo', index: 1 }));
   });
@@ -110,7 +110,7 @@ describe('Kanban — DragSession pointer drags (rule 7)', () => {
     render(
       <Kanban
         columns={[{ id: 'todo', title: 'To do' }, { id: 'doing', title: 'Doing', limit: 1 }]}
-        cards={cards}
+        items={cards}
         onMove={onMove}
       />
     );
@@ -121,7 +121,7 @@ describe('Kanban — DragSession pointer drags (rule 7)', () => {
 
   it('pointer cancel leaves the card and announces the cancel', () => {
     const onMove = vi.fn();
-    render(<Kanban columns={columns} cards={cards} onMove={onMove} />);
+    render(<Kanban columns={columns} items={cards} onMove={onMove} />);
     fireEvent.pointerDown(cardEl('Write spec'), { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
     fireEvent.pointerMove(cell('doing'), { pointerId: 1, clientX: 100, clientY: 50 });
     fireEvent.pointerCancel(cell('doing'), { pointerId: 1 });
@@ -130,7 +130,7 @@ describe('Kanban — DragSession pointer drags (rule 7)', () => {
   });
 
   it('announces the pickup and the position while dragging', () => {
-    render(<Kanban columns={columns} cards={cards} onMove={vi.fn()} />);
+    render(<Kanban columns={columns} items={cards} onMove={vi.fn()} />);
     fireEvent.pointerDown(cardEl('Write spec'), { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
     fireEvent.pointerMove(cell('todo'), { pointerId: 1, clientX: 100, clientY: 10 });
     expect(live().textContent?.trim()).toMatch(/^Picked up Write spec|^To do, position 1 of 3$/);
@@ -151,7 +151,7 @@ describe('Kanban — swimlanes (rule 8)', () => {
   ];
 
   it('renders one section per lane with a heading and one cell per column', () => {
-    render(<Kanban columns={columns} cards={laneCards} lanes={lanes} />);
+    render(<Kanban columns={columns} items={laneCards} lanes={lanes} />);
     const web = screen.getByRole('region', { name: 'Web' });
     expect(within(web).getByRole('heading', { name: 'Web' })).toBeTruthy();
     expect(web.querySelectorAll('[data-fkc-column-id]')).toHaveLength(3);
@@ -163,7 +163,7 @@ describe('Kanban — swimlanes (rule 8)', () => {
   it('a drop into a cell reports the column and the lane', () => {
     stubLayout();
     const onMove = vi.fn();
-    render(<Kanban columns={columns} cards={laneCards} lanes={lanes} onMove={onMove} />);
+    render(<Kanban columns={columns} items={laneCards} lanes={lanes} onMove={onMove} />);
     drag('Page', cell('done', 'api'), 10);
     expect(onMove).toHaveBeenCalledWith(
       expect.objectContaining({ cardId: 'a', fromLaneId: 'web', toLaneId: 'api', toColumnId: 'done', index: 0 })
@@ -175,7 +175,7 @@ describe('Kanban — swimlanes (rule 8)', () => {
       <Kanban
         columns={[{ id: 'todo', title: 'To do', limit: 2 }]}
         lanes={lanes}
-        cards={[
+        items={[
           { id: 'a', columnId: 'todo', laneId: 'web', title: 'Page' },
           { id: 'b', columnId: 'todo', laneId: 'api', title: 'Endpoint' }
         ]}
@@ -192,7 +192,7 @@ describe('Kanban — optimistic move and undo (rules 9 and 10)', () => {
     return (
       <Kanban
         columns={columns}
-        cards={list}
+        items={list}
         {...props}
         onMove={(move) => {
           const result = onMove(move);
@@ -204,7 +204,7 @@ describe('Kanban — optimistic move and undo (rules 9 and 10)', () => {
   }
 
   it('shows the card in the target at once, before the consumer updates the cards', () => {
-    render(<Kanban columns={columns} cards={cards} onMove={() => new Promise<void>(() => undefined)} />);
+    render(<Kanban columns={columns} items={cards} onMove={() => new Promise<void>(() => undefined)} />);
     fireEvent.click(within(cardEl('Write spec')).getByRole('button', { name: 'Move to' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Done' }));
     expect(within(cell('done')).getByText('Write spec')).toBeTruthy();
@@ -212,7 +212,7 @@ describe('Kanban — optimistic move and undo (rules 9 and 10)', () => {
   });
 
   it('restores the card and announces the failure when the promise rejects', async () => {
-    render(<Kanban columns={columns} cards={cards} onMove={() => Promise.reject(new Error('no'))} />);
+    render(<Kanban columns={columns} items={cards} onMove={() => Promise.reject(new Error('no'))} />);
     fireEvent.click(within(cardEl('Write spec')).getByRole('button', { name: 'Move to' }));
     await act(async () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Done' }));
@@ -223,10 +223,10 @@ describe('Kanban — optimistic move and undo (rules 9 and 10)', () => {
   });
 
   it('a new cards array replaces the optimistic state', () => {
-    const { rerender } = render(<Kanban columns={columns} cards={cards} onMove={() => new Promise<void>(() => undefined)} />);
+    const { rerender } = render(<Kanban columns={columns} items={cards} onMove={() => new Promise<void>(() => undefined)} />);
     fireEvent.click(within(cardEl('Write spec')).getByRole('button', { name: 'Move to' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Done' }));
-    rerender(<Kanban columns={columns} cards={[...cards]} onMove={() => undefined} />);
+    rerender(<Kanban columns={columns} items={[...cards]} onMove={() => undefined} />);
     expect(within(cell('todo')).getByText('Write spec')).toBeTruthy();
   });
 
@@ -254,7 +254,7 @@ describe('Kanban — optimistic move and undo (rules 9 and 10)', () => {
     render(
       <Kanban
         columns={[{ id: 'todo', title: 'To do', limit: 1 }, { id: 'doing', title: 'Doing' }]}
-        cards={cards}
+        items={cards}
         onMove={onMove}
       />
     );
@@ -268,7 +268,7 @@ describe('Kanban — optimistic move and undo (rules 9 and 10)', () => {
   });
 
   it('draws the card menu with the more-horizontal icon', () => {
-    render(<Kanban columns={columns} cards={cards} />);
+    render(<Kanban columns={columns} items={cards} />);
     const trigger = within(cardEl('Write spec')).getByRole('button', { name: 'Move to' });
     expect(trigger.querySelector('svg.fkc-icon')).not.toBeNull();
     expect(trigger.textContent).toBe('');
@@ -280,7 +280,7 @@ describe('Kanban — filterBar', () => {
     render(
       <Kanban
         columns={columns}
-        cards={cards}
+        items={cards}
         filterBar={<FilterBar fields={filterFields} />}
       />
     );
@@ -292,7 +292,7 @@ describe('Kanban — filterBar', () => {
     render(
       <Kanban
         columns={columns}
-        cards={cards}
+        items={cards}
         filterBar={<FilterBar fields={filterFields} />}
         filters={{
           search: '',
@@ -312,7 +312,7 @@ describe('Kanban — filterBar', () => {
     render(
       <Kanban
         columns={columns}
-        cards={cards}
+        items={cards}
         filters={{
           search: '',
           filters: [{ field: 'title', operator: 'contains', value: 'Write' }]
@@ -328,7 +328,7 @@ describe('Kanban — filterBar', () => {
     render(
       <Kanban
         columns={columns}
-        cards={cards}
+        items={cards}
         filterBar={
           <FilterBar
             fields={filterFields}
@@ -360,7 +360,7 @@ describe('Kanban — readOnly, renderCard and instructions (rules 11 to 13)', ()
   it('readOnly renders no menu, starts no drag and ignores Alt arrows', () => {
     stubLayout();
     const onMove = vi.fn();
-    render(<Kanban columns={columns} cards={cards} onMove={onMove} readOnly />);
+    render(<Kanban columns={columns} items={cards} onMove={onMove} readOnly />);
     expect(screen.queryByRole('button', { name: 'Move to' })).toBeNull();
     drag('Write spec', cell('doing'), 50);
     fireEvent.keyDown(cardEl('Write spec'), { key: 'ArrowRight', altKey: true });
@@ -370,7 +370,7 @@ describe('Kanban — readOnly, renderCard and instructions (rules 11 to 13)', ()
 
   it('renderCard replaces the title and description inside the content wrapper', () => {
     render(
-      <Kanban columns={columns} cards={cards} renderCard={(card) => <strong data-testid="own">{card.title.toUpperCase()}</strong>} />
+      <Kanban columns={columns} items={cards} renderCard={(card) => <strong data-testid="own">{card.title.toUpperCase()}</strong>} />
     );
     expect(screen.getAllByTestId('own').map((node) => node.textContent)).toContain('WRITE SPEC');
     const first = screen.getAllByTestId('own')[0]!.closest('li') as HTMLElement;
@@ -380,10 +380,11 @@ describe('Kanban — readOnly, renderCard and instructions (rules 11 to 13)', ()
   });
 
   it('every card points at a hidden keyboard instruction', () => {
-    render(<Kanban columns={columns} cards={cards} />);
+    render(<Kanban columns={columns} items={cards} />);
     const id = cardEl('Write spec').getAttribute('aria-describedby');
     const text = document.getElementById(id!);
-    expect(text?.textContent).toBe('Alt with the arrow keys moves the card between columns and inside its column');
+    expect(text?.textContent).toContain('Alt with the arrow keys');
+    expect(text?.textContent).toContain('Space picks up a card');
     expect(text?.closest('.fkc-visually-hidden')).not.toBeNull();
   });
 
@@ -392,7 +393,7 @@ describe('Kanban — readOnly, renderCard and instructions (rules 11 to 13)', ()
       <Kanban
         columns={columns}
         lanes={[{ id: 'web', title: 'Web' }]}
-        cards={[
+        items={[
           { id: 'x', columnId: 'nope', title: 'Lost' },
           { id: 'y', columnId: 'todo', laneId: 'ghost', title: 'Found' }
         ]}

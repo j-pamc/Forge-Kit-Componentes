@@ -59,7 +59,7 @@ export default function Register({ onSubmit, onSuccess, onSignIn }: RegisterProp
               {t.title}
             </Heading>
             <Text color="muted">{t.intro}</Text>
-            {failed ? <Alert tone="error" title={t.failedTitle} description={t.failed} /> : null}
+            {failed ? <Alert tone="danger" title={t.failedTitle} description={t.failed} /> : null}
             <FormField label={t.name} required error={show('name')}>
               <Input value={name} onChange={setName} autoComplete="name" />
             </FormField>

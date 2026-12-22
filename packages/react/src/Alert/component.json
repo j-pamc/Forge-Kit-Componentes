@@ -4,7 +4,7 @@
   "element": "div",
   "parts": ["root", "icon", "content", "title", "description", "action", "dismiss"],
   "variants": ["inline", "banner"],
-  "tones": ["info", "success", "warning", "error"],
+  "tones": ["info", "success", "warning", "danger"],
   "sizes": [],
   "states": [],
   "dataAttributes": ["data-fkc-tone", "data-fkc-banner"],

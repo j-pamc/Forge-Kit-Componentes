@@ -140,7 +140,7 @@
   }
 
   .fkc-rich-text-editor__tool--danger:hover:not(:disabled) {
-    color: var(--fkc-color-danger);
+    color: var(--fkc-color-danger-text);
   }
 
   .fkc-rich-text-editor__tool:focus-visible {

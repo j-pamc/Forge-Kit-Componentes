@@ -8,6 +8,20 @@ import { ForgeKCProvider, Switch } from '../src';
 
 afterEach(cleanup);
 
+describe('Switch — DOM props land on the switch button', () => {
+  it('keeps tabIndex and focus handlers on the button, not the wrapper', () => {
+    const onFocus = vi.fn();
+    render(<Switch label="Alerts" tabIndex={-1} onFocus={onFocus} />);
+    const sw = screen.getByRole('switch', { name: 'Alerts' }) as HTMLButtonElement;
+    expect(sw.getAttribute('tabindex')).toBe('-1');
+    fireEvent.focus(sw);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+
+    const root = sw.closest('.fkc-switch') as HTMLElement;
+    expect(root.hasAttribute('tabindex')).toBe(false);
+  });
+});
+
 describe('Switch — role and state', () => {
   it('button with role=switch, aria-checked and accessible name from the label', () => {
     render(<Switch label="Notifications" defaultChecked />);

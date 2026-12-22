@@ -13,7 +13,7 @@ A board of columns holding cards that can be moved between columns by pointer or
 
 ## 2. Props
 
-`columns` (array of `{ id, title, limit?, color? }`, required; `color` feeds the heading dot) · `cards` (array of `{ id, columnId, laneId?, title, description?, labels?, assignee?, dueDate?, priority? }`, required; `dueDate` is an ISO date and `priority` is `none | low | medium | high | urgent`) · `lanes?` (array of `{ id, title }`; swimlanes, each a row of cells) · `onMove?` (receives `{ cardId, fromColumnId, toColumnId, fromLaneId?, toLaneId?, index }` and may return a promise; the consumer updates the cards) · `filterBar?` (`ReactElement<FilterBarProps>`; the consumer passes `<FilterBar fields={…} quickFilters={…} />` and the board clones it with `value`, `onChange` and `count`) · `filters?` / `defaultFilters?` / `onFiltersChange?` (controlled and uncontrolled `FilterState`) · `readOnly?` (no drag, no menu, no keyboard moves) · `undo?` (default true; offers Undo after a move) · `renderCard?` (replaces the content of a card) · `label?` (accessible name of the region) · `onOpen?` (receives the card id) · `onCreate?` (receives the column id from the "+ Add card" button at its bottom) · `density?` (`comfortable` or `compact`) · `loading?` (shows the skeleton instead of the cards) · `texts?: { moveTo?, limitReached?, moved?, cards?, undo?, undone?, failed?, instructions?, noMatches?, collapse?, expand?, addCard?, empty?, wipExceeded?, dropped?, priority?, overdue?, due?, loading?, grab? }`.
+`columns` (array of `{ id, title, limit?, color? }`, required; `color` feeds the heading dot) · `items` (array of `{ id, columnId, laneId?, title, description?, labels?, assignee?, dueDate?, priority? }`, required; `dueDate` is an ISO date and `priority` is `none | low | medium | high | urgent`) · `lanes?` (array of `{ id, title }`; swimlanes, each a row of cells) · `onMove?` (receives `{ cardId, fromColumnId, toColumnId, fromLaneId?, toLaneId?, index }` and may return a promise; the consumer updates the cards) · `filterBar?` (`ReactElement<FilterBarProps>`; the consumer passes `<FilterBar fields={…} quickFilters={…} />` and the board clones it with `value`, `onChange` and `count`) · `filters?` / `defaultFilters?` / `onFiltersChange?` (controlled and uncontrolled `FilterState`) · `readOnly?` (no drag, no menu, no keyboard moves) · `undo?` (default true; offers Undo after a move) · `renderCard?` (replaces the content of a card) · `label?` (accessible name of the region) · `onOpen?` (receives the card id) · `onCreate?` (receives the column id from the "+ Add card" button at its bottom) · `density?` (`comfortable` or `compact`) · `loading?` (shows the skeleton instead of the cards) · `texts?: { moveTo?, limitReached?, moved?, cards?, undo?, undone?, failed?, instructions?, noMatches?, collapse?, expand?, addCard?, empty?, wipExceeded?, dropped?, priority?, overdue?, due?, loading?, grab? }`.
 
 ## 3. Behaviour (testable rules)
 
@@ -49,7 +49,7 @@ import { Kanban } from '@forgekc/react/planning';
 
 <Kanban
   columns={columns}
-  cards={cards}
+  items={cards}
   filterBar={
     <FilterBar
       fields={[

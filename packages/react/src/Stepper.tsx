@@ -128,8 +128,11 @@ export const Stepper = forwardRef<HTMLElement, StepperProps>(function Stepper(in
   const [inner, setInner] = useState(() => defaultCurrent ?? steps[0]?.id ?? '');
   // Uncontrolled and the steps arrived after mount (or the current one was removed): start at the first step.
   const innerValid = steps.some((step) => step.id === inner);
-  const value = controlled ? current : innerValid ? inner : (steps[0]?.id ?? '');
+  const requested = controlled ? current : innerValid ? inner : (steps[0]?.id ?? '');
+  // A controlled `current` outside the list must not leave the Stepper with no reachable step.
+  const value = steps.some((step) => step.id === requested) ? requested : (steps[0]?.id ?? '');
   const currentIndex = steps.findIndex((step) => step.id === value);
+  const [focusId, setFocusId] = useState<string | null>(null);
   const buttonRefs = useRef(new Map<string, HTMLButtonElement>());
   const itemRefs = useRef(new Map<string, HTMLLIElement>());
 
@@ -165,9 +168,9 @@ export const Stepper = forwardRef<HTMLElement, StepperProps>(function Stepper(in
     const backward = orientation === 'horizontal' ? (rtl ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp';
     const next = event.key === forward ? index + 1 : event.key === backward ? index - 1 : -1;
     if (next < 0 || next >= steps.length) return;
-    event.preventDefault();
     const destination = steps[next]!;
-    for (const [id, node] of itemRefs.current) node.tabIndex = id === destination.id ? 0 : -1;
+    event.preventDefault();
+    setFocusId(destination.id);
     itemRefs.current.get(destination.id)?.focus();
   };
 
@@ -274,7 +277,17 @@ export const Stepper = forwardRef<HTMLElement, StepperProps>(function Stepper(in
               {...item}
               data-fkc-state={state}
               data-fkc-step-id={step.id}
-              tabIndex={!clickable ? (isCurrent ? 0 : -1) : undefined}
+              tabIndex={
+                !clickable
+                  ? focusId
+                    ? step.id === focusId
+                      ? 0
+                      : -1
+                    : isCurrent
+                      ? 0
+                      : -1
+                  : undefined
+              }
               aria-current={isCurrent ? 'step' : undefined}
             >
               {canActivate ? (

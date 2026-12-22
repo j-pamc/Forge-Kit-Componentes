@@ -42,6 +42,7 @@ import { fillTemplate, initials } from './shared/format';
 import { capturePointer, releasePointer } from './shared/pointer';
 import { isOverdueISO, startOfQuarter, todayISO as currentISODate } from './shared/planning-date';
 import { Popover } from './Popover';
+import { Select } from './Select';
 import { SimpleMenu as DropdownMenu } from './DropdownMenu/simple';
 import {
   computeSchedule,
@@ -91,7 +92,7 @@ export interface GanttProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'>,
     GanttPartsProps {
   /** Tasks of the timeline, in table order. */
-  tasks: GanttTask[];
+  items?: GanttTask[];
   /** Visible date scale of the timeline, weekly by default. */
   scale?: GanttScale;
   /** Initial date scale when the component is uncontrolled, weekly by default. */
@@ -374,15 +375,20 @@ interface DraftDrag {
   start: number;
   end: number;
   row: number;
+  /** False until the pointer actually leaves the anchor day; a click alone creates nothing. */
+  moved: boolean;
 }
 
 const cssSize = (value: number | string) => (typeof value === 'number' ? `${value}px` : value);
+
+/** Stable empty array so a missing collection does not create a new identity every render. */
+const EMPTY_TASKS: GanttTask[] = [];
 
 export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(inputProps, ref) {
   const props = useDefaults('Gantt', inputProps);
   const part = useParts<GanttPart>('gantt', props);
   const {
-    tasks: allTasks,
+    items,
     scale,
     defaultScale = 'week',
     onScaleChange,
@@ -417,6 +423,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     tooltip,
     ...rest
   } = props;
+  const allTasks = items ?? EMPTY_TASKS;
   const { config, texts: ctxTexts } = useForgeKC();
   const regional = config?.['regional'] as { locale?: string } | undefined;
   const localeTag = locale ?? regional?.locale ?? 'en';
@@ -456,9 +463,28 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ id: string; start: string; end: string } | null>(null);
+  /** Drag previews are coalesced to one state update per animation frame. */
+  const previewFrame = useRef<number | null>(null);
+  const pendingPreview = useRef<{ id: string; start: string; end: string } | null>(null);
+  const queuePreview = (next: { id: string; start: string; end: string } | null) => {
+    pendingPreview.current = next;
+    if (previewFrame.current !== null) return;
+    previewFrame.current = requestAnimationFrame(() => {
+      previewFrame.current = null;
+      setPreview(pendingPreview.current);
+    });
+  };
+  const cancelPreviewFrame = () => {
+    if (previewFrame.current !== null) {
+      cancelAnimationFrame(previewFrame.current);
+      previewFrame.current = null;
+    }
+  };
   const [draft, setDraft] = useState<{ start: number; end: number; row: number } | null>(null);
   const [linkFrom, setLinkFrom] = useState<string | null>(null);
   const [linkPoint, setLinkPoint] = useState<{ x: number; y: number } | null>(null);
+  /** Keyboard-accessible dependency target chosen in the details popover. */
+  const [linkTarget, setLinkTarget] = useState<string | null>(null);
   /** The body of the drawing in CSS pixels; the dependency SVG uses it as its viewBox. */
   const [chartSize, setChartSize] = useState({ width: 0, height: 0 });
 
@@ -803,8 +829,14 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
   };
 
   /** Pointer drags snap to whole days and share the same onTaskChange path as the keyboard. */
-  const moveDays = (task: GanttTask, amount: number) =>
-    changeTask(task, shiftDate(task.start, 'day', amount), shiftDate(task.end, 'day', amount), 'moved');
+  const moveDays = (task: GanttTask, amount: number) => {
+    const start = shiftDate(task.start, 'day', amount);
+    const from = dayNumber(task.start);
+    const to = dayNumber(task.end);
+    // Preserve the duration: snapping the end independently would stretch a task across a weekend.
+    const end = from !== null && to !== null ? isoOf((dayNumber(start) ?? from) + (to - from)) : task.end;
+    changeTask(task, start, end, 'moved');
+  };
 
   const resizeEndDays = (task: GanttTask, amount: number) =>
     changeTask(task, task.start, shiftDate(task.end, 'day', amount), 'resized');
@@ -893,6 +925,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     () => () => {
       sessionRef.current?.destroy();
       sessionRef.current = null;
+      cancelPreviewFrame();
     },
     []
   );
@@ -1007,9 +1040,9 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
         setSelectedId(null);
       }
       const amount = Math.round((dx / drag.width) * drag.units);
-      setPreview({ id: drag.taskId, ...previewDates(drag, amount) });
+      queuePreview({ id: drag.taskId, ...previewDates(drag, amount) });
     } else {
-      setPreview(null);
+      queuePreview(null);
     }
     getSession().pointerMove(pointRef.current);
   };
@@ -1019,6 +1052,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     if (dragRef.current) getSession().pointerCancel();
     dragRef.current = null;
     setDraggingId(null);
+    cancelPreviewFrame();
     setPreview(null);
   };
 
@@ -1030,6 +1064,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     releasePointer(event.currentTarget, event.pointerId);
     getSession().pointerUp(pointRef.current);
     setDraggingId(null);
+    cancelPreviewFrame();
     setPreview(null);
     // The click that follows a real drag is swallowed once; a plain press-and-release is a click.
     if (dragMovedRef.current) setTimeout(() => (dragMovedRef.current = false), 0);
@@ -1128,7 +1163,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     const perDay = rect.width / range.totalDays;
     const anchor = clamp(Math.floor((event.clientX - rect.left) / perDay), 0, range.totalDays - 1);
     const row = clamp(Math.floor((event.clientY - rect.top) / ROW_HEIGHT), 0, Math.max(0, tasks.length - 1));
-    draftRef.current = { anchor, start: anchor, end: anchor, row };
+    draftRef.current = { anchor, start: anchor, end: anchor, row, moved: false };
     setDraft({ start: anchor, end: anchor, row });
     capturePointer(event.currentTarget, event.pointerId);
   };
@@ -1142,6 +1177,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     const offset = clamp(Math.floor((event.clientX - rect.left) / perDay), 0, range.totalDays - 1);
     active.start = Math.min(active.anchor, offset);
     active.end = Math.max(active.anchor, offset);
+    if (offset !== active.anchor) active.moved = true;
     setDraft({ start: active.start, end: active.end, row: active.row });
   };
 
@@ -1151,6 +1187,8 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     setDraft(null);
     releasePointer(event.currentTarget, event.pointerId);
     if (!active || !range || !onCreate) return;
+    // A click without dragging is not a request to create a one-day task.
+    if (!active.moved) return;
     onCreate({
       start: isoOf(range.startDay + active.start),
       end: isoOf(range.startDay + active.end)
@@ -1191,7 +1229,10 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     }
     if ((task.dependsOn ?? []).length > 0) rows.push([textOf('dependsOn'), dependsOnText(task)]);
     if (info?.slack !== undefined) rows.push([textOf('slack'), String(info.slack)]);
-    const close = () => setSelectedId(null);
+    const close = () => {
+      setLinkTarget(null);
+      setSelectedId(null);
+    };
     return (
       <div className="fkc-gantt__detail">
         <dl className="fkc-gantt__facts">
@@ -1208,6 +1249,37 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
             {info?.conflict ? <li>{flag('alert', '--fkc-color-danger', textOf('conflict'))}</li> : null}
             {overdue ? <li>{flag('clock', '--fkc-color-danger', textOf('overdue'))}</li> : null}
           </ul>
+        ) : null}
+        {onDependencyCreate && tasks.length > 1 ? (
+          <div className="fkc-gantt__link">
+            <Select
+              size="sm"
+              label={textOf('linkTo')}
+              options={tasks
+                .filter((candidate) => candidate.id !== task.id)
+                .map((candidate) => ({ value: candidate.id, label: candidate.name }))}
+              value={linkTarget ?? undefined}
+              onChange={(value) => setLinkTarget(value ?? null)}
+            />
+            <Button
+              size="sm"
+              disabled={!linkTarget}
+              onClick={() => {
+                if (!linkTarget) return;
+                const dependency = tasks.find((candidate) => candidate.id === linkTarget);
+                onDependencyCreate({ from: task.id, to: linkTarget });
+                setLive(
+                  fillTemplate(textOf('linked'), {
+                    name: task.name,
+                    dependency: dependency?.name ?? linkTarget
+                  })
+                );
+                setLinkTarget(null);
+              }}
+            >
+              {textOf('link')}
+            </Button>
+          </div>
         ) : null}
         {task.href ? (
           <Button asChild size="sm" className="fkc-gantt__open">

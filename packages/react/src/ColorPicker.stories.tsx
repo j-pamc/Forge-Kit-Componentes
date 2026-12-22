@@ -28,7 +28,7 @@ export const ReadOnly: Story = { args: { variant: 'inline', readOnly: true } };
 
 /** An invalid hex string; the message explains the expected format. */
 export const Invalid: Story = {
-  args: { variant: 'inline', error: 'Enter a valid hex color', errorMessage: 'Use #rrggbb, for example #4f46e5.' }
+  args: { variant: 'inline', error: 'Use #rrggbb, for example #4f46e5.' }
 };
 
 /** A required accent color before a project can be saved. */

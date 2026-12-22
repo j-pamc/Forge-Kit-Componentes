@@ -71,6 +71,16 @@
     box-shadow: var(--fkc-focus-ring);
   }
 
+  /* clickable label split from the remove button: the label owns the focus ring */
+  .fkc-badge[data-fkc-clickable="true"] .fkc-badge__label[role="button"] {
+    cursor: pointer;
+  }
+
+  .fkc-badge[data-fkc-clickable="true"] .fkc-badge__label[role="button"]:focus-visible {
+    outline: none;
+    box-shadow: var(--fkc-focus-ring);
+  }
+
   /* parts */
   .fkc-badge__label {
     overflow: hidden;

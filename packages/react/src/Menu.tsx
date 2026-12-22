@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  forwardRef,
   cloneElement,
   isValidElement,
   useEffect,
@@ -138,7 +139,7 @@ const stripLibraryClassesDeep = (element: HTMLElement) => {
  * `role="menu"` surface, pass an element for the click mode, or pass
  * `"contextmenu"` to wrap an area.
  */
-export function Menu(inputProps: MenuProps) {
+export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(inputProps, ref) {
   const props = useDefaults('Menu', inputProps);
   const part = useParts<MenuPart>('menu', props);
   const {
@@ -248,5 +249,7 @@ export function Menu(inputProps: MenuProps) {
       />
     );
   }
-  return <MenuSurface {...containerProps} />;
-}
+  return <MenuSurface {...containerProps} panelRef={ref} />;
+});
+
+Menu.displayName = 'Menu';

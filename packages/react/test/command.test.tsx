@@ -121,6 +121,21 @@ describe('Command — filtering and keyboard (spec rule 2)', () => {
     expect(optionLabels()).toEqual(['Open settings', 'Copy link']);
   });
 
+  it('matches commands without requiring accents', () => {
+    render(
+      <Command
+        defaultOpen
+        commands={[
+          { id: 'settings', label: 'Configuração', onSelect: () => {} },
+          { id: 'copy', label: 'Copy link', onSelect: () => {} }
+        ]}
+      />
+    );
+
+    type(screen.getByRole('combobox'), 'configuracao');
+    expect(optionLabels()).toEqual(['Configuração']);
+  });
+
   it('moves the active command with ArrowDown, ArrowUp, Home and End', () => {
     render(<Command defaultOpen commands={COMMANDS} />);
     const field = screen.getByRole('combobox');

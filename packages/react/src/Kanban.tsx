@@ -106,7 +106,7 @@ export interface KanbanProps
   /** Columns of the board, in display order. */
   columns: KanbanColumn[];
   /** Cards of the board. */
-  cards: KanbanCard[];
+  items?: KanbanCard[];
   /** Selected id. Controlled when given. */
   selected?: string | null;
   /** Initially selected id when uncontrolled. */
@@ -214,12 +214,15 @@ interface UndoState {
   columnId: string;
 }
 
+/** Stable empty array so a missing collection does not create a new identity every render. */
+const EMPTY_CARDS: KanbanCard[] = [];
+
 export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(inputProps, ref) {
   const props = useDefaults('Kanban', inputProps);
   const part = useParts<KanbanPart>('kanban', props);
   const {
     columns,
-    cards,
+    items,
     lanes,
     onMove,
     filterBar,
@@ -252,6 +255,7 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
     tooltip,
     ...rest
   } = props;
+  const cards = items ?? EMPTY_CARDS;
   const { config, texts: ctxTexts } = useForgeKC();
   const regional = config?.['regional'] as { locale?: string } | undefined;
   const baseId = useId();
@@ -334,8 +338,9 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
     return list;
   };
 
+  // WIP limits are a data rule, not a view rule: filters must not hide cards from the count.
   const columnCount = (columnId: string) =>
-    visibleCards.filter((card) => resolved(card).columnId === columnId).length;
+    cards.filter((card) => resolved(card).columnId === columnId).length;
 
   const placeOf = (cardId: string): (Cell & { index: number }) | null => {
     const card = visibleCards.find((candidate) => candidate.id === cardId);
@@ -464,12 +469,26 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
 
   const handleCardKeyDown = (event: KeyboardEvent<HTMLLIElement>, card: KanbanCard) => {
     if (readOnly) return;
+    // A nested control (menu button, link) owns its own keys.
+    const target = event.target as HTMLElement;
+    if (
+      target !== event.currentTarget &&
+      target.closest('button,a,input,textarea,select,[role="button"],[contenteditable="true"]')
+    ) {
+      return;
+    }
     // Alt+arrows are ARIA-style direct moves: fixed, never remappable.
     if (event.altKey && event.key.startsWith('Arrow')) {
       event.preventDefault();
       moveByKey(event.key, card.id, event.currentTarget);
       return;
     }
+    // Space grabs/drops (APG); Enter no longer starts a drag and keeps its normal activation role.
+    if (event.key === 'Enter') return;
+    if (![' ', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      return;
+    }
+    if (event.key === ' ') event.preventDefault();
     keyboardRef.current = true;
     getSession().keyboard(card.id, event.key);
   };
@@ -531,8 +550,8 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
     return index;
   };
 
-  const latest = useRef({ commitMove, announce, refuse, isFull, cards, columns, textOf, dropIndex, cellOf });
-  latest.current = { commitMove, announce, refuse, isFull, cards, columns, textOf, dropIndex, cellOf };
+  const latest = useRef({ commitMove, announce, refuse, isFull, cards, columns, lanes, textOf, dropIndex, cellOf });
+  latest.current = { commitMove, announce, refuse, isFull, cards, columns, lanes, textOf, dropIndex, cellOf };
 
   const getSession = (): DragSession<string, Cell> => {
     if (!sessionRef.current) {
@@ -577,8 +596,17 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
             say(fill(text('pickup'), { title: card?.title ?? '' }));
           } else if (event.type === 'over') {
             const column = latest.current.columns.find((candidate) => candidate.id === event.target.columnId);
+            const lane = event.target.laneId
+              ? latest.current.lanes?.find((candidate) => candidate.id === event.target.laneId)?.title
+              : undefined;
             setDropCell(event.target);
-            say(fill(text('over'), { column: column?.title ?? '', position: event.position, total: event.total }));
+            say(
+              fill(text('over'), {
+                column: lane ? `${column?.title ?? ''} / ${lane}` : (column?.title ?? ''),
+                position: event.position,
+                total: event.total
+              })
+            );
           } else if (event.type === 'cancel') {
             setDraggingId(null);
             setDropCell(null);
@@ -830,7 +858,7 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
       data-fkc-readonly={readOnly ? '' : undefined}
     >
       <span id={instructionsId} className="fkc-visually-hidden">
-        {textOf('instructions')}
+        {textOf('instructions')}. {textOf('grab')}
       </span>
       {filterBar ? (
         <div className="fkc-kanban__filter-bar">

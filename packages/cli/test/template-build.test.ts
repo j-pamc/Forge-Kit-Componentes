@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { transformSync } from 'esbuild';
 import { describe, expect, it } from 'vitest';
 import data from '../data/templates.json';
 import { buildTemplate, englishOnly, type TemplateOptions } from '../src/template-build';
@@ -34,6 +35,26 @@ describe('templates', () => {
     expect(files['index.html']).toContain('/src/main.tsx');
     for (const id of ids) expect(files['src/App.tsx'], id).toContain(`'/${id}'`);
     expect(files['app/layout.tsx']).toBeUndefined();
+  });
+
+  it('every generated TS/TSX file parses for Next, Vite and i18n', () => {
+    const variants = [build({}), build({ framework: 'vite' }), build({ i18n: true })];
+    const problems: string[] = [];
+    for (const files of variants) {
+      for (const [name, code] of Object.entries(files)) {
+        if (!/\.(ts|tsx)$/.test(name)) continue;
+        try {
+          transformSync(code, {
+            loader: name.endsWith('.tsx') ? 'tsx' : 'ts',
+            format: 'esm',
+            jsx: 'automatic'
+          });
+        } catch (error) {
+          problems.push(`${name}: ${(error as Error).message}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
   });
 
   it('keeps only English texts without i18n, both languages with it', () => {

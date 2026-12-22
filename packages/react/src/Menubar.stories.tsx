@@ -7,7 +7,7 @@ const meta = {
   tags: ['autodocs'],
   args: {
     label: 'Application',
-    menus: [
+    items: [
       {
         id: 'file',
         label: 'File',
@@ -58,7 +58,7 @@ export const Vertical: Story = {
 /** Shortcuts; use them for actions that power users repeat. */
 export const WithShortcuts: Story = {
   args: {
-    menus: [
+    items: [
       {
         id: 'file',
         label: 'File',
@@ -80,7 +80,7 @@ export const WithShortcuts: Story = {
 /** Disabled item; use it for an action blocked by the current selection. */
 export const WithDisabledItem: Story = {
   args: {
-    menus: [
+    items: [
       {
         id: 'file',
         label: 'File',
@@ -102,7 +102,7 @@ export const WithDisabledItem: Story = {
 /** Danger item; use a destructive variant with a confirmation step. */
 export const DangerItem: Story = {
   args: {
-    menus: [
+    items: [
       {
         id: 'project',
         label: 'Project',
@@ -120,7 +120,7 @@ export const DangerItem: Story = {
 /** Settings; use checks and radios for view options in a menu. */
 export const WithToggles: Story = {
   args: {
-    menus: [
+    items: [
       {
         id: 'view',
         label: 'View',
@@ -142,7 +142,7 @@ export const Realistic: Story = {
     label: 'CRM application',
     size: 'md',
     orientation: 'horizontal',
-    menus: [
+    items: [
       {
         id: 'file',
         label: 'File',

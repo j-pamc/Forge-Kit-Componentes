@@ -102,10 +102,8 @@ interface DatePickerCommonProps
   label?: string;
   /** Help text linked by `aria-describedby`. */
   hint?: string;
-  /** Marks the field invalid; a string is also used as the message when errorMessage is absent. */
+  /** Marks the field invalid; a string is also used as the visible message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the `error` string. */
-  errorMessage?: string;
   /** Marks the field as required (native `required` on the segments). */
   required?: boolean;
   /** Form field name; hidden inputs submit the selected ISO date(s). */
@@ -192,7 +190,6 @@ function DatePickerSingle(inputProps: DatePickerSingleProps) {
     label,
     hint,
     error,
-    errorMessage,
     required = false,
     name,
     readOnly = false,
@@ -238,7 +235,7 @@ function DatePickerSingle(inputProps: DatePickerSingleProps) {
   const singleMounted = useRef(false);
   const [invalid, setInvalid] = useState(false);
   const [open, setOpen] = useState(false);
-  const meta = useFieldMeta({ hint, error, errorMessage }, { alsoInvalid: invalid });
+  const meta = useFieldMeta({ hint, error }, { alsoInvalid: invalid });
   const isInvalid = meta.invalid;
 
   // The parent's value is the source of truth (spec rule 4).
@@ -558,7 +555,6 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
     label,
     hint,
     error,
-    errorMessage,
     required = false,
     name,
     readOnly = false,
@@ -608,7 +604,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
   const [hovered, setHovered] = useState<ISODate | null>(null);
   const meta = useFieldMeta(
-    { hint, error, errorMessage },
+    { hint, error },
     { alsoInvalid: Boolean(invalidField) }
   );
 

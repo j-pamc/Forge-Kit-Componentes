@@ -60,7 +60,7 @@
   }
 
   .fkc-date-picker[data-fkc-invalid] .fkc-date-picker__wrap {
-    border-color: var(--fkc-color-danger);
+    border-color: var(--fkc-color-danger-text);
   }
 
   .fkc-date-picker[data-fkc-disabled] .fkc-date-picker__wrap {
@@ -102,7 +102,7 @@
   }
 
   .fkc-date-picker__segment[aria-invalid="true"] {
-    color: var(--fkc-color-danger);
+    color: var(--fkc-color-danger-text);
   }
 
   .fkc-date-picker__segment:disabled {
@@ -145,7 +145,7 @@
 
   .fkc-date-picker--range[data-fkc-invalid] .fkc-date-picker__field,
   .fkc-date-picker__field[aria-invalid="true"] {
-    border-color: var(--fkc-color-danger);
+    border-color: var(--fkc-color-danger-text);
   }
 
   .fkc-date-picker--range[data-fkc-disabled] .fkc-date-picker__field {

@@ -29,7 +29,7 @@ Parts: `root`, `toolbar`, `nav`, `title`, `views`, `view`, `scroll`, `grid`, `he
 
 ## 3. Props
 
-`events: SchedulerEvent[]` (required; ISO local date-times, optional `color`) · `filterBar?` (`ReactElement<FilterBarProps>`; the consumer passes `<FilterBar fields={…} quickFilters={…} />` and the scheduler clones it with `value`, `onChange` and `count`) · `filters?` / `defaultFilters?` / `onFiltersChange?` (controlled and uncontrolled `FilterState`) · `date?` / `defaultDate?` · `onDateChange?` · `view?` / `defaultView?` (`week`) · `onViewChange?` · `resources?` · `onCreate?` · `onMove?` · `onResize?` · `onOpen?` · `maxEventsPerDay?` (3) · `onMoreClick?` (called with the day instead of opening the list) · `step?` (30) · `dayStartHour?` (8) · `dayEndHour?` (20) · `firstDayOfWeek?` (1) · `locale?` · `label?` · `texts?`.
+`items: SchedulerEvent[]` (required; ISO local date-times, optional `color`) · `filterBar?` (`ReactElement<FilterBarProps>`; the consumer passes `<FilterBar fields={…} quickFilters={…} />` and the scheduler clones it with `value`, `onChange` and `count`) · `filters?` / `defaultFilters?` / `onFiltersChange?` (controlled and uncontrolled `FilterState`) · `date?` / `defaultDate?` · `onDateChange?` · `view?` / `defaultView?` (`week`) · `onViewChange?` · `resources?` · `onCreate?` · `onMove?` · `onResize?` · `onOpen?` · `maxEventsPerDay?` (3) · `onMoreClick?` (called with the day instead of opening the list) · `step?` (30) · `dayStartHour?` (8) · `dayEndHour?` (20) · `firstDayOfWeek?` (1) · `locale?` · `label?` · `texts?`.
 
 ## 4. Behaviour (testable rules)
 
@@ -52,7 +52,7 @@ import { FilterBar } from '@forgekc/react';
 import { Scheduler } from '@forgekc/react';
 
 <Scheduler
-  events={events}
+  items={events}
   resources={resources}
   filterBar={
     <FilterBar

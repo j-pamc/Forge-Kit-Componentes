@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentType, CSSProperties } from 'react';
 import { icons, type IconDefinition, type IconName } from '@forgekc/core';
 import { resolveIconName } from '@forgekc/core/icons';

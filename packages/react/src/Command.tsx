@@ -13,6 +13,7 @@ import {
   type MouseEvent
 } from 'react';
 import { messagesFor } from '@forgekc/core';
+import { foldText } from '@forgekc/behaviors';
 import { useForgeKC, useShortcutEngine } from './context';
 import { useComponentShortcuts, type ComponentShortcutsProp } from './shared/shortcuts';
 import { colorStyle, useContrastWarning } from './color-props';
@@ -78,8 +79,8 @@ const FUZZY_NONE = -1;
 
 /** Characters of `query` must appear in order in `text`; earlier, tighter matches score higher. */
 function fuzzyScore(text: string, query: string): number {
-  const haystack = text.toLowerCase();
-  const needle = query.toLowerCase();
+  const haystack = foldText(text);
+  const needle = foldText(query);
   if (needle.length === 0) return 0;
 
   let qi = 0;

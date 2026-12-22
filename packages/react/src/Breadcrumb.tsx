@@ -232,10 +232,12 @@ export function Breadcrumb(inputProps: BreadcrumbProps) {
   // Any change to the trail (its length, or whether it can collapse) starts it collapsed
   // again, so an expansion never outlives the trail it was opened on (rule 3).
   const [previousTrail, setPreviousTrail] = useState({ length: trail.length, canCollapse });
-  if (previousTrail.length !== trail.length || previousTrail.canCollapse !== canCollapse) {
-    setPreviousTrail({ length: trail.length, canCollapse });
-    setExpanded(false);
-  }
+  useEffect(() => {
+    if (previousTrail.length !== trail.length || previousTrail.canCollapse !== canCollapse) {
+      setPreviousTrail({ length: trail.length, canCollapse });
+      setExpanded(false);
+    }
+  }, [trail.length, canCollapse, previousTrail]);
   const collapsed = canCollapse && !expanded;
   // Automatic breadcrumb (A22): the expand control stays after the first item —
   // collapsed shows the last two of the remaining trail, expanded shows everything

@@ -1,6 +1,8 @@
 'use client';
 
 import {
+  forwardRef,
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -153,7 +155,10 @@ function lockScroll(root: HTMLElement): () => void {
  * Drawer: a side or bottom panel for navigation and contextual editing. Unlike a centered Dialog,
  * it docks to a viewport edge and slides back there on exit (after the transition has played).
  */
-export function Drawer(inputProps: DrawerProps) {
+export const Drawer = forwardRef<HTMLDialogElement, DrawerProps>(function Drawer(
+  inputProps,
+  ref
+) {
   const props = useDefaults('Drawer', inputProps);
   const part = useParts<DrawerPart>('drawer', props);
   const {
@@ -189,6 +194,14 @@ export function Drawer(inputProps: DrawerProps) {
   const descriptionId = useId();
   const closeLabel = ctxTexts?.['dialog.close'] ?? defaultMessages['dialog.close'];
   const rootRef = useRef<HTMLDialogElement>(null);
+  const setRootRef = useCallback(
+    (node: HTMLDialogElement | null) => {
+      rootRef.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref]
+  );
   useContrastWarning('Drawer', rootRef, color, background);
   const root = part('root');
 
@@ -237,9 +250,10 @@ export function Drawer(inputProps: DrawerProps) {
 
   const dialogOpen = state !== 'closed';
   useEffect(() => {
-    if (!dialogOpen) return;
+    // A non-modal drawer must leave the page scrollable (spec: "page stays interactive").
+    if (!dialogOpen || !modal) return;
     return lockScroll(document.documentElement);
-  }, [dialogOpen]);
+  }, [dialogOpen, modal]);
 
   // Server and first client render use the default size; a saved size is applied after mount.
   const fallback = DEFAULT_SIZE[size] ?? DEFAULT_SIZE.md;
@@ -387,7 +401,7 @@ export function Drawer(inputProps: DrawerProps) {
     return (
       <dialog
         {...rest}
-        ref={rootRef}
+        ref={setRootRef}
         className={root.className}
         style={colorStyle('drawer', color, background, root.style)}
         data-fkc-side={side}
@@ -402,7 +416,7 @@ export function Drawer(inputProps: DrawerProps) {
   return withTooltip(
     <NativeDialog
       {...rest}
-      {...({ ref: rootRef } as object)}
+      rootRef={setRootRef}
       open={dialogOpen}
       onRequestClose={requestClose}
       base=""
@@ -490,6 +504,6 @@ export function Drawer(inputProps: DrawerProps) {
     </NativeDialog>,
     tooltip
   );
-}
+});
 
 Drawer.displayName = 'Drawer';

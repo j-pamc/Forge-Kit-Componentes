@@ -1,3 +1,5 @@
+'use client';
+
 import { useRef, type HTMLAttributes } from 'react';
 import { useForgeKC } from './context';
 import { defaultMessages } from '@forgekc/core';

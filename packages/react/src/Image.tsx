@@ -13,6 +13,7 @@ import { useForgeKC } from './context';
 import { messagesFor } from '@forgekc/core';
 import { Dialog } from './Dialog';
 import { cssColor } from './color-props';
+import { safeHref } from './shared/sanitize';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
 
 export type ImageFit = 'cover' | 'contain';
@@ -287,10 +288,10 @@ export const Image = forwardRef<HTMLSpanElement, ImageProps>(function Image(inpu
         data-fkc-height={logoHeight}
         style={root.style}
       >
-        {href ? (
+        {href && safeHref(href) ? (
           <a
             className={unstyled ? undefined : 'fkc-logo__link'}
-            href={href}
+            href={safeHref(href)}
             aria-label={accessibleAlt || undefined}
           >
             {images}

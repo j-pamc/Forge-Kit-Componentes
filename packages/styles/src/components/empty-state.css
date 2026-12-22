@@ -25,11 +25,11 @@
   }
 
   .fkc-empty-state[data-fkc-variant="error"] .fkc-empty-state__illustration {
-    color: var(--fkc-color-danger);
+    color: var(--fkc-color-danger-text);
   }
 
   .fkc-empty-state[data-fkc-variant="offline"] .fkc-empty-state__illustration {
-    color: var(--fkc-color-warning);
+    color: var(--fkc-color-warning-text);
   }
 
   .fkc-empty-state__content {

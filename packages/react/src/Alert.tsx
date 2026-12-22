@@ -18,7 +18,7 @@ import { useDefaults, useParts, type PartsProps } from './shared/contract';
 
 export type AlertVariant = 'inline' | 'banner';
 /** Semantic colour and severity. */
-export type AlertTone = 'info' | 'success' | 'warning' | 'error';
+export type AlertTone = 'info' | 'success' | 'warning' | 'danger';
 export type AlertPart =
   | 'icon'
   | 'content'
@@ -71,7 +71,7 @@ const ICON_BY_TONE: Record<AlertTone, 'info' | 'check' | 'alert' | 'x'> = {
   info: 'info',
   success: 'check',
   warning: 'alert',
-  error: 'x'
+  danger: 'x'
 };
 
 /** A banner keeps AnnouncementBar's non-color severity marks, including the check icon. */
@@ -79,7 +79,7 @@ const BANNER_ICON_BY_TONE: Record<AlertTone, ReactNode> = {
   info: 'i',
   success: <Icon name="check" size="sm" />,
   warning: '!',
-  error: '!!'
+  danger: '!!'
 };
 
 const BANNER_STORAGE_PREFIX = 'fkc-announcement:';
@@ -113,7 +113,7 @@ export function Alert(inputProps: AlertProps) {
   const {
     variant = 'inline',
     tone = 'info',
-    persist,
+      persist,
     title,
     description,
     dismissible = false,
@@ -139,6 +139,7 @@ export function Alert(inputProps: AlertProps) {
   useContrastWarning('Alert', rootRef, color, background);
 
   const banner = variant === 'banner';
+  // Legacy `error` renders as the canonical `danger`; the attribute and CSS follow the new name.
   const dismissLabel = banner
     ? texts?.dismiss ?? ctxTexts?.['announcementBar.dismiss'] ?? DEFAULT_BANNER_DISMISS
     : ctxTexts?.['alert.dismiss'] ?? DEFAULT_DISMISS;
@@ -222,7 +223,7 @@ export function Alert(inputProps: AlertProps) {
       key={banner ? 'banner' : tone}
       ref={rootRef}
       className={root.className}
-      role={banner ? 'region' : tone === 'error' ? 'alert' : 'status'}
+      role={banner ? 'region' : tone === 'danger' ? 'alert' : 'status'}
       aria-label={banner ? regionLabel : rest['aria-label']}
       data-fkc-tone={tone}
       data-fkc-banner={banner ? '' : undefined}

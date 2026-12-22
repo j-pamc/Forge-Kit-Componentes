@@ -112,6 +112,26 @@ describe('SessionTimeout — warning and countdown (spec rule 2)', () => {
     advance(1000); // 00:09
     expect(live.textContent).toBe('Session expires in 00:10');
   });
+
+  it('still announces 00:00 after the dialog closes', () => {
+    vi.useFakeTimers();
+    const onExpire = vi.fn();
+    render(
+      <SessionTimeout
+        timeoutMinutes={TIMEOUT_MINUTES}
+        warnMinutes={WARN_MINUTES}
+        onExpire={onExpire}
+      />
+    );
+    openWarning();
+    advance(120 * 1000);
+
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    const live = screen.getByRole('status');
+    expect(live.isConnected).toBe(true);
+    expect(live.textContent).toBe('Session expires in 00:00');
+    expect(onExpire).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('SessionTimeout — extend and expiry (spec rule 3)', () => {

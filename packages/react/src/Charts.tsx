@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -255,6 +256,24 @@ const ChartsFull = forwardRef<HTMLElement, ChartsProps>(function ChartsFull(
   const [pinnedPosition, setPinnedPosition] = useState<number | null>(null);
   const [legendSeries, setLegendSeries] = useState<string | null>(null);
   const [pointer, setPointer] = useState<PointerBox | null>(null);
+  /** Pointer moves are coalesced to one state update per animation frame. */
+  const pointerFrame = useRef<number | null>(null);
+  const pendingPointer = useRef<PointerBox | null>(null);
+  const queuePointer = (box: PointerBox) => {
+    pendingPointer.current = box;
+    if (pointerFrame.current !== null) return;
+    pointerFrame.current = requestAnimationFrame(() => {
+      pointerFrame.current = null;
+      setPointer(pendingPointer.current);
+    });
+  };
+  const cancelPointerFrame = () => {
+    if (pointerFrame.current !== null) {
+      cancelAnimationFrame(pointerFrame.current);
+      pointerFrame.current = null;
+    }
+  };
+  useEffect(() => cancelPointerFrame, []);
   const [activeMark, setActiveMark] = useState(0);
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -296,7 +315,21 @@ const ChartsFull = forwardRef<HTMLElement, ChartsProps>(function ChartsFull(
   const hasValues = drawn.some((index) => drawnSeries.some((item) => valueOf(rows[index]!, item.key) !== null));
   const scatterXs = scatter ? drawn.map((index) => xNumber(rows[index]!)).filter((value): value is number => value !== null) : [];
   const isEmpty = !hasValues || drawn.length === 0 || (circular && pieTotal <= 0) || (scatter && scatterXs.length === 0);
-  const dataKey = [type, stackedChart ? 'stacked' : '', x, drawnSeries.map((item) => `${item.key}:${item.label}`).join('|'), drawn.map((index) => JSON.stringify(rows[index])).join('|')].join('\u0001');
+  const dataKey = useMemo(
+    () =>
+      [
+        type,
+        stackedChart ? 'stacked' : '',
+        x,
+        drawnSeries.map((item) => `${item.key}:${item.label}`).join('|'),
+        drawnRows(rows, drawnSeries[0]?.key, type, maxPoints)
+          .map((index) => JSON.stringify(rows[index]))
+          .join('|')
+      ].join('\u0001'),
+    // `rows` identity is the signal that the data changed; pointer moves must not re-hash it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rows, type, stackedChart, x, maxPoints, drawnSeries.map((item) => item.key).join('|')]
+  );
 
   useEffect(() => {
     setHoverPosition(null);
@@ -482,7 +515,7 @@ const ChartsFull = forwardRef<HTMLElement, ChartsProps>(function ChartsFull(
      area straight into a neighbouring one is not a leave: the tooltip stays put while the category
      changes, so there is no empty frame between neighbouring marks. */
   const hoverAt = (position: number, event: ReactMouseEvent<SVGElement>) => {
-    setPointer(localPointer(event.clientX, event.clientY));
+    queuePointer(localPointer(event.clientX, event.clientY));
     if (focusPosition === null) setHoverPosition(position);
   };
   const leaveHit = (event: ReactMouseEvent<SVGElement>) => {
@@ -544,7 +577,7 @@ const ChartsFull = forwardRef<HTMLElement, ChartsProps>(function ChartsFull(
   const trackPointer = (event: ReactMouseEvent | ReactPointerEvent) => {
     if (focusPosition !== null) return;
     const box = localPointer(event.clientX, event.clientY || 0);
-    setPointer(box);
+    queuePointer(box);
     const position = nearestPosition(event.clientX);
     /* A donut is hovered by angle on its hit areas: snapping to the nearest x would fight the
        slice under the pointer and highlight the wrong one. */
@@ -563,6 +596,7 @@ const ChartsFull = forwardRef<HTMLElement, ChartsProps>(function ChartsFull(
 
   const clearPointer = () => {
     setHoverPosition(null);
+    cancelPointerFrame();
     if (pinnedPosition === null) setPointer(null);
   };
 
@@ -786,7 +820,9 @@ const ChartsFull = forwardRef<HTMLElement, ChartsProps>(function ChartsFull(
 
   const renderLine = (line: LineBox) => {
     const { item, seriesIndex, points } = line;
-    const hideMarkers = item.kind === 'line' || item.kind === 'area';
+    // More than one series: every point shows its shape, so the line is not identified by colour.
+    // A single series has nothing to disambiguate, so the markers stay quiet until hover.
+    const hideMarkers = (item.kind === 'line' || item.kind === 'area') && seriesList.length <= 1;
     const path = linePath(points, curve);
     const stackedArea = stackedChart && item.kind === 'area';
     const areaPath = points.length
@@ -1015,7 +1051,7 @@ const ChartsFull = forwardRef<HTMLElement, ChartsProps>(function ChartsFull(
                 style={patternStyle(position)}
               >
                 <svg className="fkc-charts__swatch" viewBox="0 0 12 12" aria-hidden="true">
-                  <circle className="fkc-charts__dot" cx={6} cy={6} r={4} fill={seriesColor(position)} />
+                  {renderShape(position, 6, 6, 8)}
                 </svg>
                 <span>{categoryOf(rows[rowIndex]!)}</span>
                 <span className="fkc-charts__item-value">{format(value)}</span>
@@ -1049,7 +1085,7 @@ const ChartsFull = forwardRef<HTMLElement, ChartsProps>(function ChartsFull(
                 onBlur={() => setLegendSeries(null)}
               >
                 <svg className="fkc-charts__swatch" viewBox="0 0 12 12" aria-hidden="true">
-                  <circle className="fkc-charts__dot" cx={6} cy={6} r={4} fill={seriesColor(index)} />
+                  {renderShape(index, 6, 6, 8)}
                 </svg>
                 <span>{item.label}</span>
               </button>

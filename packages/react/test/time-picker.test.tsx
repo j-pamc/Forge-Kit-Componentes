@@ -216,10 +216,9 @@ describe('TimePicker — states', () => {
     expect(group.getAttribute('aria-describedby')).toBeTruthy();
   });
 
-  it('errorMessage takes precedence over the error string', () => {
-    render(<TimePicker label="Start time" error="Too early" errorMessage="Pick a later time" />);
+  it('shows the error string in the field error line', () => {
+    render(<TimePicker label="Start time" error="Pick a later time" />);
     expect(screen.getByText('Pick a later time').className).toContain('fkc-time-picker__error');
-    expect(screen.queryByText('Too early')).toBeNull();
   });
 
   it('disabled blocks the keyboard and removes segments from the tab order', () => {

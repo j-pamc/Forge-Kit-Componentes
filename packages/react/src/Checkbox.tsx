@@ -14,35 +14,10 @@ import {
 import { colorStyle, useContrastWarning } from './color-props';
 import { FieldMessages, useFieldMeta } from './field-meta';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
+import { splitControlProps } from './shared/control-props';
 
 export type CheckboxPart = 'control' | 'field' | 'indicator' | 'label';
 type CheckboxPartsProps = PartsProps<CheckboxPart>;
-
-/** Native `<input>` attributes that stay on the control; every other DOM prop goes to the root. */
-const CONTROL_PROPS = new Set([
-  'autoCapitalize',
-  'autoComplete',
-  'autoCorrect',
-  'autoFocus',
-  'enterKeyHint',
-  'form',
-  'inputMode',
-  'list',
-  'pattern',
-  'placeholder',
-  'readOnly',
-  'spellCheck'
-]);
-
-function splitRest(rest: Record<string, unknown>) {
-  const control: Record<string, unknown> = {};
-  const root: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(rest)) {
-    if (CONTROL_PROPS.has(key) || key.startsWith('aria-')) control[key] = value;
-    else root[key] = value;
-  }
-  return { control, root };
-}
 
 /**
  * A checkbox with an optional label, hint and error line. `className`, `style` and every other
@@ -82,8 +57,6 @@ export interface CheckboxProps
   label?: ReactNode;
   /** Error state or message; a truthy value sets `aria-invalid` on the field. */
   error?: boolean | string;
-  /** Explicit error message; overrides a string `error` and is linked by `aria-describedby`. */
-  errorMessage?: string;
   /** Help text linked by `aria-describedby`. */
   hint?: string;
   /** Control size, exposed as `data-fkc-size` on the root. */
@@ -112,7 +85,6 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     indeterminate = false,
     label,
     error,
-    errorMessage,
     hint,
     size = 'md',
     name,
@@ -130,14 +102,14 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     tooltip,
     ...rest
   } = props;
-  const { control: controlRest, root: rootRest } = splitRest(
+  const { control: controlRest, root: rootRest } = splitControlProps(
     rest as Record<string, unknown>
   );
   const reactId = useId();
   const fieldId = `${reactId}-field`;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const meta = useFieldMeta({ hint, error, errorMessage });
+  const meta = useFieldMeta({ hint, error });
   const describedBy =
     [controlRest['aria-describedby'] as string | undefined, meta.describedBy]
       .filter(Boolean)

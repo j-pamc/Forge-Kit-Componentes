@@ -1,7 +1,7 @@
 # Spec: VirtualList
 
 - Tier: A (Núcleo) · configKey: `components.defaults.VirtualList`
-- Spec source: WAI-ARIA list and listitem roles; WCAG 2.2 1.3.1, 2.1.1, 4.1.2
+- Spec source: WAI-ARIA listbox and option roles; WCAG 2.2 1.3.1, 2.1.1, 4.1.2
 - Status: approved for implementation (2026-11-14)
 - Contract: `packages/react/src/VirtualList/component.json`
 
@@ -12,9 +12,9 @@ A long list that renders only the visible rows, with correct scroll height and k
 ## 2. Structure DOM
 
 ```html
-<div class="fkc-virtual-list" role="list" tabindex="0" aria-label="List" aria-activedescendant="…-row-3">
+<div class="fkc-virtual-list" role="listbox" tabindex="0" aria-label="List" aria-activedescendant="…-row-3">
   <div class="fkc-virtual-list__spacer" aria-hidden="true"></div>
-  <div class="fkc-virtual-list__item" role="listitem" aria-setsize="1000" aria-posinset="4" data-fkc-active></div>
+  <div class="fkc-virtual-list__item" role="option" aria-setsize="1000" aria-posinset="4" data-fkc-active></div>
   <div class="fkc-virtual-list__spacer" aria-hidden="true"></div>
 </div>
 ```
@@ -27,7 +27,7 @@ Parts: `root`, `spacer`, `item`. Attributes: `data-fkc-active`.
 
 ## 4. Behaviour (testable rules)
 
-1. The container is `role="list"` with an accessible name; only the rows in the window plus `overscan` are in the DOM; two spacer elements keep the scrollbar proportional; every rendered row has `aria-setsize` and `aria-posinset`.
+1. The container is `role="listbox"` with an accessible name; only the rows in the window plus `overscan` are in the DOM; two spacer elements keep the scrollbar proportional; every rendered row has `aria-selected`, `aria-setsize` and `aria-posinset`.
 2. The window maths come from `useVirtualWindow` with the fixed `itemHeight` and `overscan`.
 3. The container is focusable (`tabIndex={0}`); ArrowDown/ArrowUp move the active row and update `aria-activedescendant`; PageUp/PageDown move by a page; Home/End jump to the first and last rows and scroll them into view with `scrollToIndex`.
 4. Changing `items` clamps the scroll position; an empty list renders no rows but keeps the label; the component never exceeds its container width.
@@ -64,7 +64,7 @@ The list keeps one tab stop and exposes the active row through `aria-activedesce
 
 ## 7. Required tests
 
-List role and accessible name; window plus overscan only; two spacers; `aria-setsize`/`aria-posinset`; scroll moves the window; ArrowDown/ArrowUp/PageUp/PageDown/Home/End and `onActiveChange`; scroll clamping when `items` shrinks; empty list keeps the label; width containment.
+Listbox role and accessible name; window plus overscan only; two spacers; `aria-setsize`/`aria-posinset`; scroll moves the window; ArrowDown/ArrowUp/PageUp/PageDown/Home/End and `onActiveChange`; scroll clamping when `items` shrinks; empty list keeps the label; width containment.
 
 ## 8. Provenance
 

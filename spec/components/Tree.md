@@ -61,7 +61,7 @@ Parts: `root`, `item`, `row`, `toggle`, `spacer`, `checkbox`, `label`, `group`; 
 
 ## 3. Props
 
-`nodes: TreeNode[]` (`{ id, label, children?, disabled?, cells? }`, required) · `columns?` (`{ id, header, align? }[]`; when present the tree renders as a treegrid and `cells` supplies each column) · `filterBar?` (`ReactElement<FilterBarProps>` cloned with `value`, `onChange` and `count`) · `filters?` / `defaultFilters?` / `onFiltersChange?` · `expanded?` / `defaultExpanded?` / `onExpandedChange?` · `selected?` / `defaultSelected?` / `onSelect?` · `checkable?` / `checked?` / `defaultChecked?` / `onChange?` (receives the checked id list) · `label?` (accessible name; defaults to the `tree.label` text, or `treeTable.label` in treegrid mode) · `caption?` (visible treegrid caption) · `size?: 'sm' | 'md'` (md).
+`items: TreeNode[]` (`{ id, label, children?, disabled?, cells? }`, required) · `columns?` (`{ id, header, align? }[]`; when present the tree renders as a treegrid and `cells` supplies each column) · `filterBar?` (`ReactElement<FilterBarProps>` cloned with `value`, `onChange` and `count`) · `filters?` / `defaultFilters?` / `onFiltersChange?` · `expanded?` / `defaultExpanded?` / `onExpandedChange?` · `selected?` / `defaultSelected?` / `onSelect?` · `checkable?` / `checked?` / `defaultChecked?` / `onChange?` (receives the checked id list) · `label?` (accessible name; defaults to the `tree.label` text, or `treeTable.label` in treegrid mode) · `caption?` (visible treegrid caption) · `size?: 'sm' | 'md'` (md).
 
 ## 4. Behaviour (testable rules)
 
@@ -83,7 +83,7 @@ Parts: `root`, `item`, `row`, `toggle`, `spacer`, `checkbox`, `label`, `group`; 
 ```tsx
 import { Tree } from '@forgekc/react';
 
-<Tree label="Files" nodes={nodes} defaultExpanded={['src']} checkable />
+<Tree label="Files" items={nodes} defaultExpanded={['src']} checkable />
 ```
 
 ### Treegrid mode (`columns`, merged from TreeTable)
@@ -98,7 +98,7 @@ import { FilterBar, Tree } from '@forgekc/react';
     { id: 'name', header: 'Item' },
     { id: 'cost', header: 'Cost', align: 'end' }
   ]}
-  nodes={[
+  items={[
     {
       id: 'dev',
       label: 'Development',

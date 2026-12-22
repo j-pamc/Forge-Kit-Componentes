@@ -87,8 +87,6 @@ export interface SliderProps
   hint?: string;
   /** Marks the field invalid; a string is also used as the visible message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the `error` string. */
-  errorMessage?: string;
   /** Fill the container instead of the intrinsic width (default false). */
   fullWidth?: boolean;
   /** Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color. */
@@ -251,7 +249,6 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(in
     name,
     hint,
     error,
-    errorMessage,
     fullWidth = false,
     color,
     background,
@@ -265,7 +262,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(in
     ...rest
   } = props;
   const { texts: ctxTexts } = useForgeKC();
-  const meta = useFieldMeta({ hint, error, errorMessage });
+  const meta = useFieldMeta({ hint, error });
   const rootRef = useRef<HTMLDivElement>(null);
   const setRootRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -284,14 +281,16 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(in
   });
   const current: SliderValue = isControlled ? value : inner;
   const range = Array.isArray(current);
+  // A range is always rendered low→high: [80, 20] must not produce crossed thumbs.
   const pair: [number, number] = range
-    ? (current as [number, number])
+    ? [Math.min((current as [number, number])[0], (current as [number, number])[1]), Math.max((current as [number, number])[0], (current as [number, number])[1])]
     : [current as number, current as number];
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   const safeMax = Math.max(min, max);
   const stepValue = step > 0 ? step : 1;
-  const decimals = decimalsOf(stepValue);
+  // Snapping must keep the decimals of both the step and the minimum: min=0.5, step=1 → 0.5, 1.5, …
+  const decimals = Math.max(decimalsOf(stepValue), decimalsOf(min));
   const allowed = (allowedProp ?? [])
     .filter((number) => Number.isFinite(number))
     .map((number) => clamp(number, min, safeMax))
@@ -545,6 +544,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(in
                 type="button"
                 aria-label={mark.label ?? String(mark.value)}
                 disabled={disabled}
+                tabIndex={-1}
                 onClick={() => selectMark(mark.value)}
                 onPointerDown={(event) => event.stopPropagation()}
               >

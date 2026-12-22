@@ -113,19 +113,19 @@
   }
 
   .fkc-toast[data-fkc-variant="success"] {
-    border-color: var(--fkc-color-success);
+    border-color: var(--fkc-color-success-text);
   }
 
   .fkc-toast[data-fkc-variant="error"] {
-    border-color: var(--fkc-color-danger);
+    border-color: var(--fkc-color-danger-text);
   }
 
   .fkc-toast[data-fkc-variant="warning"] {
-    border-color: var(--fkc-color-warning);
+    border-color: var(--fkc-color-warning-text);
   }
 
   .fkc-toast[data-fkc-variant="info"] {
-    border-color: var(--fkc-color-info);
+    border-color: var(--fkc-color-info-text);
   }
 
   .fkc-toast[data-fkc-variant="loading"] {
@@ -140,19 +140,19 @@
   }
 
   .fkc-toast[data-fkc-variant="success"] .fkc-toast__icon {
-    color: var(--fkc-color-success);
+    color: var(--fkc-color-success-text);
   }
 
   .fkc-toast[data-fkc-variant="error"] .fkc-toast__icon {
-    color: var(--fkc-color-danger);
+    color: var(--fkc-color-danger-text);
   }
 
   .fkc-toast[data-fkc-variant="warning"] .fkc-toast__icon {
-    color: var(--fkc-color-warning);
+    color: var(--fkc-color-warning-text);
   }
 
   .fkc-toast[data-fkc-variant="info"] .fkc-toast__icon {
-    color: var(--fkc-color-info);
+    color: var(--fkc-color-info-text);
   }
 
   .fkc-toast[data-fkc-variant="loading"] .fkc-toast__icon {

@@ -30,7 +30,7 @@ const item = (text: string) => {
 
 describe('Tree — structure and ARIA', () => {
   it('root is a tree with the label prop as accessible name', () => {
-    render(<Tree label="Files" nodes={NODES} />);
+    render(<Tree label="Files" items={NODES} />);
     const tree = screen.getByRole('tree');
     expect(tree.tagName).toBe('DIV');
     expect(tree.className).toContain('fkc-tree');
@@ -39,12 +39,12 @@ describe('Tree — structure and ARIA', () => {
   });
 
   it('defaults the accessible name to the registry text (tree.label)', () => {
-    render(<Tree nodes={NODES} />);
+    render(<Tree items={NODES} />);
     expect(screen.getByRole('tree').getAttribute('aria-label')).toBe('Tree');
   });
 
   it('treeitem carries level, setsize, posinset, expanded and selected', () => {
-    render(<Tree label="Files" nodes={NODES} defaultExpanded={['src']} />);
+    render(<Tree label="Files" items={NODES} defaultExpanded={['src']} />);
     const src = item('src');
     expect(src.getAttribute('role')).toBe('treeitem');
     expect(src.getAttribute('aria-level')).toBe('1');
@@ -64,7 +64,7 @@ describe('Tree — structure and ARIA', () => {
   });
 
   it('children sit inside a role group', () => {
-    render(<Tree label="Files" nodes={NODES} defaultExpanded={['src']} />);
+    render(<Tree label="Files" items={NODES} defaultExpanded={['src']} />);
     const group = item('src').querySelector('[role="group"]');
     expect(group).toBeTruthy();
     expect(group!.className).toContain('fkc-tree__group');
@@ -73,16 +73,16 @@ describe('Tree — structure and ARIA', () => {
   });
 
   it('size maps to the data attribute', () => {
-    const { rerender } = render(<Tree nodes={NODES} size="sm" />);
+    const { rerender } = render(<Tree items={NODES} size="sm" />);
     expect(screen.getByRole('tree').getAttribute('data-fkc-size')).toBe('sm');
-    rerender(<Tree nodes={NODES} />);
+    rerender(<Tree items={NODES} />);
     expect(screen.getByRole('tree').getAttribute('data-fkc-size')).toBe('md');
   });
 });
 
 describe('Tree — roving tabindex and navigation', () => {
   it('only one treeitem is in the tab order', () => {
-    render(<Tree label="Files" nodes={NODES} />);
+    render(<Tree label="Files" items={NODES} />);
     const all = screen.getAllByRole('treeitem');
     const tabbable = all.filter((node) => node.getAttribute('tabindex') === '0');
     expect(tabbable).toHaveLength(1);
@@ -90,7 +90,7 @@ describe('Tree — roving tabindex and navigation', () => {
   });
 
   it('ArrowDown and ArrowUp move between visible nodes', () => {
-    render(<Tree label="Files" nodes={NODES} />);
+    render(<Tree label="Files" items={NODES} />);
     fireEvent.keyDown(item('src'), { key: 'ArrowDown' });
     expect(document.activeElement).toBe(item('README.md'));
     expect(item('README.md').getAttribute('tabindex')).toBe('0');
@@ -103,7 +103,7 @@ describe('Tree — roving tabindex and navigation', () => {
   });
 
   it('ArrowRight expands a closed branch, then moves to the first child', () => {
-    render(<Tree label="Files" nodes={NODES} />);
+    render(<Tree label="Files" items={NODES} />);
     const src = item('src');
     expect(src.getAttribute('aria-expanded')).toBe('false');
     fireEvent.keyDown(src, { key: 'ArrowRight' });
@@ -113,7 +113,7 @@ describe('Tree — roving tabindex and navigation', () => {
   });
 
   it('ArrowLeft collapses an open branch or moves to the parent', () => {
-    render(<Tree label="Files" nodes={NODES} defaultExpanded={['src']} />);
+    render(<Tree label="Files" items={NODES} defaultExpanded={['src']} />);
     fireEvent.keyDown(item('app.tsx'), { key: 'ArrowLeft' });
     expect(document.activeElement).toBe(item('src'));
 
@@ -125,7 +125,7 @@ describe('Tree — roving tabindex and navigation', () => {
   it('mirrors ArrowRight and ArrowLeft under dir=rtl', () => {
     render(
       <div dir="rtl">
-        <Tree label="Files" nodes={NODES} />
+        <Tree label="Files" items={NODES} />
       </div>
     );
     const src = item('src');
@@ -136,7 +136,7 @@ describe('Tree — roving tabindex and navigation', () => {
   });
 
   it('Home and End go to the first and last visible node', () => {
-    render(<Tree label="Files" nodes={NODES} defaultExpanded={['src']} />);
+    render(<Tree label="Files" items={NODES} defaultExpanded={['src']} />);
     fireEvent.keyDown(item('src'), { key: 'End' });
     expect(document.activeElement).toBe(item('docs'));
     fireEvent.keyDown(item('docs'), { key: 'Home' });
@@ -144,7 +144,7 @@ describe('Tree — roving tabindex and navigation', () => {
   });
 
   it('* expands every sibling branch', () => {
-    render(<Tree label="Files" nodes={NODES} />);
+    render(<Tree label="Files" items={NODES} />);
     fireEvent.keyDown(item('README.md'), { key: '*' });
     expect(item('src').getAttribute('aria-expanded')).toBe('true');
     expect(item('docs').getAttribute('aria-expanded')).toBe('true');
@@ -155,7 +155,7 @@ describe('Tree — roving tabindex and navigation', () => {
     const onSelect = vi.fn();
     const onChange = vi.fn();
     const { rerender } = render(
-      <Tree label="Files" nodes={NODES} checkable onSelect={onSelect} onChange={onChange} />
+      <Tree label="Files" items={NODES} checkable onSelect={onSelect} onChange={onChange} />
     );
     fireEvent.keyDown(item('README.md'), { key: 'Enter' });
     expect(onSelect).toHaveBeenCalledWith('readme');
@@ -163,7 +163,7 @@ describe('Tree — roving tabindex and navigation', () => {
     expect(onChange).not.toHaveBeenCalled();
 
     rerender(
-      <Tree label="Files" nodes={NODES} checkable onSelect={onSelect} onChange={onChange} />
+      <Tree label="Files" items={NODES} checkable onSelect={onSelect} onChange={onChange} />
     );
     fireEvent.keyDown(item('README.md'), { key: ' ' });
     expect(onSelect).toHaveBeenCalledWith('readme');
@@ -176,7 +176,7 @@ describe('Tree — roving tabindex and navigation', () => {
     const { rerender } = render(
       <Tree
         label="Files"
-        nodes={NODES}
+        items={NODES}
         checkable
         checked={[]}
         onChange={onChange}
@@ -190,7 +190,7 @@ describe('Tree — roving tabindex and navigation', () => {
     rerender(
       <Tree
         label="Files"
-        nodes={NODES}
+        items={NODES}
         checkable
         checked={['readme']}
         onChange={onChange}
@@ -202,14 +202,14 @@ describe('Tree — roving tabindex and navigation', () => {
   it('reports expanded changes and respects the controlled expanded list', () => {
     const onExpandedChange = vi.fn();
     const { rerender } = render(
-      <Tree label="Files" nodes={NODES} onExpandedChange={onExpandedChange} />
+      <Tree label="Files" items={NODES} onExpandedChange={onExpandedChange} />
     );
     fireEvent.keyDown(item('src'), { key: 'ArrowRight' });
     expect(onExpandedChange).toHaveBeenCalledWith(['src']);
     expect(item('src').getAttribute('aria-expanded')).toBe('true');
 
     onExpandedChange.mockClear();
-    rerender(<Tree label="Files" nodes={NODES} expanded={[]} onExpandedChange={onExpandedChange} />);
+    rerender(<Tree label="Files" items={NODES} expanded={[]} onExpandedChange={onExpandedChange} />);
     fireEvent.keyDown(item('src'), { key: 'ArrowRight' });
     expect(onExpandedChange).toHaveBeenCalledWith(['src']);
     expect(item('src').getAttribute('aria-expanded')).toBe('false');
@@ -218,7 +218,7 @@ describe('Tree — roving tabindex and navigation', () => {
 
 describe('Tree — type-ahead', () => {
   it('focuses the next visible node that starts with the typed characters', () => {
-    render(<Tree label="Files" nodes={NODES} />);
+    render(<Tree label="Files" items={NODES} />);
     fireEvent.keyDown(item('src'), { key: 'r' });
     expect(document.activeElement).toBe(item('README.md'));
 
@@ -232,7 +232,7 @@ describe('Tree — type-ahead', () => {
       { id: 'b', label: 'beta', disabled: true },
       { id: 'c', label: 'bravo' }
     ];
-    render(<Tree label="Files" nodes={nodes} />);
+    render(<Tree label="Files" items={nodes} />);
     fireEvent.keyDown(item('alpha'), { key: 'b' });
     expect(document.activeElement).toBe(item('bravo'));
   });
@@ -245,7 +245,7 @@ describe('Tree — disabled nodes and wrapping', () => {
       { id: 'b', label: 'B', disabled: true },
       { id: 'c', label: 'C' }
     ];
-    render(<Tree label="Files" nodes={nodes} />);
+    render(<Tree label="Files" items={nodes} />);
     fireEvent.keyDown(item('A'), { key: 'ArrowDown' });
     expect(document.activeElement).toBe(item('C'));
     fireEvent.keyDown(item('C'), { key: 'ArrowUp' });
@@ -258,7 +258,7 @@ describe('Tree — disabled nodes and wrapping', () => {
       { id: 'a', label: 'Alpha' },
       { id: 'b', label: 'Beta', disabled: true }
     ];
-    render(<Tree label="Files" nodes={nodes} onSelect={onSelect} />);
+    render(<Tree label="Files" items={nodes} onSelect={onSelect} />);
     fireEvent.click(item('Beta'));
     fireEvent.keyDown(item('Beta'), { key: 'Enter' });
     expect(onSelect).not.toHaveBeenCalled();
@@ -282,7 +282,7 @@ describe('Tree — checkable state', () => {
     render(
       <Tree
         label="Files"
-        nodes={NODES}
+        items={NODES}
         checkable
         defaultExpanded={['src']}
         defaultChecked={['app']}
@@ -298,7 +298,7 @@ describe('Tree — checkable state', () => {
     render(
       <Tree
         label="Files"
-        nodes={NODES}
+        items={NODES}
         checkable
         defaultExpanded={['src']}
         defaultChecked={['app']}
@@ -315,7 +315,7 @@ describe('Tree — checkable state', () => {
   });
 
   it('renders the checkbox and toggle parts only where they apply', () => {
-    render(<Tree label="Files" nodes={NODES} checkable defaultExpanded={['src']} />);
+    render(<Tree label="Files" items={NODES} checkable defaultExpanded={['src']} />);
     expect(item('src').querySelector('.fkc-tree__toggle')).toBeTruthy();
     expect(item('src').querySelector('.fkc-tree__checkbox')).toBeTruthy();
     expect(item('app.tsx').querySelector('.fkc-tree__spacer')).toBeTruthy();
@@ -327,7 +327,7 @@ describe('Tree — registry texts', () => {
   it('reads tree.label from the provider context', () => {
     render(
       <ForgeKCProvider texts={{ 'tree.label': 'From provider' }}>
-        <Tree nodes={NODES} />
+        <Tree items={NODES} />
       </ForgeKCProvider>
     );
     expect(screen.getByRole('tree').getAttribute('aria-label')).toBe('From provider');
@@ -337,7 +337,7 @@ describe('Tree — registry texts', () => {
 describe('Tree — audit fixes', () => {
   it('unchecking one child unchecks its parent branch', () => {
     const onChange = vi.fn();
-    render(<Tree label="Files" nodes={NODES} checkable defaultExpanded={['src']} defaultChecked={['src', 'app', 'index']} onChange={onChange} />);
+    render(<Tree label="Files" items={NODES} checkable defaultExpanded={['src']} defaultChecked={['src', 'app', 'index']} onChange={onChange} />);
     const app = screen.getAllByRole('treeitem').find((item) => item.textContent === 'app.tsx')!;
     app.focus();
     fireEvent.keyDown(app, { key: ' ' });
@@ -351,7 +351,7 @@ describe('Tree — audit fixes', () => {
     render(
       <Tree
         label="Files"
-        nodes={NODES}
+        items={NODES}
         checkable
         defaultExpanded={['src']}
         checked={['src', 'app']}
@@ -368,12 +368,12 @@ describe('Tree — audit fixes', () => {
       { id: 'src', label: 'src', children: [{ id: 'app', label: 'app.tsx' }] }
     ];
     const { rerender } = render(
-      <Tree label="Files" nodes={nodes} defaultExpanded={['src']} />
+      <Tree label="Files" items={nodes} defaultExpanded={['src']} />
     );
     item('app.tsx').focus();
     expect(document.activeElement).toBe(item('app.tsx'));
 
-    rerender(<Tree label="Files" nodes={nodes} expanded={[]} />);
+    rerender(<Tree label="Files" items={nodes} expanded={[]} />);
     expect(screen.queryByText('app.tsx')).toBeNull();
     expect(document.activeElement).toBe(item('src'));
   });
@@ -423,7 +423,7 @@ describe('Tree — columns (treegrid mode)', () => {
         label="Budget"
         caption="Project budget"
         columns={TABLE_COLUMNS}
-        nodes={TABLE_NODES}
+        items={TABLE_NODES}
         defaultExpanded={['dev']}
       />
     );
@@ -455,7 +455,7 @@ describe('Tree — columns (treegrid mode)', () => {
   });
 
   it('renders only visible rows with an indent and a named expand button', () => {
-    render(<Tree label="Budget" columns={TABLE_COLUMNS} nodes={TABLE_NODES} />);
+    render(<Tree label="Budget" columns={TABLE_COLUMNS} items={TABLE_NODES} />);
 
     expect(screen.queryByText('Frontend')).toBeNull();
     const dev = gridRow('Development');
@@ -471,13 +471,13 @@ describe('Tree — columns (treegrid mode)', () => {
   });
 
   it('defaults the accessible name to treeTable.label and accepts the provider override', () => {
-    const { unmount } = render(<Tree columns={TABLE_COLUMNS} nodes={TABLE_NODES} />);
+    const { unmount } = render(<Tree columns={TABLE_COLUMNS} items={TABLE_NODES} />);
     expect(screen.getByRole('treegrid').getAttribute('aria-label')).toBe('Tree table');
     unmount();
 
     render(
       <ForgeKCProvider texts={{ 'treeTable.label': 'From provider' }}>
-        <Tree columns={TABLE_COLUMNS} nodes={TABLE_NODES} />
+        <Tree columns={TABLE_COLUMNS} items={TABLE_NODES} />
       </ForgeKCProvider>
     );
     expect(screen.getByRole('treegrid').getAttribute('aria-label')).toBe('From provider');
@@ -488,7 +488,7 @@ describe('Tree — columns (treegrid mode)', () => {
       <Tree
         label="Budget"
         columns={TABLE_COLUMNS}
-        nodes={TABLE_NODES}
+        items={TABLE_NODES}
         defaultExpanded={['dev']}
       />
     );
@@ -510,7 +510,7 @@ describe('Tree — columns (treegrid mode)', () => {
       <Tree
         label="Budget"
         columns={TABLE_COLUMNS}
-        nodes={TABLE_NODES}
+        items={TABLE_NODES}
         defaultExpanded={['dev']}
       />
     );
@@ -537,7 +537,7 @@ describe('Tree — columns (treegrid mode)', () => {
         <Tree
           label="Budget"
           columns={TABLE_COLUMNS}
-          nodes={TABLE_NODES}
+          items={TABLE_NODES}
           defaultExpanded={['dev']}
         />
       </div>
@@ -560,7 +560,7 @@ describe('Tree — columns (treegrid mode)', () => {
       <Tree
         label="Budget"
         columns={TABLE_COLUMNS}
-        nodes={TABLE_NODES}
+        items={TABLE_NODES}
         onSelect={onSelect}
       />
     );
@@ -582,7 +582,7 @@ describe('Tree — columns (treegrid mode)', () => {
       <Tree
         label="Budget"
         columns={TABLE_COLUMNS}
-        nodes={TABLE_NODES}
+        items={TABLE_NODES}
         filterBar={<FilterBar fields={tableFields} />}
         filters={{
           search: '',
@@ -600,6 +600,33 @@ describe('Tree — columns (treegrid mode)', () => {
     expect(screen.getByText('1 results')).toBeTruthy();
   });
 
+  it('applies filters in tree mode, keeps ancestors and auto-expands them', () => {
+    render(
+      <Tree
+        label="Files"
+        items={[
+          {
+            id: 'alpha',
+            label: 'Alpha',
+            children: [
+              { id: 'alpha-one', label: 'Alpha one' },
+              { id: 'other', label: 'Other' }
+            ]
+          },
+          { id: 'beta', label: 'Beta' }
+        ]}
+        filters={{ search: 'Alpha one', filters: [] }}
+      />
+    );
+
+    expect(screen.getByText('Alpha')).toBeTruthy();
+    expect(screen.getByText('Alpha one')).toBeTruthy();
+    expect(screen.queryByText('Other')).toBeNull();
+    expect(screen.queryByText('Beta')).toBeNull();
+    const branch = screen.getByText('Alpha').closest('[role="treeitem"]');
+    expect(branch?.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('reports expanded and filter changes from the composed bar', () => {
     const onExpandedChange = vi.fn();
     const onFiltersChange = vi.fn();
@@ -607,7 +634,7 @@ describe('Tree — columns (treegrid mode)', () => {
       <Tree
         label="Budget"
         columns={TABLE_COLUMNS}
-        nodes={TABLE_NODES}
+        items={TABLE_NODES}
         filterBar={
           <FilterBar
             fields={tableFields}
@@ -641,7 +668,7 @@ describe('Tree — columns (treegrid mode)', () => {
 
   it('resets the active column to the first one when columns change (T1312)', () => {
     const { rerender } = render(
-      <Tree label="Budget" columns={TABLE_COLUMNS} nodes={TABLE_NODES} />
+      <Tree label="Budget" columns={TABLE_COLUMNS} items={TABLE_NODES} />
     );
     fireEvent.keyDown(gridCell('Operations'), { key: 'ArrowRight' });
     expect(gridCell('Operations', 'cost').getAttribute('tabindex')).toBe('0');
@@ -653,7 +680,7 @@ describe('Tree — columns (treegrid mode)', () => {
           { id: 'label', header: 'Label' },
           { id: 'cost', header: 'Cost', align: 'end' }
         ]}
-        nodes={TABLE_NODES}
+        items={TABLE_NODES}
       />
     );
     expect(gridCell('Operations', 'label').getAttribute('tabindex')).toBe('0');
@@ -681,7 +708,7 @@ describe('Tree — columns (treegrid mode)', () => {
       <Tree
         label="Budget"
         columns={TABLE_COLUMNS}
-        nodes={nodes}
+        items={nodes}
         defaultExpanded={['dev', 'team']}
       />
     );
@@ -690,7 +717,7 @@ describe('Tree — columns (treegrid mode)', () => {
     expect(document.activeElement).toBe(gridCell('QA'));
 
     rerender(
-      <Tree label="Budget" columns={TABLE_COLUMNS} nodes={nodes} expanded={[]} />
+      <Tree label="Budget" columns={TABLE_COLUMNS} items={nodes} expanded={[]} />
     );
     expect(screen.queryByText('QA')).toBeNull();
     expect(document.activeElement).toBe(gridCell('Development'));
@@ -702,7 +729,7 @@ describe('Tree — customization contract', () => {
     const config = { components: { defaults: { Tree: { size: 'sm' } } } };
     const { unmount } = render(
       <ForgeKCProvider config={config}>
-        <Tree label="Files" nodes={NODES} />
+        <Tree label="Files" items={NODES} />
       </ForgeKCProvider>
     );
     expect(screen.getByRole('tree').getAttribute('data-fkc-size')).toBe('sm');
@@ -710,7 +737,7 @@ describe('Tree — customization contract', () => {
 
     render(
       <ForgeKCProvider config={config}>
-        <Tree label="Files" nodes={NODES} size="md" />
+        <Tree label="Files" items={NODES} size="md" />
       </ForgeKCProvider>
     );
     expect(screen.getByRole('tree').getAttribute('data-fkc-size')).toBe('md');
@@ -720,7 +747,7 @@ describe('Tree — customization contract', () => {
     const { container } = render(
       <Tree
         label="Files"
-        nodes={NODES}
+        items={NODES}
         classNames={{ item: 'item-class' }}
         styles={{ item: { opacity: 0.5 } }}
       />
@@ -735,7 +762,7 @@ describe('Tree — customization contract', () => {
 
   it('unstyled removes the fkc-tree classes but keeps data attributes and ARIA', () => {
     const { container } = render(
-      <Tree unstyled className="app-tree" label="Files" nodes={NODES} />
+      <Tree unstyled className="app-tree" label="Files" items={NODES} />
     );
     const tree = screen.getByRole('tree') as HTMLElement;
     expect(tree.className).toBe('app-tree');
@@ -749,7 +776,7 @@ describe('Tree — customization contract', () => {
     const { container } = render(
       <Tree
         label="Files"
-        nodes={NODES}
+        items={NODES}
         style={{ marginTop: 4 }}
         color="--brand-ink"
         background="#0b5fff"

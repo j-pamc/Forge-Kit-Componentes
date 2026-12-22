@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useLayoutEffect, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 
 export interface VirtualWindowOptions {
   count: number;
@@ -38,6 +38,7 @@ export function useVirtualWindow({
   const [scrollTop, setScrollTop] = useState(0);
   const [viewport, setViewport] = useState(0);
   const [rowHeight, setRowHeight] = useState(estimate);
+  const [padTop, setPadTop] = useState(0);
 
   // Sync measurements after every render; setState only fires when a value changed.
   useLayoutEffect(() => {
@@ -45,12 +46,28 @@ export function useVirtualWindow({
     if (!enabled || !node) return;
     if (node.scrollTop !== scrollTop) setScrollTop(node.scrollTop);
     if (node.clientHeight !== viewport) setViewport(node.clientHeight);
+    // Container padding shifts every offset, so it must be measured, not assumed zero.
+    const paddingTop = Number.parseFloat(getComputedStyle(node).paddingBlockStart) || 0;
+    if (Math.abs(paddingTop - padTop) > 0.5) setPadTop(paddingTop);
     const first = node.querySelector<HTMLElement>(rowSelector);
     // Row pitch = height + the gap below it (cards are spaced with margin, table rows have none).
     const gap = first ? Number.parseFloat(getComputedStyle(first).marginBlockEnd) || 0 : 0;
     const height = first ? first.getBoundingClientRect().height + gap : 0;
     if (height > 0 && Math.abs(height - rowHeight) > 0.5) setRowHeight(height);
   });
+
+  // The viewport changes on window/container resize, not only on scroll.
+  useEffect(() => {
+    if (!enabled) return;
+    const node = listRef.current;
+    if (!node || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      const next = node.clientHeight;
+      setViewport((current) => (next === current ? current : next));
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [enabled, listRef]);
 
   const onScroll = useCallback(() => {
     const node = listRef.current;
@@ -64,10 +81,10 @@ export function useVirtualWindow({
       const style = getComputedStyle(node);
       const before = Number.parseFloat(style.paddingBlockStart) || 0;
       const after = Number.parseFloat(style.paddingBlockEnd) || 0;
-      const top = before + index * rowHeight;
-      if (top - before < node.scrollTop) node.scrollTop = top - before;
-      else if (top + rowHeight + after > node.scrollTop + node.clientHeight) {
-        node.scrollTop = top + rowHeight + after - node.clientHeight;
+      const top = index * rowHeight;
+      if (top < node.scrollTop) node.scrollTop = top;
+      else if (before + top + rowHeight + after > node.scrollTop + node.clientHeight) {
+        node.scrollTop = before + top + rowHeight + after - node.clientHeight;
       }
     },
     [listRef, rowHeight]
@@ -76,8 +93,9 @@ export function useVirtualWindow({
   // A row height of 0 (or less) would divide by zero: measure with at least one pixel.
   const unit = Math.max(1, rowHeight);
   const view = viewport || unit * 10;
-  const start = enabled ? Math.max(0, Math.floor(scrollTop / unit) - overscan) : 0;
-  const end = enabled ? Math.min(count, Math.ceil((scrollTop + view) / unit) + overscan) : count;
+  const scrolled = Math.max(0, scrollTop - padTop);
+  const start = enabled ? Math.max(0, Math.floor(scrolled / unit) - overscan) : 0;
+  const end = enabled ? Math.min(count, Math.ceil((scrolled + view) / unit) + overscan) : count;
   return {
     start,
     end,

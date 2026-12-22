@@ -17,7 +17,6 @@ Two lists that move items between an available pane and a chosen pane with expli
 | --- | --- | --- | --- |
 | hint | string | — | Help text rendered after the control and linked by `aria-describedby` |
 | error | boolean \| string | — | Marks the group invalid (`aria-invalid` on the root); a string is also the message |
-| errorMessage | string | — | Visible error message; takes precedence over a string `error` |
 | required | boolean | false | `aria-required` on the group and the shared `*` marker (visually hidden, since the group has no visible label) |
 | disabled | boolean | false | Disables the search fields, the buttons and every option, and sets `data-fkc-disabled` on the root |
 | name | string | — | One hidden input per chosen id, in `items` order, so a native form submits them |

@@ -7,7 +7,7 @@ const meta = {
   tags: ['autodocs'],
   args: {
     label: 'Company',
-    defaultValue: {
+    value: {
       id: 'ada',
       label: 'Ada Lovelace',
       role: 'CEO',
@@ -44,7 +44,7 @@ export const Mind: Story = {
   args: {
     label: 'Launch plan',
     layout: 'mind',
-    defaultValue: {
+    value: {
       id: 'launch',
       label: 'Launch',
       children: [
@@ -96,7 +96,7 @@ export const Realistic: Story = {
     orientation: 'horizontal',
     collapsible: true,
     defaultCollapsed: ['success'],
-    defaultValue: {
+    value: {
       id: 'sponsor',
       label: 'Dora Chen',
       role: 'Executive sponsor',

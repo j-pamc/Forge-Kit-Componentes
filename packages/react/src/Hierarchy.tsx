@@ -44,12 +44,8 @@ export interface HierarchyProps
     | 'onChange'
   >,
     HierarchyPartsProps {
-  /** Root node of the hierarchy. */
-  value?: HierarchyNode;
-  /** Root node used when the component is uncontrolled. */
-  defaultValue?: HierarchyNode;
-  /** Edit mode only: receives the new root after each change. The viewer does not call it yet. */
-  onChange?: (root: HierarchyNode) => void;
+  /** Root node of the hierarchy (view-only). */
+  value: HierarchyNode;
   /** Org draws cards with a tree layout; mind draws a central idea with branches on both sides. */
   layout?: 'org' | 'mind';
   /** Org only: vertical puts children below, horizontal beside the parent. */
@@ -221,7 +217,6 @@ export const Hierarchy = forwardRef<HTMLElement, HierarchyProps>(function Hierar
   const part = useParts<'root'>('hierarchy', props);
   const {
     value,
-    defaultValue,
     layout = 'org',
     orientation = 'vertical',
     collapsible = layout === 'mind',
@@ -229,7 +224,6 @@ export const Hierarchy = forwardRef<HTMLElement, HierarchyProps>(function Hierar
     selected,
     defaultSelected,
     onSelect,
-    onChange: _onChange,
     label,
     nodeWidth,
     nodeHeight,
@@ -247,8 +241,7 @@ export const Hierarchy = forwardRef<HTMLElement, HierarchyProps>(function Hierar
     ...rest
   } = props as HierarchyInternalProps;
   const { texts: ctxTexts } = useForgeKC();
-  const [initialRoot] = useState(defaultValue);
-  const root = value ?? initialRoot;
+  const root = value;
   const [collapsedState, setCollapsed] = useState<Set<string>>(() => new Set(defaultCollapsed ?? []));
   // Without collapsible every branch is shown, whatever was collapsed earlier.
   const collapsed = useMemo(() => (collapsible ? collapsedState : EMPTY), [collapsible, collapsedState]);

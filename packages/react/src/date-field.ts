@@ -64,9 +64,25 @@ export function assemble(segments: Segments): ISODate | null {
 export const isComplete = (segments: Segments): boolean =>
   segments.day.length > 0 && segments.month.length > 0 && segments.year.length > 0;
 
-/** Digits only, capped to the slot length (spec rule 1). */
+/**
+ * Maps any Unicode decimal digit (Arabic-Indic, Devanagari, …) to ASCII 0-9.
+ * `\p{Nd}` blocks are ten consecutive code points, so the offset inside the block is the digit.
+ */
+export function normalizeDigits(value: string): string {
+  let out = '';
+  for (const char of value) {
+    if (!/\p{Nd}/u.test(char)) continue;
+    let code = char.codePointAt(0)!;
+    const end = code;
+    while (code > 0 && /\p{Nd}/u.test(String.fromCodePoint(code - 1))) code -= 1;
+    out += String(end - code);
+  }
+  return out;
+}
+
+/** Digits only (any script), capped to the slot length (spec rule 1). */
 export function sanitize(part: Part, raw: string): string {
-  return raw.replace(/\D/g, '').slice(0, MAX_LENGTH[part]);
+  return normalizeDigits(raw).slice(0, MAX_LENGTH[part]);
 }
 
 /** Regions whose week starts on Sunday when `Intl.Locale#weekInfo` is unavailable. */

@@ -189,6 +189,12 @@
     margin: 0;
   }
 
+  .fkc-gantt__link {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--fkc-space-2);
+  }
+
   .fkc-gantt__fact {
     display: grid;
     grid-template-columns: minmax(var(--fkc-size-64), max-content) 1fr;

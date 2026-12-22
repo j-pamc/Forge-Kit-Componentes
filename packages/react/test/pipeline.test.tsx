@@ -42,6 +42,17 @@ describe('Pipeline — layout (rule 1)', () => {
     expect(document.querySelectorAll('.fkc-diagram__node')).toHaveLength(2);
   });
 
+  it('forwards Diagram selection and sizing without leaking props to the DOM', () => {
+    const { container } = render(
+      <Pipeline stages={stages} defaultSelected="test" fitKey="board" nodeWidth={210} nodeHeight={96} />
+    );
+    expect(node('test').getAttribute('data-fkc-selected')).toBe('');
+    const root = container.querySelector('.fkc-pipeline') as HTMLElement;
+    expect(root.hasAttribute('defaultselected')).toBe(false);
+    expect(root.hasAttribute('fitkey')).toBe(false);
+    expect(root.hasAttribute('nodewidth')).toBe(false);
+  });
+
   it('the name falls back to the registry', () => {
     render(<Pipeline stages={stages} />);
     expect(screen.getByRole('group', { name: 'Pipeline' })).toBeTruthy();
@@ -194,6 +205,25 @@ describe('Pipeline — more features (PL1)', () => {
     expect(onOpenLog).toHaveBeenCalledWith('build', undefined);
   });
 
+  it('does not open the action menu when no retry/open-log callback exists', () => {
+    const onSelect = vi.fn();
+    render(<Pipeline stages={ci} onSelect={onSelect} />);
+    fireEvent.click(screen.getByRole('button', { name: /Build.*Succeeded/ }));
+    expect(onSelect).toHaveBeenCalledWith('build');
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('closes the action menu on Escape and on an outside press', () => {
+    render(<Pipeline stages={ci} onRetry={vi.fn()} onOpenLog={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Build.*Succeeded/ }));
+    expect(screen.getByRole('menu')).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Build.*Succeeded/ }));
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   it('calls onOpen as well as onSelect when a stage is activated', () => {
     const onSelect = vi.fn();
     const onOpen = vi.fn();
@@ -210,6 +240,13 @@ describe('Pipeline — more features (PL1)', () => {
     rerender(<Pipeline stages={ci} density="detailed" />);
     expect(container.querySelector('.fkc-pipeline')!.getAttribute('data-fkc-density')).toBe('detailed');
     expect(node('build').textContent).toContain('09:00');
+  });
+
+  it('compact density keeps only the label and the status', () => {
+    render(<Pipeline stages={ci} density="compact" />);
+    expect(node('build').textContent).not.toContain('09:00');
+    expect(node('e2e').textContent).not.toContain('48s');
+    expect(node('e2e').querySelector('.fkc-pipeline__progress')).toBeNull();
   });
 
   it('shows a legend of the five statuses', () => {

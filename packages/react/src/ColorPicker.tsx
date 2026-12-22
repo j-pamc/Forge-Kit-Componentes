@@ -112,8 +112,6 @@ export interface ColorPickerProps
   name?: string;
   /** Marks the value fields invalid; a string is also used as the message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the `error` string. */
-  errorMessage?: string;
   /** Preset colours shown as swatches; defaults to the chart tokens plus black and white. */
   swatches?: string[];
   /** Reference colour for the optional contrast badge. */
@@ -197,7 +195,6 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(function
     readOnly = false,
     name,
     error,
-    errorMessage,
     swatches,
     contrastWith,
     texts,
@@ -271,7 +268,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(function
 
   const localError = localInvalid ? text('invalidHex') : undefined;
   const meta = useFieldMeta(
-    { hint, error: localError ?? error, errorMessage },
+    { hint, error: localError ?? error },
     { alsoInvalid: localInvalid, extra: [unsupported ? unknownHintId : undefined] }
   );
 

@@ -36,7 +36,7 @@ describe('Kanban — region, columns and limit (spec rule 1)', () => {
           { id: 'todo', title: 'To do' },
           { id: 'doing', title: 'Doing', limit: 2 }
         ]}
-        cards={[
+        items={[
           { id: 'a', columnId: 'todo', title: 'Write spec' },
           { id: 'b', columnId: 'doing', title: 'Build component' },
           { id: 'c', columnId: 'doing', title: 'Review' }
@@ -71,7 +71,7 @@ describe('Kanban — region, columns and limit (spec rule 1)', () => {
           { id: 'todo', title: 'To do' },
           { id: 'doing', title: 'Doing', limit: 1 }
         ]}
-        cards={[
+        items={[
           { id: 'a', columnId: 'todo', title: 'Write spec' },
           { id: 'b', columnId: 'doing', title: 'Build component' }
         ]}
@@ -86,12 +86,67 @@ describe('Kanban — region, columns and limit (spec rule 1)', () => {
     expect(onMove).not.toHaveBeenCalled();
     expect(live().textContent).toBe('Limit reached');
   });
+
+  it('counts filtered-out cards against the WIP limit', () => {
+    const onMove = vi.fn();
+    render(
+      <Kanban
+        label="Sprint board"
+        columns={[
+          { id: 'todo', title: 'To do' },
+          { id: 'doing', title: 'Doing', limit: 2 }
+        ]}
+        items={[
+          { id: 'a', columnId: 'todo', title: 'Write spec' },
+          { id: 'b', columnId: 'doing', title: 'Build component' },
+          { id: 'c', columnId: 'doing', title: 'Review' }
+        ]}
+        filters={{ search: 'Write', filters: [] }}
+        onMove={onMove}
+      />
+    );
+
+    const card = cardEl('Write spec');
+    card.focus();
+    fireEvent.keyDown(card, { key: 'ArrowRight', altKey: true });
+
+    expect(onMove).not.toHaveBeenCalled();
+    expect(live().textContent).toBe('Limit reached');
+  });
+
+  it('Space grabs with an announcement, Escape cancels and Enter does not start a drag', () => {
+    render(
+      <Kanban
+        label="Sprint board"
+        columns={[
+          { id: 'todo', title: 'To do' },
+          { id: 'doing', title: 'Doing' }
+        ]}
+        items={[{ id: 'a', columnId: 'todo', title: 'Write spec' }]}
+      />
+    );
+    const card = cardEl('Write spec');
+
+    fireEvent.keyDown(card, { key: 'Enter' });
+    expect(live().textContent).not.toContain('Picked up');
+
+    fireEvent.keyDown(card, { key: ' ' });
+    expect(live().textContent).toContain('Picked up Write spec');
+
+    fireEvent.keyDown(card, { key: 'Escape' });
+    expect(live().textContent).toContain('Move cancelled');
+  });
+
+  it('the instructions mention the Space grab', () => {
+    render(<Kanban label="Sprint board" columns={[]} items={[]} />);
+    expect(document.querySelector('.fkc-visually-hidden')?.textContent).toContain('Space picks up');
+  });
 });
 
 describe('Kanban — pointer moves (spec rule 2)', () => {
   it('pointerdown, pointermove and pointerup drop the card in the tracked column', () => {
     const onMove = vi.fn();
-    render(<Kanban label="Sprint board" columns={columns} cards={cards} onMove={onMove} />);
+    render(<Kanban label="Sprint board" columns={columns} items={cards} onMove={onMove} />);
 
     const card = cardEl('Write spec');
     const done = columnEl('done');
@@ -112,7 +167,7 @@ describe('Kanban — pointer moves (spec rule 2)', () => {
 describe('Kanban — keyboard and menu moves (spec rule 3)', () => {
   it('every card has a Move to menu with the other columns; choosing one appends', () => {
     const onMove = vi.fn();
-    render(<Kanban label="Sprint board" columns={columns} cards={cards} onMove={onMove} />);
+    render(<Kanban label="Sprint board" columns={columns} items={cards} onMove={onMove} />);
 
     const moveButtons = screen.getAllByRole('button', { name: 'Move to' });
     expect(moveButtons).toHaveLength(2);
@@ -135,7 +190,7 @@ describe('Kanban — keyboard and menu moves (spec rule 3)', () => {
   it('Alt+ArrowRight and Alt+ArrowLeft move to the neighbouring column (mirrored in RTL)', () => {
     const onMove = vi.fn();
     const { unmount } = render(
-      <Kanban label="Sprint board" columns={columns} cards={cards} onMove={onMove} />
+      <Kanban label="Sprint board" columns={columns} items={cards} onMove={onMove} />
     );
     const leftToRight = cardEl('Write spec');
     leftToRight.focus();
@@ -150,7 +205,7 @@ describe('Kanban — keyboard and menu moves (spec rule 3)', () => {
 
     render(
       <div dir="rtl">
-        <Kanban label="Sprint board" columns={columns} cards={cards} onMove={onMove} />
+        <Kanban label="Sprint board" columns={columns} items={cards} onMove={onMove} />
       </div>
     );
     const rightToLeft = cardEl('Write spec');
@@ -170,7 +225,7 @@ describe('Kanban — keyboard and menu moves (spec rule 3)', () => {
       { id: 'a', columnId: 'todo', title: 'Write spec' },
       { id: 'c', columnId: 'todo', title: 'Review' }
     ];
-    const { rerender } = render(<Kanban label="Sprint board" columns={columns} cards={twoCards} onMove={onMove} />);
+    const { rerender } = render(<Kanban label="Sprint board" columns={columns} items={twoCards} onMove={onMove} />);
 
     const review = cardEl('Review');
     review.focus();
@@ -183,7 +238,7 @@ describe('Kanban — keyboard and menu moves (spec rule 3)', () => {
     });
 
     // an unapplied move is dropped when the consumer sends a fresh cards array
-    rerender(<Kanban label="Sprint board" columns={columns} cards={[...twoCards]} onMove={onMove} />);
+    rerender(<Kanban label="Sprint board" columns={columns} items={[...twoCards]} onMove={onMove} />);
     const spec = cardEl('Write spec');
     spec.focus();
     fireEvent.keyDown(spec, { key: 'ArrowDown', altKey: true });
@@ -194,7 +249,7 @@ describe('Kanban — keyboard and menu moves (spec rule 3)', () => {
       index: 1
     });
 
-    rerender(<Kanban label="Sprint board" columns={columns} cards={[...twoCards]} onMove={onMove} />);
+    rerender(<Kanban label="Sprint board" columns={columns} items={[...twoCards]} onMove={onMove} />);
     const calls = onMove.mock.calls.length;
     fireEvent.keyDown(cardEl('Write spec'), { key: 'ArrowUp', altKey: true });
     expect(onMove).toHaveBeenCalledTimes(calls);
@@ -208,7 +263,7 @@ describe('Kanban — announcements and focus (spec rule 4)', () => {
       <Kanban
         label="Sprint board"
         columns={columns}
-        cards={current}
+        items={current}
         onMove={(move) => {
           onMove?.(move);
           setCurrent((previous) => {
@@ -249,7 +304,7 @@ describe('Kanban — announcements and focus (spec rule 4)', () => {
           { id: 'doing', title: 'Doing', limit: 1 },
           { id: 'done', title: 'Done' }
         ]}
-        cards={cards}
+        items={cards}
         onMove={onMove}
         texts={{
           moveTo: 'Move card',
@@ -272,7 +327,7 @@ describe('Kanban — announcements and focus (spec rule 4)', () => {
   it('reads provider texts when the prop omits them', () => {
     render(
       <ForgeKCProvider texts={{ 'kanban.moveTo': 'From provider' }}>
-        <Kanban label="Sprint board" columns={columns} cards={cards} />
+        <Kanban label="Sprint board" columns={columns} items={cards} />
       </ForgeKCProvider>
     );
     expect(screen.getAllByRole('button', { name: 'From provider' })).toHaveLength(2);
@@ -284,7 +339,7 @@ describe('Kanban — announcements and focus (spec rule 4)', () => {
       <Kanban
         label="Sprint board"
         columns={columns}
-        cards={cards}
+        items={cards}
         onOpen={onOpen}
       />
     );
@@ -296,7 +351,7 @@ describe('Kanban — announcements and focus (spec rule 4)', () => {
 describe('Kanban — horizontal scrolling (spec rule 5)', () => {
   it('the board is a scroll container and columns use a minimum inline size token', () => {
     const { container } = render(
-      <Kanban label="Sprint board" columns={columns} cards={cards} />
+      <Kanban label="Sprint board" columns={columns} items={cards} />
     );
     expect(container.querySelector('.fkc-kanban__board')).toBeTruthy();
 
@@ -315,12 +370,12 @@ describe('Kanban — horizontal scrolling (spec rule 5)', () => {
 describe('Kanban — audit fixes', () => {
   it('announces the same move again when it is repeated', () => {
     const onMove = vi.fn();
-    const { rerender } = render(<Kanban label="Board" columns={columns} cards={cards} onMove={onMove} />);
+    const { rerender } = render(<Kanban label="Board" columns={columns} items={cards} onMove={onMove} />);
     const card = cardEl('Write spec');
     fireEvent.keyDown(card, { key: 'ArrowRight', altKey: true });
     const first = live().textContent;
     // the consumer did not apply the move: a fresh cards array puts the board back
-    rerender(<Kanban label="Board" columns={columns} cards={[...cards]} onMove={onMove} />);
+    rerender(<Kanban label="Board" columns={columns} items={[...cards]} onMove={onMove} />);
     fireEvent.keyDown(cardEl('Write spec'), { key: 'ArrowRight', altKey: true });
     const second = live().textContent;
     expect(first).toBeTruthy();
@@ -330,7 +385,7 @@ describe('Kanban — audit fixes', () => {
 
   it('a cancelled pointer gesture leaves no stale drag', () => {
     const onMove = vi.fn();
-    render(<Kanban label="Board" columns={columns} cards={cards} onMove={onMove} />);
+    render(<Kanban label="Board" columns={columns} items={cards} onMove={onMove} />);
     const board = document.querySelector('.fkc-kanban') as HTMLElement;
     const handle = cardEl('Write spec');
     fireEvent.pointerDown(handle, { pointerId: 1, button: 0 });
@@ -347,7 +402,7 @@ describe('Kanban — customization contract', () => {
     };
     const { unmount } = render(
       <ForgeKCProvider config={config}>
-        <Kanban label="Board" columns={columns} cards={cards} />
+        <Kanban label="Board" columns={columns} items={cards} />
       </ForgeKCProvider>
     );
     const root = document.querySelector('.fkc-kanban') as HTMLElement;
@@ -357,7 +412,7 @@ describe('Kanban — customization contract', () => {
 
     render(
       <ForgeKCProvider config={config}>
-        <Kanban label="Board" columns={columns} cards={cards} density="comfortable" readOnly={false} />
+        <Kanban label="Board" columns={columns} items={cards} density="comfortable" readOnly={false} />
       </ForgeKCProvider>
     );
     const explicit = document.querySelector('.fkc-kanban') as HTMLElement;
@@ -370,7 +425,7 @@ describe('Kanban — customization contract', () => {
       <Kanban
         label="Board"
         columns={columns}
-        cards={cards}
+        items={cards}
         className="root-class"
         classNames={{ root: 'named-root', board: 'board-class', column: 'column-class', card: 'card-class' }}
       />
@@ -386,7 +441,7 @@ describe('Kanban — customization contract', () => {
 
   it('unstyled removes the fkc-* classes but keeps data-* and ARIA', () => {
     render(
-      <Kanban unstyled className="app-kanban" label="Board" columns={columns} cards={cards} />
+      <Kanban unstyled className="app-kanban" label="Board" columns={columns} items={cards} />
     );
     const root = document.querySelector('div.app-kanban') as HTMLElement;
     expect(root.className).toBe('app-kanban');
@@ -402,7 +457,7 @@ describe('Kanban — customization contract', () => {
       <Kanban
         label="Board"
         columns={columns}
-        cards={cards}
+        items={cards}
         data-testid="kanban-root"
         style={{ width: '40rem' }}
         styles={{ card: { color: 'red' } }}
@@ -416,7 +471,7 @@ describe('Kanban — customization contract', () => {
 
   it('feeds color and background into the component tokens', () => {
     render(
-      <Kanban label="Board" columns={columns} cards={cards} color="#111111" background="--brand-bg" />
+      <Kanban label="Board" columns={columns} items={cards} color="#111111" background="--brand-bg" />
     );
     const root = document.querySelector('.fkc-kanban') as HTMLElement;
     expect(root.style.getPropertyValue('--fkc-kanban-fg')).toBe('#111111');

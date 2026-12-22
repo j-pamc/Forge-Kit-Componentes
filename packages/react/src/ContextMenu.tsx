@@ -13,11 +13,12 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from 'react';
-import { layerStack, type Placement } from '@forgekc/behaviors';
+import type { Placement } from '@forgekc/behaviors';
 import type { MenuItem, MenuProps } from './Menu';
 import { MenuSurface } from './DropdownMenu';
 import { Portal } from './Portal';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
+import { useOverlay } from './shared/overlay';
 import { colorStyle } from './color-props';
 
 export type ContextMenuPart = 'anchor';
@@ -49,7 +50,7 @@ const MOVE_TOLERANCE = 10;
 const mergeClass = (...values: Array<string | false | null | undefined>): string =>
   values.filter(Boolean).join(' ');
 
-/** Context mode — the engine behind `Menu trigger="contextmenu"`. */
+/** Context mode — the engine behind `Menu trigger="contextmenu"`. @internal */
 export function MenuContext({
   items,
   trigger: _trigger,
@@ -127,20 +128,17 @@ export function MenuContext({
     setPressing(false);
   };
 
-  // One layer for the menu tree (P2): Escape / outside click close it.
-  useEffect(() => {
-    if (!open) return;
-    return layerStack.open({
-      onClose: () => changeOpen(false),
-      contains: (target) =>
-        Boolean(
-          rootRef.current?.contains(target) ||
-            document.getElementById(menuId)?.contains(target)
-        ),
-      closeOnOutside: true
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, menuId]);
+  // TASK-051: shared overlay primitive (Escape / outside; focus handled by the opener).
+  useOverlay({
+    open,
+    panelRef: rootRef,
+    returnFocus: false,
+    contains: (target) =>
+      Boolean(
+        rootRef.current?.contains(target) || document.getElementById(menuId)?.contains(target)
+      ),
+    onClose: () => changeOpen(false)
+  });
 
   useEffect(() => cancelPress, []);
 

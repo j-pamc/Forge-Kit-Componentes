@@ -138,6 +138,39 @@ describe('NumberInput — keyboard stepping (spec section 4)', () => {
     expect(field.getAttribute('aria-valuenow')).toBe('0.3');
   });
 
+  it('commits the typed value on Enter before submitting', () => {
+    const onChange = vi.fn();
+    render(<NumberInput label="Q" onChange={onChange} />);
+    const field = screen.getByRole('spinbutton', { name: 'Q' }) as HTMLInputElement;
+
+    fireEvent.change(field, { target: { value: '12' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+
+    expect(onChange).toHaveBeenCalledWith(12);
+    expect(field.value).toBe('12');
+  });
+
+  it('keeps DOM-only props on the input', () => {
+    render(<NumberInput label="Q" placeholder="0" tabIndex={-1} />);
+    const field = screen.getByRole('spinbutton', { name: 'Q' }) as HTMLInputElement;
+    expect(field.getAttribute('placeholder')).toBe('0');
+    expect(field.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('exposes readOnly to assistive tech', () => {
+    render(<NumberInput label="Q" defaultValue={5} readOnly />);
+    expect(screen.getByRole('spinbutton', { name: 'Q' }).getAttribute('aria-readonly')).toBe(
+      'true'
+    );
+  });
+
+  it('does not truncate a controlled value without precision', () => {
+    render(<NumberInput label="Q" defaultValue={1.23456} />);
+    expect((screen.getByRole('spinbutton', { name: 'Q' }) as HTMLInputElement).value).toBe(
+      '1.23456'
+    );
+  });
+
   it('the step buttons use the same step and clamping', () => {
     const onChange = vi.fn();
     render(<NumberInput label="Q" defaultValue={4} min={0} max={5} onChange={onChange} />);

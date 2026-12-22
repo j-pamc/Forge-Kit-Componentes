@@ -28,13 +28,12 @@ Attributes: `data-fkc-disabled`, `data-fkc-invalid`, `data-fkc-loading`, `data-f
 
 ## 3. Props
 
-`checked?`, `defaultChecked?`, `onChange(checked: boolean)` (value, not event), `label`, `onLabel?`, `offLabel?`, `disabled`, `loading?`, `texts?`, `name?` (hidden input for forms), `id?`, `hint?`, `error?`, `errorMessage?`, `size?`.
+`checked?`, `defaultChecked?`, `onChange(checked: boolean)` (value, not event), `label`, `onLabel?`, `offLabel?`, `disabled`, `loading?`, `texts?`, `name?` (hidden input for forms), `id?`, `hint?`, `error?`, `size?`.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | hint | string | — | Help text linked to the control with `aria-describedby` |
-| error | boolean \| string | — | Marks the control invalid; a string is also used as the message when `errorMessage` is absent |
-| errorMessage | string | — | Visible error message; takes precedence over the `error` string |
+| error | boolean \| string | — | Marks the control invalid; a string is also the visible message |
 | loading | boolean | `false` | Spinner in the thumb + `aria-busy`; clicks are ignored while true |
 | size | `'sm' \| 'md' \| 'lg'` | `md` | Sets `data-fkc-size` on the root; sizing comes from the component CSS tokens |
 
@@ -46,7 +45,7 @@ Attributes: `data-fkc-disabled`, `data-fkc-invalid`, `data-fkc-loading`, `data-f
 4. **The label describes the effect, not the state** ("Notifications", not "On") — the app's responsibility; documented.
 5. `disabled` → `disabled` on the button + `data-fkc-disabled`.
 6. A disabled switch does not submit its hidden input; a checked disabled switch keeps the on colour at half strength.
-7. `error`/`errorMessage` → `aria-invalid` on the button and `data-fkc-invalid` on the root, with the CSS error edge.
+7. `error` → `aria-invalid` on the button and `data-fkc-invalid` on the root, with the CSS error edge.
 8. A consumer `aria-describedby` stays on the button and is merged with the hint and error ids.
 9. `loading` renders a spinner inside the thumb, sets `aria-busy` on the button and `data-fkc-loading` on the root, announces the `switch.loading` text, and ignores clicks until it ends.
 

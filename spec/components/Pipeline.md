@@ -29,9 +29,8 @@ Stages of a build, deployment or workflow with the state of each and the order t
    `shape="ring"` indeterminate), success → check-circle, failed → x-circle, skipped → arrow-right; `pending`
    and `skipped` get different tones.
 7. Optional `duration` and `description` per stage, shown under the label.
-8. `value` / `defaultValue` / `onChange` replace `stages` (kept as alias). `editable`: add a stage after the
-   selected one, connect two stages by dragging from a handle (sets `dependsOn`), rename (F2), delete; undo/redo.
-   Status is runtime data and is not editable in the canvas.
+8. Pipeline is read-only in v1: `stages` is the only data prop. Editing the graph (add, connect, rename, delete,
+   undo/redo) is out of scope and was removed from this spec; status is runtime data and is not editable in the canvas.
 9. Parallel stages share a column (a lane) and are joined by a fork/merge connector with arrowheads. `group` marks
    branches that collapse into one expandable node; collapsed members are replaced by that node and the inbound and
    outbound edges are joined to it.

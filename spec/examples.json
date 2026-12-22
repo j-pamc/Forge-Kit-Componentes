@@ -181,24 +181,6 @@
       }
     }
   ],
-  "AutoBreadcrumb": [
-    {
-      "name": "From the path",
-      "args": {
-        "pathname": "/workspace/tasks",
-        "routes": [
-          {
-            "path": "/workspace",
-            "label": "Workspace"
-          },
-          {
-            "path": "/workspace/tasks",
-            "label": "Tasks"
-          }
-        ]
-      }
-    }
-  ],
   "CheckboxGroup": [
     {
       "name": "Default",
@@ -257,71 +239,6 @@
           {
             "value": "sms",
             "label": "SMS"
-          }
-        ]
-      }
-    }
-  ],
-  "Combobox": [
-    {
-      "name": "Default",
-      "args": {
-        "label": "Assignee",
-        "options": [
-          {
-            "value": "ada",
-            "label": "Ada Lovelace"
-          },
-          {
-            "value": "alan",
-            "label": "Alan Turing"
-          },
-          {
-            "value": "grace",
-            "label": "Grace Hopper"
-          }
-        ]
-      }
-    },
-    {
-      "name": "With hint",
-      "args": {
-        "label": "Assignee",
-        "hint": "Type to filter people",
-        "options": [
-          {
-            "value": "ada",
-            "label": "Ada Lovelace"
-          },
-          {
-            "value": "alan",
-            "label": "Alan Turing"
-          }
-        ]
-      }
-    },
-    {
-      "name": "With error",
-      "args": {
-        "label": "Assignee",
-        "error": "Choose a person.",
-        "options": [
-          {
-            "value": "ada",
-            "label": "Ada Lovelace"
-          }
-        ]
-      }
-    },
-    {
-      "name": "Disabled",
-      "args": {
-        "label": "Assignee",
-        "disabled": true,
-        "options": [
-          {
-            "value": "ada",
-            "label": "Ada Lovelace"
           }
         ]
       }
@@ -794,17 +711,6 @@
       "args": {
         "title": "Edit project",
         "children": "Dialog content goes here."
-      }
-    }
-  ],
-  "AlertDialog": [
-    {
-      "name": "Base",
-      "args": {
-        "title": "Delete project?",
-        "message": "This cannot be undone.",
-        "confirmLabel": "Delete",
-        "tone": "danger"
       }
     }
   ],

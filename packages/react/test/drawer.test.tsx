@@ -2,6 +2,7 @@
  * Spec tests — Drawer (spec/components/Drawer.md)
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { createRef } from 'react';
 import { act, render, cleanup, fireEvent, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -55,6 +56,29 @@ describe('Drawer (spec sections 2-4)', () => {
     expect(drawer.hasAttribute('open')).toBe(true);
     fireEvent.keyDown(drawer, { key: 'Escape' });
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('forwards the real dialog node and only locks scroll when modal', () => {
+    const ref = createRef<HTMLDialogElement>();
+    const root = document.documentElement;
+    root.style.removeProperty('--fkc-drawer-scrollbar-gap');
+
+    const { unmount } = render(
+      <Drawer open title="T" modal={false} ref={ref}>
+        x
+      </Drawer>
+    );
+    expect(ref.current).toBeInstanceOf(HTMLDialogElement);
+    expect(ref.current?.className).toContain('fkc-drawer');
+    expect(root.style.getPropertyValue('--fkc-drawer-scrollbar-gap')).toBe('');
+    unmount();
+
+    render(
+      <Drawer open title="T" modal ref={createRef<HTMLDialogElement>()}>
+        x
+      </Drawer>
+    );
+    expect(root.style.getPropertyValue('--fkc-drawer-scrollbar-gap')).not.toBe('');
   });
 
   it('close button carries dialog.close and requests close', () => {

@@ -213,7 +213,7 @@ describe('RadioGroup — error prop', () => {
         options={options}
         value={undefined}
         onChange={() => {}}
-        errorMessage="Pick one"
+        error="Pick one"
       />
     );
     const group = groupEl();
@@ -240,8 +240,7 @@ describe('RadioGroup — error prop', () => {
         options={options}
         value={undefined}
         onChange={() => {}}
-        error
-        errorMessage="Choose a plan"
+        error="Choose a plan"
       />
     );
     const message = screen.getByText('Choose a plan');

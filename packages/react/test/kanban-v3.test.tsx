@@ -36,7 +36,7 @@ const live = () => document.querySelector('.fkc-kanban__live') as HTMLElement;
 
 describe('Kanban — card content and density', () => {
   it('renders the meta row with an assignee avatar, overdue date, priority and label chips', () => {
-    render(<Kanban columns={columns} cards={cards} />);
+    render(<Kanban columns={columns} items={cards} />);
     const card = cardEl('Write spec');
     expect(card.querySelector('.fkc-kanban__description')).not.toBeNull();
     expect(within(card).getByRole('img', { name: 'Ana Silva' }).textContent).toBe('AS');
@@ -51,15 +51,15 @@ describe('Kanban — card content and density', () => {
 
   it('writes due dates in the locale and takes today from the prop', () => {
     const dated = [{ id: 'x', columnId: 'todo', title: 'Dated', dueDate: '2026-11-20' }];
-    const { rerender } = render(<Kanban columns={columns} cards={dated} locale="pt-AO" today="2026-11-19" />);
+    const { rerender } = render(<Kanban columns={columns} items={dated} locale="pt-AO" today="2026-11-19" />);
     expect(screen.getByText('20/11/2026')).toBeTruthy();
     expect(document.querySelector('.fkc-kanban__due')!.hasAttribute('data-fkc-overdue')).toBe(false);
-    rerender(<Kanban columns={columns} cards={dated} locale="pt-AO" today="2026-11-21" />);
+    rerender(<Kanban columns={columns} items={dated} locale="pt-AO" today="2026-11-21" />);
     expect(document.querySelector('.fkc-kanban__due')!.hasAttribute('data-fkc-overdue')).toBe(true);
   });
 
   it('honours density="compact"', () => {
-    const { container } = render(<Kanban columns={columns} cards={cards} density="compact" />);
+    const { container } = render(<Kanban columns={columns} items={cards} density="compact" />);
     expect(container.querySelector('.fkc-kanban')?.getAttribute('data-fkc-density')).toBe('compact');
   });
 });
@@ -69,7 +69,7 @@ describe('Kanban — WIP warning and collapse', () => {
     render(
       <Kanban
         columns={columns}
-        cards={[...cards, { id: 'd', columnId: 'doing', title: 'Third' }]}
+        items={[...cards, { id: 'd', columnId: 'doing', title: 'Third' }]}
       />
     );
     const doing = columnEl('doing');
@@ -79,7 +79,7 @@ describe('Kanban — WIP warning and collapse', () => {
   });
 
   it('collapses a column to a strip and expands it again', () => {
-    render(<Kanban columns={columns} cards={cards} />);
+    render(<Kanban columns={columns} items={cards} />);
     const todo = columnEl('todo');
     const details = todo.querySelector('.fkc-kanban__column-body') as HTMLDetailsElement;
     const summary = todo.querySelector('.fkc-kanban__collapse') as HTMLElement;
@@ -95,15 +95,15 @@ describe('Kanban — WIP warning and collapse', () => {
 describe('Kanban — adding cards, empty state and skeleton', () => {
   it('calls onCreate with the column id', () => {
     const onCreate = vi.fn();
-    render(<Kanban columns={columns} cards={cards} onCreate={onCreate} />);
+    render(<Kanban columns={columns} items={cards} onCreate={onCreate} />);
     fireEvent.click(within(columnEl('doing')).getByRole('button', { name: /Add card/ }));
     expect(onCreate).toHaveBeenCalledWith('doing');
   });
 
   it('shows an empty column state and a loading skeleton', () => {
-    const { rerender } = render(<Kanban columns={columns} cards={[]} />);
+    const { rerender } = render(<Kanban columns={columns} items={[]} />);
     expect(within(columnEl('todo')).getByText('No cards yet')).toBeTruthy();
-    rerender(<Kanban columns={columns} cards={[]} loading />);
+    rerender(<Kanban columns={columns} items={[]} loading />);
     expect(document.querySelector('.fkc-kanban')?.getAttribute('data-fkc-loading')).toBe('');
     expect(document.querySelectorAll('.fkc-kanban__skeleton').length).toBeGreaterThan(0);
     expect(screen.queryByText('No cards yet')).toBeNull();
@@ -114,7 +114,7 @@ describe('Kanban — keyboard grab mode and drag placeholder', () => {
   it('announces pickup, move, cancel and drop', () => {
     const onMove = vi.fn();
     const freeColumns = columns.map(({ id, title }) => ({ id, title }));
-    render(<Kanban columns={freeColumns} cards={cards} onMove={onMove} />);
+    render(<Kanban columns={freeColumns} items={cards} onMove={onMove} />);
     const card = cardEl('Write spec');
     card.focus();
 
@@ -143,7 +143,7 @@ describe('Kanban — keyboard grab mode and drag placeholder', () => {
       }
     );
     const card = { id: 'x', columnId: 'todo', title: 'Drag me' };
-    render(<Kanban columns={columns} cards={[card]} onMove={vi.fn()} />);
+    render(<Kanban columns={columns} items={[card]} onMove={vi.fn()} />);
     fireEvent.pointerDown(cardEl('Drag me'), { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
     fireEvent.pointerMove(columnEl('doing'), { pointerId: 1, clientX: 100, clientY: 20 });
     const placeholder = document.querySelector('.fkc-kanban__placeholder') as HTMLElement;

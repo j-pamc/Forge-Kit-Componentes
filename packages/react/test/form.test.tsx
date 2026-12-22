@@ -59,7 +59,7 @@ describe('Form — errors: focus, summary and links (spec section 4)', () => {
     // summary with role=alert and a link to the field
     const summary = screen.getByRole('alert');
     expect(summary.className).toContain('fkc-form__summary');
-    expect(summary.textContent).toContain('1 errors to fix');
+    expect(summary.textContent).toContain('1 error to fix');
     const link = screen.getByRole('link', { name: /Invalid/ });
     expect(link.getAttribute('href')).toBe(`#${email.id}`);
 
@@ -418,6 +418,86 @@ describe('Form — value collection and validation (FM1)', () => {
     expect(onSubmit.mock.calls[0]![0]).toEqual({ name: 'Ada' });
   });
 
+  it('awaits an async validate and blocks the submit on errors', async () => {
+    const onSubmit = vi.fn();
+    render(
+      <Form
+        validate={async (values) => (values.name ? undefined : { name: 'Taken' })}
+        onSubmit={onSubmit}
+      >
+        <FormField label="Name">
+          <Input name="name" />
+        </FormField>
+        <button type="submit">Submit</button>
+      </Form>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(screen.getByText('Taken')).toBeTruthy());
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ada' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0]![0]).toEqual({ name: 'Ada' });
+  });
+
+  it('surfaces a rejected validate as submit failure', async () => {
+    const onSubmit = vi.fn();
+    render(
+      <Form validate={() => Promise.reject(new Error('Service down'))} onSubmit={onSubmit}>
+        <FormField label="Name">
+          <Input name="name" />
+        </FormField>
+        <button type="submit">Submit</button>
+      </Form>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Service down'));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('a native reset button restores defaults and clears errors', () => {
+    const onReset = vi.fn();
+    render(
+      <Form
+        defaultValues={{ name: 'Ada' }}
+        validate={(values) => (values.name === 'Ada' ? undefined : { name: 'Nope' })}
+        onReset={onReset}
+      >
+        <FormField label="Name">
+          <Input name="name" />
+        </FormField>
+        <button type="submit">Submit</button>
+        <button type="reset">Reset</button>
+      </Form>
+    );
+
+    const field = screen.getByLabelText('Name') as HTMLInputElement;
+    fireEvent.change(field, { target: { value: 'Grace' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(screen.getByText('Nope')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(field.value).toBe('Ada');
+    expect(screen.queryByText('Nope')).toBeNull();
+    expect(onReset).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the singular summary for one error', () => {
+    render(
+      <Form validate={() => ({ name: 'Required' })} onSubmit={() => {}}>
+        <FormField label="Name">
+          <Input name="name" />
+        </FormField>
+        <button type="submit">Submit</button>
+      </Form>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(screen.getByRole('alert').textContent).toContain('1 error to fix');
+  });
+
   it('custom controls join through useFormField (defaults, collection and validate focus)', () => {
     function ColorPicker({ name, label }: { name: string; label: string }) {
       const [value, setValue] = useState('#000000');
@@ -550,6 +630,39 @@ describe('Form — value collection and validation (FM1)', () => {
       name: 'Grace',
       address: { city: 'Lisbon' }
     });
+  });
+
+  it('dropping a key from controlled values clears the removed field', async () => {
+    const onSubmit = vi.fn();
+    function Controlled() {
+      const [values, setValues] = useState<FormValues>({
+        name: 'Ada',
+        address: { city: 'Lisbon' }
+      });
+      return (
+        <Form values={values} onValuesChange={setValues} onSubmit={onSubmit}>
+          <FormField label="Name">
+            <Input name="name" />
+          </FormField>
+          <FormField label="City">
+            <Input name="address.city" />
+          </FormField>
+          <button type="button" onClick={() => setValues({ name: 'Ada' })}>
+            Drop city
+          </button>
+          <button type="submit">Submit</button>
+        </Form>
+      );
+    }
+    render(<Controlled />);
+
+    expect((screen.getByLabelText('City') as HTMLInputElement).value).toBe('Lisbon');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Drop city' }));
+    await waitFor(() => expect((screen.getByLabelText('City') as HTMLInputElement).value).toBe(''));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(onSubmit.mock.calls[0]![0]).toEqual({ name: 'Ada' });
   });
 });
 

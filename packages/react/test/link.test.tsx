@@ -51,4 +51,13 @@ describe('Link — customization contract', () => {
     render(<Link href="/docs" data-testid="root" color="--brand-ink">Docs</Link>);
     expect(screen.getByTestId('root').style.getPropertyValue('--fkc-link-fg')).toBe('var(--brand-ink)');
   });
+
+  it('drops unsafe schemes and keeps safe ones', () => {
+    const { unmount } = render(<Link href="javascript:alert(1)">Unsafe</Link>);
+    expect(screen.getByText('Unsafe').closest('a')?.hasAttribute('href')).toBe(false);
+    unmount();
+
+    render(<Link href="/docs">Safe</Link>);
+    expect(screen.getByText('Safe').closest('a')?.getAttribute('href')).toBe('/docs');
+  });
 });

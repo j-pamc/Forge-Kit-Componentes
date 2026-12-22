@@ -158,6 +158,33 @@ describe('Carousel — controls, keyboard and indicators (spec behaviour 2)', ()
     expect(currentSlide().textContent).toContain('Third slide');
   });
 
+  it('follows manual scrolling of the track', () => {
+    const onChange = vi.fn();
+    render(<Carousel label="Highlights" slides={slides} onChange={onChange} />);
+    const track = document.querySelector('.fkc-carousel__track') as HTMLElement;
+    Object.defineProperty(track, 'clientWidth', { configurable: true, value: 300 });
+    track.scrollLeft = 300;
+
+    fireEvent.scroll(track);
+
+    expect(onChange).toHaveBeenLastCalledWith(1);
+    expect(
+      document.querySelectorAll('.fkc-carousel__indicator')[1]!.getAttribute('aria-current')
+    ).toBe('true');
+  });
+
+  it('warns in development when an image slide has no alt', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <Carousel
+        label="Photos"
+        slides={[{ id: 'p', image: '/p.jpg' } as unknown as (typeof slides)[number]]}
+      />
+    );
+    expect(spy.mock.calls.flat().join(' ')).toContain('without alt');
+    spy.mockRestore();
+  });
+
   it('calls onChange with the new index and respects the controlled index', () => {
     const onChange = vi.fn();
     render(<Carousel label="Highlights" slides={slides} index={1} onChange={onChange} />);

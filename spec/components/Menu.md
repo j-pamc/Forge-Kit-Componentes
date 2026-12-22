@@ -16,6 +16,8 @@ One menu engine, one public component:
 
 `Menu` is the only menu component: the `trigger` prop selects the mode.
 
+**Menu model (TASK-052).** Every menu surface takes `items: MenuItem[]` (action, checkbox, radio, separator, submenu). `Menubar` groups the same entries under its top-level `items`; `Menu` with a click/context trigger takes a flat `items` list; `ContextMenu` is the same engine with a cursor anchor. `Command` is intentionally different: it is a filterable combobox over `commands` inside a dialog, not a menu.
+
 ## 2. Modes
 
 ### Click (default)

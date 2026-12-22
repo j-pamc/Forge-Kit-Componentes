@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type HTMLAttributes } from 'react';
+import { useEffect, useState, type HTMLAttributes } from 'react';
 import { useForgeKC } from './context';
 import { Icon } from './Icon';
 import { Select } from './Select';
@@ -84,7 +84,12 @@ function buildPages(page: number, pages: number, siblings: number, boundaries: n
   const entries: Entry[] = [];
   let previous = 0;
   for (const n of sorted) {
-    if (previous && n - previous > 1) entries.push('ellipsis');
+    if (previous && n - previous === 2) {
+      // A single hidden page is never worth an ellipsis: show it instead.
+      entries.push(previous + 1);
+    } else if (previous && n - previous > 1) {
+      entries.push('ellipsis');
+    }
     entries.push(n);
     previous = n;
   }
@@ -137,8 +142,17 @@ export function Pagination(inputProps: PaginationProps) {
         : [...pageSizeOptions, pageSize].sort((a, b) => a - b);
 
   const open = hasNext !== undefined;
-  const pages = open ? Math.max(1, page) + (hasNext ? 1 : 0) : Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
+  const safeTotal = Number.isFinite(total) ? Math.max(0, total) : 0;
+  const safePageSize = Number.isFinite(pageSize) && pageSize > 0 ? pageSize : 10;
+  const pages = open
+    ? Math.max(1, page) + (hasNext ? 1 : 0)
+    : Math.max(1, Math.ceil(safeTotal / safePageSize));
   const current = Math.min(Math.max(page, 1), pages);
+
+  // An uncontrolled default beyond the last page is clamped once the page count is known.
+  useEffect(() => {
+    if (pageProp === undefined && innerPage > pages) setInnerPage(pages);
+  }, [pages, innerPage, pageProp]);
   const entries = open ? [current] : buildPages(current, pages, siblings, boundaries);
   const status = open ? `${text('page')} ${current}` : `${text('page')} ${current} ${text('of')} ${pages}`;
 

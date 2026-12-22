@@ -32,7 +32,8 @@
     --_border-color: var(--fkc-color-warning);
   }
 
-  .fkc-alert[data-fkc-tone="error"] {
+  .fkc-alert[data-fkc-tone="error"],
+  .fkc-alert[data-fkc-tone="danger"] {
     --_border-color: var(--fkc-color-danger);
     --_fg: var(--fkc-color-danger-text);
   }
@@ -144,7 +145,8 @@
     --_banner-border-color: var(--fkc-color-warning);
   }
 
-  .fkc-alert[data-fkc-banner][data-fkc-tone="error"] {
+  .fkc-alert[data-fkc-banner][data-fkc-tone="error"],
+  .fkc-alert[data-fkc-banner][data-fkc-tone="danger"] {
     --_banner-bg: var(--fkc-color-danger-subtle);
     --_banner-fg: var(--fkc-color-danger-text);
     --_banner-border-color: var(--fkc-color-danger);

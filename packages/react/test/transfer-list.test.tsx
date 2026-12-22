@@ -2,7 +2,7 @@
  * Spec tests — TransferList (spec/components/TransferList.md; contract: src/TransferList/component.json)
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within, waitFor } from '@testing-library/react';
 import { ForgeKCProvider, TransferList } from '../src';
 
 afterEach(cleanup);
@@ -233,6 +233,29 @@ describe('TransferList — moves and announcement (behaviour 3)', () => {
 
     expect(onChange).toHaveBeenLastCalledWith(['alan']);
     expect(live.textContent).toBe('1 moved to available');
+  });
+
+  it('does not move a selection hidden by the filter', () => {
+    const onChange = vi.fn();
+    render(<TransferList label="Team" items={items} searchable onChange={onChange} />);
+
+    fireEvent.click(option(availableList(), 'Alan'));
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search Available' }), {
+      target: { value: 'gr' }
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Move selected to chosen' }));
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps focus in the pane after the moved option unmounts', async () => {
+    render(<TransferList label="Team" items={items} />);
+    const alan = option(availableList(), 'Alan');
+    alan.focus();
+
+    fireEvent.keyDown(alan, { key: 'Enter' });
+
+    await waitFor(() => expect(document.activeElement).toBe(availableList()));
   });
 
   it('moves all movable options and skips disabled items', () => {

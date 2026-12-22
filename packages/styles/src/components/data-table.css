@@ -34,6 +34,17 @@
     container-type: inline-size;
   }
 
+  /* Mod+Shift+D cycles density; the attribute was emitted but no rule consumed it. */
+  .fkc-data-table[data-fkc-density="compact"] {
+    --_cell-padding: var(--fkc-space-2);
+    --_row-h: var(--fkc-size-32);
+  }
+
+  .fkc-data-table[data-fkc-density="compact"] td,
+  .fkc-data-table[data-fkc-density="compact"] th {
+    padding-block: var(--fkc-space-1);
+  }
+
   /* Toolbar button labels never wrap under their icon; the buttons keep their size in the bar. */
   .fkc-data-table__btn-label {
     white-space: nowrap;

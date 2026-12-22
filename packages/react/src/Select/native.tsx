@@ -42,7 +42,6 @@ export const NativeSelect = forwardRef<HTMLDivElement, NativeSelectProps>(functi
     debounce: _debounce,
     highlightMatch: _highlightMatch,
     onSelect: _onSelect,
-    emptyMessage: _emptyMessage,
     virtual: _virtual,
     native: _native,
     open: _open,
@@ -52,14 +51,12 @@ export const NativeSelect = forwardRef<HTMLDivElement, NativeSelectProps>(functi
     defaultSearchValue: _defaultSearchValue,
     onSearchValueChange: _onSearchValueChange,
     maxSelections: _maxSelections,
-    max: _max,
     selectAll: _selectAll,
     maxVisibleChips: _maxVisibleChips,
     controlRef: _controlRef,
     label,
     hint,
     error,
-    errorMessage,
     size = 'md',
     disabled,
     readOnly = false,
@@ -96,10 +93,8 @@ export const NativeSelect = forwardRef<HTMLDivElement, NativeSelectProps>(functi
     onChange?.(next);
   };
 
-  const errorText = typeof error === 'string' && error.length > 0 ? error : undefined;
-  const message =
-    typeof errorMessage === 'string' && errorMessage.length > 0 ? errorMessage : errorText;
-  const invalid = error === true || Boolean(errorText) || Boolean(message);
+  const message = typeof error === 'string' && error.length > 0 ? error : undefined;
+  const invalid = error === true || Boolean(message);
 
   const describedBy =
     [hint ? hintId : null, message ? errorId : null, r['aria-describedby'] as string | undefined]

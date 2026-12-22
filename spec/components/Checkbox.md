@@ -33,7 +33,7 @@ Attributes: `data-fkc-invalid`, `data-fkc-disabled`, `data-fkc-state` (`indeterm
 
 ## 3. Props
 
-**Checkbox:** `checked`/`defaultChecked`, `onChange(checked: boolean)` (**value, not event**), `value`, `indeterminate`, `label`, `error`, `errorMessage`, `hint`, `size`, `name`, `required`, `disabled`. Props extend `InputHTMLAttributes<HTMLInputElement>`: `className`, `style` and the remaining DOM props land on the root `<div>`, while `id`, `name`, `value`, `required`, `autoFocus`, `autoComplete`, `inputMode`, `form` and every `aria-*` stay on the native `<input>`.
+**Checkbox:** `checked`/`defaultChecked`, `onChange(checked: boolean)` (**value, not event**), `value`, `indeterminate`, `label`, `error`, `hint`, `size`, `name`, `required`, `disabled`. Props extend `InputHTMLAttributes<HTMLInputElement>`: `className`, `style` and the remaining DOM props land on the root `<div>`, while `id`, `name`, `value`, `required`, `autoFocus`, `autoComplete`, `inputMode`, `form` and every `aria-*` stay on the native `<input>`.
 **CheckboxGroup:** `options: { value, label, disabled? }[]` (`label` accepts a `ReactNode`), `value?: string[]`, `defaultValue?`, `onChange(values: string[])`, `label` (legend, `ReactNode`), `error`, `disabled`, `name`.
 
 | Prop | Type | Default | Notes |

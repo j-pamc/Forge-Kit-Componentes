@@ -25,7 +25,7 @@ export const ReadOnly: Story = { args: { readOnly: true } };
 
 /** A value outside the allowed range with a message below the field. */
 export const Invalid: Story = {
-  args: { error: 'Value out of range', errorMessage: 'Enter a number between 0 and 99.' }
+  args: { error: 'Enter a number between 0 and 99.' }
 };
 
 /** A quantity that must be supplied before the form can be submitted. */

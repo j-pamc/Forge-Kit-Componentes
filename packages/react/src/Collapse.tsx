@@ -71,6 +71,8 @@ export const Collapse = forwardRef<HTMLDivElement, CollapseProps>(function Colla
   const [closing, setClosing] = useState(false);
   const [wasOpen, setWasOpen] = useState(isOpen);
 
+  // Adjusting state during render is intentional here: the content must stay mounted in the same
+  // render where `open` flips false, so the exit transition can play and focus can be restored.
   if (wasOpen !== isOpen) {
     setWasOpen(isOpen);
     if (isOpen) setClosing(false);

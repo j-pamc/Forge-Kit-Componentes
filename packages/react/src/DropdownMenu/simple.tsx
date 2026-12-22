@@ -17,7 +17,7 @@ import {
   type ReactElement,
   type ReactNode
 } from 'react';
-import { layerStack } from '@forgekc/behaviors';
+import { useOverlay } from '../shared/overlay';
 import { Icon } from '../Icon';
 import { Portal } from '../Portal';
 
@@ -46,19 +46,12 @@ export function SimpleMenu({ items, trigger, label }: SimpleMenuProps) {
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
 
-  useEffect(() => {
-    if (!open) return;
-    return layerStack.open({
-      onClose: (reason) => {
-        setOpenRef.current(false);
-        if (reason !== 'outside') triggerRef.current?.focus();
-      },
-      contains: (target) =>
-        Boolean(triggerRef.current?.contains(target) || listRef.current?.contains(target)),
-      closeOnOutside: true
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  useOverlay({
+    open,
+    panelRef: listRef,
+    triggerRef,
+    onClose: () => setOpenRef.current(false)
+  });
 
   useEffect(() => {
     if (!open) return;

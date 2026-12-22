@@ -12,15 +12,17 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactElement,
-  type ReactNode
+  type ReactNode,
+  type Ref
 } from 'react';
-import { createPositioner, createTypeahead, layerStack, type Placement } from '@forgekc/behaviors';
+import { createPositioner, createTypeahead, type Placement } from '@forgekc/behaviors';
 import { defaultMessages } from '@forgekc/core';
 import { Icon } from './Icon';
 import type { MenuItem, MenuProps } from './Menu';
 import { Portal } from './Portal';
 import { usePresence } from './shared/presence';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
+import { useOverlay } from './shared/overlay';
 import { mergeClass } from './shared/format';
 import { nextEnabledIndex } from './shared/navigation';
 import { colorStyle } from './color-props';
@@ -69,13 +71,14 @@ const isDisabledItem = (item: MenuItem): boolean =>
 /** Focusable by keyboard: not hidden and not disabled (spec rules 3 and 8). */
 const canFocus = (item: MenuItem): boolean => !isHiddenItem(item) && !isDisabledItem(item);
 
-/** The `role="menu"` surface: roving focus, APG keyboard map, typeahead, submenus. */
+/** The `role="menu"` surface: roving focus, APG keyboard map, typeahead, submenus. @internal */
 export function MenuSurface({
   items,
   id,
   labelledBy,
   label,
   anchor,
+  panelRef,
   placement,
   initialFocus = 'first',
   onClose,
@@ -84,7 +87,7 @@ export function MenuSurface({
   className,
   children: _children,
   ...rest
-}: MenuProps) {
+}: MenuProps & { panelRef?: Ref<HTMLDivElement> }) {
   const [menuNode, setMenuNode] = useState<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(() => {
     const order = initialFocus === 'last' ? [...items.keys()].reverse() : [...items.keys()];
@@ -303,7 +306,11 @@ export function MenuSurface({
   return (
     <div
       {...rest}
-      ref={setMenuNode}
+      ref={(node) => {
+        setMenuNode(node);
+        if (typeof panelRef === 'function') panelRef(node);
+        else if (panelRef) panelRef.current = node;
+      }}
       className={mergeClass('fkc-menu', className)}
       id={id}
       role="menu"
@@ -364,24 +371,19 @@ export function MenuButton({
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
 
-  useEffect(() => {
-    if (!open) return;
-    return layerStack.open({
-      onClose: (reason) => {
-        setOpenRef.current(false);
-        // Escape returns focus to the trigger; an outside press leaves it where the user clicked.
-        if (reason !== 'outside') triggerRef.current?.focus();
-      },
-      contains: (target) =>
-        Boolean(
-          triggerRef.current?.contains(target) ||
-            rootRef.current?.contains(target) ||
-            document.getElementById(menuId)?.contains(target)
-        ),
-      closeOnOutside: true
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, menuId]);
+  // TASK-051: shared overlay primitive; Escape returns focus, outside keeps it where clicked.
+  useOverlay({
+    open,
+    panelRef: rootRef,
+    triggerRef,
+    contains: (target) =>
+      Boolean(
+        triggerRef.current?.contains(target) ||
+          rootRef.current?.contains(target) ||
+          document.getElementById(menuId)?.contains(target)
+      ),
+    onClose: () => setOpenRef.current(false)
+  });
 
   const requestClose = () => {
     setOpen(false);

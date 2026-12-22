@@ -11,7 +11,7 @@ A set of related checkboxes in a fieldset that reports the selected values as an
 
 ## 2. Props
 
-`options: { value, label, disabled? }[]` (required; `label` accepts a `ReactNode`) · `value?: string[]` / `defaultValue?: string[]` ([]) · `onChange?(values: string[])` · `label?` (legend, `ReactNode`) · `error?` · `errorMessage?` · `hint?` · `required?` · `size?` (`'sm' | 'md' | 'lg'`, `md`) · `disabled?` · `name?` · `orientation?` · other fieldset attributes.
+`options: { value, label, disabled? }[]` (required; `label` accepts a `ReactNode`) · `value?: string[]` / `defaultValue?: string[]` ([]) · `onChange?(values: string[])` · `label?` (legend, `ReactNode`) · `error?` · `hint?` · `required?` · `size?` (`'sm' | 'md' | 'lg'`, `md`) · `disabled?` · `name?` · `orientation?` · other fieldset attributes.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |

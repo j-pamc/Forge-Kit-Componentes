@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { createRef } from 'react';
 import { render, cleanup, fireEvent, screen, act } from '@testing-library/react';
 import { Menu, Button, ForgeKCProvider, type MenuItem } from '../src';
 
@@ -486,5 +487,14 @@ describe('Menu — customization contract', () => {
     expect(surface.getAttribute('data-testid')).toBe('actions');
     expect(surface.style.getPropertyValue('--fkc-menu-fg')).toBe('var(--brand-ink)');
     expect(surface.style.getPropertyValue('--fkc-menu-bg')).toBe('#0b5fff');
+  });
+});
+
+describe('Menu — surface ref', () => {
+  it('forwards the menu surface element through ref', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<Menu items={[{ id: 'edit', label: 'Edit' }]} ref={ref} />);
+    expect(ref.current).toBeInstanceOf(HTMLDivElement);
+    expect(ref.current?.getAttribute('role')).toBe('menu');
   });
 });

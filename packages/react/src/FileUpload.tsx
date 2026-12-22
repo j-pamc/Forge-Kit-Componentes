@@ -73,8 +73,6 @@ export interface FileUploadProps
   hint?: string;
   /** Marks the field invalid; a string is also used as the message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the `error` string. */
-  errorMessage?: string;
   /** Disables browsing, dropping and removing files. */
   disabled?: boolean;
   /** Form field name for the file input. */
@@ -127,7 +125,6 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(function
     label,
     hint,
     error,
-    errorMessage,
     disabled = false,
     name,
     required = false,
@@ -167,7 +164,7 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(function
   const textOf = (key: keyof typeof DEFAULT_TEXTS): string =>
     ctxTexts?.[`fileUpload.${key}`] ?? DEFAULT_TEXTS[key];
 
-  const messageText = errorMessage || (typeof error === 'string' ? error : undefined);
+  const messageText = typeof error === 'string' ? error : undefined;
   const invalid = error === true || Boolean(messageText);
   const describedBy =
     [hint ? hintId : null, messageText ? errorId : null].filter(Boolean).join(' ') || undefined;

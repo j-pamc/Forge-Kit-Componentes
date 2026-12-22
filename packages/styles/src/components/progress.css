@@ -85,6 +85,7 @@
     stroke-width: 4;
     stroke-linecap: round;
     rotate: -90deg;
+    transform-box: fill-box;
     transform-origin: center;
     transition: stroke-dasharray var(--fkc-duration-normal) var(--fkc-ease-out);
   }

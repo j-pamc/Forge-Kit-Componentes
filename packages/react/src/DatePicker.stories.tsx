@@ -25,7 +25,7 @@ export const ReadOnly: Story = { args: { value: '2026-11-08', readOnly: true } }
 
 /** A missing or out-of-range date with a message under the field. */
 export const Invalid: Story = {
-  args: { error: 'Choose a due date before saving', errorMessage: 'The due date is required.' }
+  args: { error: 'The due date is required.' }
 };
 
 /** A date that must be supplied before the form can be submitted. */

@@ -59,7 +59,6 @@ export interface BaseInputProps
   label?: React.ReactNode;
   hint?: React.ReactNode;
   error?: boolean | string;
-  errorMessage?: string;
   required?: boolean;
   color?: string;
   background?: string;
@@ -82,7 +81,6 @@ export const InputBase = forwardRef<HTMLInputElement, BaseInputProps>(function I
     label,
     hint,
     error,
-    errorMessage,
     required,
     disabled,
     readOnly,
@@ -117,7 +115,7 @@ export const InputBase = forwardRef<HTMLInputElement, BaseInputProps>(function I
   const isControlled = value !== undefined;
   const [inner, setInner] = useState(defaultValue);
   const current = isControlled ? (value ?? '') : inner;
-  const message = errorMessage ?? (typeof error === 'string' ? error : undefined);
+  const message = typeof error === 'string' ? error : undefined;
   const invalid = error === true || Boolean(message);
 
   const commit = (next: string) => {

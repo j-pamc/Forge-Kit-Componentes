@@ -72,7 +72,7 @@ export interface TreeProps
     >,
     TreePartsProps {
   /** Hierarchical nodes to render; each branch expands and collapses. */
-  nodes: TreeNode[];
+  items?: TreeNode[];
   /** Columns in display order. When present the tree renders as a treegrid and the first column holds the tree. */
   columns?: TreeColumn[];
   /** A `<FilterBar fields={…} />` element rendered above the treegrid; cloned with `value`, `onChange` and `count`. */
@@ -165,11 +165,14 @@ const nearestVisibleAncestor = (
   return undefined;
 };
 
+/** Stable empty array so a missing collection does not create a new identity every render. */
+const EMPTY_NODES: TreeNode[] = [];
+
 export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(inputProps, ref) {
   const props = useDefaults('Tree', inputProps);
   const part = useParts<TreePart>('tree', props);
   const {
-    nodes,
+    items,
     columns,
     filterBar,
     filters,
@@ -200,6 +203,7 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(inputPro
     onKeyDown,
     ...rest
   } = props;
+  const nodes = items ?? EMPTY_NODES;
   const { texts: ctxTexts } = useForgeKC();
   const [innerExpanded, setInnerExpanded] = useState<string[]>(defaultExpanded ?? []);
   const [innerSelected, setInnerSelected] = useState<string | undefined>(defaultSelected);
@@ -227,17 +231,26 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(inputPro
   const parentById = useMemo(() => parentMapFromNodes(nodes), [nodes]);
 
   const providedFields = filterBar?.props.fields;
-  const filterFields = useMemo<FilterField[]>(
-    () =>
-      providedFields ??
-      (columns ?? []).map((column) => ({
+  const filterFields = useMemo<FilterField[]>(() => {
+    if (providedFields) return providedFields;
+    if (columns?.length) {
+      return columns.map((column) => ({
         id: column.id,
         label: column.header,
         type: 'text' as const,
         get: (node: TreeNode) => node.cells?.[column.id]
-      })),
-    [columns, providedFields]
-  );
+      }));
+    }
+    // Tree mode has no columns: the search matches the visible label.
+    return [
+      {
+        id: 'label',
+        label: 'Label',
+        type: 'text' as const,
+        get: (node: TreeNode) => node.label
+      }
+    ];
+  }, [columns, providedFields]);
 
   const filtersControlled = filters !== undefined;
   const filterState = filters ?? innerFilters;
@@ -260,10 +273,10 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(inputPro
   }, [nodes]);
 
   const matchingNodes = useMemo(
-    () => (grid ? applyFilters(allNodes, filterFields, filterState) : allNodes),
-    [grid, allNodes, filterFields, filterState]
+    () => applyFilters(allNodes, filterFields, filterState),
+    [allNodes, filterFields, filterState]
   );
-  const filtering = grid && matchingNodes.length !== allNodes.length;
+  const filtering = matchingNodes.length !== allNodes.length;
 
   /** Matching nodes plus every ancestor, so a filtered branch keeps its place in the tree. */
   const keptIds = useMemo(() => {
@@ -678,11 +691,16 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(inputPro
     }
   };
 
-  const renderNodes = (items: TreeNode[], level: number): ReactNode =>
-    items.map((node, index) => {
+  const renderNodes = (items: TreeNode[], level: number): ReactNode => {
+    const visible = keptIds ? items.filter((node) => keptIds.has(node.id)) : items;
+    return visible.map((node, index) => {
       const id = node.id;
-      const hasChildren = Boolean(node.children?.length);
-      const isExpanded = hasChildren && expandedSet.has(id);
+      const visibleChildren =
+        node.children && keptIds
+          ? node.children.filter((child) => keptIds.has(child.id))
+          : (node.children ?? []);
+      const hasChildren = visibleChildren.length > 0;
+      const isExpanded = hasChildren && (expandedSet.has(id) || filterExpanded.has(id));
       const isSelected = selectedId === id;
       const checkState = checkable ? checkedStateOf(node, checkedSet) : undefined;
 
@@ -697,7 +715,7 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(inputPro
           className={itemPart.className}
           style={itemPart.style}
           aria-level={level}
-          aria-setsize={items.length}
+          aria-setsize={visible.length}
           aria-posinset={index + 1}
           aria-expanded={hasChildren ? isExpanded : undefined}
           aria-selected={isSelected}
@@ -725,14 +743,15 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(inputPro
               {node.label}
             </span>
           </span>
-          {isExpanded && node.children ? (
+          {isExpanded && hasChildren ? (
             <div role="group" className={groupPart.className} style={groupPart.style}>
-              {renderNodes(node.children, level + 1)}
+              {renderNodes(node.children ?? [], level + 1)}
             </div>
           ) : null}
         </div>
       );
     });
+  };
 
   const ariaLabel =
     label ??

@@ -46,7 +46,7 @@ Parts: `root`, `card`, `list`, `row`, `lines`, `line`, `title`, `media`, `avatar
 
 ## 6. Required tests
 
-aria-hidden always; preset/variant attributes; animated flag and reduced-motion CSS; custom width/height/radius in style; circle square; one test per preset's structure (text lines, rect, circle, card media/title/lines, list rows/avatar/lines, table cells and varied widths); deprecated wrappers keep their counts and render the matching preset.
+aria-hidden always; preset/variant attributes; animated flag and reduced-motion CSS; custom width/height/radius in style; circle square; one test per preset's structure (text lines, rect, circle, card media/title/lines, list rows/avatar/lines, table cells and varied widths).
 
 ## 7. Provenance
 

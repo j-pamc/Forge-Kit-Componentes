@@ -16,7 +16,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode
 } from 'react';
-import { createTypeahead, layerStack } from '@forgekc/behaviors';
+import { createTypeahead } from '@forgekc/behaviors';
 import { Icon } from './Icon';
 import { OptionListbox } from './OptionListbox';
 import { Portal } from './Portal';
@@ -29,6 +29,7 @@ import { SelectChips } from './Select/chips';
 import { SelectSearch } from './Select/search';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
+import { useOverlay } from './shared/overlay';
 import { nextEnabledIndex } from './shared/navigation';
 import { isComposing } from './ime';
 import type {
@@ -202,7 +203,6 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
     debounce = 300,
     highlightMatch = true,
     onSelect,
-    emptyMessage,
     virtual,
     native = false,
     open: openProp,
@@ -211,7 +211,6 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
     label,
     hint,
     error,
-    errorMessage,
     size = 'md',
     disabled,
     readOnly = false,
@@ -230,7 +229,6 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
     defaultSearchValue,
     onSearchValueChange,
     maxSelections,
-    max,
     selectAll = false,
     maxVisibleChips = 3,
     controlRef,
@@ -244,7 +242,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
   const isEditable = Boolean(editable);
   const isInputMode = isMultiple || isEditable;
   const closeOnSelect = closeOnSelectProp ?? !isMultiple;
-  const maxValue = max ?? maxSelections;
+  const maxValue = maxSelections;
   const restKeyDown = r.onKeyDown as
     | ((event: ReactKeyboardEvent<HTMLInputElement>) => void)
     | undefined;
@@ -319,7 +317,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
   // --- open state ---
   const isControlledOpen = openProp !== undefined;
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
-  const isOpen = !readOnly && !native && (isControlledOpen ? openProp : innerOpen);
+  const isOpen = !readOnly && !native && !disabled && (isControlledOpen ? openProp : innerOpen);
   const { mounted, closing, ref: presenceRef } = usePresence(isOpen && !native);
 
   // --- local search (single Searchable mode) ---
@@ -733,20 +731,19 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
     commitSingle(next);
   };
 
-  // LayerStack (P2): Escape/outside click close and restore focus (spec rule 6)
-  useEffect(() => {
-    if (!isOpen || native || disabled) return;
-    const closeStack = layerStack.open({
-      onClose: () => {
-        changeOpen(false);
-        focusControl();
-      },
-      contains: (target) =>
-        Boolean(rootRef.current?.contains(target) || listRef.current?.contains(target))
-    });
-    return closeStack;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, native, disabled]);
+  // TASK-051: shared overlay primitive (Escape/outside + focus).
+  useOverlay({
+    open: isOpen && !native && !disabled,
+    panelRef: listRef,
+    triggerRef: controlElRef,
+    returnFocus: false,
+    contains: (target) =>
+      Boolean(rootRef.current?.contains(target) || listRef.current?.contains(target)),
+    onClose: () => {
+      changeOpen(false);
+      focusControl();
+    }
+  });
 
   // Initial active option when opening (spec rule 7), and when the search narrows the list.
   useEffect(() => {
@@ -998,10 +995,10 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
     if (isOpen) changeOpen(false);
   };
 
-  const errorText = typeof error === 'string' && error.length > 0 ? error : undefined;
-  const message =
-    typeof errorMessage === 'string' && errorMessage.length > 0 ? errorMessage : errorText;
-  const invalid = error === true || Boolean(errorText) || Boolean(message);
+  const message = typeof error === 'string' && error.length > 0 ? error : undefined;
+  const externalInvalid =
+    r['aria-invalid'] === true || r['aria-invalid'] === 'true';
+  const invalid = externalInvalid || error === true || Boolean(message);
 
   const describedBy =
     [
@@ -1016,7 +1013,9 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
   // so the trigger borrows the external label text as its accessible name (the label's
   // `for` points at the non-labelable root).
   const externalId = r.id as string | undefined;
-  const [externalLabel, setExternalLabel] = useState<string | undefined>(undefined);
+  const [externalLabel, setExternalLabel] = useState<{ text?: string; id?: string } | undefined>(
+    undefined
+  );
   useEffect(() => {
     if (native || label || !externalId) {
       setExternalLabel(undefined);
@@ -1029,7 +1028,10 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
     labelElement?.childNodes.forEach((node) => {
       if (node.nodeType === 3) text += node.textContent ?? '';
     });
-    setExternalLabel(text.trim() || undefined);
+    const trimmed = text.trim();
+    setExternalLabel(
+      trimmed || labelElement?.id ? { text: trimmed || undefined, id: labelElement?.id } : undefined
+    );
   }, [native, label, externalId]);
 
   const rootPart = part('root', { style: colorStyle('select', color, background) });
@@ -1163,6 +1165,11 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
 
   // ---------------- combobox path ----------------
   const controlId = triggerId;
+  const externalLabelledBy =
+    !label && externalLabel?.id
+      ? [r['aria-labelledby'] as string | undefined, externalLabel.id].filter(Boolean).join(' ')
+      : (r['aria-labelledby'] as string | undefined);
+  const externalLabelText = !label ? (r['aria-label'] as string | undefined) ?? externalLabel?.text : undefined;
   const showPlaceholder = selectedLabel === undefined;
   const hasText = text.trim().length > 0;
   const noResults =
@@ -1170,7 +1177,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
   const emptyText =
     emptyTextProp ??
     (isEditable
-      ? (emptyMessage ?? textOf('noMatches'))
+      ? textOf('noMatches')
       : isMultiple
         ? hasText
           ? textOf('noResults')
@@ -1451,10 +1458,8 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
             aria-haspopup="listbox"
             aria-busy={busy}
             aria-readonly={readOnly ? true : undefined}
-            aria-labelledby={label ? labelId : (r['aria-labelledby'] as string | undefined)}
-            aria-label={
-              label ? undefined : (r['aria-label'] as string | undefined) ?? externalLabel
-            }
+            aria-labelledby={label ? labelId : externalLabelledBy}
+            aria-label={label ? undefined : externalLabelText}
             aria-describedby={describedBy}
             aria-invalid={invalid ? true : (r['aria-invalid'] as boolean | undefined)}
             aria-required={
@@ -1485,10 +1490,8 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
             aria-expanded={isOpen}
             aria-controls={isOpen ? listId : undefined}
             aria-activedescendant={isOpen && active >= 0 ? rowId(active) : undefined}
-            aria-label={
-              label ? undefined : (r['aria-label'] as string | undefined) ?? externalLabel
-            }
-            aria-labelledby={label ? labelId : (r['aria-labelledby'] as string | undefined)}
+            aria-label={label ? undefined : externalLabelText}
+            aria-labelledby={label ? labelId : externalLabelledBy}
             aria-describedby={describedBy}
             aria-invalid={invalid ? true : (r['aria-invalid'] as boolean | undefined)}
             aria-required={

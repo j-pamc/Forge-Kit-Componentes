@@ -25,11 +25,11 @@ const baseProps = {
 describe('VirtualList — window and attributes', () => {
   it('role list with the accessible name, spacers and only window plus overscan rows', () => {
     render(<VirtualList {...baseProps} label="Numbers" itemHeight={40} height={320} overscan={6} />);
-    const list = screen.getByRole('list', { name: 'Numbers' });
+    const list = screen.getByRole('listbox', { name: 'Numbers' });
     expect(list.className).toContain('fkc-virtual-list');
     expect(list.getAttribute('tabindex')).toBe('0');
 
-    const rows = screen.getAllByRole('listitem');
+    const rows = screen.getAllByRole('option');
     // jsdom reports clientHeight 0: the hook falls back to 10 rows plus 6 overscan.
     expect(rows.length).toBe(16);
     expect(rows.length).toBeLessThan(items.length);
@@ -42,17 +42,29 @@ describe('VirtualList — window and attributes', () => {
 
   it('uses the registry text when no label is given', () => {
     render(<VirtualList {...baseProps} />);
-    expect(screen.getByRole('list', { name: 'List' })).toBeTruthy();
+    expect(screen.getByRole('listbox', { name: 'List' })).toBeTruthy();
+  });
+
+  it('marks exactly one option as selected while moving with the keyboard', () => {
+    render(<VirtualList {...baseProps} />);
+    const list = screen.getByRole('listbox');
+    fireEvent.keyDown(list, { key: 'ArrowDown' });
+
+    const selected = screen
+      .getAllByRole('option')
+      .filter((option) => option.getAttribute('aria-selected') === 'true');
+    expect(selected).toHaveLength(1);
+    expect(list.getAttribute('aria-activedescendant')).toBe(selected[0]!.id);
   });
 
   it('scroll moves the window (useVirtualWindow)', () => {
     render(<VirtualList {...baseProps} itemHeight={40} height={320} overscan={6} />);
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
     Object.defineProperty(list, 'clientHeight', { configurable: true, value: 120 });
     list.scrollTop = 400;
     fireEvent.scroll(list);
 
-    const rows = screen.getAllByRole('listitem');
+    const rows = screen.getAllByRole('option');
     expect(rows[0]!.textContent).toBe('Item 4');
     expect(rows.length).toBe(15);
   });
@@ -60,13 +72,13 @@ describe('VirtualList — window and attributes', () => {
   it('calls the caller onScroll and still moves the window', () => {
     const onScroll = vi.fn();
     render(<VirtualList {...baseProps} itemHeight={40} height={320} overscan={6} onScroll={onScroll} />);
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
     Object.defineProperty(list, 'clientHeight', { configurable: true, value: 120 });
     list.scrollTop = 400;
     fireEvent.scroll(list);
 
     expect(onScroll).toHaveBeenCalledTimes(1);
-    expect(screen.getAllByRole('listitem')[0]!.textContent).toBe('Item 4');
+    expect(screen.getAllByRole('option')[0]!.textContent).toBe('Item 4');
   });
 });
 
@@ -84,7 +96,7 @@ describe('VirtualList — keyboard navigation', () => {
   it('ArrowDown/ArrowUp move the active row and aria-activedescendant', () => {
     const onActiveChange = vi.fn();
     render(<VirtualList {...props} onActiveChange={onActiveChange} />);
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
 
     fireEvent.keyDown(list, { key: 'ArrowDown' });
     let active = document.querySelector('.fkc-virtual-list__item[data-fkc-active]')!;
@@ -99,7 +111,7 @@ describe('VirtualList — keyboard navigation', () => {
 
   it('PageUp/PageDown move by a page', () => {
     render(<VirtualList {...props} />);
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
 
     fireEvent.keyDown(list, { key: 'PageDown' });
     expect(document.querySelector('[data-fkc-active]')!.textContent).toBe('Item 8');
@@ -110,7 +122,7 @@ describe('VirtualList — keyboard navigation', () => {
 
   it('Home/End jump to the first and last rows and scroll them into view', () => {
     render(<VirtualList {...props} />);
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
 
     fireEvent.keyDown(list, { key: 'End' });
     expect(list.getAttribute('aria-activedescendant')).toMatch(/-row-99$/);
@@ -126,7 +138,7 @@ describe('VirtualList — keyboard navigation', () => {
     const onKeyDown = vi.fn();
     const onActiveChange = vi.fn();
     render(<VirtualList {...props} onKeyDown={onKeyDown} onActiveChange={onActiveChange} />);
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
 
     fireEvent.keyDown(list, { key: 'ArrowDown' });
     expect(onKeyDown).toHaveBeenCalledTimes(1);
@@ -137,7 +149,7 @@ describe('VirtualList — keyboard navigation', () => {
     const onKeyDown = vi.fn((event: KeyboardEvent<HTMLDivElement>) => event.preventDefault());
     const onActiveChange = vi.fn();
     render(<VirtualList {...props} onKeyDown={onKeyDown} onActiveChange={onActiveChange} />);
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
 
     fireEvent.keyDown(list, { key: 'ArrowDown' });
     expect(onKeyDown).toHaveBeenCalledTimes(1);
@@ -151,7 +163,7 @@ describe('VirtualList — items changes', () => {
     const { rerender } = render(
       <VirtualList {...baseProps} itemHeight={40} height={320} />
     );
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
     list.scrollTop = 3000;
     fireEvent.scroll(list);
 
@@ -172,14 +184,14 @@ describe('VirtualList — items changes', () => {
     render(
       <VirtualList items={[]} getKey={() => ''} renderItem={() => null} label="Nothing here" />
     );
-    expect(screen.getByRole('list', { name: 'Nothing here' })).toBeTruthy();
+    expect(screen.getByRole('listbox', { name: 'Nothing here' })).toBeTruthy();
     expect(screen.queryAllByRole('listitem')).toHaveLength(0);
     expect(document.querySelectorAll('.fkc-virtual-list__spacer')).toHaveLength(0);
   });
 
   it('keeps the inline-size cap in the stylesheet instead of forcing an inline maxWidth', () => {
     render(<VirtualList {...baseProps} />);
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
     expect(list.style.maxWidth).toBe('');
     expect(css).toContain('max-inline-size: 100%');
   });
@@ -188,14 +200,14 @@ describe('VirtualList — items changes', () => {
 describe('VirtualList — caller styles', () => {
   it('applies height as blockSize when the caller did not set one', () => {
     render(<VirtualList {...baseProps} height={320} />);
-    expect(screen.getByRole('list').style.blockSize).toBe('320px');
+    expect(screen.getByRole('listbox').style.blockSize).toBe('320px');
   });
 
   it('does not override a caller blockSize or height', () => {
     const { rerender } = render(
       <VirtualList {...baseProps} height={320} style={{ blockSize: 500, maxWidth: '600px' }} />
     );
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
     expect(list.style.blockSize).toBe('500px');
     expect(list.style.maxWidth).toBe('600px');
 
@@ -209,7 +221,7 @@ describe('VirtualList — tall rows', () => {
   it('warns once in development when a rendered row is taller than itemHeight', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { rerender } = render(<VirtualList {...baseProps} itemHeight={40} height={320} />);
-    const row = screen.getAllByRole('listitem')[0]!;
+    const row = screen.getAllByRole('option')[0]!;
     Object.defineProperty(row, 'scrollHeight', { configurable: true, value: 64 });
 
     rerender(<VirtualList {...baseProps} itemHeight={40} height={360} />);
@@ -278,7 +290,7 @@ describe('VirtualList — filterBar', () => {
     );
     expect(screen.getByText('Person Bruno')).toBeTruthy();
     expect(screen.queryByText('Person Ana')).toBeNull();
-    expect(screen.getAllByRole('listitem')[0]!.getAttribute('aria-setsize')).toBe('1');
+    expect(screen.getAllByRole('option')[0]!.getAttribute('aria-setsize')).toBe('1');
     expect(screen.getByText('1 results')).toBeTruthy();
   });
 
@@ -322,19 +334,19 @@ describe('VirtualList — customization contract', () => {
         <VirtualList {...baseProps} />
       </ForgeKCProvider>
     );
-    expect(screen.getByRole('list', { name: 'From config' })).toBeTruthy();
+    expect(screen.getByRole('listbox', { name: 'From config' })).toBeTruthy();
   });
 
   it('classNames.item lands on the rows and style lands on the root', () => {
     render(<VirtualList {...baseProps} classNames={{ item: 'my-row' }} style={{ marginTop: 4 }} />);
-    const list = screen.getByRole('list') as HTMLElement;
+    const list = screen.getByRole('listbox') as HTMLElement;
     expect(list.style.marginTop).toBe('4px');
-    expect(list.querySelectorAll('[role="listitem"]')[0]!.className).toContain('my-row');
+    expect(list.querySelectorAll('[role="option"]')[0]!.className).toContain('my-row');
   });
 
   it('unstyled drops the base classes but keeps ARIA', () => {
     render(<VirtualList {...baseProps} unstyled className="app-list" />);
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
     expect(list.className).toBe('app-list');
     expect(list.getAttribute('aria-label')).toBeTruthy();
     expect(list.querySelectorAll('.fkc-virtual-list__item').length).toBe(0);

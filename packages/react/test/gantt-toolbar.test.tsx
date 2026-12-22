@@ -41,7 +41,7 @@ describe('Gantt toolbar — Today', () => {
   it('centres the real today date when the data is far in the past', () => {
     render(
       <Gantt
-        tasks={[{ id: 'old', name: 'Archive', start: '2020-01-06', end: '2020-02-10' }]}
+        items={[{ id: 'old', name: 'Archive', start: '2020-01-06', end: '2020-02-10' }]}
         today="2026-11-28"
       />
     );
@@ -58,7 +58,7 @@ describe('Gantt toolbar — Today', () => {
   });
 
   it('moves the scroll position back to today after Next', () => {
-    render(<Gantt tasks={TASKS} today="2026-11-20" />);
+    render(<Gantt items={TASKS} today="2026-11-20" />);
     const scrollTo = mockScroll(1400, 700);
     fireEvent.click(screen.getByRole('button', { name: 'Next period' }));
     expect(scrollTo).not.toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe('Gantt toolbar — Today', () => {
 
 describe('Gantt toolbar — scale', () => {
   it('draws the header unit of every scale when picked from the menu', () => {
-    render(<Gantt tasks={TASKS} today="2026-11-20" />);
+    render(<Gantt items={TASKS} today="2026-11-20" />);
     expect(ticks().slice(0, 3)).toEqual(['2', '9', '16']);
 
     choose('Day');
@@ -91,7 +91,7 @@ describe('Gantt toolbar — scale', () => {
 
   it('calls onScaleChange and keeps the given scale until the parent updates it', () => {
     const onScaleChange = vi.fn();
-    render(<Gantt tasks={TASKS} scale="week" onScaleChange={onScaleChange} today="2026-11-20" />);
+    render(<Gantt items={TASKS} scale="week" onScaleChange={onScaleChange} today="2026-11-20" />);
     choose('Month');
     expect(onScaleChange).toHaveBeenCalledWith('month');
     expect(screen.getByRole('region').getAttribute('data-fkc-scale')).toBe('week');
@@ -100,7 +100,7 @@ describe('Gantt toolbar — scale', () => {
   it('redraws the header when a controlled parent stores the new scale', () => {
     function Parent() {
       const [scale, setScale] = useState<Scale>('week');
-      return <Gantt tasks={TASKS} today="2026-11-20" scale={scale} onScaleChange={setScale} />;
+      return <Gantt items={TASKS} today="2026-11-20" scale={scale} onScaleChange={setScale} />;
     }
     render(<Parent />);
     choose('Quarter');
@@ -111,7 +111,7 @@ describe('Gantt toolbar — scale', () => {
 
 describe('Gantt toolbar — Previous and Next', () => {
   it('move the view by one unit of the current scale', () => {
-    render(<Gantt tasks={TASKS} today="2026-11-20" />);
+    render(<Gantt items={TASKS} today="2026-11-20" />);
     fireEvent.click(screen.getByRole('button', { name: 'Next period' }));
     expect(ticks().slice(0, 2)).toEqual(['9', '16']);
     fireEvent.click(screen.getByRole('button', { name: 'Previous period' }));
@@ -135,7 +135,7 @@ describe('Gantt toolbar — New and filter bar', () => {
       const [list, setList] = useState<GanttTask[]>(TASKS);
       return (
         <Gantt
-          tasks={list}
+          items={list}
           today="2026-11-20"
           onCreate={() =>
             setList((current) => [
@@ -155,7 +155,7 @@ describe('Gantt toolbar — New and filter bar', () => {
   });
 
   it('shows the caller filter bar and draws only the tasks it is given', () => {
-    render(<Gantt tasks={TASKS.slice(0, 1)} filterBar={<div>Filter panel</div>} today="2026-11-20" />);
+    render(<Gantt items={TASKS.slice(0, 1)} filterBar={<div>Filter panel</div>} today="2026-11-20" />);
     expect(screen.getByText('Filter panel')).toBeTruthy();
     expect(document.querySelectorAll('.fkc-gantt__bar')).toHaveLength(1);
     expect(document.querySelectorAll('.fkc-gantt__bar')).toHaveLength(1);
@@ -192,7 +192,7 @@ describe('Gantt toolbar — real clicks', () => {
     'Today centres a date far outside the data range and leaves the marker visible',
     async () => {
       const user = userEvent.setup();
-      render(<Gantt tasks={PAST} today="2026-11-28" scale="day" />);
+      render(<Gantt items={PAST} today="2026-11-28" scale="day" />);
       const scrollTo = userScroll(80_000, 800, 2_000);
       await user.click(screen.getByRole('button', { name: 'Today' }));
       const marker = document.querySelector('.fkc-gantt__today') as HTMLElement;
@@ -211,7 +211,7 @@ describe('Gantt toolbar — real clicks', () => {
     'each scale renders its own header unit and new bar geometry',
     async () => {
       const user = userEvent.setup();
-      render(<Gantt tasks={SPAN} />);
+      render(<Gantt items={SPAN} />);
       const geometry = new Set<string>();
       const firstBarStyle = () =>
         (document.querySelector('.fkc-gantt__bar') as HTMLElement).getAttribute('style') ?? '';
@@ -243,14 +243,14 @@ describe('Gantt toolbar — real clicks', () => {
     'Previous and Next move the window by one unit of the current scale',
     async () => {
       const user = userEvent.setup();
-      render(<Gantt tasks={SPAN} defaultScale="month" />);
+      render(<Gantt items={SPAN} defaultScale="month" />);
       expect(userTicks()[0]).toBe('Nov');
       await user.click(screen.getByRole('button', { name: 'Next period' }));
       expect(userTicks()[0]).toBe('Dec');
       await user.click(screen.getByRole('button', { name: 'Previous period' }));
       expect(userTicks()[0]).toBe('Nov');
       cleanup();
-      render(<Gantt tasks={SPAN} defaultScale="day" />);
+      render(<Gantt items={SPAN} defaultScale="day" />);
       const weekday = userTicks()[0];
       await user.click(screen.getByRole('button', { name: 'Next period' }));
       expect(userTicks()[0]).not.toBe(weekday);
@@ -267,13 +267,13 @@ describe('Gantt toolbar — real clicks', () => {
       const user = userEvent.setup();
       const onScaleChange = vi.fn();
       const { unmount } = render(
-        <Gantt tasks={SPAN} scale="week" onScaleChange={onScaleChange} />
+        <Gantt items={SPAN} scale="week" onScaleChange={onScaleChange} />
       );
       await userChoose(user, 'Month');
       expect(onScaleChange).toHaveBeenCalledWith('month');
       expect(screen.getByRole('region').getAttribute('data-fkc-scale')).toBe('week');
       unmount();
-      render(<Gantt tasks={SPAN} defaultScale="week" />);
+      render(<Gantt items={SPAN} defaultScale="week" />);
       await userChoose(user, 'Month');
       expect(screen.getByRole('region').getAttribute('data-fkc-scale')).toBe('month');
     },
@@ -284,7 +284,7 @@ describe('Gantt toolbar — real clicks', () => {
     'a scale change keeps the date in the middle of the viewport centred',
     async () => {
       const user = userEvent.setup();
-      render(<Gantt tasks={SPAN} />);
+      render(<Gantt items={SPAN} />);
       const scrollTo = userScroll(1_400, 700, 700);
       const units = Number(
         (document.querySelector('.fkc-gantt__track') as HTMLElement).style.getPropertyValue(
@@ -317,7 +317,7 @@ describe('Gantt toolbar — real clicks', () => {
         const visible = useFilteredData(SPAN, fields, filters);
         return (
           <Gantt
-            tasks={visible}
+            items={visible}
             filterBar={
               <FilterBar
                 aria-label="Filter tasks"
@@ -353,7 +353,7 @@ describe('Gantt toolbar — real clicks', () => {
         const [tasks, setTasks] = useState<GanttTask[]>(SPAN);
         return (
           <Gantt
-            tasks={tasks}
+            items={tasks}
             onCreate={() =>
               setTasks((current) => [
                 ...current,

@@ -8,7 +8,7 @@ const meta = {
   tags: ['autodocs'],
   args: {
     label: 'Files',
-    nodes: [
+    items: [
       {
         id: 'src',
         label: 'src',
@@ -40,7 +40,7 @@ export const MixedCheckbox: Story = {
 };
 export const Disabled: Story = {
   args: {
-    nodes: [
+    items: [
       { id: 'src', label: 'src', children: [{ id: 'app', label: 'app.tsx' }] },
       { id: 'readme', label: 'README.md', disabled: true }
     ]
@@ -50,7 +50,7 @@ export const CollapsedBranches: Story = {
   args: {
     label: 'Project files',
     defaultExpanded: [],
-    nodes: [
+    items: [
       {
         id: 'design',
         label: 'Design',
@@ -68,7 +68,7 @@ export const Columns: Story = {
       { id: 'name', header: 'Item' },
       { id: 'cost', header: 'Cost', align: 'end' }
     ],
-    nodes: [
+    items: [
       {
         id: 'dev',
         label: 'Development',
@@ -89,7 +89,7 @@ export const ColumnsExpanded: Story = {
       { id: 'name', header: 'Item' },
       { id: 'cost', header: 'Cost', align: 'end' }
     ],
-    nodes: [
+    items: [
       {
         id: 'dev',
         label: 'Development',
@@ -113,7 +113,7 @@ export const Realistic: Story = {
     defaultExpanded: ['delivery'],
     defaultChecked: ['frontend', 'docs'],
     defaultSelected: 'frontend',
-    nodes: [
+    items: [
       {
         id: 'discovery',
         label: 'Discovery',
@@ -138,7 +138,7 @@ export const ColumnsWithFilterBar: Story = {
       { id: 'name', header: 'Item' },
       { id: 'cost', header: 'Cost', align: 'end' }
     ],
-    nodes: [
+    items: [
       {
         id: 'dev',
         label: 'Development',

@@ -35,7 +35,7 @@ describe('Gantt — entry', () => {
 
 describe('Gantt — critical path (rules 9 and 10)', () => {
   it('marks nothing and adds no Slack column by default', () => {
-    render(<Gantt tasks={TASKS} calendar={week} />);
+    render(<Gantt items={TASKS} calendar={week} />);
     expect(document.querySelectorAll('[data-fkc-critical]')).toHaveLength(0);
     fireEvent.click(bar('b'));
     expect(screen.queryByText('Critical')).toBeNull();
@@ -43,7 +43,7 @@ describe('Gantt — critical path (rules 9 and 10)', () => {
   });
 
   it('showCritical marks the critical bars and names them, with their slack, in the details', () => {
-    render(<Gantt tasks={TASKS} calendar={week} showCritical />);
+    render(<Gantt items={TASKS} calendar={week} showCritical />);
     expect(bars().filter((item) => item.hasAttribute('data-fkc-critical'))).toHaveLength(3);
     expect(bar('a').hasAttribute('data-fkc-critical')).toBe(true);
     expect(bar('c').hasAttribute('data-fkc-critical')).toBe(false);
@@ -60,7 +60,7 @@ describe('Gantt — critical path (rules 9 and 10)', () => {
       <Gantt
         showCritical
         calendar={week}
-        tasks={[
+        items={[
           { id: 'a', name: 'A', start: '2026-11-16', end: '2026-11-20' },
           { id: 'b', name: 'B', start: '2026-11-18', end: '2026-11-19', dependsOn: ['a'] }
         ]}
@@ -80,7 +80,7 @@ describe('Gantt — critical path (rules 9 and 10)', () => {
     render(
       <Gantt
         showCritical
-        tasks={[
+        items={[
           { id: 'a', name: 'A', start: '2026-11-16', end: '2026-11-17', dependsOn: ['b'] },
           { id: 'b', name: 'B', start: '2026-11-18', end: '2026-11-19', dependsOn: ['a'] }
         ]}
@@ -93,21 +93,21 @@ describe('Gantt — critical path (rules 9 and 10)', () => {
 
 describe('Gantt — calendar (rule 8)', () => {
   it('shades the weekends on the day scale, and nothing without a calendar', () => {
-    const { rerender } = render(<Gantt tasks={TASKS} scale="day" calendar={week} />);
+    const { rerender } = render(<Gantt items={TASKS} scale="day" calendar={week} />);
     expect(document.querySelectorAll('.fkc-gantt__off').length).toBeGreaterThan(0);
-    rerender(<Gantt tasks={TASKS} scale="day" />);
+    rerender(<Gantt items={TASKS} scale="day" />);
     expect(document.querySelectorAll('.fkc-gantt__off')).toHaveLength(0);
   });
 
   it('holidays are shaded too, and the month scale draws no shading', () => {
-    const { rerender } = render(<Gantt tasks={TASKS} scale="day" calendar={{ holidays: ['2026-11-17'] }} />);
+    const { rerender } = render(<Gantt items={TASKS} scale="day" calendar={{ holidays: ['2026-11-17'] }} />);
     expect(document.querySelectorAll('.fkc-gantt__off')).toHaveLength(1);
-    rerender(<Gantt tasks={TASKS} scale="month" calendar={week} />);
+    rerender(<Gantt items={TASKS} scale="month" calendar={week} />);
     expect(document.querySelectorAll('.fkc-gantt__off')).toHaveLength(0);
   });
 
   it('the shading is hidden from assistive technology, while bars stay reachable', () => {
-    render(<Gantt tasks={TASKS} scale="day" calendar={week} />);
+    render(<Gantt items={TASKS} scale="day" calendar={week} />);
     expect(document.querySelector('.fkc-gantt__off')!.getAttribute('aria-hidden')).toBe('true');
     expect(document.querySelector('.fkc-gantt__bar')!.getAttribute('aria-hidden')).toBeNull();
   });
@@ -115,7 +115,7 @@ describe('Gantt — calendar (rule 8)', () => {
   it('keyboard moves and resizes skip non-working days in the arrow direction', () => {
     const onTaskChange = vi.fn();
     const task: GanttTask = { id: 'w', name: 'Weekend', start: '2026-11-13', end: '2026-11-13' };
-    render(<Gantt scale="day" tasks={[task]} calendar={week} onTaskChange={onTaskChange} />);
+    render(<Gantt scale="day" items={[task]} calendar={week} onTaskChange={onTaskChange} />);
     fireEvent.keyDown(bar('w'), { key: 'ArrowRight' });
     expect(onTaskChange).toHaveBeenLastCalledWith('w', '2026-11-16', '2026-11-16');
     fireEvent.keyDown(bar('w'), { key: 'ArrowRight', shiftKey: true });
@@ -127,7 +127,7 @@ describe('Gantt — calendar (rule 8)', () => {
   it('pointer drags and resizes land on working days instead of the weekend', () => {
     const onTaskChange = vi.fn();
     const task: GanttTask = { id: 'w', name: 'Weekend', start: '2026-11-13', end: '2026-11-16' };
-    render(<Gantt scale="day" tasks={[task]} calendar={week} onTaskChange={onTaskChange} />);
+    render(<Gantt scale="day" items={[task]} calendar={week} onTaskChange={onTaskChange} />);
     mockWidth(1000);
     const units = document.querySelectorAll('.fkc-gantt__tick').length;
     const step = 1000 / units;
@@ -135,7 +135,8 @@ describe('Gantt — calendar (rule 8)', () => {
     fireEvent.pointerDown(bar, { button: 0, clientX: 0, pointerId: 1 });
     fireEvent.pointerMove(bar, { button: 0, clientX: step, pointerId: 1 });
     fireEvent.pointerUp(bar, { button: 0, clientX: step, pointerId: 1 });
-    expect(onTaskChange).toHaveBeenLastCalledWith('w', '2026-11-16', '2026-11-17');
+    // Start snaps Fri→Mon; the 3-day duration is preserved, so the end is Thu (still working days).
+    expect(onTaskChange).toHaveBeenLastCalledWith('w', '2026-11-16', '2026-11-19');
     const handle = bar.querySelector('.fkc-gantt__handle--end') as HTMLElement;
     fireEvent.pointerDown(handle, { button: 0, clientX: 0, pointerId: 2 });
     fireEvent.pointerMove(handle, { button: 0, clientX: step, pointerId: 2 });
@@ -147,7 +148,7 @@ describe('Gantt — calendar (rule 8)', () => {
 describe('Gantt — DragSession bar drags (rule 12)', () => {
   it('a press that never moves 3 px changes nothing', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} scale="day" />);
+    render(<Gantt items={TASKS} onTaskChange={onTaskChange} scale="day" />);
     mockWidth(1000);
     const bar = bars()[0]!;
     fireEvent.pointerDown(bar, { button: 0, clientX: 100, pointerId: 1 });
@@ -158,7 +159,7 @@ describe('Gantt — DragSession bar drags (rule 12)', () => {
 
   it('a drag moves the bar by whole days and announces it', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} scale="day" />);
+    render(<Gantt items={TASKS} onTaskChange={onTaskChange} scale="day" />);
     mockWidth(1000);
     const bar = bars()[0]!;
     const units = document.querySelectorAll('.fkc-gantt__tick').length;
@@ -171,7 +172,7 @@ describe('Gantt — DragSession bar drags (rule 12)', () => {
 
   it('dragging marks the bar and a pointer cancel drops the drag', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} scale="day" />);
+    render(<Gantt items={TASKS} onTaskChange={onTaskChange} scale="day" />);
     mockWidth(1000);
     const bar = bars()[0]!;
     fireEvent.pointerDown(bar, { button: 0, clientX: 0, pointerId: 1 });
@@ -186,7 +187,7 @@ describe('Gantt — DragSession bar drags (rule 12)', () => {
 
 describe('Gantt — Notion timeline on top of the calendar (rules 9, 13 and 16)', () => {
   it('keeps one bar colour for critical tasks, including milestones', () => {
-    render(<Gantt tasks={TASKS} calendar={week} showCritical scale="day" />);
+    render(<Gantt items={TASKS} calendar={week} showCritical scale="day" />);
     const critical = bars().filter((bar) => bar.hasAttribute('data-fkc-critical'));
     expect(critical).toHaveLength(3);
     for (const bar of critical) {
@@ -196,11 +197,11 @@ describe('Gantt — Notion timeline on top of the calendar (rules 9, 13 and 16)'
   });
 
   it('shades weekends without a calendar and shades them once when the calendar closes them', () => {
-    const { rerender } = render(<Gantt tasks={TASKS} scale="day" />);
+    const { rerender } = render(<Gantt items={TASKS} scale="day" />);
     expect(document.querySelectorAll('.fkc-gantt__weekend').length).toBeGreaterThan(0);
     expect(document.querySelector('.fkc-gantt__weekend')!.getAttribute('aria-hidden')).toBe('true');
     expect(document.querySelectorAll('.fkc-gantt__off')).toHaveLength(0);
-    rerender(<Gantt tasks={TASKS} scale="day" calendar={week} />);
+    rerender(<Gantt items={TASKS} scale="day" calendar={week} />);
     // The off-day layer already covers Saturday and Sunday: no second, darker stripe.
     expect(document.querySelectorAll('.fkc-gantt__weekend')).toHaveLength(0);
     expect(document.querySelectorAll('.fkc-gantt__off').length).toBeGreaterThan(0);
@@ -212,7 +213,7 @@ describe('Gantt — Notion timeline on top of the calendar (rules 9, 13 and 16)'
     proto.getBoundingClientRect = () =>
       ({ width: 980, height: 160, top: 0, left: 0, right: 980, bottom: 160, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
     try {
-      render(<Gantt tasks={TASKS} scale="day" today="2026-11-20" />);
+      render(<Gantt items={TASKS} scale="day" today="2026-11-20" />);
       const svg = document.querySelector('.fkc-gantt__deps')!;
       const marker = svg.querySelector('marker')!;
       expect(svg.querySelectorAll('.fkc-gantt__connector')).toHaveLength(4);
@@ -229,9 +230,9 @@ describe('Gantt — Notion timeline on top of the calendar (rules 9, 13 and 16)'
 
   it('the "+ New" row closes the canvas when onCreate is given', () => {
     const onCreate = vi.fn();
-    const { rerender } = render(<Gantt tasks={TASKS} />);
+    const { rerender } = render(<Gantt items={TASKS} />);
     expect(document.querySelector('.fkc-gantt__new')).toBeNull();
-    rerender(<Gantt tasks={TASKS} onCreate={onCreate} />);
+    rerender(<Gantt items={TASKS} onCreate={onCreate} />);
     fireEvent.click(document.querySelector('.fkc-gantt__new')!);
     expect(onCreate).toHaveBeenCalledTimes(1);
   });
@@ -311,7 +312,7 @@ describe('Gantt — GN4 Notion polish', () => {
     proto.getBoundingClientRect = () =>
       ({ width, height, top: 0, left: 0, right: width, bottom: height, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
     try {
-      render(<Gantt tasks={STORY_TASKS} scale="week" />);
+      render(<Gantt items={STORY_TASKS} scale="week" />);
       const window = storyWindow();
       const rowHeight = height / STORY_TASKS.length;
       const xOf = (day: number) => ((day - window.start) / window.total) * width;
@@ -347,7 +348,7 @@ describe('Gantt — GN4 Notion polish', () => {
   });
 
   it('draws the today circle in the header and hides the plain tick under it', () => {
-    render(<Gantt tasks={STORY_TASKS} scale="day" today="2026-11-18" />);
+    render(<Gantt items={STORY_TASKS} scale="day" today="2026-11-18" />);
     const marker = document.querySelector('.fkc-gantt__today-marker')!;
     expect(marker.closest('.fkc-gantt__header')).not.toBeNull();
     expect(marker.textContent).toBe('18');
@@ -357,21 +358,21 @@ describe('Gantt — GN4 Notion polish', () => {
   });
 
   it('keeps today at its exact day position on the week scale', () => {
-    render(<Gantt tasks={STORY_TASKS} scale="week" today="2026-11-18" />);
+    render(<Gantt items={STORY_TASKS} scale="week" today="2026-11-18" />);
     const marker = document.querySelector('.fkc-gantt__today-marker')!;
     expect(marker.textContent).toBe('18');
     expect(marker.getAttribute('style')).toContain('--fkc-gantt-start');
   });
 
   it('gives an outside label a surface halo class', () => {
-    render(<Gantt tasks={STORY_TASKS} scale="week" />);
+    render(<Gantt items={STORY_TASKS} scale="week" />);
     const label = document.querySelector('.fkc-gantt__label--outside')!;
     expect(label.textContent).toBe('Research and interviews');
     expect(label.classList.contains('fkc-gantt__label--halo')).toBe(true);
   });
 
   it('dims the unrelated connectors while a bar with dependencies is hovered', () => {
-    render(<Gantt tasks={STORY_TASKS} scale="week" />);
+    render(<Gantt items={STORY_TASKS} scale="week" />);
     const chartRow = document.querySelector('.fkc-gantt__row[data-fkc-row="spec"]') as HTMLElement;
     fireEvent.mouseOver(chartRow);
     expect(screen.getByRole('region').hasAttribute('data-fkc-connector-focus')).toBe(true);

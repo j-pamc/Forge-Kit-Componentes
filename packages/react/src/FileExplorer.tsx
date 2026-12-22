@@ -17,9 +17,11 @@ import { messagesFor } from '@forgekc/core';
 import { useForgeKC, useShortcutEngine } from './context';
 import { Dialog } from './Dialog';
 import { Breadcrumb, type BreadcrumbItem } from './Breadcrumb';
+import { Button } from './Button';
 import { Icon } from './Icon';
 import { InplaceEdit } from './InplaceEdit';
 import { Menu, type MenuItem } from './Menu';
+import { Select } from './Select';
 import { Tree } from './Tree';
 import {
   expandedFolders,
@@ -115,6 +117,12 @@ export interface FileExplorerTexts {
   newFolder?: string;
   /** Accessible name of the context menu. */
   contextMenu?: string;
+  /** Context menu action that opens the move dialog. */
+  moveTo?: string;
+  /** Confirm label of the move dialog. */
+  move?: string;
+  /** Title of the move dialog, with a `{name}` placeholder. */
+  moveTitle?: string;
 }
 
 export interface FileExplorerProps
@@ -262,6 +270,9 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
   const [focusedId, setFocusedId] = useState<string | undefined>(undefined);
   const [anchorId, setAnchorId] = useState<string | undefined>(undefined);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const [moveTarget, setMoveTarget] = useState<string | null>(null);
+  const [moveTo, setMoveTo] = useState<string | null>(null);
+  const contentsRef = useRef<HTMLDivElement | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [menuTarget, setMenuTarget] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -305,6 +316,12 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
     if (!controlledCurrent) setInnerCurrent(id);
     onNavigate?.(id);
   };
+
+  // A later `items` update may remove the open folder: fall back to the root instead of an orphan path.
+  useEffect(() => {
+    if (current !== null && !byId.has(current)) navigate(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, current]);
 
   const commitSelection = (ids: string[], primaryId: string) => {
     if (!controlledSelection) setInnerSelectedIds(ids);
@@ -488,10 +505,29 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
     return treeFolderIdFrom(target) ?? undefined;
   };
 
+  /** `true` when `candidateId` is nested under `ancestorId` (or is the same node). */
+  const isInside = (candidateId: string, ancestorId: string): boolean => {
+    let node = byId.get(candidateId);
+    while (node) {
+      if (node.id === ancestorId) return true;
+      if (!node.parentId) return false;
+      node = byId.get(node.parentId);
+    }
+    return false;
+  };
+
   const dropInto = (targetFolderId: string | null, event?: DragEvent<HTMLElement>) => {
     const id =
       draggedRef.current ?? draggedId ?? event?.dataTransfer?.getData('text/plain') ?? null;
-    if (id && onMove) onMove(id, targetFolderId);
+    const source = id ? byId.get(id) : undefined;
+    const valid =
+      source !== undefined &&
+      targetFolderId !== source.id &&
+      targetFolderId !== (source.parentId ?? null) &&
+      (targetFolderId === null ||
+        (byId.get(targetFolderId)?.kind === 'folder' &&
+          (source.kind !== 'folder' || !isInside(targetFolderId, source.id))));
+    if (valid) onMove?.(source.id, targetFolderId);
     draggedRef.current = null;
     setDraggedId(null);
     setDropId(null);
@@ -528,6 +564,17 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
       disabled: !onDelete || menuTarget === null,
       onSelect: () => {
         if (menuTarget !== null) setPendingDelete(menuTarget);
+      }
+    },
+    {
+      id: 'move',
+      label: text('moveTo'),
+      disabled: !onMove || menuTarget === null,
+      onSelect: () => {
+        if (menuTarget !== null) {
+          setMoveTo(null);
+          setMoveTarget(menuTarget);
+        }
       }
     },
     { type: 'separator', id: 'separator' },
@@ -572,7 +619,7 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
         onDrop={handleTreeDrop}
       >
         <Tree
-          nodes={treeNodes}
+          items={treeNodes}
           label={text('folders')}
           selected={current ?? ROOT_ID}
           defaultExpanded={defaultExpanded}
@@ -650,6 +697,7 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
                 <div
                   className="fkc-file-explorer__listbox"
                   role="listbox"
+                  ref={contentsRef}
                   tabIndex={0}
                   aria-label={text('contents')}
                   aria-multiselectable={true}
@@ -772,7 +820,12 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
         cancelLabel={text('deleteCancel')}
         tone="danger"
         onConfirm={() => {
-          if (pendingDelete) onDelete?.(pendingDelete);
+          if (pendingDelete) {
+            // Deleting the open folder would leave the breadcrumb pointing at nothing.
+            if (current === pendingDelete) navigate(byId.get(pendingDelete)?.parentId ?? null);
+            onDelete?.(pendingDelete);
+            requestAnimationFrame(() => contentsRef.current?.focus());
+          }
           setPendingDelete(null);
         }}
         onCancel={() => setPendingDelete(null)}
@@ -780,6 +833,65 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
           if (!open) setPendingDelete(null);
         }}
       />
+
+      <Dialog
+        open={moveTarget !== null}
+        title={text('moveTitle').replace(
+          '{name}',
+          moveTarget ? (byId.get(moveTarget)?.name ?? '') : ''
+        )}
+        size="sm"
+        footer={
+          <div className="fkc-file-explorer__move-actions">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setMoveTarget(null);
+                setMoveTo(null);
+              }}
+            >
+              {text('deleteCancel')}
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                if (moveTarget) {
+                  const target = !moveTo || moveTo === ROOT_ID ? null : moveTo;
+                  onMove?.(moveTarget, target);
+                }
+                setMoveTarget(null);
+                setMoveTo(null);
+              }}
+            >
+              {text('move')}
+            </Button>
+          </div>
+        }
+        onOpenChange={(open) => {
+          if (!open) {
+            setMoveTarget(null);
+            setMoveTo(null);
+          }
+        }}
+      >
+        <Select
+          label={text('moveTo')}
+          options={[
+            { value: ROOT_ID, label: text('root') },
+            ...items
+              .filter(
+                (candidate) =>
+                  candidate.kind === 'folder' &&
+                  candidate.id !== moveTarget &&
+                  (moveTarget === null || !isInside(candidate.id, moveTarget))
+              )
+              .map((candidate) => ({ value: candidate.id, label: candidate.name }))
+          ]}
+          value={moveTo ?? ROOT_ID}
+          onChange={(value) => setMoveTo(value ?? null)}
+        />
+      </Dialog>
     </div>
   );
 });

@@ -215,6 +215,11 @@
     pointer-events: none;
   }
 
+  /* Semantic wrapper (row > gridcell) so the event buttons are valid children of the grid. */
+  .fkc-scheduler__eventsCell {
+    display: contents;
+  }
+
   .fkc-scheduler__event {
     position: absolute;
     display: flex;

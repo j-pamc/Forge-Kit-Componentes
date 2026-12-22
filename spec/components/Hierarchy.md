@@ -8,17 +8,15 @@
 ## 1. Purpose
 
 One component for anything that is a tree drawn as a diagram: an organisation, a mind map, a taxonomy. The layout
-is a prop. It can be viewed or edited.
+is a prop. It is view-only.
 
 ## 2. Props
 
 | Prop | Type | Notes |
 |---|---|---|
-| `value` / `defaultValue` | `HierarchyNode` | Root node; `{ id, label, description?, avatar?, role?, tone?, children? }` |
-| `onChange` | `(root: HierarchyNode) => void` | Only fires in edit mode |
+| `value` | `HierarchyNode` | **Required** root node; `{ id, label, description?, avatar?, role?, tone?, children? }` |
 | `layout` | `'org' \| 'mind'` | Default `'org'` |
 | `orientation` | `'vertical' \| 'horizontal'` | `org` only; default vertical |
-| `editable` | `boolean` | Default `false` |
 | `collapsible`, `defaultCollapsed` | `boolean`, `string[]` | Collapse subtrees |
 | `selected` / `onSelect` | | Node selection |
 | `label`, `height`, `controls`, `minimap`, `export`, `texts`, `className`, `style` | | As the engine |
@@ -31,17 +29,12 @@ is a prop. It can be viewed or edited.
    smooth curves; each first-level branch takes one colour from the categorical palette and its descendants
    inherit it; nodes are text on a soft tinted background, not boxes.
 3. A collapsed node shows a count badge (`+5`) instead of its subtree.
-4. Edit mode:
-   - Selected node shows a small toolbar: add child, add sibling, rename, delete.
-   - Keyboard: Tab adds a child, Enter adds a sibling, F2 renames, Delete removes (with its subtree, after a
-     confirm when it has children), Alt+arrows move the node among siblings or to another parent.
-   - Drag a node onto another to make it its child; a drop indicator shows the target.
-   - Undo/redo (Ctrl+Z / Ctrl+Y); every change calls `onChange` once.
+4. The hierarchy is view-only: there is no edit toolbar, inline rename, drag-to-reparent or `onChange`.
 5. Text never renders below 12 px (same rule as Flow).
 
 ## 4. A11y
 
-Hidden nested list mirrors the tree (`ul`/`li`), as OrgChart does today. Edit actions announce politely.
+Hidden nested list mirrors the tree (`ul`/`li`), as OrgChart does today.
 
 ## 5. Migration
 

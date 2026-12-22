@@ -120,8 +120,6 @@ export interface RichTextEditorProps
   hint?: string;
   /** Marks the editor invalid; a string is also used as the message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the error string. */
-  errorMessage?: string;
   /** Disables the editor without unmounting it. */
   disabled?: boolean;
   /** Renders the sanitized HTML as non-editable content. */
@@ -447,8 +445,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
       label,
       hint,
       error,
-      errorMessage,
-      disabled,
+        disabled,
       readOnly,
       name,
       toolbar,
@@ -607,7 +604,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
       return template ? nodesToReact(template.content.childNodes, 'rte') : null;
     }, [readOnly, mounted, sanitized]);
 
-    const message = errorMessage || (typeof error === 'string' ? error : undefined);
+    const message = typeof error === 'string' ? error : undefined;
     const invalid = error === true || Boolean(message);
     const describedBy =
       [hint ? hintId : null, message ? errorId : null].filter(Boolean).join(' ') || undefined;

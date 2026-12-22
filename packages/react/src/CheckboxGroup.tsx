@@ -37,8 +37,6 @@ export interface CheckboxGroupProps
   label?: ReactNode;
   /** Error state or message; a truthy value sets `aria-invalid` on the fieldset. */
   error?: boolean | string;
-  /** Explicit error message; overrides a string `error` and is linked by `aria-describedby`. */
-  errorMessage?: string;
   /** Help text linked by `aria-describedby`. */
   hint?: string;
   /** Marks the group as required (`aria-required`) and shows the shared required marker. */
@@ -66,7 +64,6 @@ export function CheckboxGroup(inputProps: CheckboxGroupProps) {
     onChange,
     label,
     error,
-    errorMessage,
     hint,
     required,
     size = 'md',
@@ -89,7 +86,7 @@ export function CheckboxGroup(inputProps: CheckboxGroupProps) {
     ...rest
   } = props;
   const { texts } = useForgeKC();
-  const meta = useFieldMeta({ hint, error, errorMessage });
+  const meta = useFieldMeta({ hint, error });
   const rootRef = useRef<HTMLFieldSetElement>(null);
   useContrastWarning('CheckboxGroup', rootRef, color, background);
 

@@ -12,7 +12,7 @@
  * goes into the bundle — no reformatting, so importing base + one component
  * yields exactly the rules that the full bundle carries for that component.
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,12 +39,35 @@ export function sources() {
   return { layers, tokens, base, themes, components };
 }
 
-/** The full bundle — unchanged output order. */
+/** Components ordered so every dependency is emitted before the file that uses it. */
+function orderedComponents(components) {
+  const manifest = buildManifest();
+  const byName = new Map(components.map((component) => [component.name, component]));
+  const ordered = [];
+  const seen = new Set();
+  const visiting = new Set();
+  const visit = (name) => {
+    if (seen.has(name) || visiting.has(name)) return;
+    visiting.add(name);
+    for (const dependency of manifest[name]?.dependsOn ?? []) visit(dependency);
+    visiting.delete(name);
+    if (byName.has(name)) {
+      seen.add(name);
+      ordered.push(byName.get(name));
+    }
+  };
+  [...byName.keys()].sort().forEach(visit);
+  return ordered;
+}
+
+/** The full bundle — dependencies first, independent components alphabetical. */
 export function buildCss() {
   const { layers, tokens, base, themes, components } = sources();
   const header = '/* ForgeKC styles — GENERATED: layers + tokens + base + components; do not edit by hand. */\n';
   const parts = [header, layers, tokens, base, themes];
-  const joined = components.map((c) => c.css).join('\n\n');
+  const joined = orderedComponents(components)
+    .map((component) => component.css)
+    .join('\n\n');
   if (joined) parts.push('/* --- components (Tier 3) --- */\n' + joined);
   return parts.join('\n\n') + '\n';
 }
@@ -90,6 +113,8 @@ export function buildManifest() {
 export function writeDist() {
   const dist = path.join(here, '..', 'dist');
   const componentsDir = path.join(dist, 'components');
+  // Start clean: a renamed/removed component must not keep publishing a dead CSS file.
+  rmSync(dist, { recursive: true, force: true });
   mkdirSync(componentsDir, { recursive: true });
   writeFileSync(path.join(dist, 'forgekc.css'), buildCss());
   // The "." export points to CSS; the types condition gives TS a valid module.

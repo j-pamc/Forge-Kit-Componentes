@@ -55,8 +55,6 @@ export interface RatingProps
   hint?: string;
   /** Marks the rating invalid; a string is also used as the visible error message. */
   error?: boolean | string;
-  /** Visible error message; marks the rating invalid when not empty. */
-  errorMessage?: string;
   /** Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color. */
   color?: string;
 }
@@ -91,7 +89,6 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(in
     texts,
     hint,
     error,
-    errorMessage,
     'aria-label': ariaLabel,
     // Consumed by useParts; kept out of the DOM rest props.
     className: _className,
@@ -117,7 +114,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(in
     safeMax
   );
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-  const meta = useFieldMeta({ hint, error, errorMessage });
+  const meta = useFieldMeta({ hint, error });
   const describedBy =
     [rest['aria-describedby'], meta.describedBy].filter(Boolean).join(' ') || undefined;
 

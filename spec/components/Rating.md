@@ -34,7 +34,6 @@ Read-only and disabled ratings render a single root with `role="img"` and no rad
 | --- | --- | --- | --- |
 | hint | string | — | Help text rendered after the control and linked by `aria-describedby` |
 | error | `boolean \| string` | — | Marks the rating invalid with `aria-invalid`; a string is also the visible message |
-| errorMessage | string | — | Visible error line rendered after the control and linked by `aria-describedby` |
 
 ## 4. Behaviour (testable rules)
 

@@ -8,6 +8,11 @@
 
 export type FormValues = Record<string, unknown>;
 
+/** Result of `validate`: a field→message map, or a promise of one (async validation). */
+export type FormValidationResult =
+  Record<string, string | undefined> | Promise<Record<string, string | undefined> | void> | void;
+export type FormValidator = (values: FormValues) => FormValidationResult;
+
 /** A custom control registered by `useFormField`. */
 export interface CustomControl {
   name: string;
@@ -269,17 +274,58 @@ function applyNativeValue(form: HTMLFormElement, name: string, value: unknown): 
   }
 }
 
-/** Writes a values object into the native controls and custom controls of a form. */
+/** Clears one native control to its empty value (unchecked / empty / first option). */
+function clearNativeControl(element: NativeControl): void {
+  if (element.tagName === 'SELECT') {
+    const select = element as HTMLSelectElement;
+    if (select.multiple) {
+      for (const option of Array.from(select.options)) option.selected = false;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    } else {
+      select.selectedIndex = select.options.length > 0 ? 0 : -1;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return;
+  }
+  if (element.tagName === 'TEXTAREA') {
+    setNativeValue(element as HTMLTextAreaElement, '');
+    return;
+  }
+  const input = element as HTMLInputElement;
+  if (input.type === 'checkbox' || input.type === 'radio') setChecked(input, false);
+  else setNativeValue(input, '');
+}
+
+/**
+ * Writes a values object into the native controls and custom controls of a form.
+ *
+ * `clearMissing` mirrors a controlled `values` object exactly: named controls that are not
+ * present in `values` are reset. It is off by default so `setValues()` keeps merge semantics.
+ */
 export function applyValues(
   form: HTMLFormElement,
   customControls: CustomControl[],
-  values: FormValues
+  values: FormValues,
+  options: { clearMissing?: boolean } = {}
 ): void {
   const custom = new Map(customControls.map((control) => [control.name, control]));
+  const present = new Set<string>();
   for (const [name, value] of flattenValues(values)) {
+    present.add(name);
     const control = custom.get(name);
     if (control?.setValue) control.setValue(value);
     else applyNativeValue(form, name, value);
+  }
+
+  if (!options.clearMissing) return;
+
+  for (const element of Array.from(form.elements)) {
+    if (!isNativeControl(element)) continue;
+    const name = namedControl(element);
+    if (name !== undefined && !present.has(name)) clearNativeControl(element);
+  }
+  for (const control of customControls) {
+    if (!present.has(control.name)) control.setValue?.(undefined);
   }
 }
 
@@ -293,24 +339,7 @@ export function clearFormControls(
 ): void {
   for (const element of Array.from(form.elements)) {
     if (!isNativeControl(element) || namedControl(element) === undefined) continue;
-    if (element.tagName === 'SELECT') {
-      const select = element as HTMLSelectElement;
-      if (select.multiple) {
-        for (const option of Array.from(select.options)) option.selected = false;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-      } else {
-        select.selectedIndex = select.options.length > 0 ? 0 : -1;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      continue;
-    }
-    if (element.tagName === 'TEXTAREA') {
-      setNativeValue(element as HTMLTextAreaElement, '');
-      continue;
-    }
-    const input = element as HTMLInputElement;
-    if (input.type === 'checkbox' || input.type === 'radio') setChecked(input, false);
-    else setNativeValue(input, '');
+    clearNativeControl(element);
   }
 
   for (const control of customControls) control.setValue?.(undefined);

@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { useRef, useState } from 'react';
+import { createRef, useRef, useState } from 'react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DialogProvider, useDialog, ForgeKCProvider, Dialog, Popover, Button, ConfirmProvider, useConfirm, type DialogProps } from '../src';
@@ -63,6 +63,77 @@ describe('Dialog (spec sections 2-4)', () => {
     expect(dialog.getAttribute('data-fkc-scroll')).toBe('inside');
     expect(container.querySelector('.fkc-dialog__body')!.textContent).toBe('Body');
     expect(container.querySelector('.fkc-dialog__footer')).toBeNull(); // no footer prop
+  });
+
+  it('marks the page outside a modal inert when the native top layer is unavailable', () => {
+    const { rerender } = render(
+      <div>
+        <button>Outside</button>
+        <Dialog open title="T">
+          B
+        </Dialog>
+      </div>
+    );
+    expect(screen.getByRole('button', { name: 'Outside' }).hasAttribute('inert')).toBe(true);
+
+    rerender(
+      <div>
+        <button>Outside</button>
+        <Dialog open modal={false} title="T">
+          B
+        </Dialog>
+      </div>
+    );
+    expect(screen.getByRole('button', { name: 'Outside' }).hasAttribute('inert')).toBe(false);
+
+    rerender(
+      <div>
+        <button>Outside</button>
+        <Dialog open title="T">
+          B
+        </Dialog>
+      </div>
+    );
+    expect(screen.getByRole('button', { name: 'Outside' }).hasAttribute('inert')).toBe(true);
+
+    rerender(
+      <div>
+        <button>Outside</button>
+        <Dialog open={false} title="T">
+          B
+        </Dialog>
+      </div>
+    );
+    expect(screen.getByRole('button', { name: 'Outside' }).hasAttribute('inert')).toBe(false);
+  });
+
+  it('forwards the dialog element through ref', () => {
+    const ref = createRef<HTMLDialogElement>();
+    render(
+      <Dialog open title="T" ref={ref}>
+        B
+      </Dialog>
+    );
+    expect(ref.current).toBeInstanceOf(HTMLDialogElement);
+    expect(ref.current?.className).toContain('fkc-dialog');
+  });
+
+  it('keeps consumer aria-describedby and aria-labelledby ids', () => {
+    const { container } = render(
+      <Dialog
+        title="Edit item"
+        aria-describedby="external-help"
+        aria-labelledby="external-title"
+      >
+        Body
+      </Dialog>
+    );
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+    const title = container.querySelector('.fkc-dialog__title')!;
+    expect(dialog.getAttribute('aria-describedby')).toBe('external-help');
+    const labelledBy = dialog.getAttribute('aria-labelledby')!.split(' ');
+    expect(labelledBy).toContain('external-title');
+    expect(labelledBy).toContain(title.id);
   });
 
   it('open modalises the element (showModal or the open-attribute fallback)', () => {

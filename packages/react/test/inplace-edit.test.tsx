@@ -269,7 +269,7 @@ describe('InplaceEdit — validation (spec section 3.2)', () => {
   });
 
   it('error and errorMessage mark the display as invalid and show the message', () => {
-    render(<InplaceEdit label="Project name" defaultValue="Apollo" errorMessage="Name is required" />);
+    render(<InplaceEdit label="Project name" defaultValue="Apollo" error="Name is required" />);
     expect(display().getAttribute('aria-invalid')).toBe('true');
     expect(display().getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id);
     expect(screen.getByRole('alert').textContent).toBe('Name is required');

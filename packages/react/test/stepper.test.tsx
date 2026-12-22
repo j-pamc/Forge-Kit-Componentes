@@ -50,6 +50,15 @@ describe('Stepper — structure and states (spec behaviour 1-2)', () => {
     expect(item(0).textContent).toContain('Completed'); // hidden text, not color alone
   });
 
+  it('clamps an unknown current id and keeps the stepper keyboard reachable', () => {
+    render(<Stepper label="Checkout" current="does-not-exist" steps={checkout} />);
+    expect(item(0).getAttribute('aria-current')).toBe('step');
+    expect(item(0).getAttribute('tabindex')).toBe('0');
+    item(0).focus();
+    fireEvent.keyDown(item(0), { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(item(1));
+  });
+
   it('data-fkc-state is complete, current or upcoming around the current id', () => {
     render(<Stepper label="Checkout" current="payment" steps={checkout} />);
     expect(items().map((item) => item.getAttribute('data-fkc-state'))).toEqual([

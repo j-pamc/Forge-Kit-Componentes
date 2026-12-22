@@ -52,7 +52,7 @@ export default function Agenda({ onChange }: AgendaProps) {
     <div style={{ padding: '1rem', minInlineSize: 0 }}>
       <Scheduler
         label={t.label}
-        events={events}
+        items={events}
         defaultView="week"
         onMove={change}
         onResize={change}

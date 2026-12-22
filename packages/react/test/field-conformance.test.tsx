@@ -138,7 +138,7 @@ const CHECKS: Record<string, (container: HTMLElement, name: string) => void> = {
 
 const VALUES: Record<string, Record<string, unknown>> = {
   hint: { hint: 'Help text' },
-  error: { errorMessage: 'Bad value' },
+  error: { error: 'Bad value' },
   required: { required: true },
   name: { name: 'field-x' },
   readOnly: { readOnly: true },

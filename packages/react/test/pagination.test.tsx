@@ -59,6 +59,26 @@ describe('Pagination (spec sections 2-4)', () => {
     expect(container.querySelector('[data-fkc-current]')!.getAttribute('data-fkc-current')).toBe('3');
   });
 
+  it('shows a single hidden page instead of an ellipsis', () => {
+    const { container } = render(<Pagination total={40} pageSize={10} page={1} />);
+    const labels = [...container.querySelectorAll('.fkc-pagination__page')].map(
+      (b) => b.textContent
+    );
+    expect(labels).toEqual(['1', '2', '3', '4']);
+    expect(container.querySelectorAll('.fkc-pagination__ellipsis')).toHaveLength(0);
+  });
+
+  it('does not propagate NaN into the page count', () => {
+    const { container } = render(<Pagination total={Number.NaN} pageSize={10} />);
+    expect(container.textContent).not.toContain('NaN');
+    expect(container.querySelector('.fkc-pagination__status')!.textContent).toBe('Page 1 of 1');
+  });
+
+  it('clamps an uncontrolled defaultPage to the last page', () => {
+    const { container } = render(<Pagination total={25} pageSize={10} defaultPage={99} />);
+    expect(container.querySelector('[data-fkc-current]')!.getAttribute('data-fkc-current')).toBe('3');
+  });
+
   it('a live region announces the page and updates with it', () => {
     const { container, rerender } = render(<Pagination total={100} pageSize={10} page={2} />);
     const status = container.querySelector('.fkc-pagination__status')!;

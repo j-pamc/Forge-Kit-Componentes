@@ -16,7 +16,7 @@ export type {
 } from './positioner';
 export { layerStack } from './layer-stack';
 export type { CloseReason, LayerOptions, LayerStackApi } from './layer-stack';
-export { createTypeahead } from './typeahead';
+export { createTypeahead, foldText } from './typeahead';
 export type { TypeaheadItem, TypeaheadOptions, Typeahead } from './typeahead';
 export { createRovingFocus } from './roving-focus';
 export type { RovingFocusOptions, RovingFocus, RovingOrientation, RovingDirection } from './roving-focus';

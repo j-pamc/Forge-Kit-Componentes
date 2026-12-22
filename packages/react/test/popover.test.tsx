@@ -2,6 +2,7 @@
  * Spec tests — Popover (spec/components/Popover.md)
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { createRef } from 'react';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { ForgeKCProvider, Popover } from '../src';
 
@@ -49,6 +50,19 @@ describe('Popover — opening and aria', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'A' }));
     const popover = document.body.querySelector('.fkc-popover') as HTMLElement;
+    expect(popover.style.position).toBe('fixed');
+    expect(popover.style.left).toBeTruthy();
+    expect(popover.style.top).toBeTruthy();
+  });
+
+  it('positions a popover that is open on mount', () => {
+    render(
+      <Popover title="T" defaultOpen trigger={<button>A</button>}>
+        X
+      </Popover>
+    );
+    const popover = document.body.querySelector('.fkc-popover') as HTMLElement;
+    expect(popover).toBeTruthy();
     expect(popover.style.position).toBe('fixed');
     expect(popover.style.left).toBeTruthy();
     expect(popover.style.top).toBeTruthy();
@@ -443,5 +457,18 @@ describe('Popover — audit fixes', () => {
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(second).toHaveBeenLastCalledWith(false);
     expect(first).not.toHaveBeenCalledWith(false);
+  });
+});
+
+describe('Popover — panel ref', () => {
+  it('forwards the panel element through ref', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <Popover title="T" defaultOpen trigger={<button>A</button>} ref={ref}>
+        X
+      </Popover>
+    );
+    expect(ref.current).toBeInstanceOf(HTMLDivElement);
+    expect(ref.current?.getAttribute('role')).toBe('dialog');
   });
 });

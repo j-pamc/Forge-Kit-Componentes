@@ -172,17 +172,23 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(inputPro
   const reactId = useId();
   const documentVariant = variant === 'document';
   const firstId = items[0]?.id ?? '';
+  const firstEnabledId = items.find((item) => !item.disabled)?.id ?? firstId;
   const [uncontrolled, setUncontrolled] = useState<string>(() =>
-    defaultValue !== undefined && items.some((item) => item.id === defaultValue)
+    defaultValue !== undefined && items.some((item) => item.id === defaultValue && !item.disabled)
       ? defaultValue
-      : firstId
+      : firstEnabledId
   );
 
-  // T1299: a controlled id that is not in the list selects the first item instead of nothing.
+  // T1299: a controlled id that is not in the list (or points at a disabled tab) selects the
+  // first enabled item instead of leaving a tab that cannot be reached.
   const selected =
     value === undefined
-      ? items.some((item) => item.id === uncontrolled) ? uncontrolled : firstId
-      : items.some((item) => item.id === value) ? value : firstId;
+      ? items.some((item) => item.id === uncontrolled && !item.disabled)
+        ? uncontrolled
+        : firstEnabledId
+      : items.some((item) => item.id === value && !item.disabled)
+        ? value
+        : firstEnabledId;
 
   const [focusIndex, setFocusIndex] = useState<number>(() =>
     Math.max(
@@ -284,6 +290,8 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(inputPro
   };
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    // A close button (or any other sibling control) owns its own keys: never treat it as a tab.
+    if (!(event.target as HTMLElement).closest('[role="tab"]')) return;
     const index = indexFromEvent(event);
     const item = items[index];
     const horizontal = orientation === 'horizontal';

@@ -105,7 +105,7 @@ describe('Kanban shortcuts', () => {
         { id: 'todo', title: 'To do' },
         { id: 'done', title: 'Done' }
       ]}
-      cards={[{ id: 'a', columnId: 'todo', title: 'Write spec' }]}
+      items={[{ id: 'a', columnId: 'todo', title: 'Write spec' }]}
       onMove={onMove}
       onCreate={onCreate}
       shortcuts={shortcuts}

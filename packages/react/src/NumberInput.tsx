@@ -18,6 +18,7 @@ import { Icon } from './Icon';
 import { messagesFor } from '@forgekc/core';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
+import { splitControlProps } from './shared/control-props';
 
 export type NumberInputSize = 'sm' | 'md' | 'lg';
 export type NumberInputPart =
@@ -29,32 +30,6 @@ export type NumberInputPart =
   | 'hint'
   | 'error';
 type NumberInputPartsProps = PartsProps<NumberInputPart>;
-
-/** Native control attributes that stay on the `<input>`; every other DOM prop goes to the root. */
-const CONTROL_PROPS = new Set([
-  'autoCapitalize',
-  'autoComplete',
-  'autoCorrect',
-  'dirName',
-  'enterKeyHint',
-  'form',
-  'inputMode',
-  'list',
-  'maxLength',
-  'minLength',
-  'pattern',
-  'spellCheck'
-]);
-
-function splitRest(rest: Record<string, unknown>) {
-  const control: Record<string, unknown> = {};
-  const root: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(rest)) {
-    if (CONTROL_PROPS.has(key) || key.startsWith('aria-')) control[key] = value;
-    else root[key] = value;
-  }
-  return { control, root };
-}
 
 export interface NumberInputTexts {
   /** Accessible name of the increment button. */
@@ -74,6 +49,10 @@ export interface NumberInputProps
       'onChange' | 'value' | 'defaultValue' | 'size'
     >,
     NumberInputPartsProps {
+  /** Native input placeholder, forwarded to the control. */
+  placeholder?: string;
+  /** Native tab order, forwarded to the control. */
+  tabIndex?: number;
   /** Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color. */
   color?: string;
   /** Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color. */
@@ -98,8 +77,6 @@ export interface NumberInputProps
   hint?: string;
   /** Marks the field invalid; a string is also used as the message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the `error` string. */
-  errorMessage?: string;
   /** Disables the field and the buttons. */
   disabled?: boolean;
   /** Prevents typing and stepping without disabling the field. */
@@ -157,7 +134,6 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
     label,
     hint,
     error,
-    errorMessage,
     disabled = false,
     readOnly = false,
     required,
@@ -181,7 +157,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
     onKeyDown,
     ...rest
   } = props;
-  const { control: controlRest, root: rootRest } = splitRest(
+  const { control: controlRest, root: rootRest } = splitControlProps(
     rest as Record<string, unknown>
   );
   const { texts: ctxTexts, locale: ctxLocale } = useForgeKC();
@@ -204,8 +180,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
 
   const numberFormat = useMemo(() => {
     const options: Intl.NumberFormatOptions = { ...format };
-    if (precision != null && options.maximumFractionDigits == null) {
-      options.maximumFractionDigits = precision;
+    // Intl defaults to 3 fraction digits, which would silently truncate a controlled value.
+    if (options.maximumFractionDigits == null) {
+      options.maximumFractionDigits = precision ?? 10;
     }
     return new Intl.NumberFormat(localeTag, options);
   }, [localeTag, precision, format]);
@@ -224,7 +201,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
   const decrementText =
     texts?.decrement ?? ctxTexts?.['numberInput.decrement'] ?? DEFAULT_TEXTS.decrement;
 
-  const messageText = errorMessage || (typeof error === 'string' ? error : undefined);
+  const messageText = typeof error === 'string' ? error : undefined;
   const shownError = messageText;
   const invalid = error === true || Boolean(messageText) || parseError;
 
@@ -316,26 +293,35 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
     setDraft(event.target.value);
   };
 
-  const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
-    onBlur?.(event);
+  const commitDraft = () => {
     if (draft === null) return;
-
     const parsed = parseText(draft);
-
     if (!parsed.valid) {
       setParseError(true);
       commit(null);
       return;
     }
-
     setDraft(null);
     setParseError(false);
     commit(parsed.value == null ? null : clampTo(parsed.value, precision, min, max));
   };
 
+  const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
+    onBlur?.(event);
+    commitDraft();
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented || disabled || readOnly) return;
+    if (event.defaultPrevented || disabled) return;
+    if (readOnly) return;
+
+    if (event.key === 'Enter' && draft !== null) {
+      // Commit the typed text before the form sees the submit, so onChange is not skipped.
+      event.preventDefault();
+      commitDraft();
+      return;
+    }
 
     switch (event.key) {
       case 'ArrowUp':
@@ -423,6 +409,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
           required={required}
           disabled={disabled}
           readOnly={readOnly}
+          aria-readonly={readOnly || undefined}
           aria-valuenow={valuenow}
           aria-valuemin={min}
           aria-valuemax={max}

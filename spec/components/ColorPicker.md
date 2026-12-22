@@ -61,7 +61,7 @@ Parts: `root`, `label`, `trigger`, `panel`, `area`, `thumb`, `strip`, `eyedroppe
 
 ## 3. Props
 
-`value?: string` · `defaultValue?: string` · `onChange?: (value: string, details: ColorPickerDetails) => void` · `valueFormat?: 'hex' | 'active'` · `variant?: 'popover' | 'inline'` · `format?: 'hex' | 'rgb' | 'hsl'` · `label?: string` · `hint?: string` · `required?: boolean` · `size?: 'sm' | 'md' | 'lg'` · `disabled?: boolean` · `readOnly?: boolean` · `name?: string` · `error?: boolean | string` · `errorMessage?: string` · `swatches?: string[]` · `contrastWith?: string` · `texts?: { … }`.
+`value?: string` · `defaultValue?: string` · `onChange?: (value: string, details: ColorPickerDetails) => void` · `valueFormat?: 'hex' | 'active'` · `variant?: 'popover' | 'inline'` · `format?: 'hex' | 'rgb' | 'hsl'` · `label?: string` · `hint?: string` · `required?: boolean` · `size?: 'sm' | 'md' | 'lg'` · `disabled?: boolean` · `readOnly?: boolean` · `name?: string` · `error?: boolean | string` · `swatches?: string[]` · `contrastWith?: string` · `texts?: { … }`.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |

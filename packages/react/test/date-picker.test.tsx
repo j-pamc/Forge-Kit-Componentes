@@ -243,7 +243,7 @@ describe('DatePicker — error prop', () => {
   });
 
   it('errorMessage only: invalid and the message is shown and referenced by aria-describedby', () => {
-    render(<DatePicker today={T.today} locale="pt-AO" errorMessage="Pick a date" />);
+    render(<DatePicker today={T.today} locale="pt-AO" error="Pick a date" />);
     expect(seg('day').getAttribute('aria-invalid')).toBe('true');
     expect(document.querySelector('.fkc-date-picker')!.hasAttribute('data-fkc-invalid')).toBe(true);
     const message = screen.getByText('Pick a date');
@@ -258,7 +258,7 @@ describe('DatePicker — error prop', () => {
   });
 
   it('error true plus errorMessage: the message is shown (errorMessage wins)', () => {
-    render(<DatePicker today={T.today} locale="pt-AO" error errorMessage="Fill this" />);
+    render(<DatePicker today={T.today} locale="pt-AO" error="Fill this" />);
     expect(seg('day').getAttribute('aria-invalid')).toBe('true');
     const message = screen.getByText('Fill this');
     expect(wrap().getAttribute('aria-describedby')).toBe(message.id);

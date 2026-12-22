@@ -509,16 +509,21 @@ export const DiagramCore = forwardRef<HTMLElement, DiagramCoreProps>(function Di
       originY: at.y,
       moved: false
     };
-    try {
-      svgRef.current?.setPointerCapture?.(event.pointerId);
-    } catch {
-      /* pointer capture is a progressive enhancement */
-    }
+    // Do not capture on pointerdown: capture retargets the click and the node never
+    // receives it, so a plain click could not select the node. Capture starts with
+    // the drag, once the pointer has actually moved.
   };
   const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
     const nodeDrag = nodeDragRef.current;
     if (nodeDrag && nodeDrag.pointerId === event.pointerId) {
       if (!nodeDrag.moved && Math.hypot(event.clientX - nodeDrag.startX, event.clientY - nodeDrag.startY) < PAN_THRESHOLD) return;
+      if (!nodeDrag.moved) {
+        try {
+          svgRef.current?.setPointerCapture?.(event.pointerId);
+        } catch {
+          /* pointer capture is a progressive enhancement */
+        }
+      }
       nodeDrag.moved = true;
       dragMovedRef.current = true;
       const scale = viewRef.current.k || 1;
@@ -699,12 +704,24 @@ export const DiagramCore = forwardRef<HTMLElement, DiagramCoreProps>(function Di
               const topMark = !!node.glyph || !!node.marker || !!node.timer;
               const avatar = extensions?.avatar?.(node, nodeHeight) ?? null;
               const hasAvatar = !!avatar;
-              const maxChars = gateway
+              // A badge shares the top line with the label, so reserve its width there;
+              // the description/duration lines sit below it and keep the full width.
+              const badgeWidth = node.badge ? Math.min(nodeWidth * 0.55, node.badge.length * 6.2 + 12) : 0;
+              const textChars = gateway
                 ? Math.max(12, Math.floor((nodeWidth - 16) / 7))
                 : Math.max(
                     centered && shape === 'diamond' ? 6 : 8,
-                    Math.floor((nodeWidth * (TEXT_SHARE[shape] ?? 1) - (hasAvatar ? avatar!.inset : (node.glyph || node.icon) && !centered ? 32 : 16)) / 7)
+                    Math.floor(
+                      (nodeWidth * (TEXT_SHARE[shape] ?? 1) -
+                        (hasAvatar
+                          ? avatar!.inset
+                          : (node.glyph || node.icon) && !centered
+                            ? 32
+                            : 16)) /
+                        7
+                    )
                   );
+              const maxChars = Math.max(8, textChars - Math.floor(badgeWidth / 7));
               const supporting = [node.description, node.duration].filter(Boolean) as string[];
               const secondary = !gateway && (node.badge || supporting.length > 0);
               const title = wrapText(node.label, maxChars, gateway || topMark || secondary ? 1 : 2);
@@ -809,16 +826,16 @@ export const DiagramCore = forwardRef<HTMLElement, DiagramCoreProps>(function Di
                           <text
                             className="fkc-diagram__description"
                             x={labelX}
-                            y={hasAvatar ? Math.round(nodeHeight / 2) + 11 : nodeHeight - 10 - (node.duration ? 14 : 0)}
+                            y={hasAvatar ? Math.round(nodeHeight / 2) + 11 : labelY + 16}
                           >
-                            {wrapText(node.description, Math.max(6, maxChars - (node.badge ? 8 : 0)), 1)[0]}
+                            {wrapText(node.description, textChars, 1)[0]}
                           </text>
                         ) : null}
                         {node.duration ? (
                           <text
                             className="fkc-diagram__duration"
                             x={labelX}
-                            y={hasAvatar ? Math.round(nodeHeight / 2) + 25 : nodeHeight - 10}
+                            y={hasAvatar ? Math.round(nodeHeight / 2) + 25 : labelY + 30}
                           >
                             {node.duration}
                           </text>

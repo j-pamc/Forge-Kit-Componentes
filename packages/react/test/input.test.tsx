@@ -91,7 +91,7 @@ describe('Input — error boolean and errorMessage', () => {
   });
 
   it('errorMessage only: invalid, message shown and referenced', () => {
-    render(<Input label="M" errorMessage="Server said no" />);
+    render(<Input label="M" error="Server said no" />);
     const field = screen.getByLabelText('M');
     expect(field.getAttribute('aria-invalid')).toBe('true');
     expect(document.querySelector('.fkc-input')!.hasAttribute('data-fkc-invalid')).toBe(true);
@@ -110,7 +110,7 @@ describe('Input — error boolean and errorMessage', () => {
   });
 
   it('error true plus errorMessage: errorMessage wins', () => {
-    render(<Input label="W" error errorMessage="Precise message" />);
+    render(<Input label="W" error="Precise message" />);
     expect(screen.getByText('Precise message')).toBeTruthy();
     expect(document.querySelectorAll('.fkc-input__error')).toHaveLength(1);
   });
@@ -147,6 +147,14 @@ describe('Input — clearable (spec section 4)', () => {
       </ForgeKCProvider>
     );
     expect(screen.getByRole('button', { name: 'Clear input' })).toBeTruthy();
+  });
+
+  it('hides the clear control on disabled and readOnly fields', () => {
+    const { rerender } = render(<Input label="B" clearable value="abc" disabled />);
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+
+    rerender(<Input label="B" clearable value="abc" readOnly />);
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
   });
 });
 
@@ -206,6 +214,25 @@ describe('Input — validate (spec section 4)', () => {
     fireEvent.blur(field);
     expect(screen.queryByText('Too short')).toBeNull();
     expect(field.hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('submit: blocks an invalid form and lets a valid one through', () => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    const validate = (v: string) => (v ? undefined : 'Required');
+    render(
+      <form onSubmit={onSubmit}>
+        <Input label="S" validate={validate} validateOn="submit" />
+        <button type="submit">Send</button>
+      </form>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText('Required')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('S'), { target: { value: 'ok' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it('change: 300ms debounce with stale cancellation', () => {

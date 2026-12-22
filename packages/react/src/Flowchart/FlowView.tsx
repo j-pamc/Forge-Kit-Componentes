@@ -81,6 +81,7 @@ export const FlowView = forwardRef<HTMLDivElement, FlowViewInternalProps>(functi
     validate = true,
     onSelect,
     selected,
+    defaultSelected,
     onIssues,
     manual = false,
     className,
@@ -190,6 +191,9 @@ export const FlowView = forwardRef<HTMLDivElement, FlowViewInternalProps>(functi
 
   const panelId = `fkc-flowchart-issues-${reactId}`;
   const failed = errors.length > 0 || !model;
+  // A tall flowchart at the default 360px clips the first and last nodes once the
+  // readable-scale floor is reached. Grow with the model, but keep a sane cap.
+  const diagramHeight = height ?? Math.max(360, Math.min(760, 160 + nodes.length * 72));
 
   return (
     <div
@@ -216,6 +220,7 @@ export const FlowView = forwardRef<HTMLDivElement, FlowViewInternalProps>(functi
           layout={manual ? 'manual' : 'layered'}
           arrows
           selected={selected}
+          defaultSelected={defaultSelected}
           onSelect={onSelect}
           direction={direction}
           nodeWidth={nodeWidth}
@@ -226,7 +231,7 @@ export const FlowView = forwardRef<HTMLDivElement, FlowViewInternalProps>(functi
           minimap={minimap}
           export={exportProp}
           exportable={exportable}
-          height={height}
+          height={diagramHeight}
           texts={texts}
         />
       )}

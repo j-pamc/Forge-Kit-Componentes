@@ -280,6 +280,71 @@ describe('FX1 — improvements', () => {
     expect(onMove).toHaveBeenCalledWith('readme', 'src');
   });
 
+  it('ignores a drop whose id does not exist', () => {
+    const onMove = vi.fn();
+    render(<FileExplorer items={ITEMS} onMove={onMove} />);
+    const dataTransfer = { setData: vi.fn(), getData: vi.fn(() => 'ghost') };
+
+    fireEvent.dragOver(row('docs'), { dataTransfer });
+    fireEvent.drop(row('docs'), { dataTransfer });
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('refuses to move a folder inside itself', () => {
+    const onMove = vi.fn();
+    const items = [...ITEMS, { id: 'nested', name: 'nested', kind: 'folder' as const, parentId: 'src' }];
+    render(<FileExplorer items={items} defaultCurrentId="src" onMove={onMove} />);
+    const dataTransfer = { setData: vi.fn(), getData: vi.fn(() => 'src') };
+
+    fireEvent.dragOver(row('nested'), { dataTransfer });
+    fireEvent.drop(row('nested'), { dataTransfer });
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('does not emit a move when the target is already the parent', () => {
+    const onMove = vi.fn();
+    render(<FileExplorer items={ITEMS} defaultCurrentId="src" onMove={onMove} />);
+    const dataTransfer = { setData: vi.fn(), getData: vi.fn(() => 'app') };
+    const tree = screen.getByRole('tree', { name: 'Folders' });
+
+    fireEvent.dragOver(within(tree).getByRole('treeitem', { name: 'src' }), { dataTransfer });
+    fireEvent.drop(within(tree).getByRole('treeitem', { name: 'src' }), { dataTransfer });
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('moves an item from the context menu without dragging', () => {
+    const onMove = vi.fn();
+    render(<FileExplorer items={ITEMS} onMove={onMove} />);
+
+    fireEvent.contextMenu(row('README.md'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to' }));
+
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('combobox', { name: 'Move to' }));
+    const listbox = screen.getByRole('listbox', { name: 'Move to' });
+    fireEvent.click(within(listbox).getByRole('option', { name: 'docs' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Move' }));
+
+    expect(onMove).toHaveBeenCalledWith('readme', 'docs');
+  });
+
+  it('returns focus to the contents list after deleting a row', () => {
+    render(<FileExplorer items={ITEMS} onDelete={vi.fn()} />);
+
+    fireEvent.contextMenu(row('README.md'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
+    return new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        expect(document.activeElement).toBe(
+          screen.getByRole('listbox', { name: 'Folder contents' })
+        );
+        resolve();
+      });
+    });
+  });
+
   it('keeps the Tree APG keyboard behaviour in the folder pane', () => {
     render(<FileExplorer items={ITEMS} />);
     const tree = screen.getByRole('tree', { name: 'Folders' });

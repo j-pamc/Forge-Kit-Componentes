@@ -851,6 +851,9 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
   const isExpandedControlled = expandedRows !== undefined;
   const [innerExpandedRows, setInnerExpandedRows] = useState<string[]>([...defaultExpandedRows]);
   const expandedIds = isExpandedControlled ? expandedRows : innerExpandedRows;
+  // Membership checks run for every rendered row; a Set keeps them O(1) instead of O(n).
+  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const expandedIdSet = useMemo(() => new Set(expandedIds), [expandedIds]);
   const confirmAction = useConfirm();
   const anchorRef = useRef<string | null>(null);
   const tableRef = useRef<HTMLTableElement>(null);
@@ -1030,7 +1033,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
     (selection !== 'none' ? 1 : 0) +
     (hasRowActions ? 1 : 0) +
     (isRowEditing ? 1 : 0);
-  const expandedVisibleCount = visible.filter((row) => expandedIds.includes(getRowId(row))).length;
+  const expandedVisibleCount = visible.filter((row) => expandedIdSet.has(getRowId(row))).length;
   const titleSource = effectiveView === 'list' ? columns : cardColumns;
   const titleColumns = titleSource.filter((column) => column.priority === 1);
   const primaryColumns = titleColumns.length > 0 ? titleColumns : titleSource.slice(0, 1);
@@ -1040,8 +1043,8 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
   const visibleKey = visibleIds.join('\u0000');
   const gridColumnKey = gridColumnIds.join('\u0000');
   const allVisibleSelected =
-    visible.length > 0 && visibleIds.every((id) => selectedIds.includes(id));
-  const someVisibleSelected = visibleIds.some((id) => selectedIds.includes(id));
+    visible.length > 0 && visibleIds.every((id) => selectedIdSet.has(id));
+  const someVisibleSelected = visibleIds.some((id) => selectedIdSet.has(id));
   const selectedLabel = fillTemplate(t.selected, { count: String(selectedIds.length) });
 
   // Pinned columns: the offset is the width of the earlier pinned columns of the same side.
@@ -1169,7 +1172,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
     }
     const anchor = anchorRef.current;
     const ordered =
-      anchor && selectedIds.includes(anchor)
+      anchor && selectedIdSet.has(anchor)
         ? [anchor, ...selectedIds.filter((id) => id !== anchor)]
         : [...selectedIds];
     const model = createCollection({
@@ -1203,7 +1206,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
     input?.select();
   };
 
-  const { active: shortcutsActive } = useComponentShortcuts(
+  const { active: shortcutsActive, scopeProps: shortcutScope } = useComponentShortcuts(
     'DataTable',
     {
       selectAll: { keys: 'Mod+A', handler: toggleAll },
@@ -1235,7 +1238,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
   };
 
   const toggleExpanded = (rowId: string) => {
-    const next = expandedIds.includes(rowId)
+    const next = expandedIdSet.has(rowId)
       ? expandedIds.filter((id) => id !== rowId)
       : [...expandedIds, rowId];
     if (!isExpandedControlled) setInnerExpandedRows(next);
@@ -2071,6 +2074,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
     <div
       ref={rootRef}
       {...rest}
+      {...shortcutScope}
       className={root.className}
       style={root.style}
       data-fkc-loading={loading ? '' : undefined}
@@ -2140,8 +2144,8 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
               {(isVirtual ? visible.slice(windowing.start, windowing.end) : visible).map((row, windowIndex) => {
                 const rowIndex = windowIndex + windowOffset;
                 const rowId = getRowId(row);
-                const isSelected = selectedIds.includes(rowId);
-                const isExpanded = expandedIds.includes(rowId);
+                const isSelected = selectedIdSet.has(rowId);
+                const isExpanded = expandedIdSet.has(rowId);
                 const detailId = `${panelId}-card-detail-${rowIndex}`;
                 const rowNumber = start + rowIndex + 1;
                 return (
@@ -2411,8 +2415,8 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
               {(isVirtual ? visible.slice(windowing.start, windowing.end) : visible).map((row, windowIndex) => {
                 const rowIndex = windowIndex + windowOffset;
                 const rowId = getRowId(row);
-                const isSelected = selectedIds.includes(rowId);
-                const isExpanded = expandedIds.includes(rowId);
+                const isSelected = selectedIdSet.has(rowId);
+                const isExpanded = expandedIdSet.has(rowId);
                 const detailId = `${panelId}-detail-${rowIndex}`;
                 const rowNumber = start + rowIndex + 1;
                 return (

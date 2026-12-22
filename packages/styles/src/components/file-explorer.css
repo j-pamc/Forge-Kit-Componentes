@@ -275,11 +275,11 @@
   }
 
   .fkc-file-explorer__row[data-fkc-file-type="image"] .fkc-file-explorer__kind {
-    color: var(--fkc-color-success);
+    color: var(--fkc-color-success-text);
   }
 
   .fkc-file-explorer__row[data-fkc-file-type="code"] .fkc-file-explorer__kind {
-    color: var(--fkc-color-info);
+    color: var(--fkc-color-info-text);
   }
 
   .fkc-file-explorer__context {
@@ -312,6 +312,12 @@
   .fkc-file-explorer__empty {
     padding: var(--fkc-file-explorer-cell-padding, var(--_cell-padding));
     color: var(--fkc-file-explorer-header-fg, var(--_header-fg));
+  }
+
+  .fkc-file-explorer__move-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--fkc-space-2);
   }
 
   .fkc-file-explorer__preview {

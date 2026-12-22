@@ -200,6 +200,30 @@ describe('Slider — keyboard (spec section 4.2)', () => {
     expect(now()).toEqual(['19', '20']);
   });
 
+  it('normalises an inverted controlled range', () => {
+    render(<Slider value={[80, 20]} />);
+    expect(now()).toEqual(['20', '80']);
+  });
+
+  it('keeps the fractional minimum when step is an integer', () => {
+    render(<Slider min={0.5} max={5.5} step={1} defaultValue={0.5} />);
+    const thumb = screen.getByRole('slider');
+    fireEvent.keyDown(thumb, { key: 'ArrowRight' });
+    expect(now()).toEqual(['1.5']);
+  });
+
+  it('keeps marks out of the tab order', () => {
+    render(
+      <Slider
+        label="Volume"
+        defaultValue={40}
+        marks={[{ value: 20, label: 'Low' }, { value: 80, label: 'High' }]}
+      />
+    );
+    const marks = screen.getAllByRole('button', { name: /Low|High/ });
+    expect(marks.every((mark) => mark.getAttribute('tabindex') === '-1')).toBe(true);
+  });
+
   it('calls onChange with the value (number or pair), never the event', () => {
     const onChange = vi.fn();
     const { unmount } = render(

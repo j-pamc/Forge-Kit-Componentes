@@ -28,7 +28,7 @@ Attributes: `data-fkc-invalid` (when there is an error).
 
 ## 3. Props and API in both forms
 
-`label?`, `hint?`, `error?`, `errorMessage?`, `required?`, `orientation?: vertical | horizontal`, `name?` (joins the value/validation name when the child does not carry it), `texts?: { required? }`, `children`:
+`label?`, `hint?`, `error?`, `required?`, `orientation?: vertical | horizontal`, `name?` (joins the value/validation name when the child does not carry it), `texts?: { required? }`, `children`:
 
 1. **Render-prop (recommended):** `children: (field: { id, hintId, errorId, describedBy, invalid, required }) => ReactNode` — the control receives what it needs and decides what to apply.
 2. **Single element:** clones the child with `id`, `aria-describedby` (hint + error), `aria-invalid` (only with an error), and `required` — without overriding properties already set by the child.

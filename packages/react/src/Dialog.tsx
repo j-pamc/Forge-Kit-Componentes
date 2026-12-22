@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  forwardRef,
   useEffect,
   useId,
   useRef,
@@ -95,7 +96,7 @@ export interface DialogProps
   /** Alertdialog cancel label; defaults to `confirm.cancel`. */
   cancelLabel?: string;
   /** `danger` marks the alertdialog and the confirm button as destructive. */
-  tone?: 'default' | 'danger';
+  tone?: 'neutral' | 'danger';
   /** Alertdialog confirm; a returned promise keeps the dialog busy until it settles. */
   onConfirm?: () => void | Promise<unknown>;
   /** Alertdialog cancel, Escape or dismissal. */
@@ -156,7 +157,10 @@ function persistSize(title: string, value: number): void {
   }
 }
 
-export function Dialog(inputProps: DialogProps) {
+export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function DialogComponent(
+  inputProps,
+  ref
+) {
   const props = useDefaults('Dialog', inputProps);
   const part = useParts<DialogPart>('dialog', props);
   const {
@@ -182,6 +186,7 @@ export function Dialog(inputProps: DialogProps) {
     tooltip: _tooltip,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
     children,
     modal = true,
     swipeToClose = false,
@@ -190,7 +195,7 @@ export function Dialog(inputProps: DialogProps) {
     message,
     confirmLabel,
     cancelLabel,
-    tone = 'default',
+    tone = 'neutral',
     onConfirm,
     onCancel,
     texts,
@@ -452,16 +457,22 @@ export function Dialog(inputProps: DialogProps) {
     <>
       <NativeDialog
         {...rest}
+        rootRef={ref}
         open={open}
         onRequestClose={requestClose}
         // The base class comes from useParts, so a duplicate prefix would be rendered otherwise.
         base=""
         role={role}
         modal={modal}
-        // NativeDialog owns aria-labelledby; forward the consumer's id when no heading renders.
-        titleId={heading && !ariaLabel ? titleId : ariaLabelledBy}
+        // NativeDialog owns aria-labelledby; keep the consumer's id alongside a generated heading.
+        titleId={
+          [heading && !ariaLabel ? titleId : undefined, ariaLabelledBy].filter(Boolean).join(' ') ||
+          undefined
+        }
         aria-label={ariaLabel}
-        aria-describedby={alert ? messageId : undefined}
+        aria-describedby={
+          [ariaDescribedBy, alert ? messageId : undefined].filter(Boolean).join(' ') || undefined
+        }
         initialFocus={alert ? initialFocus ?? cancelRef : initialFocus}
         returnFocus={returnFocus}
         className={root.className}
@@ -565,6 +576,6 @@ export function Dialog(inputProps: DialogProps) {
       ) : null}
     </>
   );
-}
+});
 
 Dialog.displayName = 'Dialog';

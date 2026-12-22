@@ -64,7 +64,7 @@
   }
 
   .fkc-time-picker[data-fkc-invalid] .fkc-time-picker__wrap {
-    border-color: var(--fkc-color-danger);
+    border-color: var(--fkc-color-danger-text);
   }
 
   .fkc-time-picker[data-fkc-disabled] .fkc-time-picker__wrap {
@@ -108,7 +108,7 @@
   }
 
   .fkc-time-picker__segment[aria-invalid="true"] {
-    color: var(--fkc-color-danger);
+    color: var(--fkc-color-danger-text);
   }
 
   .fkc-time-picker__segment:focus-visible {

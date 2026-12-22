@@ -20,7 +20,7 @@ export const Warning: Story = {
   args: { tone: 'warning', title: 'Two tasks are overdue', description: 'Review the workload before Friday.' }
 };
 export const Error: Story = {
-  args: { tone: 'error', title: 'Could not save', description: 'Check the highlighted fields.' }
+  args: { tone: 'danger', title: 'Could not save', description: 'Check the highlighted fields.' }
 };
 export const Dismissible: Story = {
   args: { dismissible: true, title: 'Draft restored', description: 'Your unsaved changes were recovered.' }

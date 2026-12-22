@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import type { CSSProperties } from 'react';
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Charts } from '../src/entries/charts';
@@ -89,18 +89,44 @@ describe('Charts — accessible image and series cues', () => {
     expect(bars.every((bar) => /^var\(--fkc-chart-[1-8]\)$/.test(bar.getAttribute('fill') ?? ''))).toBe(true);
   });
 
-  it('only forced colours and print may paint a series with a pattern', () => {
-    const { container } = render(<Charts type="area" {...BASE} y={['done', 'open']} />);
-    const patterned = [...container.querySelectorAll('[fill], [stroke]')].filter((node) =>
-      /url\(#fkc-charts-pattern/.test(`${node.getAttribute('fill') ?? ''} ${node.getAttribute('stroke') ?? ''}`)
+  it('filled marks use patterns in normal rendering, not only forced colours', () => {
+    const css = readFileSync(
+      path.join(__dirname, '../../styles/src/components/charts.css'),
+      'utf8'
     );
-    expect(patterned).toEqual([]);
+    // The normal-mode rule must exist before the forced-colours block.
+    const normal = css.split('@media (forced-colors')[0]!;
+    expect(normal).toMatch(/\.fkc-charts__bar[\s\S]*?fill:\s*var\(--fkc-charts-pattern/);
+
+    const { container } = render(<Charts type="bar" {...BASE} y={['done', 'open']} />);
+    const bars = [...container.querySelectorAll('.fkc-charts__bar')];
+    expect(
+      bars.every((bar) => (bar as HTMLElement).style.getPropertyValue('--fkc-charts-pattern').startsWith('url(#fkc-charts-pattern'))
+    ).toBe(true);
+  });
+
+  it('legend swatches use the same per-series shape as the marks', () => {
+    render(<Charts type="line" {...BASE} y={['done', 'open']} />);
+    const shapes = [...document.querySelectorAll('.fkc-charts__swatch .fkc-charts__point-mark')].map(
+      (mark) => mark.getAttribute('data-fkc-shape')
+    );
+    expect(shapes).toHaveLength(2);
+    expect(new Set(shapes).size).toBe(2);
   });
 
   it('line series use different marker shapes, never colour alone', () => {
     const { container } = render(<Charts type="line" {...BASE} y={['done', 'open']} />);
     const shapes = [...container.querySelectorAll('.fkc-charts__point-mark')].map((mark) => mark.getAttribute('data-fkc-shape'));
     expect(new Set(shapes).size).toBe(2);
+  });
+
+  it('multi-series lines keep their markers visible; a single series may hide them', () => {
+    const multi = render(<Charts type="line" {...BASE} y={['done', 'open']} />);
+    expect(multi.container.querySelector('.fkc-charts__point--marker')).toBeNull();
+    multi.unmount();
+
+    const single = render(<Charts type="line" {...BASE} y={['done']} />);
+    expect(single.container.querySelector('.fkc-charts__point--marker')).toBeTruthy();
   });
 
   it('every mark is an image with a label built from series, category and value', () => {
@@ -396,15 +422,16 @@ describe('Charts — tooltip and keyboard', () => {
     expect(container.querySelector('.fkc-charts__crosshair')).not.toBeNull();
   });
 
-  it('follows the pointer at 14px from it, in both axes, and moves with each pointer event', () => {
+  it('follows the pointer at 14px from it, in both axes, and moves with each pointer event', async () => {
     const { container } = render(<Charts type="bar" {...BASE} y={['done', 'open']} />);
     const plot = container.querySelector('.fkc-charts__plot')!;
     const status = screen.getByRole('status');
     fireEvent.pointerMove(plot, { clientX: 200, clientY: 100 });
-    expect(status.style.left).toBe('214px');
+    // Pointer moves are coalesced to one frame.
+    await waitFor(() => expect(status.style.left).toBe('214px'));
     expect(status.style.top).toBe('114px');
     fireEvent.mouseMove(plot, { clientX: 120, clientY: 80 });
-    expect(status.style.left).toBe('134px');
+    await waitFor(() => expect(status.style.left).toBe('134px'));
     expect(status.style.top).toBe('94px');
     expect(within(status).getByText('Total')).toBeTruthy();
   });

@@ -131,9 +131,9 @@ describe('Hierarchy — collapsing (rule 2)', () => {
 });
 
 describe('Hierarchy — Diagram values and props (rule 3)', () => {
-  it('accepts defaultValue and passes selection through', () => {
+  it('accepts value and passes selection through', () => {
     const onSelect = vi.fn();
-    render(<Hierarchy label="Launch plan" defaultValue={mind} layout="mind" selected="b" onSelect={onSelect} />);
+    render(<Hierarchy label="Launch plan" value={mind} layout="mind" selected="b" onSelect={onSelect} />);
     expect(node('b')!.getAttribute('data-fkc-selected')).toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Market' }));
     expect(onSelect).toHaveBeenCalledWith('b');

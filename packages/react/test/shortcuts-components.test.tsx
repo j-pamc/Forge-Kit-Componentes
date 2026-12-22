@@ -76,7 +76,7 @@ describe('component actions through the shortcut engine', () => {
             { id: 'todo', title: 'To do' },
             { id: 'done', title: 'Done' }
           ]}
-          cards={[{ id: 'a', columnId: 'todo', title: 'Write spec' }]}
+          items={[{ id: 'a', columnId: 'todo', title: 'Write spec' }]}
           onMove={onMove}
           onCreate={onCreate}
         />
@@ -109,7 +109,7 @@ describe('component actions through the shortcut engine', () => {
         <Scheduler
           label="Team"
           defaultDate="2026-11-12"
-          events={[]}
+          items={[]}
           dayStartHour={9}
           dayEndHour={10}
           onDateChange={onDateChange}
@@ -136,7 +136,7 @@ describe('component actions through the shortcut engine', () => {
     const { container } = render(
       <Wrapper>
         <Gantt
-          tasks={[{ id: 't1', name: 'Task', start: '2026-11-10', end: '2026-11-12' }]}
+          items={[{ id: 't1', name: 'Task', start: '2026-11-10', end: '2026-11-12' }]}
           today="2026-11-11"
           onScaleChange={onScaleChange}
         />
@@ -178,7 +178,7 @@ describe('component actions through the shortcut engine', () => {
     const Wrapper = provider();
     const { container } = render(
       <Wrapper>
-        <Tree label="Files" nodes={nodes} />
+        <Tree label="Files" items={nodes} />
       </Wrapper>
     );
     const root = container.querySelector('.fkc-tree') as HTMLElement;

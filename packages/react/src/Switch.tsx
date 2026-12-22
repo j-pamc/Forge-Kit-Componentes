@@ -1,25 +1,16 @@
 'use client';
 
-import { forwardRef, useId, useRef, useState, type HTMLAttributes } from 'react';
+import { forwardRef, useId, useRef, type HTMLAttributes } from 'react';
 import { defaultMessages } from '@forgekc/core';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useForgeKC } from './context';
 import { FieldMessages, useFieldMeta } from './field-meta';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
+import { splitControlProps } from './shared/control-props';
+import { useControlled } from './shared/use-controlled';
 
 export type SwitchPart = 'field' | 'thumb' | 'spinner' | 'label' | 'state';
 type SwitchPartsProps = PartsProps<SwitchPart>;
-
-/** ARIA props stay on the switch `<button>`; every other DOM prop goes to the root. */
-function splitRest(rest: Record<string, unknown>) {
-  const control: Record<string, unknown> = {};
-  const root: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(rest)) {
-    if (key.startsWith('aria-')) control[key] = value;
-    else root[key] = value;
-  }
-  return { control, root };
-}
 
 /**
  * A switch that applies its change immediately. `className` and `style` apply to the root;
@@ -59,8 +50,6 @@ export interface SwitchProps
   hint?: string;
   /** Marks the field invalid; a string is also used as the visible error message. */
   error?: boolean | string;
-  /** Visible error message; marks the field invalid when not empty. */
-  errorMessage?: string;
   /** Control size, exposed as `data-fkc-size` on the root. */
   size?: 'sm' | 'md' | 'lg';
   /** Shows a spinner in the thumb and blocks toggling while the change is pending. */
@@ -87,7 +76,6 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     id,
     hint,
     error,
-    errorMessage,
     size = 'md',
     loading = false,
     texts,
@@ -102,30 +90,28 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     tooltip,
     ...rest
   } = props;
-  const { control: controlRest, root: rootRest } = splitRest(
+  const { control: controlRest, root: rootRest } = splitControlProps(
     rest as Record<string, unknown>
   );
   const { texts: ctxTexts } = useForgeKC();
   const reactId = useId();
   const switchId = id ?? `${reactId}-switch`;
   const rootRef = useRef<HTMLSpanElement | null>(null);
-  const meta = useFieldMeta({ hint, error, errorMessage });
+  const meta = useFieldMeta({ hint, error });
   const describedBy =
     [controlRest['aria-describedby'] as string | undefined, meta.describedBy]
       .filter(Boolean)
       .join(' ') || undefined;
   useContrastWarning('Switch', rootRef, color, background);
 
-  const isControlled = checked !== undefined;
-  const [inner, setInner] = useState(defaultChecked);
-  const on = isControlled ? checked : inner;
+  const { value: on, setValue: setOn } = useControlled<boolean>(checked, defaultChecked ?? false);
   const loadingText =
     texts?.loading ?? ctxTexts?.['switch.loading'] ?? defaultMessages['switch.loading'];
 
   const toggle = () => {
     if (disabled || loading) return;
     const next = !on;
-    if (!isControlled) setInner(next);
+    setOn(next);
     onChange?.(next);
   };
 

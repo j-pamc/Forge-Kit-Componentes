@@ -42,7 +42,7 @@ Parts: `root`, `label`, `zone`, `input`, `browse`, `prompt`, `list`, `item`, `na
 
 ## 3. Props
 
-`value?: File[]` · `defaultValue?: File[]` · `onChange?: (files: File[]) => void` · `accept?: string` · `maxSize?: number` (bytes per file) · `maxFiles?: number` · `multiple?: boolean` (false) · `label?: string` · `hint?: string` · `error?: boolean | string` · `errorMessage?: string` · `disabled?: boolean` · `name?: string` · `onReject?: (rejections: Array<{ file: File; reason: 'type' | 'size' | 'count' }>) => void` · `progress?: Record<string, number>` (0–100 by file name) · `size?: 'sm' | 'md' | 'lg'` (md).
+`value?: File[]` · `defaultValue?: File[]` · `onChange?: (files: File[]) => void` · `accept?: string` · `maxSize?: number` (bytes per file) · `maxFiles?: number` · `multiple?: boolean` (false) · `label?: string` · `hint?: string` · `error?: boolean | string` · `disabled?: boolean` · `name?: string` · `onReject?: (rejections: Array<{ file: File; reason: 'type' | 'size' | 'count' }>) => void` · `progress?: Record<string, number>` (0–100 by file name) · `size?: 'sm' | 'md' | 'lg'` (md).
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |

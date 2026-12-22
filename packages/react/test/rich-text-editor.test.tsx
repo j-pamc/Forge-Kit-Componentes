@@ -958,7 +958,7 @@ describe('RichTextEditor — table toolbar icons (RT6)', () => {
       );
     }
     expect(richTextEditorCss).toMatch(
-      /\.fkc-rich-text-editor__tool--danger:hover:not\(:disabled\)\s*\{[^}]*color:\s*var\(--fkc-color-danger\)/
+      /\.fkc-rich-text-editor__tool--danger:hover:not\(:disabled\)\s*\{[^}]*color:\s*var\(--fkc-color-danger-text\)/
     );
   });
 });

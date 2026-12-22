@@ -40,8 +40,8 @@ describe('Alert (spec sections 2-4)', () => {
     expect(container.querySelector('.fkc-alert__action')).toBeNull();
   });
 
-  it('error uses role=alert (assertive); the other variants stay polite', () => {
-    const { container, rerender } = render(<Alert tone="error" title="Failed" />);
+  it('danger uses role=alert (assertive); the other variants stay polite', () => {
+    const { container, rerender } = render(<Alert tone="danger" title="Failed" />);
     expect(container.querySelector('.fkc-alert')!.getAttribute('role')).toBe('alert');
     rerender(<Alert tone="warning" title="Careful" />);
     expect(container.querySelector('.fkc-alert')!.getAttribute('role')).toBe('status');
@@ -54,7 +54,7 @@ describe('Alert (spec sections 2-4)', () => {
       info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01',
       success: 'M4 12.5l5 5L20 6.5',
       warning: 'M12 4L2.5 20.5h19zM12 10v5M12 17.5h.01',
-      error: 'M6 6l12 12M18 6L6 18'
+      danger: 'M6 6l12 12M18 6L6 18'
     };
     for (const [variant, d] of Object.entries(icons)) {
       const { container, unmount } = render(
@@ -64,6 +64,12 @@ describe('Alert (spec sections 2-4)', () => {
       expect(container.querySelector('.fkc-alert__icon path')!.getAttribute('d')).toBe(d);
       unmount();
     }
+  });
+
+  it('danger renders the danger tone and an alert role', () => {
+    const { container } = render(<Alert tone="danger" title="t" />);
+    expect(container.querySelector('.fkc-alert')!.getAttribute('data-fkc-tone')).toBe('danger');
+    expect(container.querySelector('.fkc-alert')!.getAttribute('role')).toBe('alert');
   });
 
   it('dismissible renders alert.dismiss and calls onDismiss', () => {
@@ -145,7 +151,7 @@ describe('Alert — severity changes (spec rule 7)', () => {
   it('replaces the live region when the severity changes so the new role is announced', () => {
     const { container, rerender } = render(<Alert tone="info" title="Saving" />);
     const first = container.querySelector('.fkc-alert');
-    rerender(<Alert tone="error" title="Saving" />);
+    rerender(<Alert tone="danger" title="Saving" />);
     const second = container.querySelector('.fkc-alert');
     expect(second).not.toBe(first);
     expect(second!.getAttribute('role')).toBe('alert');
@@ -254,9 +260,9 @@ describe('Alert — merged banner mode (variant="banner")', () => {
     expect(icon().querySelector('.fkc-icon')).toBeTruthy();
     rerender(<Alert variant="banner" tone="warning" title="News" />);
     expect(icon().textContent).toBe('!');
-    rerender(<Alert variant="banner" tone="error" title="News" />);
+    rerender(<Alert variant="banner" tone="danger" title="News" />);
     expect(icon().textContent).toBe('!!');
-    expect(screen.getByRole('region').getAttribute('data-fkc-tone')).toBe('error');
+    expect(screen.getByRole('region').getAttribute('data-fkc-tone')).toBe('danger');
   });
 
   it('dismiss hides the banner without onDismiss and calls onDismiss when given', () => {
@@ -345,14 +351,14 @@ describe('Alert — merged banner mode (variant="banner")', () => {
 
 describe('Alert — customization contract', () => {
   it('applies the tone from the provider defaults, and a prop overrides it', () => {
-    const config = { components: { defaults: { Alert: { tone: 'error' } } } };
+    const config = { components: { defaults: { Alert: { tone: 'danger' } } } };
     const { container, unmount } = render(
       <ForgeKCProvider config={config}>
         <Alert title="Failed" />
       </ForgeKCProvider>
     );
     let el = container.querySelector('.fkc-alert')!;
-    expect(el.getAttribute('data-fkc-tone')).toBe('error');
+    expect(el.getAttribute('data-fkc-tone')).toBe('danger');
     expect(el.getAttribute('role')).toBe('alert');
     unmount();
 

@@ -35,7 +35,7 @@ describe('Scheduler — header and views (behaviour 1)', () => {
   // Legitimately heavy: the first week-grid render also formats the Intl range title,
   // so allow more than the 5 s default when the machine is loaded.
   it('renders navigation, a radiogroup of views and an Intl range title', () => {
-    render(<Scheduler label="Team calendar" {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} locale="en-GB" />);
+    render(<Scheduler label="Team calendar" {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} locale="en-GB" />);
     expect(screen.getByRole('button', { name: 'Previous' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Today' })).toBeTruthy();
@@ -53,7 +53,7 @@ describe('Scheduler — header and views (behaviour 1)', () => {
     render(
       <Scheduler
         {...GRID_HOURS} defaultDate="2026-11-12"
-        events={EVENTS}
+        items={EVENTS}
         onDateChange={onDateChange}
         onViewChange={onViewChange}
       />
@@ -70,7 +70,7 @@ describe('Scheduler — header and views (behaviour 1)', () => {
 
 describe('Scheduler — agenda (behaviour 2)', () => {
   it('groups events chronologically by day and every event is a button', () => {
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" defaultView="agenda" events={EVENTS} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" defaultView="agenda" items={EVENTS} />);
     const agenda = document.querySelector('.fkc-scheduler__agenda')!;
     const buttons = within(agenda as HTMLElement).getAllByRole('button');
     expect(buttons).toHaveLength(2);
@@ -81,19 +81,19 @@ describe('Scheduler — agenda (behaviour 2)', () => {
   });
 
   it('offers an empty message when there are no events', () => {
-    render(<Scheduler defaultView="agenda" events={[]} />);
+    render(<Scheduler defaultView="agenda" items={[]} />);
     expect(document.querySelector('.fkc-scheduler__empty')?.textContent).toBe('No events');
   });
 });
 
 describe('Scheduler — grids and month (behaviour 3)', () => {
   it('week and day render a grid of slots and events in a scroll container', () => {
-    const { rerender } = render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} />);
+    const { rerender } = render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} />);
     expect(document.querySelector('.fkc-scheduler__grid')).toBeTruthy();
     expect(document.querySelector('.fkc-scheduler__scroll')).toBeTruthy();
     expect(document.querySelectorAll('[data-fkc-slot]').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Planning/ })).toBeTruthy();
-    rerender(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" defaultView="day" events={EVENTS} />);
+    rerender(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" defaultView="day" items={EVENTS} />);
     expect(document.querySelector('.fkc-scheduler__grid')).toBeTruthy();
     expect(document.querySelectorAll('.fkc-scheduler__slot').length).toBeGreaterThan(0);
   });
@@ -107,7 +107,7 @@ describe('Scheduler — grids and month (behaviour 3)', () => {
           { id: 'ana', title: 'Ana' },
           { id: 'bruno', title: 'Bruno' }
         ]}
-        events={[{ id: 'a', title: 'Planning', start: '2026-11-12T09:00', end: '2026-11-12T10:00', resourceId: 'ana' }]}
+        items={[{ id: 'a', title: 'Planning', start: '2026-11-12T09:00', end: '2026-11-12T10:00', resourceId: 'ana' }]}
       />
     );
     expect(screen.getByText('Ana')).toBeTruthy();
@@ -121,7 +121,7 @@ describe('Scheduler — grids and month (behaviour 3)', () => {
       start: `2026-11-12T${String(hour).padStart(2, '0')}:00`,
       end: `2026-11-12T${String(hour + 1).padStart(2, '0')}:00`
     }));
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" defaultView="month" events={events} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" defaultView="month" items={events} />);
     expect(screen.getByRole('grid')).toBeTruthy();
     expect(document.querySelectorAll('[data-fkc-slot]').length).toBeGreaterThanOrEqual(28);
     expect(document.querySelectorAll('.fkc-scheduler__chip')).toHaveLength(3);
@@ -132,7 +132,7 @@ describe('Scheduler — grids and month (behaviour 3)', () => {
 describe('Scheduler — keyboard (behaviour 4)', () => {
   it('Enter on an empty slot creates a one-step range', () => {
     const onCreate = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onCreate={onCreate} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} onCreate={onCreate} />);
     fireEvent.keyDown(slot('2026-11-12', 540), { key: 'Enter' });
     expect(onCreate).toHaveBeenCalledWith({
       start: '2026-11-12T09:00',
@@ -142,7 +142,7 @@ describe('Scheduler — keyboard (behaviour 4)', () => {
   });
 
   it('slots covered by an event are hidden from assistive technology and are not tab stops', () => {
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} />);
 
     const covered = slot('2026-11-12', 540);
     expect(covered.getAttribute('aria-hidden')).toBe('true');
@@ -152,13 +152,13 @@ describe('Scheduler — keyboard (behaviour 4)', () => {
 
   it('Enter on an event opens it', () => {
     const onOpen = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onOpen={onOpen} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} onOpen={onOpen} />);
     fireEvent.keyDown(screen.getByRole('button', { name: /Planning/ }), { key: 'Enter' });
     expect(onOpen).toHaveBeenCalledWith('a');
   });
 
   it('arrow keys move focus by day and by step', () => {
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} />);
     const start = slot('2026-11-12', 540);
     start.focus();
     fireEvent.keyDown(start, { key: 'ArrowRight' });
@@ -170,7 +170,7 @@ describe('Scheduler — keyboard (behaviour 4)', () => {
   it('mirrors left and right under dir=rtl', () => {
     render(
       <div dir="rtl">
-        <Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} />
+        <Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} />
       </div>
     );
     const start = slot('2026-11-12', 540);
@@ -185,7 +185,7 @@ describe('Scheduler — keyboard (behaviour 4)', () => {
     render(
       <Scheduler
         {...GRID_HOURS} defaultDate="2026-11-12"
-        events={EVENTS}
+        items={EVENTS}
         onMove={onMove}
         onResize={onResize}
       />
@@ -203,7 +203,7 @@ describe('Scheduler — keyboard (behaviour 4)', () => {
 describe('Scheduler — pointer (behaviour 5)', () => {
   it('pointer drag on empty slots creates a range', () => {
     const onCreate = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onCreate={onCreate} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} onCreate={onCreate} />);
     const from = slot('2026-11-12', 540);
     const to = slot('2026-11-12', 600);
     fireEvent.pointerDown(from, { button: 0 });
@@ -215,9 +215,41 @@ describe('Scheduler — pointer (behaviour 5)', () => {
     });
   });
 
+  it('pointercancel abandons the pending drag', () => {
+    const onCreate = vi.fn();
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} onCreate={onCreate} />);
+    const from = slot('2026-11-12', 540);
+    const to = slot('2026-11-12', 600);
+
+    fireEvent.pointerDown(from, { button: 0, pointerId: 1 });
+    fireEvent.pointerMove(to, { button: 0, pointerId: 1 });
+    fireEvent.pointerCancel(to, { pointerId: 1 });
+    fireEvent.pointerUp(to, { button: 0, pointerId: 1 });
+
+    expect(onCreate).not.toHaveBeenCalled();
+  });
+
+  it('is a grid with one tab stop and skips cells covered by events', () => {
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} />);
+
+    const grid = screen.getByRole('grid');
+    expect(grid.querySelectorAll('[role="columnheader"]').length).toBeGreaterThan(0);
+    expect(grid.querySelectorAll('[role="rowheader"]').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('[data-fkc-slot][tabindex="0"]')).toHaveLength(1);
+
+    const first = slot('2026-11-12', 480);
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(slot('2026-11-12', 510));
+
+    // 09:00 and 09:30 are covered by the Planning event; focus lands on 10:00.
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(slot('2026-11-12', 600));
+  });
+
   it('dragging an event body moves it', () => {
     const onMove = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onMove={onMove} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} onMove={onMove} />);
     const button = screen.getByRole('button', { name: /Planning/ });
     const target = slot('2026-11-12', 600);
     fireEvent.pointerDown(button, { button: 0 });
@@ -228,7 +260,7 @@ describe('Scheduler — pointer (behaviour 5)', () => {
 
   it('dragging the resize edge resizes an event', () => {
     const onResize = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onResize={onResize} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} onResize={onResize} />);
     const handle = document.querySelector<HTMLElement>('[data-fkc-resize]')!;
     const target = slot('2026-11-12', 660);
     fireEvent.pointerDown(handle, { button: 0 });
@@ -243,7 +275,7 @@ describe('Scheduler — overlap (behaviour 6)', () => {
     render(
       <Scheduler
         {...GRID_HOURS} defaultDate="2026-11-12"
-        events={[
+        items={[
           { id: 'a', title: 'Planning', start: '2026-11-12T09:00', end: '2026-11-12T10:00' },
           { id: 'b', title: 'Review', start: '2026-11-12T09:30', end: '2026-11-12T10:30' }
         ]}
@@ -260,7 +292,7 @@ describe('Scheduler — overlap (behaviour 6)', () => {
 describe('Scheduler — audit fixes (T1230–T1232)', () => {
   it('dragging backwards across days creates a forward range with one extra slot', () => {
     const onCreate = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onCreate={onCreate} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} onCreate={onCreate} />);
     // Nov 12 is a Thursday, Nov 10 a Tuesday: the pointer goes back two days and up four hours.
     fireEvent.pointerDown(slot('2026-11-12', 600), { button: 0 });
     fireEvent.pointerMove(slot('2026-11-10', 840), { button: 0 });
@@ -276,7 +308,7 @@ describe('Scheduler — audit fixes (T1230–T1232)', () => {
   it('the click that ends a drag does not also open the event', () => {
     const onOpen = vi.fn();
     const onMove = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onOpen={onOpen} onMove={onMove} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} onOpen={onOpen} onMove={onMove} />);
     const button = screen.getByRole('button', { name: /Planning/ });
     const target = slot('2026-11-12', 600);
     fireEvent.pointerDown(button, { button: 0 });
@@ -289,14 +321,14 @@ describe('Scheduler — audit fixes (T1230–T1232)', () => {
 
   it('a plain click still opens the event', () => {
     const onOpen = vi.fn();
-    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} onOpen={onOpen} />);
+    render(<Scheduler {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} onOpen={onOpen} />);
     fireEvent.click(screen.getByRole('button', { name: /Planning/ }));
     expect(onOpen).toHaveBeenCalledWith('a');
   });
 
   it('forwards a ref to the root and uses directional chevrons', () => {
     const ref = createRef<HTMLDivElement>();
-    render(<Scheduler ref={ref} {...GRID_HOURS} defaultDate="2026-11-12" events={EVENTS} />);
+    render(<Scheduler ref={ref} {...GRID_HOURS} defaultDate="2026-11-12" items={EVENTS} />);
     expect(ref.current?.classList.contains('fkc-scheduler')).toBe(true);
     expect(document.querySelector('[data-fkc-nav="previous"] .fkc-icon--directional')).not.toBeNull();
     expect(document.querySelector('[data-fkc-nav="next"] .fkc-icon--directional')).not.toBeNull();
@@ -310,7 +342,7 @@ describe('Scheduler — filterBar', () => {
         label="Team calendar"
         {...GRID_HOURS} defaultDate="2026-11-12"
         defaultView="agenda"
-        events={EVENTS}
+        items={EVENTS}
         filterBar={<FilterBar fields={filterFields} />}
       />
     );
@@ -324,7 +356,7 @@ describe('Scheduler — filterBar', () => {
         label="Team calendar"
         {...GRID_HOURS} defaultDate="2026-11-12"
         defaultView="agenda"
-        events={EVENTS}
+        items={EVENTS}
         filterBar={<FilterBar fields={filterFields} />}
         filters={{
           search: '',
@@ -343,7 +375,7 @@ describe('Scheduler — filterBar', () => {
         label="Team calendar"
         {...GRID_HOURS} defaultDate="2026-11-12"
         defaultView="agenda"
-        events={EVENTS}
+        items={EVENTS}
         filters={{
           search: '',
           filters: [{ field: 'title', operator: 'contains', value: 'Plan' }]
@@ -361,7 +393,7 @@ describe('Scheduler — filterBar', () => {
         label="Team calendar"
         {...GRID_HOURS} defaultDate="2026-11-12"
         defaultView="agenda"
-        events={EVENTS}
+        items={EVENTS}
         filterBar={
           <FilterBar
             fields={filterFields}
@@ -394,7 +426,7 @@ describe('Scheduler — customization contract', () => {
     const config = { components: { defaults: { Scheduler: { view: 'day' } } } };
     const { unmount } = render(
       <ForgeKCProvider config={config}>
-        <Scheduler label="Team calendar" events={EVENTS} />
+        <Scheduler label="Team calendar" items={EVENTS} />
       </ForgeKCProvider>
     );
     const root = document.querySelector('.fkc-scheduler') as HTMLElement;
@@ -403,7 +435,7 @@ describe('Scheduler — customization contract', () => {
 
     render(
       <ForgeKCProvider config={config}>
-        <Scheduler label="Team calendar" events={EVENTS} view="month" />
+        <Scheduler label="Team calendar" items={EVENTS} view="month" />
       </ForgeKCProvider>
     );
     const explicit = document.querySelector('.fkc-scheduler') as HTMLElement;
@@ -414,7 +446,7 @@ describe('Scheduler — customization contract', () => {
     render(
       <Scheduler
         label="Team calendar"
-        events={EVENTS}
+        items={EVENTS}
         {...GRID_HOURS} defaultDate="2026-11-12"
         className="root-class"
         classNames={{ root: 'named-root', toolbar: 'toolbar-class', event: 'event-class' }}
@@ -436,7 +468,7 @@ describe('Scheduler — customization contract', () => {
         unstyled
         className="app-scheduler"
         label="Team calendar"
-        events={EVENTS}
+        items={EVENTS}
         {...GRID_HOURS} defaultDate="2026-11-12"
       />
     );
@@ -451,7 +483,7 @@ describe('Scheduler — customization contract', () => {
     render(
       <Scheduler
         label="Team calendar"
-        events={EVENTS}
+        items={EVENTS}
         {...GRID_HOURS} defaultDate="2026-11-12"
         data-testid="scheduler-root"
         style={{ width: '48rem' }}
@@ -466,7 +498,7 @@ describe('Scheduler — customization contract', () => {
 
   it('feeds color and background into the component tokens', () => {
     render(
-      <Scheduler label="Team calendar" events={EVENTS} color="#111111" background="--brand-bg" />
+      <Scheduler label="Team calendar" items={EVENTS} color="#111111" background="--brand-bg" />
     );
     const root = document.querySelector('.fkc-scheduler') as HTMLElement;
     expect(root.style.getPropertyValue('--fkc-scheduler-fg')).toBe('#111111');

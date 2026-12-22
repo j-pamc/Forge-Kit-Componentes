@@ -15,7 +15,7 @@ per tone.
 ## 2. Structure DOM
 
 ```html
-<div class="fkc-alert" role="alert|status" data-fkc-tone="error">
+<div class="fkc-alert" role="alert|status" data-fkc-tone="danger">
   <span class="fkc-alert__icon" aria-hidden="true">…</span>
   <div class="fkc-alert__content">
     <p class="fkc-alert__title">Could not save</p>
@@ -27,16 +27,16 @@ per tone.
 ```
 
 Parts: `root`, `icon`, `content`, `title`, `description`, `action`, `dismiss`.
-Attributes: `data-fkc-tone` (info | success | warning | error) and `data-fkc-banner` (banner mode). The root also accepts the standard `div` attributes (`id`, `aria-*`, `data-*`); the component owns `role` and `data-fkc-variant`.
+Tone names: `info`, `success`, `warning` and `danger`. Attributes: `data-fkc-tone` (info | success | warning | danger) and `data-fkc-banner` (banner mode). The root also accepts the standard `div` attributes (`id`, `aria-*`, `data-*`); the component owns `role` and `data-fkc-variant`.
 
 ## 3. Props
 
-`variant?` ('inline' | 'banner', default inline) · `tone?` ('info' | 'success' | 'warning' | 'error', default info) · `persist?` (banner storage key) · `title` · `description?` · `dismissible?` (false) · `onDismiss?` · `action?` (ReactNode) · `label?` (banner region name) · `texts?` ({ dismiss? }) · `className?`.
+`variant?` ('inline' | 'banner', default inline) · `tone?` ('info' | 'success' | 'warning' | 'danger', default info) · `persist?` (banner storage key) · `title` · `description?` · `dismissible?` (false) · `onDismiss?` · `action?` (ReactNode) · `label?` (banner region name) · `texts?` ({ dismiss? }) · `className?`.
 
 ## 4. Behaviour (testable rules)
 
-1. **Role mapping:** `error` → `role="alert"` (assertive); `info`/`success`/`warning` → `role="status"` (polite) — the announcement matches the severity (T6.10 ready-when).
-2. **Icon per tone** (own icon set, `aria-hidden`): info → `info`, success → `check`, warning → `alert`, error → `x`.
+1. **Role mapping:** `danger` → `role="alert"` (assertive); `info`/`success`/`warning` → `role="status"` (polite) — the announcement matches the severity (T6.10 ready-when).
+2. **Icon per tone** (own icon set, `aria-hidden`): info → `info`, success → `check`, warning → `alert`, danger → `x`.
 3. **Dismissible** renders the close button named `alert.dismiss`; without `onDismiss` no button appears (a dismiss button that does nothing is worse than none).
 4. **`action`** renders in `.fkc-alert__action` as consumer content (no copy of ours).
 5. **No loose strings:** the only copy is `alert.dismiss`.
@@ -51,12 +51,12 @@ Attributes: `data-fkc-tone` (info | success | warning | error) and `data-fkc-ban
 
 ## 6. Required tests
 
-Default info + status role; error → alert role + tone attrs; all four tones map to their icon; dismissible button with `alert.dismiss` and `onDismiss`, absent otherwise; action slot; title/description parts; root forwards `id`, `aria-describedby` and `data-testid`; a severity change replaces the live region; dismissal returns focus to where it was before the alert appeared.
+Default info + status role; danger → alert role + tone attrs; all four tones map to their icon; dismissible button with `alert.dismiss` and `onDismiss`, absent otherwise; action slot; title/description parts; root forwards `id`, `aria-describedby` and `data-testid`; a severity change replaces the live region; dismissal returns focus to where it was before the alert appeared.
 
 ## 7. Merged mode: banner (from AnnouncementBar)
 
 `variant="banner"` renders a named `role="region"` spanning the full width. `tone` selects the
-AnnouncementBar icon (`info` → `i`, `success` → check icon, `warning` → `!`, `error` → `!!`) and is
+AnnouncementBar icon (`info` → `i`, `success` → check icon, `warning` → `!`, `danger` → `!!`) and is
 exposed as `data-fkc-tone` while `data-fkc-banner` marks the mode. With
 `dismissible` the button hides the banner on its own; `persist` stores the dismissal under
 `fkc-announcement:<persist>` and is read in a layout effect before first paint. Dismissal moves
@@ -65,8 +65,8 @@ wins over `announcementBar.label`; the dismiss name comes from `texts.dismiss` �
 `announcementBar.dismiss` → `Dismiss`.
 
 ```html
-<div class="fkc-alert fkc-announcement-bar" data-fkc-banner data-fkc-tone="error"
-     data-fkc-tone="error" role="region" aria-label="Announcement">
+<div class="fkc-alert fkc-announcement-bar" data-fkc-banner data-fkc-tone="danger"
+     data-fkc-tone="danger" role="region" aria-label="Announcement">
   <span class="fkc-alert__icon fkc-announcement-bar__icon" aria-hidden="true">!!</span>
   <div class="fkc-alert__content">
     <p class="fkc-alert__title fkc-announcement-bar__content">Billing failed.</p>

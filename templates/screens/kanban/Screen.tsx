@@ -60,7 +60,7 @@ export default function KanbanBoard({ onMove, onAdd }: KanbanBoardProps) {
 
   return (
     <div style={{ padding: '1rem', blockSize: '100%', minInlineSize: 0 }}>
-      <Kanban label={t.label} columns={columns} cards={cards} onMove={move} onCreate={(columnId) => setAdding(columnId)} />
+      <Kanban label={t.label} columns={columns} items={cards} onMove={move} onCreate={(columnId) => setAdding(columnId)} />
       <Dialog
         open={adding !== null}
         onOpenChange={(open) => {

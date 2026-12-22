@@ -27,7 +27,7 @@ Parts: `root`, `label`, `boxes`, `box`, `error`. Attributes: `data-fkc-size`, `d
 
 ## 3. Props
 
-`length?: number` (6) · `value?: string` · `defaultValue?: string` · `onChange?: (value: string) => void` · `onComplete?: (value: string) => void` · `type?: 'numeric' | 'alphanumeric'` (numeric) · `mask?: boolean` (false) · `label?: string` · `error?: boolean | string` · `errorMessage?: string` · `hint?: string` · `required?: boolean` · `fullWidth?: boolean` (false) · `disabled?: boolean` · `name?: string` · `autoFocus?: boolean` · `size?: 'sm' | 'md' | 'lg'` (md) · `texts?: { digit?: string; group?: string }`.
+`length?: number` (6) · `value?: string` · `defaultValue?: string` · `onChange?: (value: string) => void` · `onComplete?: (value: string) => void` · `type?: 'numeric' | 'alphanumeric'` (numeric) · `mask?: boolean` (false) · `label?: string` · `error?: boolean | string` · `hint?: string` · `required?: boolean` · `fullWidth?: boolean` (false) · `disabled?: boolean` · `name?: string` · `autoFocus?: boolean` · `size?: 'sm' | 'md' | 'lg'` (md) · `texts?: { digit?: string; group?: string }`.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |

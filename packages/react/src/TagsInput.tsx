@@ -77,8 +77,6 @@ export interface TagsInputProps
   hint?: string;
   /** Marks the field invalid; a string is also used as the message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the `error` string. */
-  errorMessage?: string;
   /** Disables the input and the chip remove buttons. */
   disabled?: boolean;
   /** Marks the field as required (`aria-required`) and shows the shared required marker. */
@@ -126,7 +124,6 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(function T
     placeholder,
     hint,
     error,
-    errorMessage,
     disabled = false,
     required = false,
     fullWidth = false,
@@ -177,7 +174,7 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(function T
   const textOf = (key: keyof typeof DEFAULT_TEXTS): string =>
     texts?.[key as keyof TagsInputTexts] ?? ctxTexts?.[`tagsInput.${key}`] ?? DEFAULT_TEXTS[key];
 
-  const messageText = errorMessage || (typeof error === 'string' ? error : undefined);
+  const messageText = typeof error === 'string' ? error : undefined;
   // An external `error` marks the field invalid without hiding a local rejection reason.
   const shownError = messageText ?? validationError;
   const invalid = error === true || Boolean(shownError);

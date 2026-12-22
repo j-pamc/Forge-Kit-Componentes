@@ -77,7 +77,7 @@ export interface SchedulerProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onSelect'>,
     SchedulerPartsProps {
   /** Events to display. */
-  events: SchedulerEvent[];
+  items?: SchedulerEvent[];
   /** ISO date treated as today by the Today button, its shortcut and the initial date. Defaults to the system date. */
   today?: string;
   /** Disables creating, moving and resizing events; selecting and opening still work. */
@@ -271,13 +271,19 @@ interface DragState {
   currentMinutes: number;
   event?: SchedulerEvent;
   resourceId?: string;
+  /** Pointer capture target, so a release outside the grid still ends the drag. */
+  captureElement?: Element | null;
+  pointerId?: number;
 }
+
+/** Stable empty array so a missing collection does not create a new identity every render. */
+const EMPTY_EVENTS: SchedulerEvent[] = [];
 
 export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Scheduler(inputProps, ref) {
   const props = useDefaults('Scheduler', inputProps);
   const part = useParts<SchedulerPart>('scheduler', props);
   const {
-    events,
+    items,
     filterBar,
     filters,
     defaultFilters,
@@ -319,6 +325,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     tooltip,
     ...rest
   } = props;
+  const events = items ?? EMPTY_EVENTS;
   const { config, texts: ctxTexts } = useForgeKC();
   const regional = config?.['regional'] as { locale?: string } | undefined;
   const localeTag = locale ?? regional?.locale ?? 'en';
@@ -388,6 +395,12 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
   const bodyRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
+  /** Roving tabindex: only one slot is in the tab order at a time. */
+  const [focusCell, setFocusCell] = useState<{
+    day: string;
+    minutes: number;
+    resourceId?: string;
+  } | null>(null);
 
   useEffect(() => {
     setLive('');
@@ -672,6 +685,47 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     return true;
   };
 
+  /**
+   * Moves focus to the next non-busy cell in a direction, skipping cells covered by events.
+   * `columns` is the current day/resource list, so a column step also moves across days.
+   */
+  const focusAdjacentSlot = (
+    container: HTMLElement,
+    day: string,
+    minutes: number,
+    resourceId: string | undefined,
+    deltaColumn: number,
+    deltaSlot: number
+  ) => {
+    const columnIndex = columns.findIndex(
+      (column) => column.date === day && column.resourceId === resourceId
+    );
+    const slotIndex = slots.indexOf(minutes);
+    if (columnIndex < 0 || slotIndex < 0) return;
+
+    let nextColumn = columnIndex;
+    let nextSlot = slotIndex;
+    for (let guard = 0; guard < columns.length + slots.length + 2; guard += 1) {
+      nextColumn += deltaColumn;
+      nextSlot += deltaSlot;
+      if (nextColumn < 0 || nextColumn >= columns.length || nextSlot < 0 || nextSlot >= slots.length) {
+        return;
+      }
+      const column = columns[nextColumn]!;
+      const slotMinutes = slots[nextSlot]!;
+      const node = container.querySelector<HTMLElement>(
+        `[data-fkc-slot][data-fkc-day="${column.date}"][data-fkc-minutes="${slotMinutes}"]${
+          column.resourceId ? `[data-fkc-resource="${column.resourceId}"]` : ''
+        }`
+      );
+      if (node && !node.hasAttribute('data-fkc-busy')) {
+        setFocusCell({ day: column.date, minutes: slotMinutes, resourceId: column.resourceId });
+        node.focus();
+        return;
+      }
+    }
+  };
+
   const handleTimeGridKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
     const eventNode = target.closest<HTMLElement>('[data-fkc-event]');
@@ -705,15 +759,22 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     }
 
     const rtl = isRtl(event.currentTarget);
-    let nextDay = day;
-    let nextMinutes = minutes;
-    if (event.key === 'ArrowLeft') nextDay = addDays(day, rtl ? 1 : -1);
-    else if (event.key === 'ArrowRight') nextDay = addDays(day, rtl ? -1 : 1);
-    else if (event.key === 'ArrowUp') nextMinutes = Math.max(startMinutes, minutes - slotStep);
-    else if (event.key === 'ArrowDown') nextMinutes = Math.min(endMinutes - slotStep, minutes + slotStep);
+    let deltaColumn = 0;
+    let deltaSlot = 0;
+    if (event.key === 'ArrowLeft') deltaColumn = rtl ? 1 : -1;
+    else if (event.key === 'ArrowRight') deltaColumn = rtl ? -1 : 1;
+    else if (event.key === 'ArrowUp') deltaSlot = -1;
+    else if (event.key === 'ArrowDown') deltaSlot = 1;
     else return;
     event.preventDefault();
-    focusSlot(event.currentTarget, nextDay, nextMinutes, slotNode.dataset.fkcResource);
+    focusAdjacentSlot(
+      event.currentTarget,
+      day,
+      minutes,
+      slotNode.dataset.fkcResource,
+      deltaColumn,
+      deltaSlot
+    );
   };
 
   const openDayList = (day: string, trigger: HTMLElement | null) => {
@@ -787,17 +848,25 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     return { day: date, minutes: Math.min(endMinutes - slotStep, Math.max(startMinutes, minute)) };
   };
 
-  const beginSlotDrag = (event: ReactPointerEvent<HTMLButtonElement>, day: string, minutes: number, resourceId?: string) => {
+  const beginSlotDrag = (event: ReactPointerEvent<HTMLElement>, day: string, minutes: number, resourceId?: string) => {
     if (event.button !== 0) return;
     event.preventDefault();
     suppressClickRef.current = false;
+    const element = event.currentTarget;
+    try {
+      element.setPointerCapture?.(event.pointerId);
+    } catch {
+      // jsdom / older browsers: the body handlers still receive the move while inside the grid.
+    }
     dragRef.current = {
       type: 'create',
       day,
       minutes,
       currentDay: day,
       currentMinutes: minutes,
-      resourceId
+      resourceId,
+      captureElement: element,
+      pointerId: event.pointerId
     };
   };
 
@@ -812,14 +881,33 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     const start = parseDateTime(item.start);
     if (!start) return;
     suppressClickRef.current = false;
+    const element = event.currentTarget;
+    try {
+      element.setPointerCapture?.(event.pointerId);
+    } catch {
+      // See beginSlotDrag.
+    }
     dragRef.current = {
       type,
       day: start.date,
       minutes: start.minutes,
       currentDay: start.date,
       currentMinutes: start.minutes,
-      event: item
+      event: item,
+      captureElement: element,
+      pointerId: event.pointerId
     };
+  };
+
+  /** Releases the capture taken on pointerdown (safe when the API is missing). */
+  const releaseDragCapture = (drag: DragState) => {
+    if (drag.captureElement && drag.pointerId !== undefined) {
+      try {
+        drag.captureElement.releasePointerCapture?.(drag.pointerId);
+      } catch {
+        // Already released or unsupported.
+      }
+    }
   };
 
   const handleBodyPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -838,6 +926,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
       day: drag.currentDay,
       minutes: drag.currentMinutes
     };
+    releaseDragCapture(drag);
     dragRef.current = null;
 
     if (drag.type === 'create') {
@@ -877,6 +966,13 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     const endValue = formatDateTime(nextEnd.date, nextEnd.minutes);
     onResize?.(drag.event.id, drag.event.start, endValue);
     announce('resized', drag.event.start, endValue);
+  };
+
+  const handleBodyPointerCancel = () => {
+    const drag = dragRef.current;
+    if (drag) releaseDragCapture(drag);
+    dragRef.current = null;
+    suppressClickRef.current = false;
   };
 
   const renderEventButton = (
@@ -933,10 +1029,17 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
     );
   };
 
-  const renderTimeGrid = () => (
+  const renderTimeGrid = () => {
+    const focusTarget =
+      focusCell ??
+      (columns[0] && slots[0]
+        ? { day: columns[0].date, minutes: slots[0], resourceId: columns[0].resourceId }
+        : null);
+
+    return (
     <div
       {...part('grid')}
-      role="group"
+      role="grid"
       aria-label={label ?? textOf('label')}
       data-fkc-columns={columns.length}
       style={{ '--fkc-scheduler-columns': columns.length } as CSSProperties}
@@ -945,6 +1048,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
       <div className="fkc-scheduler__scroll">
         <div
           className="fkc-scheduler__header"
+          role="row"
           style={{ '--fkc-scheduler-columns': columns.length } as CSSProperties}
         >
           <span className="fkc-scheduler__corner" aria-hidden="true" />
@@ -959,7 +1063,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
                     month: 'short'
                   });
             return (
-              <span className="fkc-scheduler__columnHeader" key={column.key}>
+              <span className="fkc-scheduler__columnHeader" role="columnheader" key={column.key}>
                 {titleText}
               </span>
             );
@@ -970,23 +1074,29 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
           ref={bodyRef}
           onPointerMove={handleBodyPointerMove}
           onPointerUp={handleBodyPointerUp}
+          onPointerCancel={handleBodyPointerCancel}
         >
-          <div className="fkc-scheduler__rows">
+          <div className="fkc-scheduler__rows" role="rowgroup">
             {slots.map((minutes) => (
-              <div className="fkc-scheduler__row" key={minutes}>
-                <span className="fkc-scheduler__time">
+              <div className="fkc-scheduler__row" role="row" key={minutes}>
+                <span className="fkc-scheduler__time" role="rowheader">
                   {formatTime(minutes)}
                 </span>
-                <div className="fkc-scheduler__lanes">
+                <div className="fkc-scheduler__lanes" role="presentation">
                   {columns.map((column) => {
                     const columnEvents = columnSegments(column);
                     const hasEvent = columnEvents.some(
                       (entry) => entry.start <= minutes && entry.end > minutes
                     );
+                    const isFocusTarget =
+                      focusTarget !== null &&
+                      focusTarget.day === column.date &&
+                      focusTarget.minutes === minutes &&
+                      (focusTarget.resourceId ?? undefined) === (column.resourceId ?? undefined);
                     return (
-                      <button
+                      <div
                         key={column.key}
-                        type="button"
+                        role="gridcell"
                         className="fkc-scheduler__slot"
                         data-fkc-slot=""
                         data-fkc-day={column.date}
@@ -994,13 +1104,20 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
                         data-fkc-resource={column.resourceId}
                         data-fkc-busy={hasEvent ? '' : undefined}
                         aria-hidden={hasEvent ? true : undefined}
-                        tabIndex={hasEvent ? -1 : undefined}
+                        tabIndex={!hasEvent && isFocusTarget ? 0 : -1}
                         aria-label={`${formatISODateIntl(column.date, {
                           locale: localeTag,
                           weekday: 'long',
                           day: 'numeric',
                           month: 'long'
                         })} ${formatTime(minutes)}`}
+                        onFocus={() =>
+                          setFocusCell({
+                            day: column.date,
+                            minutes,
+                            resourceId: column.resourceId
+                          })
+                        }
                         onPointerDown={(event) =>
                           beginSlotDrag(event, column.date, minutes, column.resourceId)
                         }
@@ -1011,7 +1128,8 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
               </div>
             ))}
           </div>
-          <div className="fkc-scheduler__events">
+          <div className="fkc-scheduler__events" role="row">
+            <div className="fkc-scheduler__eventsCell" role="gridcell">
             {columns.map((column, columnIndex) => {
               const columnEvents = columnSegments(column);
               return columnEvents.map((entry) => {
@@ -1033,11 +1151,13 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
                 );
               });
             })}
+            </div>
           </div>
         </div>
       </div>
     </div>
-  );
+    );
+  };
 
   const renderDayPopover = (day: string, dayTitle: string, list: SchedulerEvent[]) => (
     <div

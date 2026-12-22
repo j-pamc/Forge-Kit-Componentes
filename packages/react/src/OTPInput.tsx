@@ -59,8 +59,6 @@ export interface OTPInputProps
   label?: string;
   /** Marks the group invalid; a string is also used as the message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the `error` string. */
-  errorMessage?: string;
   /** Help text linked to the boxes with `aria-describedby`. */
   hint?: string;
   /** Marks the group as required (`aria-required`) and shows the shared required marker. */
@@ -98,7 +96,6 @@ export const OTPInput = forwardRef<HTMLDivElement, OTPInputProps>(function OTPIn
     mask = false,
     label,
     error,
-    errorMessage,
     hint,
     required,
     fullWidth = false,
@@ -270,7 +267,7 @@ export const OTPInput = forwardRef<HTMLDivElement, OTPInputProps>(function OTPIn
     focusBox(cursor < length ? cursor : length - 1);
   };
 
-  const meta = useFieldMeta({ hint, error, errorMessage });
+  const meta = useFieldMeta({ hint, error });
   const invalid = meta.invalid;
   const root = part('root', { style: colorStyle('otpinput', color, background) });
 

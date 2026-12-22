@@ -21,11 +21,12 @@ import {
   flattenValues,
   setPath,
   type CustomControl,
+  type FormValidator,
   type FormValues
 } from './Form/values';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
 
-export type { FormValues } from './Form/values';
+export type { FormValidationResult, FormValidator, FormValues } from './Form/values';
 
 export type FormPart = 'summary';
 
@@ -72,6 +73,8 @@ export interface FormProps extends PartsProps<FormPart> {
    * Receives the collected values and the form helpers.
    */
   onSubmit?: (values: FormValues, helpers: FormHelpers) => void | Promise<void>;
+  /** Runs after the internal reset (defaults restored, errors cleared, dirty flag dropped). */
+  onReset?: (event: FormEvent<HTMLFormElement>) => void;
   /** Values written into the fields by `name` on mount and on `reset()`. */
   defaultValues?: FormValues;
   /** Controlled values: kept in sync with the fields; pair with `onValuesChange`. */
@@ -79,12 +82,12 @@ export interface FormProps extends PartsProps<FormPart> {
   /** Called with the current values whenever a field changes (and by `setValues`). */
   onValuesChange?: (values: FormValues) => void;
   /** Returns `{ [name]: message }`; blocks the submit and focuses the first invalid field. */
-  validate?: (values: FormValues) => Record<string, string | undefined> | void;
+  validate?: FormValidator;
   /** Default true (aligned with security.forms.preventDoubleSubmit). */
   preventDoubleSubmit?: boolean;
   /** Asks the browser to confirm before leaving the page while the form is dirty. */
   confirmOnLeave?: boolean;
-  texts?: { errorSummary?: string; submitFailed?: string };
+  texts?: { errorSummary?: string; errorSummaryOne?: string; submitFailed?: string };
   children?: ReactNode;
 }
 
@@ -111,6 +114,7 @@ export function Form(inputProps: FormProps) {
   const part = useParts<FormPart>('form', props);
   const {
     onSubmit,
+    onReset,
     defaultValues,
     values,
     onValuesChange,
@@ -198,24 +202,42 @@ export function Form(inputProps: FormProps) {
     [register, registerControl, subscribeError, getError]
   );
 
-  const collect = useCallback(
-    (): FormValues =>
-      formRef.current
-        ? collectFormValues(formRef.current, [...controlsRef.current.values()])
-        : {},
-    []
-  );
+  /**
+   * Names dropped by a controlled `values` object. They are excluded from `collect()` so the
+   * submitted payload matches the controlled state instead of resending an empty string.
+   */
+  const removedNames = useRef<Set<string>>(new Set());
+  /** Names present in the previous controlled `values`, used to detect removals. */
+  const presentNames = useRef<Set<string> | null>(null);
+
+  const collect = useCallback((): FormValues => {
+    if (!formRef.current) return {};
+    const raw = collectFormValues(formRef.current, [...controlsRef.current.values()]);
+    if (removedNames.current.size === 0) return raw;
+    const next: FormValues = {};
+    for (const [name, value] of flattenValues(raw)) {
+      if (!removedNames.current.has(name)) setPath(next, name, value);
+    }
+    return next;
+  }, []);
 
   /** Writes values into the native/custom controls without firing change side effects. */
-  const apply = useCallback((next: FormValues) => {
+  const apply = useCallback((next: FormValues, clearMissing = false) => {
     const form = formRef.current;
     if (!form) return;
     applyRef.current = true;
     try {
-      applyValues(form, [...controlsRef.current.values()], next);
+      applyValues(form, [...controlsRef.current.values()], next, { clearMissing });
     } finally {
       applyRef.current = false;
     }
+
+    const present = new Set(flattenValues(next).map(([name]) => name));
+    for (const name of present) removedNames.current.delete(name);
+    if (clearMissing && presentNames.current) {
+      for (const name of presentNames.current) if (!present.has(name)) removedNames.current.add(name);
+    }
+    presentNames.current = present;
   }, []);
 
   const reset = useCallback(() => {
@@ -227,6 +249,8 @@ export function Form(inputProps: FormProps) {
         const defaults = defaultValuesRef.current ?? {};
         applyValues(form, [...controlsRef.current.values()], defaults);
         lastValuesKey.current = safeKey(defaults);
+        removedNames.current.clear();
+        presentNames.current = new Set(flattenValues(defaults).map(([name]) => name));
       }
     } finally {
       applyRef.current = false;
@@ -270,7 +294,7 @@ export function Form(inputProps: FormProps) {
       initialised.current = true;
       if (key !== undefined && key === lastValuesKey.current) return;
       lastValuesKey.current = key;
-      apply(values);
+      apply(values, true);
       return;
     }
     if (initialised.current) return;
@@ -280,7 +304,7 @@ export function Form(inputProps: FormProps) {
     apply(defaults);
   }, [apply, values]);
 
-  const textOf = (key: 'errorSummary' | 'submitFailed'): string =>
+  const textOf = (key: 'errorSummary' | 'errorSummaryOne' | 'submitFailed'): string =>
     texts?.[key] ?? ctxTexts?.[`form.${key}`] ?? DEFAULT_TEXTS[key];
 
   /** Registered fields plus names that only have a validation error (`setError`). */
@@ -326,16 +350,13 @@ export function Form(inputProps: FormProps) {
     control?.focus();
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); // SPA: no submit reloads the page
-    if (preventDoubleSubmit && submittingRef.current) return;
-
-    const values = collect();
-
-    if (validateRef.current) {
-      const result = validateRef.current(values) ?? {};
+  const publishValidation = (
+    result: Record<string, string | undefined> | void,
+    publish = true
+  ): boolean => {
+    if (publish) {
       const next: Record<string, string> = {};
-      for (const [name, message] of Object.entries(result)) {
+      for (const [name, message] of Object.entries(result ?? {})) {
         if (message) next[name] = message;
       }
       publishErrors(next);
@@ -345,22 +366,27 @@ export function Form(inputProps: FormProps) {
     if (invalid.length > 0) {
       setSubmitted(true);
       focusField(invalid[0]!);
-      return;
+      return false;
     }
+    return true;
+  };
 
-    const saved = () => {
-      // A successful save is a clean state: no leave warning and no stale server failure.
-      setDirty(false);
-      setSubmitFailure(null);
-      // Validation errors set by the consumer during the submit stay visible.
-      setSubmitted(hasErrors(errorsRef.current));
-    };
-    const failed = (reason: unknown) => {
-      const message =
-        reason instanceof Error ? reason.message : typeof reason === 'string' ? reason : undefined;
-      setSubmitFailure({ message: message || textOf('submitFailed') });
-      setSubmitted(true);
-    };
+  const saved = () => {
+    // A successful save is a clean state: no leave warning and no stale server failure.
+    setDirty(false);
+    setSubmitFailure(null);
+    // Validation errors set by the consumer during the submit stay visible.
+    setSubmitted(hasErrors(errorsRef.current));
+  };
+
+  const failed = (reason: unknown) => {
+    const message =
+      reason instanceof Error ? reason.message : typeof reason === 'string' ? reason : undefined;
+    setSubmitFailure({ message: message || textOf('submitFailed') });
+    setSubmitted(true);
+  };
+
+  const runSubmit = (values: FormValues) => {
     const result = onSubmit?.(values, helpers);
     if (result && typeof (result as Promise<void>).then === 'function') {
       submittingRef.current = true;
@@ -373,6 +399,43 @@ export function Form(inputProps: FormProps) {
     } else {
       saved();
     }
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); // SPA: no submit reloads the page
+    if (preventDoubleSubmit && submittingRef.current) return;
+
+    const values = collect();
+    const validator = validateRef.current;
+    if (!validator) {
+      // No validator: keep errors set by the consumer (setError) and only check them.
+      if (publishValidation(undefined, false)) runSubmit(values);
+      return;
+    }
+
+    let result: ReturnType<NonNullable<typeof validator>>;
+    try {
+      result = validator(values);
+    } catch (reason) {
+      failed(reason);
+      return;
+    }
+
+    if (result && typeof (result as Promise<unknown>).then === 'function') {
+      submittingRef.current = true;
+      setSubmitting(true);
+      void (result as Promise<Record<string, string | undefined> | void>)
+        .then((resolved) => {
+          if (publishValidation(resolved)) runSubmit(values);
+        }, failed)
+        .finally(() => {
+          submittingRef.current = false;
+          setSubmitting(false);
+        });
+      return;
+    }
+
+    if (publishValidation(result as Record<string, string | undefined> | void)) runSubmit(values);
   };
 
   const handleChange = () => {
@@ -396,7 +459,10 @@ export function Form(inputProps: FormProps) {
 
   // `formErrors` is state so a publish re-renders the summary even before the fields re-register.
   const errors = invalidFields(formErrors);
-  const errorCountText = textOf('errorSummary').replace('{count}', String(errors.length));
+  const errorCountText = (errors.length === 1
+    ? textOf('errorSummaryOne')
+    : textOf('errorSummary')
+  ).replace('{count}', String(errors.length));
   const summaryTitle = errors.length > 0 ? errorCountText : (submitFailure?.message ?? errorCountText);
   const showSummary = submitted && (errors.length > 0 || Boolean(submitFailure));
   const root = part('root');
@@ -407,6 +473,12 @@ export function Form(inputProps: FormProps) {
       <form
         {...rest}
         ref={formRef}
+        onReset={(event) => {
+          // A native reset would restore the initial DOM values and skip our defaults/errors.
+          event.preventDefault();
+          reset();
+          onReset?.(event);
+        }}
         className={root.className}
         style={root.style}
         data-fkc-dirty={dirty ? '' : undefined}

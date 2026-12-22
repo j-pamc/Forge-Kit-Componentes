@@ -139,8 +139,6 @@ export interface InputProps
   hint?: ReactNode;
   /** Marks the field invalid; a string is also used as the message. */
   error?: boolean | string;
-  /** Visible error message; takes precedence over the `error` string. */
-  errorMessage?: string;
   required?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
@@ -267,7 +265,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(inp
     label,
     hint,
     error,
-    errorMessage,
     required,
     disabled,
     readOnly,
@@ -371,8 +368,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(inp
     ? texts?.strength?.[score] ?? ctxTexts?.[STRENGTH_KEYS[score]] ?? DEFAULT_STRENGTH_LABELS[score]
     : undefined;
 
-  const messageText =
-    errorMessage || (typeof error === 'string' ? error : undefined) || undefined;
+  const messageText = typeof error === 'string' ? error : undefined;
   const belowMin = strengthEnabled && minStrength !== 0 && score < minStrength;
   const shownError =
     messageText ??
@@ -405,6 +401,31 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(inp
     if (type !== 'password' || disabled) setRevealed(false);
   }, [type, disabled]);
 
+  // validateOn="submit": run the validator when the surrounding form is submitted.
+  useEffect(() => {
+    if (!validate || validateOn !== 'submit') return;
+    const form = fieldRef.current?.form;
+    if (!form) return;
+    const handler = (event: Event) => {
+      const value = fieldRef.current?.value ?? '';
+      const result = validate(value);
+      if (result && typeof (result as PromiseLike<ValidateResult>).then === 'function') {
+        runValidate(value);
+        return;
+      }
+      const message = result as ValidateResult;
+      setValError(message);
+      if (message) {
+        // Block an invalid submit before React's onSubmit runs.
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    form.addEventListener('submit', handler, true);
+    return () => form.removeEventListener('submit', handler, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [validate, validateOn]);
+
   // After a formatted value renders, put the caret where the mask logic asked for it.
   useLayoutEffect(() => {
     if (!isMasked || useTextarea) return;
@@ -434,9 +455,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(inp
     const seq = ++seqRef.current;
     const result = validate(v);
     if (result && typeof (result as PromiseLike<ValidateResult>).then === 'function') {
-      void (result as Promise<ValidateResult>).then((res) => {
-        if (seq === seqRef.current) setValError(res);
-      });
+      void (result as Promise<ValidateResult>).then(
+        (res) => {
+          if (seq === seqRef.current) setValError(res);
+        },
+        () => {
+          // A rejected async validator must not leave a stale error or an unhandled rejection.
+          if (seq === seqRef.current) setValError(undefined);
+        }
+      );
     } else {
       // Synchronous: applies immediately (no microtask flash)
       setValError(result as ValidateResult);
@@ -748,7 +775,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(inp
             {countText}
           </span>
         ) : null}
-        {clearable && current.length > 0 ? (
+        {clearable && current.length > 0 && !disabled && !readOnly ? (
           <button
             type="button"
             className={clearPart.className}

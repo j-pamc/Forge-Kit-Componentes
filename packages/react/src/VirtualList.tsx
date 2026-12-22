@@ -213,7 +213,8 @@ export const VirtualList = forwardRef<HTMLDivElement, VirtualListProps>(function
       <div
         key={getKey(item, index)}
         id={rowId(index)}
-        role="listitem"
+        role="option"
+        aria-selected={index === activeIndex}
         className={part('item').className}
         style={{ ...part('item').style, blockSize: itemHeight }}
         aria-setsize={visibleItems.length}
@@ -229,7 +230,7 @@ export const VirtualList = forwardRef<HTMLDivElement, VirtualListProps>(function
     <div
       {...rest}
       ref={setListRef}
-      role="list"
+      role="listbox"
       tabIndex={0}
       aria-label={label ?? ctxTexts?.['virtualList.label'] ?? DEFAULT_TEXTS.label}
       aria-activedescendant={activeIndex >= 0 ? rowId(activeIndex) : undefined}

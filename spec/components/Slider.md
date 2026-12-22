@@ -50,14 +50,13 @@ Attributes: `data-fkc-orientation`, `data-fkc-size`, `data-fkc-disabled`, `data-
 `disabled?: boolean` · `orientation?: 'horizontal' | 'vertical'` (horizontal) ·
 `showValue?: boolean` (false) · `marks?: Array<number | { value: number; label?: string }>` ·
 `input?: boolean | 'start' | 'end'` · `size?: 'sm' | 'md' | 'lg'` (md) · `name?: string` ·
-`hint?: string` · `error?: boolean | string` · `errorMessage?: string` · `fullWidth?: boolean`
+`hint?: string` · `error?: boolean | string` · `fullWidth?: boolean`
 (false).
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | hint | string | — | Help text linked to the thumbs with `aria-describedby` |
-| error | boolean \| string | — | Marks the control invalid; a string is also used as the message when `errorMessage` is absent |
-| errorMessage | string | — | Visible error message; takes precedence over the `error` string |
+| error | boolean \| string | — | Marks the control invalid; a string is also the visible message |
 | fullWidth | boolean | false | Fills the inline size of the container (`data-fkc-full` on the root lifts the field max width) |
 
 ## 4. Behaviour (testable rules)

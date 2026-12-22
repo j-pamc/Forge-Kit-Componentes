@@ -46,8 +46,6 @@ export interface FormFieldProps
   hint?: string;
   /** Marks the field invalid; a string is also used as the visible error message. */
   error?: boolean | string;
-  /** Visible error message; marks the field invalid when not empty. */
-  errorMessage?: string;
   /** Marks the field as required. */
   required?: boolean;
   /** Label above (`vertical`) or beside (`horizontal`) the control. */
@@ -77,7 +75,6 @@ export function FormField(inputProps: FormFieldProps) {
     label,
     hint,
     error,
-    errorMessage,
     required = false,
     orientation = 'vertical',
     texts,
@@ -131,11 +128,7 @@ export function FormField(inputProps: FormFieldProps) {
     () => undefined
   );
 
-  const message = errorMessage
-    ? errorMessage
-    : typeof error === 'string' && error
-      ? error
-      : undefined;
+  const message = typeof error === 'string' && error ? error : undefined;
   // Form validation wins over the static error prop so `validate()`/`setError()` are visible.
   const shownMessage = formError ?? message;
   const describedBy =

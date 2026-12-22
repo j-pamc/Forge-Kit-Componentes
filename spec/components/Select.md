@@ -90,7 +90,6 @@ Attributes: `data-fkc-size`, `data-fkc-full`, `data-fkc-invalid`, `data-fkc-disa
 | highlightMatch | boolean | true | wraps the matching substring in `.fkc-select__mark` |
 | onSelect | `(option) => void` | — | fires when an option is picked in editable/multiple mode |
 | maxSelections | number | — | multiple: further options become disabled |
-| max | number | — | alias of `maxSelections` (`max={3}`) |
 | selectAll | boolean | false | multiple: first row selects/clears every enabled option (`aria-checked="mixed"`) |
 | maxVisibleChips | number | 3 | multiple: chips before the `+N` overflow chip |
 | searchValue / defaultSearchValue / onSearchValueChange | string | — | the search text of `editable` + `multiple` (where `value` holds the selected values) |
@@ -146,7 +145,7 @@ Not in v1 (documented): `virtual` (list virtualization lands with P10/T7.7); ful
 
 Render+label/hint/error aria; open by click / Alt+arrow / ArrowDown (no double toggle on Enter closed); active initialisation (selected → else first enabled); nav wrap + disabled skip + Home/End; typeahead jump (also while closed); Enter/Space select (value not event, closes, no toggle race); Escape via stack returns focus; outside click closes; option click selects; clear (onChange undefined); placeholder fallback; groups via `groupBy` and `option.group`; loading (aria-busy, no empty msg); empty message via context texts; native path; controlled open/value/onOpenChange; disabled. Rich option model: selected check mark, description, icon in the row and trigger, `renderOption`, `renderValue`, search filtering (label/description/keywords, accents) and no-results, rest/id/className/style on the root, animated placement/closing state.
 
-- Multiple: chips before the input; `+N` overflow; clear-all; toggle keeps the list open; select-all and mixed state; `maxSelections`/`max`; hidden input per value; polite live region; check marks on selected rows; `renderOption`/`renderValue`; controlled `open`/`defaultOpen`/`onOpenChange`; Backspace removes the last chip; `closeOnSelect={true}` closes.
+- Multiple: chips before the input; `+N` overflow; clear-all; toggle keeps the list open; select-all and mixed state; `maxSelections`; hidden input per value; polite live region; check marks on selected rows; `renderOption`/`renderValue`; controlled `open`/`defaultOpen`/`onOpenChange`; Backspace removes the last chip; `closeOnSelect={true}` closes.
 - Editable: input trigger; local filter and highlight; `minChars`; exact-match initial active; Enter select + `onSelect`; `creatable` + `onCreate`; Escape close-then-clear; debounced `onSearch` with stale cancellation, loading and search error; controlled text and open; no-matches text.
 - Searchable: click/Enter/ArrowDown opens the full list with the search input focused; typing filters; no match shows `noResults` or `emptyText`; reopening resets the query.
 - Props: per-option `disabled`; `clearable`; `loading`; option groups; `emptyText`; `renderValue`; `name` with one hidden input per value.
@@ -173,7 +172,7 @@ Render+label/hint/error aria; open by click / Alt+arrow / ArrowDown (no double t
   control (`.fkc-select__clear`, `select.clearAll`). Backspace on an empty input removes the last
   chip; typing filters locally; Enter or a click toggles a row, keeps the list open and keeps the
   toggled row active (`closeOnSelect={false}` is the default here).
-- `max` (or its alias `maxSelections`) disables the remaining options at the limit; `selectAll`
+- `maxSelections` disables the remaining options at the limit; `selectAll`
   adds a first row that selects or clears every enabled option and exposes `aria-checked="mixed"`.
 - One hidden input per value carries `name` for forms (also when `editable` is on); `creatable`
   accepts the typed free value on Enter through `onCreate`; every selection/removal is announced

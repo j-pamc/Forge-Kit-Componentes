@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { Icon } from './Icon';
 import { colorStyle, useContrastWarning } from './color-props';
+import { safeHref } from './shared/sanitize';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
 
 export type LinkPart = 'external';
@@ -60,6 +61,10 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(input
 
   const root = part('root', { style: colorStyle('link', color, undefined) });
   const externalPart = part('external');
+  const resolvedHref = safeHref(href);
+  if (process.env.NODE_ENV !== 'production' && resolvedHref === undefined) {
+    console.error(`[ForgeKC] <Link> dropped an unsafe href: ${href}`);
+  }
   const externalProps = external
     ? { target: '_blank', rel: 'noopener noreferrer', 'data-fkc-external': '' }
     : {};
@@ -83,7 +88,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(input
           {...rest}
           ref={setRootRef}
           className={root.className}
-          href={href}
+          href={resolvedHref}
           style={root.style}
           {...externalProps}
         >
@@ -99,7 +104,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(input
       cloneElement(child, {
         ...externalProps,
         ...rest,
-        href: childHref ?? href,
+        href: safeHref(childHref ?? href),
         className: [root.className, child.props.className as string | undefined]
           .filter(Boolean)
           .join(' '),
@@ -121,7 +126,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(input
       {...rest}
       ref={setRootRef}
       className={root.className}
-      href={href}
+      href={resolvedHref}
       style={root.style}
       {...externalProps}
     >

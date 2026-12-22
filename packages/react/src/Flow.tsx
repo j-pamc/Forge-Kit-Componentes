@@ -138,6 +138,14 @@ export const Flow = forwardRef<HTMLDivElement, FlowProps>(function Flow(
     setXmlResult(xmlSource === undefined ? null : parseBpmnXml(xmlSource));
   }, [xmlSource]);
 
+  // `editable` without an editor used to fall back silently; make the contract explicit in development.
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production') return;
+    if (editable && !editor) {
+      console.error('[ForgeKC] <Flow editable> requires an `editor`; rendering read-only.');
+    }
+  }, [editable, editor]);
+
   const waiting = !hasModel && xmlSource !== undefined && xmlResult === null;
 
   const parsed = useMemo<FlowParseResult>(() => {
@@ -175,6 +183,8 @@ export const Flow = forwardRef<HTMLDivElement, FlowProps>(function Flow(
         label={label}
         kinds={kinds}
         notation={notationProp}
+        selected={selected}
+        defaultSelected={defaultSelected}
         onSelect={onSelect}
         readOnly={readOnly}
         historyLimit={historyLimit}

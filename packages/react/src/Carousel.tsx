@@ -12,7 +12,8 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
-  type ReactNode
+  type ReactNode,
+  type UIEvent as ReactUIEvent
 } from 'react';
 import { useForgeKC } from './context';
 import { useHydrating } from './shared/hydration';
@@ -209,6 +210,16 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
     slides.length === 0 ? 0 : Math.min(Math.max(rawIndex, 0), slides.length - 1);
   const currentSlide = slides[current];
 
+  // The type requires `alt`, but JS/`any` consumers can omit it: never ship an unlabelled image silently.
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production') return;
+    slides.forEach((slide, position) => {
+      if (slide.image && !slide.alt) {
+        console.error(`[ForgeKC] <Carousel> slide ${position + 1} has an image without alt.`);
+      }
+    });
+  }, [slides]);
+
   // A shrinking list clamps the shown slide; keep the stored index in step so a
   // list that grows again does not open on a stale slide.
   useEffect(() => {
@@ -284,6 +295,15 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
     },
     [controlled, loop, onChange, slides.length]
   );
+
+  /** Manual/wheel scrolling moves the visible slide; dots and aria-current follow it. */
+  const handleTrackScroll = (event: ReactUIEvent<HTMLDivElement>) => {
+    const node = event.currentTarget;
+    const width = node.clientWidth;
+    if (!width) return;
+    const next = Math.round(node.scrollLeft / width);
+    if (next !== current) goTo(next);
+  };
 
   useEffect(() => {
     if (!revealRef.current) return;
@@ -477,6 +497,7 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
         onPointerMove={handleDragMove}
         onPointerUp={(event) => handleDragEnd(event, false)}
         onPointerCancel={(event) => handleDragEnd(event, true)}
+        onScroll={handleTrackScroll}
       >
         {slides.map((slide, position) => (
           <div

@@ -29,7 +29,7 @@ Parts: `root`, `legend`, `option`, `field`, `mark`, `label`, `error`. Attributes
 
 ## 3. Props
 
-`options: { value, label, disabled? }[]` (`label` accepts a `ReactNode`), `value?`, `defaultValue?`, `onChange(value: string)` (**value, not event**), `label` (legend, `ReactNode`), `error`, `errorMessage`, `hint`, `required`, `size`, `disabled`, `name`, `orientation`. The ref points at the root `<fieldset>`.
+`options: { value, label, disabled? }[]` (`label` accepts a `ReactNode`), `value?`, `defaultValue?`, `onChange(value: string)` (**value, not event**), `label` (legend, `ReactNode`), `error`, `hint`, `required`, `size`, `disabled`, `name`, `orientation`. The ref points at the root `<fieldset>`.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |

@@ -48,7 +48,7 @@ export interface SelectBaseProps {
   placeholder?: string;
   clearable?: boolean;
   loading?: boolean;
-  /** Overrides the empty and no-results text in every mode (`emptyMessage` remains the editable alias). */
+  /** Overrides the empty and no-results text in every mode. */
   emptyText?: string;
   /** Groups in first-appearance order; undefined → ungrouped tail. `option.group` is the fallback. */
   groupBy?: (option: SelectOption) => string | undefined;
@@ -88,8 +88,6 @@ export interface SelectBaseProps {
   highlightMatch?: boolean;
   /** Fires when an option is picked (editable and multiple modes). */
   onSelect?: (option: SelectOption) => void;
-  /** Overrides the editable no-matches text. */
-  emptyMessage?: string;
   /** Native <select> path (mobile-friendly), no popup. Single mode only. */
   native?: boolean;
   open?: boolean;
@@ -99,8 +97,6 @@ export interface SelectBaseProps {
   hint?: string;
   /** Marks the field invalid; a string is also used as the message. */
   error?: boolean | string;
-  /** Visible error message (overrides a string `error`). */
-  errorMessage?: string;
   /** Control height token. */
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
@@ -122,8 +118,6 @@ export interface SelectBaseProps {
   controlRef?: Ref<HTMLButtonElement | HTMLInputElement>;
   /** Maximum number of selected values in multiple mode; further options become disabled. */
   maxSelections?: number;
-  /** Alias of `maxSelections`, for a compact multiple Select (`max={3}`). */
-  max?: number;
   /** Adds a first row that selects or clears every enabled option in multiple mode (default false). */
   selectAll?: boolean;
   /** Chips shown before the `+N` overflow chip in multiple mode (default 3). */

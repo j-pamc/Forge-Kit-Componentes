@@ -96,19 +96,19 @@
   }
 
   .fkc-pipeline .fkc-diagram__node[data-fkc-tone="info"] .fkc-diagram__icon--leading {
-    color: var(--fkc-color-info);
+    color: var(--fkc-color-info-text);
   }
 
   .fkc-pipeline .fkc-diagram__node[data-fkc-tone="success"] .fkc-diagram__icon--leading {
-    color: var(--fkc-color-success);
+    color: var(--fkc-color-success-text);
   }
 
   .fkc-pipeline .fkc-diagram__node[data-fkc-tone="warning"] .fkc-diagram__icon--leading {
-    color: var(--fkc-color-warning);
+    color: var(--fkc-color-warning-text);
   }
 
   .fkc-pipeline .fkc-diagram__node[data-fkc-tone="danger"] .fkc-diagram__icon--leading {
-    color: var(--fkc-color-danger);
+    color: var(--fkc-color-danger-text);
   }
 
   .fkc-pipeline .fkc-diagram__status-ring {
@@ -117,6 +117,8 @@
     stroke-width: var(--fkc-stroke-2);
     stroke-linecap: round;
     stroke-dasharray: 25 75;
+    /* Without fill-box the CSS rotation orbits around the SVG viewport centre. */
+    transform-box: fill-box;
     transform-origin: center;
     animation: fkc-pipeline-ring 1s linear infinite;
   }

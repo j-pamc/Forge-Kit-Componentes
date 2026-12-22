@@ -187,6 +187,18 @@
     animation: fkc-charts-draw 400ms var(--fkc-ease-out) both;
   }
 
+  /*
+   * A11y (WCAG 1.4.1): filled marks always carry the per-series hatch, not only under
+   * forced-colours/print. Line series already use distinct marker shapes.
+   */
+  .fkc-charts__bar,
+  .fkc-charts__slice,
+  .fkc-charts__dot,
+  .fkc-charts__swatch rect,
+  .fkc-charts__swatch .fkc-charts__point-mark {
+    fill: var(--fkc-charts-pattern, var(--fkc-chart-1));
+  }
+
   .fkc-charts__area {
     fill-opacity: 0.85;
     stroke: none;

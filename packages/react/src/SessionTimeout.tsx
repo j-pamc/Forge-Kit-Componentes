@@ -225,13 +225,6 @@ export const SessionTimeout = forwardRef<HTMLDivElement, SessionTimeoutProps>(
                 {formatTime(remaining)}
               </span>
             ) : null}
-            <span
-              {...part('live', { className: 'fkc-visually-hidden' })}
-              role="status"
-              aria-live="polite"
-            >
-              {announcement}
-            </span>
           </div>
         }
         confirmLabel={textOf('extend')}
@@ -241,6 +234,17 @@ export const SessionTimeout = forwardRef<HTMLDivElement, SessionTimeoutProps>(
         initialFocus={extendRef}
         size="sm"
       />
+      {/*
+       * The live region lives outside the dialog: at 0:00 the dialog closes in the same
+       * commit, and a region inside it would never be announced.
+       */}
+      <span
+        {...part('live', { className: 'fkc-visually-hidden' })}
+        role="status"
+        aria-live="polite"
+      >
+        {announcement}
+      </span>
     </div>
   );
   }

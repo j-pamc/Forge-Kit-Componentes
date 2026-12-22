@@ -42,8 +42,6 @@ export interface RadioGroupProps
   label?: ReactNode;
   /** Marks the group invalid; a string also becomes the message. */
   error?: boolean | string;
-  /** Message shown when invalid; takes precedence over a string `error`. */
-  errorMessage?: string;
   /** Help text linked by `aria-describedby`. */
   hint?: string;
   /** Marks the group as required (`aria-required`) and shows the shared required marker. */
@@ -78,7 +76,6 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
     onChange,
     label,
     error,
-    errorMessage,
     hint,
     required,
     size = 'md',
@@ -98,7 +95,7 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
   } = props;
   const reactId = useId();
   const groupName = name ?? `${reactId}-radio`;
-  const meta = useFieldMeta({ hint, error, errorMessage });
+  const meta = useFieldMeta({ hint, error });
   const rootRef = useRef<HTMLFieldSetElement>(null);
   useContrastWarning('RadioGroup', rootRef, color, background);
 

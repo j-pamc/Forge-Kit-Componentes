@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within, waitFor } from '@testing-library/react';
 import { ForgeKCProvider } from '../src';
 import { Gantt, type GanttTask } from '../src/entries/planning';
 import { dayNumber } from '../src/Gantt/schedule';
@@ -75,7 +75,7 @@ const mockBody = (width: number, height = 120) => {
 
 describe('Gantt — bars and details (behaviour 1)', () => {
   it('draws one named button per task and no side table', () => {
-    render(<Gantt label="Release plan" tasks={TASKS} />);
+    render(<Gantt label="Release plan" items={TASKS} />);
     expect(screen.queryByRole('table')).toBeNull();
     expect(document.querySelector('.fkc-gantt__tablewrap')).toBeNull();
     expect(screen.getByRole('region', { name: 'Release plan' })).toBeTruthy();
@@ -85,12 +85,12 @@ describe('Gantt — bars and details (behaviour 1)', () => {
   });
 
   it('has the default accessible name', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     expect(screen.getByRole('region', { name: 'Project timeline' })).toBeTruthy();
   });
 
   it('opens the details of a task when its bar is clicked', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(bar('b'));
     const panel = details();
@@ -103,14 +103,14 @@ describe('Gantt — bars and details (behaviour 1)', () => {
   });
 
   it('shows only the facts a task has', () => {
-    render(<Gantt tasks={[{ id: 'x', name: 'Plain', start: '2026-11-02', end: '2026-11-02' }]} />);
+    render(<Gantt items={[{ id: 'x', name: 'Plain', start: '2026-11-02', end: '2026-11-02' }]} />);
     fireEvent.click(bar('x'));
     const terms = [...details().querySelectorAll('dt')].map((node) => node.textContent);
     expect(terms).toEqual(['Dates']);
   });
 
   it('closes with Escape and with a second click on the same bar', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     fireEvent.click(bar('a'));
     expect(screen.queryByRole('dialog')).not.toBeNull();
     fireEvent.keyDown(document, { key: 'Escape' });
@@ -121,7 +121,7 @@ describe('Gantt — bars and details (behaviour 1)', () => {
   });
 
   it('Enter and Space on a focused bar open its details', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     bar('a').focus();
     fireEvent.keyDown(bar('a'), { key: 'Enter' });
     expect(screen.queryByRole('dialog')).not.toBeNull();
@@ -130,7 +130,7 @@ describe('Gantt — bars and details (behaviour 1)', () => {
   });
 
   it('a task with href offers an Open link to that address', () => {
-    render(<Gantt tasks={[{ ...TASKS[0]!, href: '/tasks/design' }]} />);
+    render(<Gantt items={[{ ...TASKS[0]!, href: '/tasks/design' }]} />);
     fireEvent.click(bar('a'));
     const link = within(details()).getByRole('link', { name: 'Open' });
     expect(link.getAttribute('href')).toBe('/tasks/design');
@@ -138,7 +138,7 @@ describe('Gantt — bars and details (behaviour 1)', () => {
 
   it('without href, Open calls onOpen with the id and closes the details', () => {
     const onOpen = vi.fn();
-    render(<Gantt tasks={TASKS} onOpen={onOpen} />);
+    render(<Gantt items={TASKS} onOpen={onOpen} />);
     fireEvent.click(bar('b'));
     fireEvent.click(within(details()).getByRole('button', { name: 'Open' }));
     expect(onOpen).toHaveBeenCalledWith('b');
@@ -146,14 +146,26 @@ describe('Gantt — bars and details (behaviour 1)', () => {
   });
 
   it('offers no Open action when there is no href and no onOpen', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     fireEvent.click(bar('a'));
     expect(within(details()).queryByRole('button', { name: 'Open' })).toBeNull();
     expect(within(details()).queryByRole('link')).toBeNull();
   });
 
+  it('creates a dependency from the details popover', () => {
+    const onDependencyCreate = vi.fn();
+    render(<Gantt items={TASKS} onDependencyCreate={onDependencyCreate} />);
+    fireEvent.click(bar('a'));
+
+    fireEvent.click(within(details()).getByRole('combobox', { name: 'Depends on task' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Build' }));
+    fireEvent.click(within(details()).getByRole('button', { name: 'Add dependency' }));
+
+    expect(onDependencyCreate).toHaveBeenCalledWith({ from: 'a', to: 'b' });
+  });
+
   it('a drag does not open the details, a plain click does', () => {
-    render(<Gantt tasks={TASKS} onTaskChange={vi.fn()} />);
+    render(<Gantt items={TASKS} onTaskChange={vi.fn()} />);
     mockWidth(700);
     fireEvent.pointerDown(bar('b'), { button: 0, clientX: 100, pointerId: 1 });
     fireEvent.pointerMove(bar('b'), { button: 0, clientX: 200, pointerId: 1 });
@@ -167,7 +179,7 @@ describe('Gantt — bars and details (behaviour 1)', () => {
       <Gantt
         today="2026-11-27"
         showCritical
-        tasks={[{ id: 'late', name: 'Late', start: '2026-11-02', end: '2026-11-06', progress: 0 }]}
+        items={[{ id: 'late', name: 'Late', start: '2026-11-02', end: '2026-11-06', progress: 0 }]}
       />
     );
     fireEvent.click(bar('late'));
@@ -180,20 +192,20 @@ describe('Gantt — bars and details (behaviour 1)', () => {
 describe('Gantt — scales, header and dependencies (behaviour 2 and rule 13)', () => {
   it('positions bars by start and end on the chosen scale', () => {
     const { rerender } = render(
-      <Gantt tasks={[TASKS[0]!]} scale="week" today="2026-11-04" />
+      <Gantt items={[TASKS[0]!]} scale="week" today="2026-11-04" />
     );
     let bar = bars()[0]!;
     expect(bar.style.getPropertyValue('--fkc-gantt-start')).toBe('0%');
     expect(parseFloat(bar.style.getPropertyValue('--fkc-gantt-width'))).toBeGreaterThan(0);
 
-    rerender(<Gantt tasks={[TASKS[0]!]} scale="month" today="2026-11-04" />);
+    rerender(<Gantt items={[TASKS[0]!]} scale="month" today="2026-11-04" />);
     bar = bars()[0]!;
     expect(bar.style.getPropertyValue('--fkc-gantt-start')).not.toBe('0%');
     expect(parseFloat(bar.style.getPropertyValue('--fkc-gantt-width'))).toBeGreaterThan(0);
   });
 
   it('draws one compact header row with the month above the day numbers', () => {
-    render(<Gantt tasks={TASKS} scale="day" today="2026-11-20" />);
+    render(<Gantt items={TASKS} scale="day" today="2026-11-20" />);
     expect(document.querySelectorAll('.fkc-gantt__header-row')).toHaveLength(2);
     expect(document.querySelector('[data-fkc-header="groups"] .fkc-gantt__group')!.textContent).toBe(
       'November 2026'
@@ -205,7 +217,7 @@ describe('Gantt — scales, header and dependencies (behaviour 2 and rule 13)', 
   });
 
   it('keeps decorative drawing hidden but exposes the focusable, named bars', () => {
-    render(<Gantt tasks={TASKS} today="2026-11-10" />);
+    render(<Gantt items={TASKS} today="2026-11-10" />);
     expect(document.querySelector('.fkc-gantt__timeline')!.getAttribute('aria-hidden')).toBeNull();
     // The body holds focusable bars, so it cannot carry aria-hidden; the decoration inside it can.
     expect(document.querySelector('.fkc-gantt__body')!.getAttribute('aria-hidden')).toBeNull();
@@ -224,7 +236,7 @@ describe('Gantt — scales, header and dependencies (behaviour 2 and rule 13)', 
     const original = proto.getBoundingClientRect;
     proto.getBoundingClientRect = () => rect(980, 120);
     try {
-      render(<Gantt tasks={TASKS} />);
+      render(<Gantt items={TASKS} />);
       const svg = document.querySelector('.fkc-gantt__deps')!;
       const marker = svg.querySelector('marker')!;
       expect(marker.getAttribute('markerUnits')).toBe('userSpaceOnUse');
@@ -242,7 +254,7 @@ describe('Gantt — scales, header and dependencies (behaviour 2 and rule 13)', 
   });
 
   it('highlights the connectors of the hovered bar', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     const chartRow = document.querySelector('.fkc-gantt__row[data-fkc-row="b"]') as HTMLElement;
     expect(document.querySelectorAll('.fkc-gantt__connector[data-fkc-active]')).toHaveLength(0);
     fireEvent.mouseOver(chartRow);
@@ -253,7 +265,7 @@ describe('Gantt — scales, header and dependencies (behaviour 2 and rule 13)', 
 
   it('switches the scale from the toolbar menu', () => {
     const onScaleChange = vi.fn();
-    render(<Gantt tasks={TASKS} onScaleChange={onScaleChange} />);
+    render(<Gantt items={TASKS} onScaleChange={onScaleChange} />);
     const trigger = screen.getByRole('button', { name: 'Scale: Week' });
     expect(trigger.textContent).toContain('Week');
     fireEvent.click(trigger);
@@ -263,13 +275,13 @@ describe('Gantt — scales, header and dependencies (behaviour 2 and rule 13)', 
   });
 
   it('renders quarter and year scales', () => {
-    const { rerender } = render(<Gantt tasks={TASKS} scale="quarter" />);
+    const { rerender } = render(<Gantt items={TASKS} scale="quarter" />);
     expect(screen.getByRole('region').getAttribute('data-fkc-scale')).toBe('quarter');
     expect(document.querySelector('.fkc-gantt__group')!.textContent).toBe('2026');
     expect(document.querySelector('.fkc-gantt__tick')!.textContent).toBe('Q4');
     expect(bars()).toHaveLength(3);
 
-    rerender(<Gantt tasks={TASKS} scale="year" />);
+    rerender(<Gantt items={TASKS} scale="year" />);
     expect(document.querySelector('.fkc-gantt__group')!.textContent).toBe('2020s');
     expect(document.querySelector('.fkc-gantt__tick')!.textContent).toBe('2026');
   });
@@ -277,10 +289,10 @@ describe('Gantt — scales, header and dependencies (behaviour 2 and rule 13)', 
 
 describe('Gantt — bar anatomy (rule 14)', () => {
   it('has no progress element unless showProgress is set', () => {
-    const { rerender } = render(<Gantt tasks={TASKS} />);
+    const { rerender } = render(<Gantt items={TASKS} />);
     expect(document.querySelector('.fkc-gantt__fill')).toBeNull();
 
-    rerender(<Gantt tasks={TASKS} showProgress />);
+    rerender(<Gantt items={TASKS} showProgress />);
     expect(
       bars()[0]!.querySelector<HTMLElement>('.fkc-gantt__fill')!.style.getPropertyValue(
         '--fkc-gantt-progress'
@@ -294,7 +306,7 @@ describe('Gantt — bar anatomy (rule 14)', () => {
   });
 
   it('draws white cards with a colour dot and the assignee initials', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     const bar = bars()[0]!;
     expect(bar.querySelector('.fkc-gantt__dot')).not.toBeNull();
     expect(bar.querySelector('.fkc-gantt__label')!.textContent).toBe('Design');
@@ -309,7 +321,7 @@ describe('Gantt — bar anatomy (rule 14)', () => {
   });
 
   it('uses the task colour for the dot only, not for a tinted bar', () => {
-    render(<Gantt tasks={[{ id: 't', name: 'Tinted', start: '2026-11-02', end: '2026-11-06', color: 4 }]} />);
+    render(<Gantt items={[{ id: 't', name: 'Tinted', start: '2026-11-02', end: '2026-11-06', color: 4 }]} />);
     expect(bars()[0]!.style.getPropertyValue('--fkc-gantt-bar-bg')).toBe('var(--fkc-chart-4)');
     expect(css()).not.toContain('color-mix(in srgb, var(--fkc-gantt-bar-bg) 18%');
   });
@@ -317,7 +329,7 @@ describe('Gantt — bar anatomy (rule 14)', () => {
   it('puts the label to the right of a bar that is too short to hold it', () => {
     render(
       <Gantt
-        tasks={[{ id: 's', name: 'Very long task name', start: '2026-11-19', end: '2026-11-20' }]}
+        items={[{ id: 's', name: 'Very long task name', start: '2026-11-19', end: '2026-11-20' }]}
         scale="month"
       />
     );
@@ -334,7 +346,7 @@ describe('Gantt — bar anatomy (rule 14)', () => {
 
   it('draws a diamond and an outside label for a milestone', () => {
     const { rerender } = render(
-      <Gantt tasks={[{ id: 'm', name: 'Launch', start: '2026-11-19', end: '2026-11-19' }]} scale="day" />
+      <Gantt items={[{ id: 'm', name: 'Launch', start: '2026-11-19', end: '2026-11-19' }]} scale="day" />
     );
     expect(document.querySelector('.fkc-gantt__milestone')).not.toBeNull();
     expect(document.querySelector('.fkc-gantt__diamond')).not.toBeNull();
@@ -342,7 +354,7 @@ describe('Gantt — bar anatomy (rule 14)', () => {
 
     rerender(
       <Gantt
-        tasks={[{ id: 'm', name: 'Launch', start: '2026-11-19', end: '2026-11-23', milestone: true }]}
+        items={[{ id: 'm', name: 'Launch', start: '2026-11-19', end: '2026-11-23', milestone: true }]}
         scale="day"
       />
     );
@@ -351,7 +363,7 @@ describe('Gantt — bar anatomy (rule 14)', () => {
   });
 
   it('reveals two resize handles and the dependency dot on the bar', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     const bar = bars()[1]!;
     expect(bar.querySelectorAll('.fkc-gantt__handle')).toHaveLength(2);
     expect(bar.querySelector('.fkc-gantt__handle--start')).not.toBeNull();
@@ -363,7 +375,7 @@ describe('Gantt — bar anatomy (rule 14)', () => {
 
 describe('Gantt — today (rule 13)', () => {
   it('marks today with a red circle and a 1.5px line, without a pill', () => {
-    render(<Gantt tasks={TASKS} scale="day" today="2026-11-10" />);
+    render(<Gantt items={TASKS} scale="day" today="2026-11-10" />);
     const marker = document.querySelector('.fkc-gantt__today-marker');
     expect(marker).not.toBeNull();
     expect(marker!.textContent).toBe('10');
@@ -384,7 +396,7 @@ describe('Gantt — today (rule 13)', () => {
   });
 
   it('extends the span to a today outside the data, so the marker stays visible', () => {
-    render(<Gantt tasks={TASKS} scale="day" today="2025-01-01" />);
+    render(<Gantt items={TASKS} scale="day" today="2025-01-01" />);
     expect(document.querySelector('.fkc-gantt__today')).not.toBeNull();
     expect(document.querySelector('.fkc-gantt__today-marker')!.textContent).toBe('1');
   });
@@ -392,7 +404,7 @@ describe('Gantt — today (rule 13)', () => {
 
 describe('Gantt — canvas, scroll and "+ New" row (rules 13 and 15)', () => {
   it('does not force a vertical scrollbar when the rows fit', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     const scroll = document.querySelector('.fkc-gantt__scroll') as HTMLElement;
     expect(screen.getByRole('region').style.getPropertyValue('--fkc-gantt-max-height')).toBe('560px');
     expect(scroll).not.toBeNull();
@@ -405,7 +417,7 @@ describe('Gantt — canvas, scroll and "+ New" row (rules 13 and 15)', () => {
   });
 
   it('honours maxHeight and includes one "+ New" row in the canvas', () => {
-    render(<Gantt tasks={TASKS} maxHeight={420} onCreate={vi.fn()} />);
+    render(<Gantt items={TASKS} maxHeight={420} onCreate={vi.fn()} />);
     expect(screen.getByRole('region').style.getPropertyValue('--fkc-gantt-max-height')).toBe('420px');
     expect(css()).toMatch(/--_row-h:\s*var\(--fkc-size-40\)/);
     expect(css()).toMatch(
@@ -415,10 +427,10 @@ describe('Gantt — canvas, scroll and "+ New" row (rules 13 and 15)', () => {
 
   it('shows the "+ New" row only with onCreate and calls it on click', () => {
     const onCreate = vi.fn();
-    const { rerender } = render(<Gantt tasks={TASKS} />);
+    const { rerender } = render(<Gantt items={TASKS} />);
     expect(document.querySelector('.fkc-gantt__new')).toBeNull();
 
-    rerender(<Gantt tasks={TASKS} onCreate={onCreate} />);
+    rerender(<Gantt items={TASKS} onCreate={onCreate} />);
     fireEvent.click(document.querySelector('.fkc-gantt__new')!);
     expect(onCreate).toHaveBeenCalledTimes(1);
     expect(onCreate.mock.calls[0]).toHaveLength(0);
@@ -426,7 +438,7 @@ describe('Gantt — canvas, scroll and "+ New" row (rules 13 and 15)', () => {
 
   it('creates a draft task from a drag on empty canvas', () => {
     const onCreate = vi.fn();
-    render(<Gantt tasks={TASKS} onCreate={onCreate} />);
+    render(<Gantt items={TASKS} onCreate={onCreate} />);
     mockBody(700);
     const body = document.querySelector('.fkc-gantt__body') as HTMLElement;
     fireEvent.pointerDown(body, { button: 0, clientX: 100, clientY: 50, pointerId: 1 });
@@ -436,8 +448,18 @@ describe('Gantt — canvas, scroll and "+ New" row (rules 13 and 15)', () => {
     expect(onCreate).toHaveBeenCalledWith({ start: '2026-11-06', end: '2026-11-10' });
   });
 
+  it('does not create a task from a click without dragging', () => {
+    const onCreate = vi.fn();
+    render(<Gantt items={TASKS} onCreate={onCreate} />);
+    mockBody(700);
+    const body = document.querySelector('.fkc-gantt__body') as HTMLElement;
+    fireEvent.pointerDown(body, { button: 0, clientX: 100, clientY: 50, pointerId: 1 });
+    fireEvent.pointerUp(body, { button: 0, clientX: 100, clientY: 50, pointerId: 1 });
+    expect(onCreate).not.toHaveBeenCalled();
+  });
+
   it('shows a centred empty state with a hint', () => {
-    render(<Gantt tasks={[]} />);
+    render(<Gantt items={[]} />);
     expect(screen.getByText('No tasks')).toBeTruthy();
     expect(screen.getByText('Add a task to start planning.')).toBeTruthy();
     expect(document.querySelector('.fkc-gantt__empty')).not.toBeNull();
@@ -446,7 +468,7 @@ describe('Gantt — canvas, scroll and "+ New" row (rules 13 and 15)', () => {
 
 describe('Gantt — keyboard (behaviour 3)', () => {
   it('walks the bars with ArrowUp, ArrowDown, Home and End', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     bar('a').focus();
     fireEvent.keyDown(bar('a'), { key: 'ArrowDown' });
     expect(document.activeElement).toBe(bar('b'));
@@ -462,7 +484,7 @@ describe('Gantt — keyboard (behaviour 3)', () => {
     const onTaskChange = vi.fn();
     render(
       <div dir="rtl">
-        <Gantt tasks={TASKS} onTaskChange={onTaskChange} />
+        <Gantt items={TASKS} onTaskChange={onTaskChange} />
       </div>
     );
     fireEvent.keyDown(bar('a'), { key: 'ArrowLeft' });
@@ -471,7 +493,7 @@ describe('Gantt — keyboard (behaviour 3)', () => {
 
   it('a focused bar moves with the arrows and resizes with Shift or Alt', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt items={TASKS} onTaskChange={onTaskChange} />);
     const bar = bars()[0]!;
     bar.focus();
     expect(bar.tabIndex).toBe(0);
@@ -484,11 +506,29 @@ describe('Gantt — keyboard (behaviour 3)', () => {
     expect(onTaskChange).toHaveBeenLastCalledWith('a', '2026-11-03', '2026-11-06');
   });
 
+  it('keeps the duration when a move snaps across a weekend', () => {
+    const onTaskChange = vi.fn();
+    render(
+      <Gantt
+        items={TASKS}
+        onTaskChange={onTaskChange}
+        calendar={{ workingDays: [1, 2, 3, 4, 5] }}
+      />
+    );
+    const bar = bars()[0]!;
+    bar.focus();
+
+    // Monday → Sunday is not a working day, so the start snaps back to Friday.
+    // The end must follow the same 4-day span instead of collapsing onto the start.
+    fireEvent.keyDown(bar, { key: 'ArrowLeft' });
+    expect(onTaskChange).toHaveBeenLastCalledWith('a', '2026-10-30', '2026-11-03');
+  });
+
   it('rejects a resize whose end would fall before the start', () => {
     const onTaskChange = vi.fn();
     render(
       <Gantt
-        tasks={[{ id: 'a', name: 'Solo', start: '2026-11-09', end: '2026-11-09' }]}
+        items={[{ id: 'a', name: 'Solo', start: '2026-11-09', end: '2026-11-09' }]}
         onTaskChange={onTaskChange}
       />
     );
@@ -499,14 +539,16 @@ describe('Gantt — keyboard (behaviour 3)', () => {
 });
 
 describe('Gantt — pointer (behaviour 4)', () => {
-  it('dragging a bar snaps to days and shows a date tooltip', () => {
+  it('dragging a bar snaps to days and shows a date tooltip', async () => {
     const onTaskChange = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt items={TASKS} onTaskChange={onTaskChange} />);
     mockWidth(700);
     const bar = bars()[1]!;
     fireEvent.pointerDown(bar, { button: 0, clientX: 100, pointerId: 1 });
     fireEvent.pointerMove(bar, { button: 0, clientX: 200, pointerId: 1 });
-    expect(bar.querySelector('.fkc-gantt__tooltip')!.textContent).toBe('Nov 13 → Nov 24 · 12 days');
+    await waitFor(() =>
+      expect(bar.querySelector('.fkc-gantt__tooltip')!.textContent).toBe('Nov 13 → Nov 24 · 12 days')
+    );
     fireEvent.pointerUp(bar, { button: 0, clientX: 200, pointerId: 1 });
     expect(onTaskChange).toHaveBeenLastCalledWith('b', '2026-11-13', '2026-11-24');
     expect(live().textContent).toContain('Build');
@@ -514,7 +556,7 @@ describe('Gantt — pointer (behaviour 4)', () => {
 
   it('dragging the end edge resizes the end date', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt items={TASKS} onTaskChange={onTaskChange} />);
     mockWidth(700);
     const handle = bars()[1]!.querySelector('.fkc-gantt__handle--end') as HTMLElement;
     fireEvent.pointerDown(handle, { button: 0, clientX: 100, pointerId: 1 });
@@ -525,7 +567,7 @@ describe('Gantt — pointer (behaviour 4)', () => {
 
   it('dragging the start edge resizes the start date', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt items={TASKS} onTaskChange={onTaskChange} />);
     mockWidth(700);
     const handle = bars()[1]!.querySelector('.fkc-gantt__handle--start') as HTMLElement;
     fireEvent.pointerDown(handle, { button: 0, clientX: 100, pointerId: 1 });
@@ -538,7 +580,7 @@ describe('Gantt — pointer (behaviour 4)', () => {
     const onTaskChange = vi.fn();
     render(
       <Gantt
-        tasks={[{ id: 'a', name: 'Solo', start: '2026-11-09', end: '2026-11-10' }]}
+        items={[{ id: 'a', name: 'Solo', start: '2026-11-09', end: '2026-11-10' }]}
         onTaskChange={onTaskChange}
       />
     );
@@ -556,7 +598,7 @@ describe('Gantt — pointer (behaviour 4)', () => {
 
   it('dragging the round dot onto another bar adds a dependency', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt items={TASKS} onTaskChange={onTaskChange} />);
     const target = bars()[0]!;
     Object.defineProperty(document, 'elementFromPoint', {
       configurable: true,
@@ -568,21 +610,21 @@ describe('Gantt — pointer (behaviour 4)', () => {
     expect(onTaskChange).toHaveBeenCalledWith('a', '2026-11-02', '2026-11-06', ['b']);
   });
 
-  it('hides the drag tooltip as soon as the pointer is released', () => {
+  it('hides the drag tooltip as soon as the pointer is released', async () => {
     const onTaskChange = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt items={TASKS} onTaskChange={onTaskChange} />);
     mockWidth(700);
     const bar = bars()[1]!;
     fireEvent.pointerDown(bar, { button: 0, clientX: 100, pointerId: 1 });
     fireEvent.pointerMove(bar, { button: 0, clientX: 200, pointerId: 1 });
-    expect(bar.querySelector('.fkc-gantt__tooltip')).not.toBeNull();
+    await waitFor(() => expect(bar.querySelector('.fkc-gantt__tooltip')).not.toBeNull());
     fireEvent.pointerUp(bar, { button: 0, clientX: 200, pointerId: 1 });
     expect(bar.querySelector('.fkc-gantt__tooltip')).toBeNull();
   });
 
   it('draws a temporary curve and calls onDependencyCreate with the ids', () => {
     const onDependencyCreate = vi.fn();
-    render(<Gantt tasks={TASKS} onDependencyCreate={onDependencyCreate} />);
+    render(<Gantt items={TASKS} onDependencyCreate={onDependencyCreate} />);
     const target = bars()[0]!;
     Object.defineProperty(document, 'elementFromPoint', {
       configurable: true,
@@ -602,7 +644,7 @@ describe('Gantt — pointer (behaviour 4)', () => {
 
   it('a cancelled drag leaves nothing for the next pointer-up', () => {
     const onTaskChange = vi.fn();
-    render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
+    render(<Gantt items={TASKS} onTaskChange={onTaskChange} />);
     mockWidth(1000);
     const bar = bars()[0]!;
     fireEvent.pointerDown(bar, { clientX: 0, pointerId: 1, button: 0 });
@@ -614,7 +656,7 @@ describe('Gantt — pointer (behaviour 4)', () => {
 
 describe('Gantt — toolbar and ghost controls (rule 5)', () => {
   it('shows Today, previous/next and the scale menu with ghost styling', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     expect(screen.getByRole('button', { name: 'Today' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Previous period' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Next period' })).toBeTruthy();
@@ -630,7 +672,7 @@ describe('Gantt — toolbar and ghost controls (rule 5)', () => {
 
 describe('Gantt — audit fixes', () => {
   it('does not announce a move or resize that nobody received', () => {
-    render(<Gantt tasks={TASKS} />);
+    render(<Gantt items={TASKS} />);
     fireEvent.keyDown(bar('a'), { key: 'ArrowRight' });
     fireEvent.keyDown(bar('a'), { key: 'ArrowRight', shiftKey: true });
     expect(live().textContent).toBe('');
@@ -667,7 +709,7 @@ describe('Gantt — functional page fixes (GN5)', () => {
   ];
 
   it('spans every month of a multi-month project on the month scale', () => {
-    render(<Gantt tasks={SPANNING_TASKS} scale="month" today="2026-12-10" />);
+    render(<Gantt items={SPANNING_TASKS} scale="month" today="2026-12-10" />);
     expect(Array.from(document.querySelectorAll('.fkc-gantt__tick')).map((tick) => tick.textContent)).toEqual([
       'Nov',
       'Dec'
@@ -677,7 +719,7 @@ describe('Gantt — functional page fixes (GN5)', () => {
   });
 
   it('keeps the date in the middle of the viewport when the scale changes', () => {
-    render(<Gantt tasks={SPANNING_TASKS} />);
+    render(<Gantt items={SPANNING_TASKS} />);
     // On the week range (Nov 2 – Dec 20, 49 days), 75 % of 1400px is centred on Dec 9.
     const scrollTo = mockScroll(1400, 700, 700);
     fireEvent.click(screen.getByRole('button', { name: 'Scale: Week' }));
@@ -692,7 +734,7 @@ describe('Gantt — functional page fixes (GN5)', () => {
   });
 
   it('Today resets the window and centres the real today date', () => {
-    render(<Gantt tasks={SPANNING_TASKS} today="2026-11-20" />);
+    render(<Gantt items={SPANNING_TASKS} today="2026-11-20" />);
     const scrollTo = mockScroll(1400, 700, 900);
     fireEvent.click(screen.getByRole('button', { name: 'Next period' }));
     expect(scrollTo).not.toHaveBeenCalled();
@@ -703,19 +745,21 @@ describe('Gantt — functional page fixes (GN5)', () => {
     expect(left).toBeCloseTo(((18 + 0.5) / 49) * 1400 - 350, 0);
   });
 
-  it('moves the bar and its connectors together during a drag', () => {
+  it('moves the bar and its connectors together during a drag', async () => {
     const onTaskChange = vi.fn();
     const proto = HTMLElement.prototype;
     const original = proto.getBoundingClientRect;
     proto.getBoundingClientRect = () => rect(700, 120);
     try {
-      render(<Gantt tasks={TASKS} onTaskChange={onTaskChange} />);
+      render(<Gantt items={TASKS} onTaskChange={onTaskChange} />);
       const bar = bars()[0]!;
       const start = bar.style.getPropertyValue('--fkc-gantt-start');
       const points = document.querySelector('.fkc-gantt__connector')!.getAttribute('data-fkc-points');
       fireEvent.pointerDown(bar, { button: 0, clientX: 100, pointerId: 1 });
       fireEvent.pointerMove(bar, { button: 0, clientX: 200, pointerId: 1 });
-      expect(bar.style.getPropertyValue('--fkc-gantt-start')).not.toBe(start);
+      await waitFor(() =>
+        expect(bar.style.getPropertyValue('--fkc-gantt-start')).not.toBe(start)
+      );
       expect(document.querySelector('.fkc-gantt__connector')!.getAttribute('data-fkc-points')).not.toBe(points);
       expect(bar.querySelector('.fkc-gantt__tooltip')).not.toBeNull();
       fireEvent.pointerUp(bar, { button: 0, clientX: 200, pointerId: 1 });
@@ -729,7 +773,7 @@ describe('Gantt — functional page fixes (GN5)', () => {
     render(
       <Gantt
         today="2026-11-27"
-        tasks={[
+        items={[
           { id: 'late', name: 'Late', start: '2026-11-02', end: '2026-11-06', progress: 0 },
           { id: 'done', name: 'Done', start: '2026-11-02', end: '2026-11-06', progress: 100 }
         ]}
@@ -748,7 +792,7 @@ describe('Gantt — functional page fixes (GN5)', () => {
     try {
       render(
         <Gantt
-          tasks={[
+          items={[
             { id: 'first', name: 'Earlier', start: '2026-11-02', end: '2026-11-06' },
             { id: 'p', name: 'Short', start: '2026-12-14', end: '2026-12-16' },
             { id: 's', name: 'Later', start: '2026-12-17', end: '2026-12-18', dependsOn: ['p'] }
@@ -768,7 +812,7 @@ describe('Gantt — functional page fixes (GN5)', () => {
 
   it('finds the dependency target even when another element covers the bar at drop', () => {
     const onDependencyCreate = vi.fn();
-    render(<Gantt tasks={TASKS} onDependencyCreate={onDependencyCreate} />);
+    render(<Gantt items={TASKS} onDependencyCreate={onDependencyCreate} />);
     const target = bars()[0]!;
     target.getBoundingClientRect = () => rect(100, 100);
     Object.defineProperty(document, 'elementFromPoint', {
@@ -784,18 +828,18 @@ describe('Gantt — functional page fixes (GN5)', () => {
 
   it('shades a non-working weekend once, and a working weekend on the day scale', () => {
     const { rerender } = render(
-      <Gantt tasks={TASKS} scale="day" calendar={{ workingDays: [1, 2, 3, 4, 5] }} />
+      <Gantt items={TASKS} scale="day" calendar={{ workingDays: [1, 2, 3, 4, 5] }} />
     );
     expect(document.querySelectorAll('.fkc-gantt__off').length).toBeGreaterThan(0);
     expect(document.querySelectorAll('.fkc-gantt__weekend')).toHaveLength(0);
 
-    rerender(<Gantt tasks={TASKS} scale="day" calendar={{ workingDays: [0, 1, 2, 3, 4, 5, 6] }} />);
+    rerender(<Gantt items={TASKS} scale="day" calendar={{ workingDays: [0, 1, 2, 3, 4, 5, 6] }} />);
     expect(document.querySelectorAll('.fkc-gantt__off')).toHaveLength(0);
     expect(document.querySelectorAll('.fkc-gantt__weekend').length).toBeGreaterThan(0);
   });
 
   it('spans the today line from under the header to the bottom of the canvas', () => {
-    render(<Gantt tasks={TASKS} today="2026-11-10" />);
+    render(<Gantt items={TASKS} today="2026-11-10" />);
     const line = document.querySelector('.fkc-gantt__today')!;
     expect(line.parentElement).toBe(document.querySelector('.fkc-gantt__track'));
     expect(line.getAttribute('aria-hidden')).toBe('true');
@@ -805,7 +849,7 @@ describe('Gantt — functional page fixes (GN5)', () => {
   });
 
   it('keeps the sticky header and one chart row per task', () => {
-    render(<Gantt tasks={TASKS} onCreate={vi.fn()} />);
+    render(<Gantt items={TASKS} onCreate={vi.fn()} />);
     expect(document.querySelectorAll('.fkc-gantt__row')).toHaveLength(TASKS.length);
     const sheet = css();
     expect(sheet).toMatch(/\.fkc-gantt__header\s*\{[^}]*position:\s*sticky/);
@@ -817,7 +861,7 @@ describe('Gantt — functional page fixes (GN5)', () => {
   it('accepts an uncontrolled default scale and a caller filter bar in the toolbar', () => {
     render(
       <Gantt
-        tasks={TASKS}
+        items={TASKS}
         defaultScale="day"
         filterBar={<input aria-label="Filter tasks" />}
       />
@@ -833,7 +877,7 @@ describe('Gantt — customization contract', () => {
     const config = { components: { defaults: { Gantt: { scale: 'day' } } } };
     const { unmount } = render(
       <ForgeKCProvider config={config}>
-        <Gantt tasks={TASKS} />
+        <Gantt items={TASKS} />
       </ForgeKCProvider>
     );
     const root = screen.getByRole('region') as HTMLElement;
@@ -842,7 +886,7 @@ describe('Gantt — customization contract', () => {
 
     render(
       <ForgeKCProvider config={config}>
-        <Gantt tasks={TASKS} scale="month" />
+        <Gantt items={TASKS} scale="month" />
       </ForgeKCProvider>
     );
     const explicit = screen.getByRole('region') as HTMLElement;
@@ -852,7 +896,7 @@ describe('Gantt — customization contract', () => {
   it('puts classNames.root on the root and classNames.<part> on the parts', () => {
     render(
       <Gantt
-        tasks={TASKS}
+        items={TASKS}
         className="root-class"
         classNames={{ root: 'named-root', toolbar: 'toolbar-class', bar: 'bar-class' }}
       />
@@ -868,7 +912,7 @@ describe('Gantt — customization contract', () => {
   });
 
   it('unstyled removes the fkc-* classes but keeps data-* and ARIA', () => {
-    render(<Gantt unstyled className="app-gantt" tasks={TASKS} />);
+    render(<Gantt unstyled className="app-gantt" items={TASKS} />);
     const root = document.querySelector('div.app-gantt') as HTMLElement;
     expect(root.className).toBe('app-gantt');
     expect(root.getAttribute('role')).toBe('region');
@@ -880,7 +924,7 @@ describe('Gantt — customization contract', () => {
   it('puts style on the root and styles.<part> on the part', () => {
     render(
       <Gantt
-        tasks={TASKS}
+        items={TASKS}
         data-testid="gantt-root"
         style={{ width: '48rem' }}
         styles={{ bar: { color: 'red' } }}
@@ -893,7 +937,7 @@ describe('Gantt — customization contract', () => {
   });
 
   it('feeds color and background into the component tokens', () => {
-    render(<Gantt tasks={TASKS} color="#111111" background="--brand-bg" />);
+    render(<Gantt items={TASKS} color="#111111" background="--brand-bg" />);
     const root = screen.getByRole('region') as HTMLElement;
     expect(root.style.getPropertyValue('--fkc-gantt-fg')).toBe('#111111');
     expect(root.style.getPropertyValue('--fkc-gantt-bg')).toBe('var(--brand-bg)');
@@ -902,7 +946,7 @@ describe('Gantt — customization contract', () => {
 
 describe('Gantt — ARIA validity', () => {
   it('a named, focusable bar has a role, so its aria-label is allowed', () => {
-    render(<Gantt tasks={TASKS} label="Plan" />);
+    render(<Gantt items={TASKS} label="Plan" />);
     const bars = document.querySelectorAll('.fkc-gantt__bar[data-fkc-task]');
     expect(bars.length).toBeGreaterThan(0);
     for (const bar of bars) {

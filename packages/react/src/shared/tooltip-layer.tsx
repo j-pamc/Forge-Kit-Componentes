@@ -8,7 +8,8 @@ import {
   type ReactNode,
   type RefObject
 } from 'react';
-import { createPositioner, layerStack, type Placement, type Side } from '@forgekc/behaviors';
+import { createPositioner, type Placement, type Side } from '@forgekc/behaviors';
+import { useOverlay } from './overlay';
 import { Portal } from '../Portal';
 import { usePresence } from './presence';
 import { tooltipContentFor } from './contract';
@@ -419,22 +420,23 @@ export function TooltipLayer() {
   ]);
 
   // In the stack (P2): Escape closes the tooltip first, not the Popover underneath.
-  useEffect(() => {
-    if (!owner || !open) return;
-    return layerStack.open({
-      onClose: () => closeNowRef.current(),
-      contains: (target) => {
-        const current = activeRef.current;
-        return Boolean(
-          current &&
-            (current.target === target ||
-              current.target.contains(target) ||
-              floatingRef.current?.contains(target))
-        );
-      },
-      closeOnOutside: false
-    });
-  }, [open, owner]);
+  useOverlay({
+    open,
+    panelRef: floatingRef,
+    focus: 'none',
+    returnFocus: false,
+    closeOnOutside: false,
+    contains: (target) => {
+      const current = activeRef.current;
+      return Boolean(
+        current &&
+          (current.target === target ||
+            current.target.contains(target) ||
+            floatingRef.current?.contains(target))
+      );
+    },
+    onClose: () => closeNowRef.current()
+  });
 
   // Release the last target once the exit animation is over.
   useEffect(() => {

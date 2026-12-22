@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 
 /** Reduced motion is read at render time so a test or a live preference change is honoured. */

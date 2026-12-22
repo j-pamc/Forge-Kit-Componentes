@@ -106,15 +106,27 @@ export const Scrollspy = forwardRef<HTMLElement, ScrollspyProps>(function Scroll
     onActiveChangeRef.current?.(id);
   }, []);
 
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const itemKey = items.map((item) => item.id).join('|');
+
   useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-    const panels = items
+    const panels = itemsRef.current
       .map((item) => document.getElementById(item.id))
       .filter((element): element is HTMLElement => element !== null);
     if (panels.length === 0) return;
 
-    const root = container ? document.querySelector<HTMLElement>(container) : null;
+    let root: HTMLElement | null = null;
+    if (container) {
+      try {
+        root = document.querySelector<HTMLElement>(container);
+      } catch {
+        // An invalid selector must not crash the whole page: fall back to the window.
+        root = null;
+      }
+    }
     const scrollTarget: EventTarget = root ?? window;
     const safeOffset = Math.max(0, offset);
 
@@ -159,7 +171,7 @@ export const Scrollspy = forwardRef<HTMLElement, ScrollspyProps>(function Scroll
       scrollTarget.removeEventListener('scroll', updateFromScroll);
       scrollTarget.removeEventListener('resize', updateFromScroll);
     };
-  }, [activate, container, items, offset]);
+  }, [activate, container, itemKey, offset]);
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     activate(id);
@@ -169,6 +181,11 @@ export const Scrollspy = forwardRef<HTMLElement, ScrollspyProps>(function Scroll
     if (!target) return;
 
     event.preventDefault();
+    if (typeof window !== 'undefined') {
+      const hash = `#${id}`;
+      // Keep the deep link without triggering the browser's instant jump.
+      if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+    }
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
 
     const reduceMotion =

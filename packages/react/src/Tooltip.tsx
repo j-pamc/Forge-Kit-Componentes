@@ -13,9 +13,10 @@ import {
   type ReactNode,
   type RefObject
 } from 'react';
-import { createPositioner, layerStack, type Placement, type Side } from '@forgekc/behaviors';
+import { createPositioner, type Placement, type Side } from '@forgekc/behaviors';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
+import { useOverlay } from './shared/overlay';
 import { Portal } from './Portal';
 import { usePresence } from './shared/presence';
 
@@ -239,20 +240,15 @@ export function Tooltip(inputProps: TooltipProps) {
 
   // In the stack (P2): Escape closes the tooltip first, not the Popover underneath.
   // closeOnOutside=false: outside click does not close (WCAG 1.4.13 does not require it, and it keeps the trigger).
-  useEffect(() => {
-    if (!open) return;
-    const closeStack = layerStack.open({
-      onClose: () => {
-        clearTimers();
-        setOpen(false);
-      },
-      contains: (target) =>
-        Boolean(floatingRef.current?.contains(target) || triggerRef.current?.contains(target)),
-      closeOnOutside: false
-    });
-    return closeStack;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  useOverlay({
+    open,
+    panelRef: floatingRef,
+    triggerRef,
+    focus: 'none',
+    closeOnOutside: false,
+    returnFocus: false,
+    onClose: closeNow
+  });
 
   const child = trigger as ReactElement<Record<string, unknown>>;
   const childProps = child.props;

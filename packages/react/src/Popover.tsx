@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  forwardRef,
   cloneElement,
   useEffect,
   useId,
@@ -10,31 +11,22 @@ import {
   type HTMLAttributes,
   type ReactElement,
   type ReactNode,
+  type Ref,
   type RefObject
 } from 'react';
 import {
   createPositioner,
   createFocusScope,
-  layerStack,
   type Placement
 } from '@forgekc/behaviors';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
+import { useOverlay } from './shared/overlay';
 import { Portal } from './Portal';
 import { usePresence } from './shared/presence';
 
 export type PopoverPart = 'arrow' | 'title';
 type PopoverPartsProps = PartsProps<PopoverPart>;
-
-/** Controls that can own focus after an outside click (the panel itself has tabindex=-1). */
-const FOCUSABLE =
-  'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
-  'select:not([disabled]), textarea:not([disabled]), [contenteditable]:not([contenteditable="false"]), ' +
-  '[tabindex]:not([tabindex="-1"]), audio[controls], video[controls], summary';
-
-function isFocusable(target: EventTarget | null): target is HTMLElement {
-  return target instanceof HTMLElement && Boolean(target.closest(FOCUSABLE));
-}
 
 /**
  * `className`, `style`, `classNames`, `styles` and `unstyled` follow the customization contract
@@ -69,8 +61,11 @@ export interface PopoverProps
 }
 
 interface SurfaceProps {
-  anchor: HTMLElement | null;
+  /** The trigger is read inside the effect so an initially-open popover still positions. */
+  anchorRef: { readonly current: HTMLElement | null };
   floatingRef: RefObject<HTMLDivElement | null>;
+  /** Public ref forwarded to the panel element. */
+  panelRef?: Ref<HTMLDivElement>;
   placement: Placement;
   offset: number;
   arrow: boolean;
@@ -97,8 +92,9 @@ interface SurfaceProps {
 
 /** Mounts inside the Portal: light focus on the panel + P7 positioning. */
 function PopoverSurface({
-  anchor,
+  anchorRef,
   floatingRef,
+  panelRef,
   placement,
   offset,
   arrow,
@@ -123,11 +119,11 @@ function PopoverSurface({
   useEffect(() => {
     const node = floatingRef.current;
     if (!node) return;
-    // Light focus: the panel itself gets focus; in modal mode P3 traps Tab
-    // inside the panel (A14), non-modal keeps the natural tab order.
+    // Focus stays in the Surface: it runs in the same commit that mounts the panel.
     const scope = modal ? createFocusScope(node, { trap: true }) : null;
     if (scope) scope.focusInitial();
     else node.focus();
+    const anchor = anchorRef.current;
     if (!anchor) return;
     const positioner = createPositioner(anchor, node, {
       placement,
@@ -141,13 +137,15 @@ function PopoverSurface({
       scope?.destroy();
       positioner.destroy();
     };
-  }, [anchor, placement, offset, arrow, modal, floatingRef]);
+  }, [anchorRef, placement, offset, arrow, modal, floatingRef]);
 
   return (
     <div
       ref={(node) => {
         floatingRef.current = node;
         presenceRef(node);
+        if (typeof panelRef === 'function') panelRef(node);
+        else if (panelRef) panelRef.current = node;
       }}
       {...rest}
       id={panelId}
@@ -173,7 +171,10 @@ function PopoverSurface({
   );
 }
 
-export function Popover(inputProps: PopoverProps) {
+export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover(
+  inputProps,
+  ref
+) {
   const props = useDefaults('Popover', inputProps);
   const part = useParts<PopoverPart>('popover', props);
   const {
@@ -209,7 +210,6 @@ export function Popover(inputProps: PopoverProps) {
 
   const triggerRef = useRef<HTMLElement | null>(null);
   const floatingRef = useRef<HTMLDivElement | null>(null);
-  const outsideTargetRef = useRef<EventTarget | null>(null);
 
   const root = part('root', { style: colorStyle('popover', color, background) });
   const arrowPart = part('arrow');
@@ -224,47 +224,15 @@ export function Popover(inputProps: PopoverProps) {
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
 
-  // Registration in the stack (P2): Escape/outside click close; focus returned (WCAG 2.4.3).
-  useEffect(() => {
-    if (!open) return;
-    // Capture the press before the layer stack closes: an outside click on another
-    // control leaves focus where the user clicked instead of yanking it to the trigger.
-    const onPointerDown = (event: PointerEvent) => {
-      outsideTargetRef.current = event.target;
-    };
-    window.addEventListener('pointerdown', onPointerDown, { capture: true });
-    const closeStack = layerStack.open({
-      onClose: (reason) => {
-        setOpenRef.current(false);
-        const target = outsideTargetRef.current;
-        outsideTargetRef.current = null;
-        const active = document.activeElement;
-        const clickedFocusable =
-          reason === 'outside' &&
-          ((isFocusable(target) &&
-            !floatingRef.current?.contains(target) &&
-            !triggerRef.current?.contains(target)) ||
-            (isFocusable(active) &&
-              !floatingRef.current?.contains(active) &&
-              !triggerRef.current?.contains(active)));
-        if (clickedFocusable) return;
-
-        triggerRef.current?.focus();
-        // Safari can move focus to <body> when the focused panel unmounts; restore it afterwards.
-        requestAnimationFrame(() => {
-          if (!triggerRef.current?.matches(':focus')) triggerRef.current?.focus();
-        });
-      },
-      contains: (target) =>
-        Boolean(floatingRef.current?.contains(target) || triggerRef.current?.contains(target)),
-      closeOnOutside: !modal
-    });
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown, { capture: true });
-      closeStack();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, modal]);
+  // TASK-051: layer registration and focus return in one primitive; focus stays in the Surface.
+  useOverlay({
+    open,
+    panelRef: floatingRef,
+    triggerRef,
+    focus: 'none',
+    closeOnOutside: !modal,
+    onClose: () => setOpenRef.current(false)
+  });
 
   const child = trigger as ReactElement<Record<string, unknown>>;
   const childProps = child.props;
@@ -290,7 +258,8 @@ export function Popover(inputProps: PopoverProps) {
       {mounted ? (
         <Portal>
           <PopoverSurface
-            anchor={triggerRef.current}
+            anchorRef={triggerRef}
+            panelRef={ref}
             floatingRef={floatingRef}
             placement={placement}
             offset={offset}
@@ -315,6 +284,6 @@ export function Popover(inputProps: PopoverProps) {
       ) : null}
     </>
   );
-}
+});
 
 Popover.displayName = 'Popover';

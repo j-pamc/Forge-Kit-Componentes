@@ -26,7 +26,7 @@ export const BANNED_ALIASES = new Map([
   ['isRequired', 'required'],
   ['dismissable', 'dismissible'],
   ['errorText', 'error'],
-  // `errorMessage` is the documented companion of a boolean `error`: not an alias any more
+  // A string `error` is the only message channel; `errorMessage` was removed.
   ['onValueChange', 'onChange'],
   ['onUpdate', 'onChange'],
   ['readonly', 'readOnly']

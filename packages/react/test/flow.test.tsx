@@ -50,6 +50,13 @@ describe('Flow — read only', () => {
     expect(document.querySelector('.fkc-flow.fkc-bpmn[data-fkc-notation="bpmn"]')).not.toBeNull();
   });
 
+  it('selects the default node without leaking the prop to the DOM', () => {
+    render(<Flow value={model()} defaultSelected="work" />);
+    const selected = document.querySelector('.fkc-diagram__node[data-fkc-node="work"]');
+    expect(selected?.getAttribute('data-fkc-selected')).toBe('');
+    expect(document.querySelector('[defaultselected]')).toBeNull();
+  });
+
   it('reads JSON source and lets the model win over it', () => {
     const json = JSON.stringify({ ...model(), name: 'From JSON' });
     const { rerender } = render(<Flow source={json} />);
@@ -60,6 +67,13 @@ describe('Flow — read only', () => {
 });
 
 describe('Flow — edit mode', () => {
+  it('honours defaultSelected in the editor', () => {
+    render(<Flow defaultValue={model()} defaultSelected="work" editable editor={FlowEditorView} />);
+    const selected = document.querySelector('.fkc-diagram__node[data-fkc-node="work"]');
+    expect(selected?.getAttribute('data-fkc-selected')).toBe('');
+    expect(document.querySelector('[defaultselected]')).toBeNull();
+  });
+
   it('shows the editing toolbar and calls onChange after adding a node', () => {
     const onChange = vi.fn();
     render(<Flow defaultValue={model()} editable editor={FlowEditorView} onChange={onChange} />);
@@ -67,6 +81,7 @@ describe('Flow — edit mode', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add step' }));
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(last(onChange).nodes.at(-1)).toMatchObject({ id: 'process-1', kind: 'process', label: 'step' });
+    expect((last(onChange).nodes.at(-1) as { y?: number }).y).toBeGreaterThan(224);
     expect(nodeIds()).toContain('process-1');
   });
 });

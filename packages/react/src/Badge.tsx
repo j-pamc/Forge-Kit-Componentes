@@ -145,6 +145,11 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   const removeText = texts?.remove ?? ctxTexts?.['badge.remove'] ?? DEFAULT_TEXTS.remove;
   const showRemove = removable && Boolean(onRemove);
   const clickable = Boolean(onClick);
+  /**
+   * A clickable badge with a remove button cannot nest both actions: the root becomes a
+   * group, the label is the button and the remove control is its sibling (WCAG 4.1.2).
+   */
+  const splitInteractive = clickable && showRemove;
   const limit = Number.isFinite(max) ? Math.max(0, Math.trunc(max)) : 99;
   const safeCount = count === undefined ? undefined : Number.isFinite(count) ? Math.max(0, Math.trunc(count)) : 0;
   const labelContent =
@@ -175,24 +180,33 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
     }
   };
 
+  const labelButtonProps = splitInteractive
+    ? {
+        role: 'button' as const,
+        tabIndex: tabIndex ?? 0,
+        onClick,
+        onKeyDown: handleKeyDown
+      }
+    : {};
+
   return withTooltip(
     <span
       ref={setRootRef}
       {...rest}
-      role={role ?? (clickable ? 'button' : 'status')}
-      tabIndex={clickable ? tabIndex ?? 0 : tabIndex}
+      role={role ?? (splitInteractive ? 'group' : clickable ? 'button' : 'status')}
+      tabIndex={splitInteractive ? undefined : clickable ? tabIndex ?? 0 : tabIndex}
       className={root.className}
       data-fkc-tone={tone}
       data-fkc-size={size}
       data-fkc-clickable={clickable ? 'true' : undefined}
       style={root.style}
-      onClick={onClick}
-      onKeyDown={handleKeyDown}
+      onClick={splitInteractive ? undefined : onClick}
+      onKeyDown={splitInteractive ? undefined : handleKeyDown}
     >
       {dot ? (
         <span className={dotPart.className} style={dotPart.style} aria-hidden="true" />
       ) : null}
-      <span className={labelPart.className} style={labelPart.style}>
+      <span className={labelPart.className} style={labelPart.style} {...labelButtonProps}>
         {labelContent}
       </span>
       {showRemove ? (

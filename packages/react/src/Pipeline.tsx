@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useMemo, useState } from 'react';
+import { forwardRef, useEffect, useMemo, useState } from 'react';
 import { messagesFor } from '@forgekc/core';
 import { useForgeKC } from './context';
 import { DiagramCore, type DiagramEdge, type DiagramExtensions, type DiagramNode, type DiagramProps, type DiagramTone } from './Diagram/core';
@@ -88,6 +88,10 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
     height,
     controls,
     minimap,
+    defaultSelected,
+    fitKey,
+    nodeWidth,
+    nodeHeight,
     export: exportProp,
     exportable,
     texts: diagramTextsProp,
@@ -107,6 +111,7 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
   const text = (key: keyof typeof DEFAULT_TEXTS) => ctxTexts?.[`pipeline.${key}`] ?? DEFAULT_TEXTS[key];
   const [collapsed, setCollapsed] = useState<string[]>(defaultCollapsed ?? []);
   const [actionStage, setActionStage] = useState<string | null>(null);
+  const hasActions = Boolean(onRetry || onOpenLog);
   const list = Array.isArray(stages) ? stages : [];
   const byId = useMemo(() => new Map(list.map((stage) => [stage.id, stage])), [list]);
   const hidden = (stage: PipelineStage) => !!stage.group && collapsed.includes(stage.group);
@@ -115,25 +120,52 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
     return stage && hidden(stage) ? `group:${stage.group}` : id;
   };
 
+  // The per-stage menu is a transient surface: Escape and an outside press close it.
+  useEffect(() => {
+    if (!actionStage) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActionStage(null);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('.fkc-pipeline__menu')) return;
+      setActionStage(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [actionStage]);
+
   const { nodes, edges } = useMemo(() => {
     const stageNodes: DiagramNode[] = list
       .filter((stage) => !hidden(stage))
       .map((stage) => {
         const status = stage.status ?? 'pending';
-        const start = density === 'compact' ? undefined : timeOf(stage.startedAt);
+        const compact = density === 'compact';
+        const start = compact ? undefined : timeOf(stage.startedAt);
+        const progress =
+          compact || stage.progress === undefined
+            ? undefined
+            : fill(text('progress'), { value: String(Math.round(stage.progress * 100)) });
         return {
           id: stage.id,
           label: stage.label,
-          description: [start, stage.description].filter(Boolean).join(' · ') || undefined,
-          duration: [timeOf(stage.endedAt), elapsedOf(stage.elapsed), stage.duration].filter(Boolean).join(' · ') || undefined,
+          description: compact
+            ? undefined
+            : [start, stage.description, progress].filter(Boolean).join(' · ') || undefined,
+          duration: compact
+            ? undefined
+            : [timeOf(stage.endedAt), elapsedOf(stage.elapsed), stage.duration].filter(Boolean).join(' · ') || undefined,
           status,
           icon: ICONS[status] as string,
-          badge:
-            stage.progress === undefined
-              ? text(status)
-              : `${text(status)} · ${fill(text('progress'), { value: String(Math.round(stage.progress * 100)) })}`,
+          // The progress bar below carries the percentage; the badge stays short so it
+          // never collides with the stage label.
+          badge: text(status),
           tone: TONES[status],
-          progress: stage.progress
+          progress: compact ? undefined : stage.progress
         };
       });
     const groupNodes: DiagramNode[] = [...new Set(list.filter(hidden).map((stage) => stage.group!))].map((group) => {
@@ -182,7 +214,7 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
             role="progressbar"
             aria-label={text('progress')}
             aria-valuenow={Math.round(node.progress * 100)}
-            transform="translate(8 46)"
+            transform={`translate(8 ${stageHeight - 12})`}
           >
             <rect className="fkc-pipeline__progress-track" width={144} height={4} rx={2} />
             <rect className="fkc-pipeline__progress-fill" width={Math.max(0, Math.min(144, node.progress * 144))} height={4} rx={2} />
@@ -192,6 +224,10 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
     )
   };
 
+  // A pipeline node carries a label, a status badge, a time/description line and an
+  // optional duration, so it needs more room than the Diagram default.
+  const stageWidth = nodeWidth ?? 200;
+  const stageHeight = nodeHeight ?? 92;
   const root = part('root', { style: colorStyle('pipeline', props.color, props.background) });
 
   return (
@@ -209,14 +245,32 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
           </li>
         ))}
       </ul>
-      {actionStage ? (
+      {actionStage && hasActions ? (
         <div className="fkc-pipeline__menu" role="menu" aria-label={text('actions')}>
-          <button type="button" role="menuitem" onClick={() => { onRetry?.(actionStage); setActionStage(null); }}>
-            {text('retry')}
-          </button>
-          <button type="button" role="menuitem" onClick={() => { onOpenLog?.(actionStage, byId.get(actionStage)?.logUrl); setActionStage(null); }}>
-            {text('openLog')}
-          </button>
+          {onRetry ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                onRetry(actionStage);
+                setActionStage(null);
+              }}
+            >
+              {text('retry')}
+            </button>
+          ) : null}
+          {onOpenLog ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                onOpenLog(actionStage, byId.get(actionStage)?.logUrl);
+                setActionStage(null);
+              }}
+            >
+              {text('openLog')}
+            </button>
+          ) : null}
         </div>
       ) : null}
       <DiagramCore
@@ -226,10 +280,13 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
         layout="layered"
         direction="right"
         arrows
-        fitKey="pipeline"
         height={height}
         controls={controls}
         minimap={minimap}
+        defaultSelected={defaultSelected}
+        fitKey={fitKey ?? 'pipeline'}
+        nodeWidth={stageWidth}
+        nodeHeight={stageHeight}
         export={exportProp}
         exportable={exportable}
         texts={diagramTextsProp}
@@ -237,9 +294,10 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
         onSelect={
           onSelect || onOpen || onRetry || onOpenLog
             ? (id) => {
+                if (id.startsWith('group:')) return;
                 onSelect?.(id);
                 onOpen?.(id);
-                setActionStage(id);
+                if (hasActions) setActionStage(id);
               }
             : undefined
         }

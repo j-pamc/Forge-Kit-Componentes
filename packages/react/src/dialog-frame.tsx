@@ -3,11 +3,13 @@
 import { lastPointerTarget } from './last-pointer';
 import { isRtl } from './dir';
 import {
+  useCallback,
   useEffect,
   useRef,
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
   type RefObject
 } from 'react';
 import { overlayStack } from './shared/overlay-stack';
@@ -67,7 +69,34 @@ export interface NativeDialogProps extends Omit<HTMLAttributes<HTMLDialogElement
   titleId?: string;
   initialFocus?: RefObject<HTMLElement | null>;
   returnFocus?: RefObject<HTMLElement | null>;
+  /** Composed with the internal ref so callers (Drawer) can measure the real dialog node. */
+  rootRef?: Ref<HTMLDialogElement>;
   children?: ReactNode;
+}
+
+/**
+ * Marks the page around an in-place dialog as inert when the native top layer is unavailable
+ * (SSR fallback, very old browsers). `showModal()` already makes the rest inert by itself.
+ */
+function setPageInert(element: HTMLDialogElement, inert: boolean): void {
+  const body = element.ownerDocument.body;
+  let node: Element | null = element;
+  while (node && node !== body) {
+    const parent: Element | null = node.parentElement;
+    if (!parent) break;
+    for (const sibling of Array.from(parent.children)) {
+      if (sibling === node || sibling.contains(element) || element.contains(sibling)) continue;
+      if (inert) {
+        if (sibling.hasAttribute('inert')) continue;
+        sibling.setAttribute('inert', '');
+        sibling.setAttribute('data-fkc-inert', '');
+      } else if (sibling.hasAttribute('data-fkc-inert')) {
+        sibling.removeAttribute('inert');
+        sibling.removeAttribute('data-fkc-inert');
+      }
+    }
+    node = parent;
+  }
 }
 
 /**
@@ -85,11 +114,20 @@ export function NativeDialog({
   titleId,
   initialFocus,
   returnFocus,
+  rootRef,
   className,
   children,
   ...rest
 }: NativeDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const setRef = useCallback(
+    (node: HTMLDialogElement | null) => {
+      ref.current = node;
+      if (typeof rootRef === 'function') rootRef(node);
+      else if (rootRef) rootRef.current = node;
+    },
+    [rootRef]
+  );
   const requestRef = useRef(onRequestClose);
   useEffect(() => {
     requestRef.current = onRequestClose;
@@ -118,10 +156,14 @@ export function NativeDialog({
         if (modal && typeof element.showModal === 'function') element.showModal();
         else element.setAttribute('open', ''); // non-modal or environments without the modal API
       }
+      // A mode change while open must update the inert state too, not only on open.
+      if (modal && typeof element.showModal !== 'function') setPageInert(element, true);
+      else if (!modal) setPageInert(element, false);
       initialFocusRef.current?.current?.focus();
     } else if (element.open) {
       if (typeof element.close === 'function') element.close();
       else element.removeAttribute('open');
+      setPageInert(element, false);
       const target = returnFocusRef.current?.current ?? openerRef.current;
       // The opener may have left the document: blur the closing surface so the page keeps a focus owner.
       if (target?.isConnected) target.focus();
@@ -140,6 +182,7 @@ export function NativeDialog({
       if (!element?.open) return;
       if (typeof element.close === 'function') element.close();
       else element.removeAttribute('open');
+      setPageInert(element, false);
       const target = returnFocusRef.current?.current ?? openerRef.current;
       if (target?.isConnected) target.focus();
     };
@@ -173,7 +216,7 @@ export function NativeDialog({
   return (
     <dialog
       {...rest}
-      ref={ref}
+      ref={setRef}
       className={[base, className].filter(Boolean).join(' ')}
       role={role}
       aria-modal={modal ? 'true' : undefined}

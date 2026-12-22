@@ -13,8 +13,6 @@ export interface FieldGroupProps
   label?: string;
   /** Marks the group invalid; a string is also used as the visible error message. */
   error?: boolean | string;
-  /** Visible error message; marks the group invalid when not empty. */
-  errorMessage?: string;
   children?: ReactNode;
 }
 
@@ -24,7 +22,6 @@ export function FieldGroup(inputProps: FieldGroupProps) {
   const {
     label,
     error,
-    errorMessage,
     // Consumed by useParts; kept out of the DOM rest props.
     className: _className,
     style: _style,
@@ -37,7 +34,7 @@ export function FieldGroup(inputProps: FieldGroupProps) {
   } = props;
   const reactId = useId();
   const errorId = `${reactId}-error`;
-  const message = errorMessage ? errorMessage : typeof error === 'string' && error ? error : undefined;
+  const message = typeof error === 'string' && error ? error : undefined;
   const invalid = error === true || Boolean(message);
   const root = part('root');
   const legend = part('legend');

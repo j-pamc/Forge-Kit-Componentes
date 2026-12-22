@@ -23,7 +23,7 @@
 
   .fkc-flowchart__errors {
     background: var(--fkc-color-danger-subtle);
-    border-color: var(--fkc-color-danger);
+    border-color: var(--fkc-color-danger-text);
   }
 
   .fkc-flowchart__title {
@@ -51,7 +51,7 @@
   }
 
   .fkc-flowchart__issues li[data-fkc-severity="error"] .fkc-flowchart__severity {
-    color: var(--fkc-color-danger);
+    color: var(--fkc-color-danger-text);
   }
 
   .fkc-flowchart__issue {

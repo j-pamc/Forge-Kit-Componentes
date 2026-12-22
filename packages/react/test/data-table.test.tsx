@@ -5,7 +5,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, within, waitFor, act } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ConfirmProvider, type DataTableColumn } from '../src';
+import { ConfirmProvider, ForgeKCProvider, type DataTableColumn } from '../src';
 import { DataTableEngine as DataTable } from '../src/DataTableEngine';
 
 afterEach(cleanup);
@@ -26,6 +26,24 @@ const columns: DataTableColumn<Person>[] = [
 
 const bodyRows = (container: HTMLElement) => container.querySelectorAll('tbody tr');
 const firstCell = (container: HTMLElement) => bodyRows(container)[0]?.querySelector('td')?.textContent;
+
+describe('DataTable — density', () => {
+  it('cycles to compact with Mod+Shift+D', () => {
+    const { container } = render(
+      <ForgeKCProvider>
+        <DataTable rows={PEOPLE} columns={columns} getRowId={(row: Person) => row.id} />
+      </ForgeKCProvider>
+    );
+    const root = container.querySelector('.fkc-data-table') as HTMLElement;
+    expect(root.getAttribute('data-fkc-density')).not.toBe('compact');
+
+    fireEvent.keyDown(root, { key: 'd', ctrlKey: true, shiftKey: true });
+    expect(root.getAttribute('data-fkc-density')).toBe('compact');
+
+    fireEvent.keyDown(root, { key: 'd', ctrlKey: true, shiftKey: true });
+    expect(root.getAttribute('data-fkc-density')).toBe('comfortable');
+  });
+});
 
 describe('T7.1 — DataTable semantics', () => {
   it('renders a semantic table with caption, headers, row count and cells', () => {

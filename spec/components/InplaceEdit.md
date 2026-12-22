@@ -11,7 +11,7 @@ Shows a value as text that turns into an input when activated, so it can be edit
 
 ## 2. Props
 
-`value?: string` · `defaultValue?: string` · `onChange?: (value: string) => void` (called on confirm) · `onCancel?: () => void` · `label: string` (required: accessible name of the field) · `placeholder?: string` (also shown in the editor when the value is empty) · `disabled?: boolean` · `multiline?: boolean` (false) · `saveOnBlur?: boolean` (true: blur confirms; false: blur cancels) · `validate?: (value: string) => boolean | string` (a string is the reason for rejection) · `error?: boolean | string` · `errorMessage?: string` · `texts?: { edit?, editing?, saved?, canceled?, invalid? }`.
+`value?: string` · `defaultValue?: string` · `onChange?: (value: string) => void` (called on confirm) · `onCancel?: () => void` · `label: string` (required: accessible name of the field) · `placeholder?: string` (also shown in the editor when the value is empty) · `disabled?: boolean` · `multiline?: boolean` (false) · `saveOnBlur?: boolean` (true: blur confirms; false: blur cancels) · `validate?: (value: string) => boolean | string` (a string is the reason for rejection) · `error?: boolean | string` · `texts?: { edit?, editing?, saved?, canceled?, invalid? }`.
 
 ## 3. Behaviour (testable rules)
 
@@ -19,7 +19,7 @@ Shows a value as text that turns into an input when activated, so it can be edit
 2. In edit mode Enter (Ctrl+Enter when multiline) confirms: `validate` runs, a rejection keeps edit mode and shows the reason with the error convention; Escape cancels and restores the previous value and calls `onCancel`; blur confirms, or cancels when `saveOnBlur={false}`. A rejection on blur keeps the editor open and returns focus to the field when focus did not move to another control.
 3. Mode changes are announced through a polite live region, using the `inplaceEdit.editing`, `inplaceEdit.saved` and `inplaceEdit.canceled` texts; focus returns to the display button after confirm or cancel.
 4. IME composition must not confirm or cancel.
-5. `disabled` prevents activation and marks the display button disabled; `error` and `errorMessage` expose `aria-invalid` and the message through `aria-describedby`.
+5. `disabled` prevents activation and marks the display button disabled; `error` expose `aria-invalid` and the message through `aria-describedby`.
 6. An unchanged draft closes the editor without calling `onChange`; a blur toward another control does not pull focus back to the display button; borders use the stroke token and focus keeps an outline in forced-colors mode.
 7. The editor is the library Input/Textarea and keeps the display's font, padding, stroke and minimum size, so switching modes does not shift the layout. A controlled `value` change while editing updates the draft.
 
