@@ -13,7 +13,13 @@
       "`readOnly` keeps the field focusable and copyable but rejects additions, removals and suggestion picks; the root carries `data-fkc-readonly` and the field is natively read-only.",
       "Disabling or making the field read-only closes the suggestions, and re-enabling does not reopen them."
     ],
-    "a11y": []
+    "a11y": [
+      "The text field is a combobox only while suggestions exist (`aria-expanded`, `aria-controls`, `aria-autocomplete`, `aria-activedescendant`).",
+      "The chip list is semantic (`ul`/`li`), each remove control is a real button with an accessible name built from `texts.remove`, and removals return focus to the field.",
+      "Rejections use the same hint/error and `aria-invalid`/`aria-describedby` convention as Input.",
+      "Additions and removals are announced once through the polite status region;",
+      "the live region is visually hidden, never `display: none`."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/tags-input.css",
@@ -274,6 +280,17 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Labels",
+            "defaultValue": [
+              "design",
+              "api"
+            ],
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Disabled",
           "args": {
             "label": "Labels",
@@ -388,18 +405,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the field invalid; a string is also used as the message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the `error` string."
     },
     {
       "name": "disabled",
@@ -496,10 +505,43 @@
       "required": false,
       "default": null,
       "description": "Overrides for the visible and announced texts."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | TagsInputPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | TagsInputPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, TagsInputPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>",
+    "TagsInputPartsProps"
   ],
   "contract": {
     "tier": "A",

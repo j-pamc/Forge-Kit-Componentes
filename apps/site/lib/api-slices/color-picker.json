@@ -15,7 +15,13 @@
       "A hidden input with `name` carries the committed value; controlled values are shown and submitted as given, including unsupported ones. `disabled` blocks the trigger and every panel control; `readOnly` exposes the state and prevents changes.",
       "Thumbs animate over 60ms, except while a pointer drag is active (`data-fkc-dragging`)."
     ],
-    "a11y": []
+    "a11y": [
+      "The group is named by the visible label;",
+      "the trigger, area sliders, strips, eyedropper, value field, format toggle and swatches are all keyboard-operable with registry labels.",
+      "The value field exposes `aria-invalid`/`aria-describedby` and `aria-required`;",
+      "the required marker is shared with FormField.",
+      "The contrast result is text plus a chip, never colour alone."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/color-picker.css",
@@ -128,8 +134,7 @@
         "label": "Brand color",
         "defaultValue": "#4f46e5",
         "variant": "inline",
-        "error": "Enter a valid hex color",
-        "errorMessage": "Use #rrggbb, for example #4f46e5."
+        "error": "Use #rrggbb, for example #4f46e5."
       }
     },
     {
@@ -342,6 +347,14 @@
             "defaultValue": "#4f46e5",
             "readOnly": true
           }
+        },
+        {
+          "label": "Error",
+          "args": {
+            "label": "Brand color",
+            "defaultValue": "#4f46e5",
+            "error": "Something needs your attention."
+          }
         }
       ]
     }
@@ -385,7 +398,7 @@
       "type": "(value: string, details: ColorPickerDetails) => void",
       "required": false,
       "default": null,
-      "description": "Called when the colour changes. `value` is a lowercase #rrggbb (or #rrggbbaa) string by default; with `valueFormat=\"active\"` it is the string of the active format, as shown. `details` carries the colour in HEX, RGB and HSL."
+      "description": "Called when the colour changes. `value` is a lowercase #rrggbb (or #rrggbbaa) string by default;\nwith `valueFormat=\"active\"` it is the string of the active format, as shown. `details` carries the\ncolour in HEX, RGB and HSL."
     },
     {
       "name": "valueFormat",
@@ -470,18 +483,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the value fields invalid; a string is also used as the message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the `error` string."
     },
     {
       "name": "swatches",
@@ -502,14 +507,47 @@
     {
       "name": "texts",
       "kind": "prop",
-      "type": "Partial<Record<TextKey, string>>",
+      "type": "Partial<Record<'panel' | 'value' | 'eyedropper' | 'format' | 'recent' | 'contrast' | 'hex' | 'hue' | 'saturation' | 'lightness' | 'brightness' | 'alpha' | 'formatHex' | 'formatRgb' | 'formatHsl' | 'recentColour' | 'choose' | 'passAA' | 'failsAA' | 'contrastUnavailable' | 'invalidHex' | 'unsupportedValue', string>>",
       "required": false,
       "default": null,
       "description": "Overrides for the visible texts."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ColorPickerPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ColorPickerPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, ColorPickerPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>",
+    "ColorPickerPartsProps"
   ],
   "contract": {
     "tier": "A",

@@ -105,7 +105,7 @@
     {
       "name": "name",
       "kind": "prop",
-      "type": "IconName | (string & {})",
+      "type": "'heading' | 'info' | 'sidebar' | 'list' | 'link' | 'code' | 'menu' | 'search' | 'script' | 'filter' | 'image' | 'play' | 'check' | 'copy' | (string & {}) | 'edit' | 'sort' | 'grid' | 'chevron-down' | 'chevron-up' | 'chevron-left' | 'chevron-right' | 'x' | 'plus' | 'minus' | 'calendar' | 'alert' | 'arrow-right' | 'arrow-left' | 'trash' | 'home' | 'user' | 'globe' | 'sun' | 'moon' | 'monitor' | 'eye' | 'eye-off' | 'more-horizontal' | 'more-vertical' | 'upload' | 'download' | 'external-link' | 'settings' | 'grip' | 'pause' | 'maximize' | 'minimize' | 'zoom-in' | 'zoom-out' | 'refresh' | 'file' | 'folder' | 'star' | 'heart' | 'bell' | 'clock' | 'gear' | 'envelope' | 'envelope-open' | 'check-circle' | 'x-circle' | 'x-circle-thin' | 'alert-triangle' | 'user-plus' | 'log-out' | 'mail' | 'phone' | 'lock' | 'unlock' | 'columns' | 'table-row-above' | 'table-row-below' | 'table-column-left' | 'table-column-right' | 'table-row-delete' | 'table-column-delete' | 'table-delete' | 'bold' | 'italic' | 'underline' | 'strikethrough' | 'list-bullet' | 'list-ordered' | 'align-left' | 'align-center' | 'align-right' | 'quote' | 'eraser' | 'undo' | 'redo' | 'palette'",
       "required": true,
       "default": null,
       "description": "Icon from the core set, or one registered with `ForgeKCProvider icons`."
@@ -149,6 +149,54 @@
       "required": false,
       "default": null,
       "description": "Colour: token name (`--x`), `var(--x)` or any CSS colour."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Extra class names for the root element."
+    },
+    {
+      "name": "style",
+      "kind": "prop",
+      "type": "CSSProperties",
+      "required": false,
+      "default": null,
+      "description": "Inline styles for the root element."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [

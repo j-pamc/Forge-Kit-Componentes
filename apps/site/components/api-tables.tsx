@@ -17,7 +17,7 @@ const LEAD: Record<ApiProp['kind'], string> = {
 const TITLES: Record<ApiProp['kind'], string> = { prop: 'Props', event: 'Events', slot: 'Slots' };
 
 /** Props everyone looks for first. */
-const COMMON = new Set(['variant', 'tone', 'size', 'value', 'defaultValue', 'disabled', 'label', 'error', 'errorMessage', 'color', 'background']);
+const COMMON = new Set(['variant', 'tone', 'size', 'value', 'defaultValue', 'disabled', 'label', 'error', 'color', 'background']);
 
 const isMain = (prop: ApiProp, baseKeys: string[]) => prop.required || baseKeys.includes(prop.name) || COMMON.has(prop.name);
 
@@ -92,7 +92,7 @@ const GROUPS: Array<{ id: string; title: string; hint: string; match: (prop: Api
     title: 'Text, labels and accessibility',
     hint: 'Names, messages and translations.',
     match: (prop) =>
-      /^(label|hint|error|errorMessage|placeholder|texts|caption|locale|title|description|tooltip|name|id|aria-.*|message)$/.test(prop.name)
+      /^(label|hint|error|placeholder|texts|caption|locale|title|description|tooltip|name|id|aria-.*|message)$/.test(prop.name)
   }
 ];
 

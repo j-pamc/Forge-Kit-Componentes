@@ -148,7 +148,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": [
+        "items": [
           {
             "id": "research",
             "name": "Customer research",
@@ -315,7 +315,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": [
+        "items": [
           {
             "id": "research",
             "name": "Customer research",
@@ -495,7 +495,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": []
+        "items": []
       }
     },
     {
@@ -506,7 +506,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": [
+        "items": [
           {
             "id": "research",
             "name": "Customer research",
@@ -673,7 +673,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": [
+        "items": [
           {
             "id": "research",
             "name": "Customer research",
@@ -840,7 +840,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": [
+        "items": [
           {
             "id": "research",
             "name": "Customer research",
@@ -1007,7 +1007,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": [
+        "items": [
           {
             "id": "research",
             "name": "Customer research",
@@ -1174,7 +1174,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": [
+        "items": [
           {
             "id": "research",
             "name": "Customer research",
@@ -1341,7 +1341,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": [
+        "items": [
           {
             "id": "research",
             "name": "Customer research",
@@ -1509,7 +1509,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": [
+        "items": [
           {
             "id": "kickoff",
             "name": "Kickoff",
@@ -1570,7 +1570,7 @@
         "showProgress": true,
         "maxHeight": 440,
         "today": "2026-11-27",
-        "tasks": [
+        "items": [
           {
             "id": "research",
             "name": "Customer research",
@@ -1743,7 +1743,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -1911,7 +1911,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -2079,7 +2079,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -2247,7 +2247,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -2415,7 +2415,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -2589,7 +2589,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -2756,7 +2756,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -2923,7 +2923,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -3090,7 +3090,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -3257,7 +3257,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -3430,7 +3430,7 @@
             "showProgress": true,
             "maxHeight": 440,
             "today": "2026-11-27",
-            "tasks": [
+            "items": [
               {
                 "id": "research",
                 "name": "Customer research",
@@ -3595,10 +3595,10 @@
   ],
   "props": [
     {
-      "name": "tasks",
+      "name": "items",
       "kind": "prop",
       "type": "GanttTask[]",
-      "required": true,
+      "required": false,
       "default": null,
       "description": "Tasks of the timeline, in table order."
     },
@@ -3629,7 +3629,7 @@
     {
       "name": "filterBar",
       "kind": "slot",
-      "type": "ReactElement<FilterBarProps>",
+      "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
       "required": false,
       "default": null,
       "description": "A `<FilterBar fields={…} />` element rendered under the toolbar; cloned with `value`, `onChange` and `count`, and the tasks are filtered by it."
@@ -3677,7 +3677,7 @@
     {
       "name": "onDependencyCreate",
       "kind": "event",
-      "type": "(link: { from: string; to: string }) => void",
+      "type": "(link: { from: string; to: string; }) => void",
       "required": false,
       "default": null,
       "description": "Called when the dependency dot is dropped on another bar, with the source and target task ids."
@@ -3685,7 +3685,7 @@
     {
       "name": "selected",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Selected task id: the task whose details popover is open. Controlled when given."
@@ -3693,7 +3693,7 @@
     {
       "name": "defaultSelected",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Initially selected task id when uncontrolled."
@@ -3717,7 +3717,7 @@
     {
       "name": "onCreate",
       "kind": "event",
-      "type": "(draft?: { start: string; end: string }) => void",
+      "type": "(draft?: { start: string; end: string; }) => void",
       "required": false,
       "default": null,
       "description": "Called by the \"+ New\" row and by a drag on empty canvas; a draft carries the inclusive ISO dates."
@@ -3773,7 +3773,7 @@
     {
       "name": "maxHeight",
       "kind": "prop",
-      "type": "number | string",
+      "type": "string | number",
       "required": false,
       "default": "DEFAULT_MAX_HEIGHT",
       "description": "Tallest canvas before it scrolls vertically, in pixels or any CSS length (default 560)."
@@ -3797,7 +3797,7 @@
     {
       "name": "classNames",
       "kind": "prop",
-      "type": "Partial<Record<GanttPart | 'root', string>>",
+      "type": "Partial<Record<'root' | GanttPart, string>>",
       "required": false,
       "default": null,
       "description": "Per-part class names: root, toolbar, row and bar."
@@ -3805,7 +3805,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<GanttPart | 'root', CSSProperties>>",
+      "type": "Partial<Record<'root' | GanttPart, CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles; `root` targets the root element."
@@ -3825,10 +3825,19 @@
       "required": false,
       "default": null,
       "description": "Overrides for the built-in texts."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'>, GanttPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'>",
+    "GanttPartsProps"
   ],
   "contract": {
     "tier": "A",

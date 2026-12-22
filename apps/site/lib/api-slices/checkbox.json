@@ -188,6 +188,13 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Send me status notifications",
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Hint",
           "args": {
             "label": "Send me status notifications",
@@ -279,18 +286,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Error state or message; a truthy value sets `aria-invalid` on the field."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Explicit error message; overrides a string `error` and is linked by `aria-describedby`."
     },
     {
       "name": "hint",
@@ -339,10 +338,43 @@
       "required": false,
       "default": null,
       "description": "Disables the component."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | CheckboxPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | CheckboxPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit< InputHTMLAttributes<HTMLInputElement>, | 'onChange' | 'checked' | 'defaultChecked' | 'children' | 'color' | 'size' | 'value' >, CheckboxPartsProps"
+    "Omit< InputHTMLAttributes<HTMLInputElement>, | 'onChange' | 'checked' | 'defaultChecked' | 'children' | 'color' | 'size' | 'value' >",
+    "CheckboxPartsProps"
   ],
   "contract": {
     "tier": "A",

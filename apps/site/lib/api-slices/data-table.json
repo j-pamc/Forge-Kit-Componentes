@@ -189,6 +189,7 @@
       "data-fkc-align=center",
       "data-fkc-align=end",
       "data-fkc-danger",
+      "data-fkc-density=compact",
       "data-fkc-edit-row",
       "data-fkc-fill",
       "data-fkc-filters-open",
@@ -207,6 +208,54 @@
   "examples": [],
   "matrix": [],
   "props": [
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Extra class names for the root element."
+    },
+    {
+      "name": "style",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties",
+      "required": false,
+      "default": null,
+      "description": "Inline styles for the root element."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | DataTablePart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | DataTablePart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
+    },
     {
       "name": "columns",
       "kind": "prop",
@@ -274,7 +323,7 @@
     {
       "name": "filterBar",
       "kind": "prop",
-      "type": "DataTableEngineProps<T>['filterBar']",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/DataTableEngine').DataTableFilterBar",
       "required": false,
       "default": null,
       "description": "The always-visible filter bar above the table; `true` by default. An object adds one-click `quickFilters`, `saved` filters and restricts the offered `fields` to column ids. `false` hides the bar."
@@ -290,7 +339,7 @@
     {
       "name": "selection",
       "kind": "prop",
-      "type": "'none' | 'single' | 'multiple'",
+      "type": "'single' | 'multiple' | 'none'",
       "required": false,
       "default": "'none'",
       "description": "Row selection mode: `none` (default), `single` or `multiple`."
@@ -330,7 +379,7 @@
     {
       "name": "interaction",
       "kind": "prop",
-      "type": "'table' | 'grid' | 'cell-edit' | 'row-edit'",
+      "type": "'table' | 'row-edit' | 'grid' | 'cell-edit'",
       "required": false,
       "default": "'table'",
       "description": "`table` (default), `grid` (APG keyboard grid), `cell-edit` (grid with inline editing) or `row-edit` (edits one row at a time)."
@@ -370,7 +419,7 @@
     {
       "name": "columnMenu",
       "kind": "prop",
-      "type": "boolean | { reorder?: boolean; hide?: boolean }",
+      "type": "boolean | { reorder?: boolean; hide?: boolean; }",
       "required": false,
       "default": null,
       "description": "Shows the column menu (visibility and order) and its tools."
@@ -394,7 +443,7 @@
     {
       "name": "persist",
       "kind": "prop",
-      "type": "string | { key: string; storage?: 'local' | 'url' }",
+      "type": "string | { key: string; storage?: 'local' | 'url'; }",
       "required": false,
       "default": null,
       "description": "Keeps the view across visits. A string is a storage key: the uncontrolled sort, page size, filters and search text are saved in localStorage. `{ key, storage: 'url' }` keeps page, page size, sort, filters and search in the address instead (parameters `<key>.page`, `.size`, `.sort`, `.q`, `.f.<column>`), so the view can be shared; it replaces the history entry and never reloads."
@@ -408,14 +457,6 @@
       "description": "accessible labels"
     },
     {
-      "name": "color",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
-    },
-    {
       "name": "background",
       "kind": "prop",
       "type": "string",
@@ -426,7 +467,7 @@
     {
       "name": "view",
       "kind": "prop",
-      "type": "DataTableEngineProps<T>['view']",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/DataTableEngine').DataTableView",
       "required": false,
       "default": null,
       "description": "Layout to render: responsive `auto` (default), forced `table`, compact `list` or `cards`."

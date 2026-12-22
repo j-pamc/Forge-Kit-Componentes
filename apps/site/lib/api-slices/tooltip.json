@@ -48,7 +48,7 @@
     {
       "name": "trigger",
       "kind": "slot",
-      "type": "ReactElement",
+      "type": "ReactElement<unknown, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
       "required": true,
       "default": null,
       "description": "Element described by the tooltip."
@@ -92,10 +92,43 @@
       "required": false,
       "default": null,
       "description": "Surface color, feeding `--fkc-tooltip-bg`."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'content'>, TooltipPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'content'>",
+    "TooltipPartsProps"
   ],
   "contract": {
     "tier": "A",

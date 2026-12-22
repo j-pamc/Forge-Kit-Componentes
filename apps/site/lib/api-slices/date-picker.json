@@ -101,8 +101,7 @@
       "args": {
         "label": "Due date",
         "today": "2026-11-20",
-        "error": "Choose a due date before saving",
-        "errorMessage": "The due date is required."
+        "error": "The due date is required."
       }
     },
     {
@@ -184,6 +183,28 @@
   ],
   "matrix": [
     {
+      "group": "Mode options",
+      "prop": "mode",
+      "values": [
+        {
+          "label": "single",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "mode": "single"
+          }
+        },
+        {
+          "label": "range",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "mode": "range"
+          }
+        }
+      ]
+    },
+    {
       "group": "Sizes",
       "prop": "size",
       "values": [
@@ -250,6 +271,14 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Required",
           "args": {
             "label": "Due date",
@@ -264,6 +293,14 @@
             "today": "2026-11-20",
             "readOnly": true
           }
+        },
+        {
+          "label": "Show week numbers",
+          "args": {
+            "label": "Due date",
+            "today": "2026-11-20",
+            "showWeekNumbers": true
+          }
         }
       ]
     }
@@ -272,7 +309,7 @@
     {
       "name": "mode",
       "kind": "prop",
-      "type": "'single'",
+      "type": "'single' | 'range'",
       "required": false,
       "default": null,
       "description": ""
@@ -280,34 +317,34 @@
     {
       "name": "value",
       "kind": "prop",
-      "type": "ISODate | null",
+      "type": "string | DateRange",
       "required": false,
       "default": null,
-      "description": "Selected ISO date or `null` (controlled)."
+      "description": "Selected ISO date or `null` (controlled).\nSelected range `{ start, end }` (controlled)."
     },
     {
       "name": "defaultValue",
       "kind": "prop",
-      "type": "ISODate | null",
+      "type": "string | DateRange",
       "required": false,
       "default": null,
-      "description": "Initial date when uncontrolled."
+      "description": "Initial date when uncontrolled.\nInitial range when uncontrolled."
     },
     {
       "name": "onChange",
       "kind": "event",
-      "type": "(date: ISODate | null) => void",
+      "type": "((date: ISODate | null) => void) | ((value: DateRange) => void)",
       "required": false,
       "default": null,
-      "description": "null = cleared."
+      "description": "null = cleared.\nCalled with the new range."
     },
     {
       "name": "presets",
       "kind": "prop",
-      "type": "DatePreset[]",
+      "type": "DatePreset[] | DateRangePreset[]",
       "required": false,
       "default": null,
-      "description": "Shortcut buttons that set the date (e.g. Today, Next Monday)."
+      "description": "Shortcut buttons that set the date (e.g. Today, Next Monday).\nQuick ranges shown beside the calendar, with consumer-provided labels."
     },
     {
       "name": "color",
@@ -384,18 +421,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
-      "description": "Marks the field invalid; a string is also used as the message when errorMessage is absent."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the `error` string."
+      "description": "Marks the field invalid; a string is also used as the visible message."
     },
     {
       "name": "required",
@@ -432,7 +461,7 @@
     {
       "name": "today",
       "kind": "prop",
-      "type": "CalendarGridProps['today']",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Overrides today (useful in tests)."
@@ -440,7 +469,7 @@
     {
       "name": "defaultMonth",
       "kind": "prop",
-      "type": "CalendarGridProps['defaultMonth']",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Month shown first when there is no value."
@@ -448,7 +477,7 @@
     {
       "name": "min",
       "kind": "prop",
-      "type": "CalendarGridProps['min']",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Earliest selectable date."
@@ -456,7 +485,7 @@
     {
       "name": "max",
       "kind": "prop",
-      "type": "CalendarGridProps['max']",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Latest selectable date."
@@ -464,7 +493,7 @@
     {
       "name": "disabledDates",
       "kind": "prop",
-      "type": "CalendarGridProps['disabledDates']",
+      "type": "string[]",
       "required": false,
       "default": null,
       "description": "Dates that cannot be selected."
@@ -472,7 +501,7 @@
     {
       "name": "disabledDays",
       "kind": "prop",
-      "type": "CalendarGridProps['disabledDays']",
+      "type": "number[]",
       "required": false,
       "default": null,
       "description": "Weekdays that cannot be selected, 0 = Sunday.. 6 = Saturday."
@@ -480,7 +509,7 @@
     {
       "name": "firstDayOfWeek",
       "kind": "prop",
-      "type": "CalendarGridProps['firstDayOfWeek']",
+      "type": "number",
       "required": false,
       "default": null,
       "description": "First weekday of the grid, 0 = Sunday.. 6 = Saturday (defaults from the locale)."
@@ -488,7 +517,7 @@
     {
       "name": "showWeekNumbers",
       "kind": "prop",
-      "type": "CalendarGridProps['showWeekNumbers']",
+      "type": "boolean",
       "required": false,
       "default": null,
       "description": "Shows the ISO week number column."
@@ -496,7 +525,7 @@
     {
       "name": "numberOfMonths",
       "kind": "prop",
-      "type": "CalendarGridProps['numberOfMonths']",
+      "type": "number",
       "required": false,
       "default": null,
       "description": "Months drawn side by side in the calendar (default 1); they stack when the space is narrow."
@@ -504,7 +533,7 @@
     {
       "name": "shortcuts",
       "kind": "prop",
-      "type": "CalendarGridProps['shortcuts']",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/index').ComponentShortcutsProp",
       "required": false,
       "default": null,
       "description": "Per-instance shortcut overrides keyed by action (`today` in the calendar); `false` disables one."
@@ -516,6 +545,38 @@
       "required": false,
       "default": null,
       "description": "Keep the calendar in the page flow instead of a popover."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | DatePickerPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | DatePickerPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [],

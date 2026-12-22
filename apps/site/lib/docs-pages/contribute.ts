@@ -38,6 +38,16 @@ export const page: DocsPageDef = {
       ]
     },
     {
+      id: 'tests-and-review',
+      title: 'Tests and review',
+      body: 'A behaviour change starts with a failing test and ends with a passing one; a visual change includes the accessibility check for contrast, focus and target size. Reviewers run the component gate, read the spec diff and the code diff in that order, and reject a pull request that changes behaviour without updating the spec. The review is a conversation about the contract, not a style preference: if the contract is wrong, fix the spec first and let the code follow.',
+      bullets: [
+        'Run pnpm test and the component gate before requesting review.',
+        'Keep the diff focused: one component or one primitive per pull request.',
+        'Add a changeset for every public API change, including removals.'
+      ]
+    },
+    {
       id: 'where',
       title: 'Where things are',
       bullets: [

@@ -12,7 +12,13 @@
       "`sticky` pins the index with `position: sticky` at `--fkc-scrollspy-sticky-top`.",
       "With `collapsible`, a narrow container shows a disclosure labelled by the title; the toggle carries `aria-expanded` and `aria-controls`, and the list stays visible in wide containers whatever the toggle state."
     ],
-    "a11y": []
+    "a11y": [
+      "The navigation landmark is named by `label` → context `scrollspy.label` → the English default.",
+      "The visible heading comes from `title` → context `scrollspy.title` → the English default.",
+      "The current section is exposed through `aria-current=\"location\"` and the visible link text, never by colour alone.",
+      "Activating a link moves focus to the target section so keyboard and screen-reader users continue from that content, and the smooth scroll is skipped when the user prefers reduced motion.",
+      "In the mobile disclosure the toggle exposes its state with `aria-expanded` and points at the list with `aria-controls`."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/scrollspy.css",
@@ -406,10 +412,43 @@
       "required": false,
       "default": null,
       "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ScrollspyPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ScrollspyPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLElement>, 'onChange'>, ScrollspyPartsProps"
+    "Omit<HTMLAttributes<HTMLElement>, 'onChange'>",
+    "ScrollspyPartsProps"
   ],
   "contract": {
     "tier": "A",

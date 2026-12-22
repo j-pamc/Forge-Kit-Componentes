@@ -1,5 +1,6 @@
 import stats from './stats.generated.json';
 import { extraPages } from './docs-pages';
+import { ptPages } from './docs-pages/pt';
 /**
  * Documentation content. Technical reference text stays in English for now,
  * The chrome is localized.
@@ -409,6 +410,17 @@ export const docsNav: DocsNavItem[] = navSections.flatMap((section) => {
     .map((item, index) => (index === 0 ? { ...item, section: section.title } : item));
 });
 
-export function docsPage(slug: string): DocsPageDef | undefined {
-  return docsPages[slug];
+export function docsPage(slug: string, locale = 'en'): DocsPageDef | undefined {
+  const english = docsPages[slug];
+  if (locale !== 'pt-AO') return english;
+  const translated = ptPages[slug];
+  if (!translated) return english;
+  // Code snippets are language-neutral: keep the English page's snippet for the same section.
+  return {
+    ...translated,
+    sections: translated.sections.map((section) => ({
+      ...section,
+      code: section.code ?? english?.sections.find((item) => item.id === section.id)?.code
+    }))
+  };
 }

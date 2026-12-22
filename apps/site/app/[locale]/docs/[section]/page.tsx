@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LocaleSectionParams): Promise<Metadata> {
   const { locale, section } = await params;
   if (!isLocale(locale) || locale === 'en') return {};
-  const page = docsPage(section);
+  const page = docsPage(section, locale);
   if (!page) return {};
   return {
     title: page.title,
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: LocaleSectionParams): Promise
 export default async function LocaleDocsSectionPage({ params }: LocaleSectionParams) {
   const { locale, section } = await params;
   if (!isLocale(locale) || locale === 'en') notFound();
-  const page = docsPage(section);
+  const page = docsPage(section, locale);
   if (!page) notFound();
   return <DocsPage locale={locale} slug={section} page={page} />;
 }

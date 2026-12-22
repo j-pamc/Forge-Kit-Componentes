@@ -10,7 +10,15 @@
       "Only client-side checks are performed (the type check uses the file type and extension); the component never uploads anything.",
       "Dragging across the prompt or the browse button keeps the dragging state (only leaving the zone clears it); removing the last file clears the rejection notices of its batch. Long names wrap, both lists scroll inside a capped height, the zone transition stops under reduced motion and the border stays visible in forced-colors mode."
     ],
-    "a11y": []
+    "a11y": [
+      "The real file input stays in the DOM and is visually hidden, never `display: none`;",
+      "the visible button is a native button with a 44 px hit target and a focus ring.",
+      "The drop zone is a named `group` (`aria-labelledby`), and keyboard users do not need the pointer: Tab reaches the button, Enter or Space opens the picker.",
+      "The hint and the error use the same `aria-describedby` convention as Input.",
+      "The file list is semantic (`ul`/`li`), each remove control is a real button with the accessible name `Remove <name>`, and progress is exposed with `role=\"progressbar\"` and `aria-valuenow`.",
+      "Drag over changes both the border style and the surface, so the state is not conveyed by color alone.",
+      "Additions, removals and rejections are announced once through a visually-hidden polite status region."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/file-upload.css",
@@ -233,6 +241,13 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Attachments",
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Disabled",
           "args": {
             "label": "Attachments",
@@ -341,18 +356,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the field invalid; a string is also used as the message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the `error` string."
     },
     {
       "name": "disabled",
@@ -381,7 +388,7 @@
     {
       "name": "onReject",
       "kind": "event",
-      "type": "(rejections: Array<{ file: File; reason: 'type' | 'size' | 'count' }>) => void",
+      "type": "(rejections: Array<{ file: File; reason: 'type' | 'size' | 'count'; }>) => void",
       "required": false,
       "default": null,
       "description": "Receives every rejected file with the failed rule."
@@ -401,10 +408,43 @@
       "required": false,
       "default": "'md'",
       "description": "Drop zone, list and text size token."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | FileUploadPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | FileUploadPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, FileUploadPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>",
+    "FileUploadPartsProps"
   ],
   "contract": {
     "tier": "B",

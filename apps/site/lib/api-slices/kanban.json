@@ -142,7 +142,7 @@
             "title": "Done"
           }
         ],
-        "cards": [
+        "items": [
           {
             "id": "a",
             "columnId": "todo",
@@ -193,7 +193,7 @@
             "title": "Done"
           }
         ],
-        "cards": [
+        "items": [
           {
             "id": "a",
             "columnId": "todo",
@@ -236,7 +236,7 @@
             "title": "Done"
           }
         ],
-        "cards": [
+        "items": [
           {
             "id": "a",
             "columnId": "todo",
@@ -298,7 +298,7 @@
             "title": "Done"
           }
         ],
-        "cards": [
+        "items": [
           {
             "id": "a",
             "columnId": "todo",
@@ -355,7 +355,7 @@
             "title": "Done"
           }
         ],
-        "cards": [
+        "items": [
           {
             "id": "a",
             "columnId": "todo",
@@ -405,7 +405,7 @@
             "title": "Done"
           }
         ],
-        "cards": []
+        "items": []
       }
     },
     {
@@ -432,7 +432,7 @@
             "title": "Done"
           }
         ],
-        "cards": [
+        "items": [
           {
             "id": "a",
             "columnId": "todo",
@@ -489,7 +489,7 @@
             "title": "Done"
           }
         ],
-        "cards": [
+        "items": [
           {
             "id": "a",
             "columnId": "todo",
@@ -546,7 +546,7 @@
             "title": "Done"
           }
         ],
-        "cards": [
+        "items": [
           {
             "id": "a",
             "columnId": "todo",
@@ -582,7 +582,7 @@
     {
       "name": "Realistic",
       "args": {
-        "label": "Sprint 24 — CRM release",
+        "label": "Sprint 24 â€” CRM release",
         "columns": [
           {
             "id": "todo",
@@ -607,7 +607,7 @@
             "color": "#16a34a"
           }
         ],
-        "cards": [
+        "items": [
           {
             "id": "t1",
             "columnId": "todo",
@@ -714,7 +714,7 @@
                 "title": "Done"
               }
             ],
-            "cards": [
+            "items": [
               {
                 "id": "a",
                 "columnId": "todo",
@@ -771,7 +771,7 @@
                 "title": "Done"
               }
             ],
-            "cards": [
+            "items": [
               {
                 "id": "a",
                 "columnId": "todo",
@@ -834,7 +834,7 @@
                 "title": "Done"
               }
             ],
-            "cards": [
+            "items": [
               {
                 "id": "a",
                 "columnId": "todo",
@@ -891,7 +891,7 @@
                 "title": "Done"
               }
             ],
-            "cards": [
+            "items": [
               {
                 "id": "a",
                 "columnId": "todo",
@@ -937,17 +937,17 @@
       "description": "Columns of the board, in display order."
     },
     {
-      "name": "cards",
+      "name": "items",
       "kind": "prop",
       "type": "KanbanCard[]",
-      "required": true,
+      "required": false,
       "default": null,
       "description": "Cards of the board."
     },
     {
       "name": "selected",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Selected id. Controlled when given."
@@ -955,7 +955,7 @@
     {
       "name": "defaultSelected",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Initially selected id when uncontrolled."
@@ -987,7 +987,7 @@
     {
       "name": "filterBar",
       "kind": "slot",
-      "type": "ReactElement<FilterBarProps>",
+      "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
       "required": false,
       "default": null,
       "description": "A `<FilterBar fields={…} />` element rendered above the board; cloned with `value`, `onChange` and `count`."
@@ -1123,7 +1123,7 @@
     {
       "name": "classNames",
       "kind": "prop",
-      "type": "Partial<Record<KanbanPart | 'root', string>>",
+      "type": "Partial<Record<'root' | KanbanPart, string>>",
       "required": false,
       "default": null,
       "description": "Per-part class names: root, board, column and card."
@@ -1131,7 +1131,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<KanbanPart | 'root', CSSProperties>>",
+      "type": "Partial<Record<'root' | KanbanPart, CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles; `root` targets the root element."
@@ -1151,10 +1151,19 @@
       "required": false,
       "default": null,
       "description": "Overrides for the visible and announced texts."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onMove' | 'onSelect'>, KanbanPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onMove' | 'onSelect'>",
+    "KanbanPartsProps"
   ],
   "contract": {
     "tier": "A",

@@ -321,6 +321,14 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Project name",
+            "placeholder": "e.g. Apollo",
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Required",
           "args": {
             "label": "Project name",
@@ -431,18 +439,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the field invalid; a string is also used as the message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the `error` string."
     },
     {
       "name": "required",
@@ -527,7 +527,7 @@
     {
       "name": "validateOn",
       "kind": "prop",
-      "type": "'blur' | 'change' | 'submit'",
+      "type": "'submit' | 'blur' | 'change'",
       "required": false,
       "default": "'blur'",
       "description": "change = 300ms debounce with stale-result cancellation; submit: integrate with Form"
@@ -675,10 +675,43 @@
       "required": false,
       "default": "false",
       "description": "Allow the user to resize the textarea (default false)."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | InputPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | InputPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit< InputHTMLAttributes<HTMLInputElement>, | 'onChange' | 'value' | 'defaultValue' | 'size' | 'type' | 'prefix' | 'children' >, InputPartsProps"
+    "Omit< InputHTMLAttributes<HTMLInputElement>, | 'onChange' | 'value' | 'defaultValue' | 'size' | 'type' | 'prefix' | 'children' >",
+    "InputPartsProps"
   ],
   "contract": {
     "tier": "A",

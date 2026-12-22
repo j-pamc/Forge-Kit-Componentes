@@ -9,7 +9,11 @@
       "In forced-colors mode the focus ring is drawn with the system `Highlight` colour and a disabled button uses the system `GrayText` colour.",
       "`unstyled` drops the `fkc-close-button` classes while keeping the accessible name, ARIA and `data-fkc-size`."
     ],
-    "a11y": []
+    "a11y": [
+      "A native button keeps Enter and Space activation and the disabled state, while the accessible name tells screen-reader users what the icon closes.",
+      "The icon is decorative and never exposed on its own.",
+      "The control keeps the minimum target size at every visual size and shows the shared focus ring."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/close-button.css",
@@ -152,10 +156,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'icon' | 'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'icon' | 'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onClick' | 'type'>, CloseButtonPartsProps"
+    "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onClick' | 'type'>",
+    "CloseButtonPartsProps"
   ],
   "contract": {
     "tier": "A",

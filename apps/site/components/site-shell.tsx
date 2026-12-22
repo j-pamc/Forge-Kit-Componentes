@@ -28,7 +28,7 @@ export function SiteShell({
         </a>
         <SiteHeader locale={locale} />
         <FrameworkNotice locale={locale} statusHref={`${base}/docs/status`} />
-        <main id="main" className="site-main">
+        <main id="main" tabIndex={-1} className="site-main">
           {children}
         </main>
         <SiteFooter locale={locale} />

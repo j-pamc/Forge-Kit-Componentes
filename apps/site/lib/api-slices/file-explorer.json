@@ -34,6 +34,7 @@
       "fkc-file-explorer__listbox",
       "fkc-file-explorer__main",
       "fkc-file-explorer__modified",
+      "fkc-file-explorer__move-actions",
       "fkc-file-explorer__name",
       "fkc-file-explorer__path",
       "fkc-file-explorer__preview",
@@ -1825,7 +1826,7 @@
     {
       "name": "currentId",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Controlled id of the folder shown in the contents pane."
@@ -1833,7 +1834,7 @@
     {
       "name": "defaultCurrentId",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Initial folder shown when the component is uncontrolled."
@@ -2037,10 +2038,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | FileExplorerPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | FileExplorerPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onSelect'>, FileExplorerPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onSelect'>",
+    "FileExplorerPartsProps"
   ],
   "contract": {
     "tier": "A",

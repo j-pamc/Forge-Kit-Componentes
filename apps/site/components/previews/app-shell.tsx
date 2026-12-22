@@ -12,7 +12,7 @@ return (
             header={<Navbar brand="Apollo" items={navItems} />}
             sidebar={<Sidebar title="Apollo" items={sidebarItems} />}
           >
-            <Heading level={1} size="md">
+            <Heading level={2} size="md">
               Overview
             </Heading>
           </AppShell>

@@ -12,7 +12,11 @@
       "In forced colours the trigger keeps its border and focus ring; when printing, a closed region uses the user agent `display: none` again.",
       "Caller props are spread after the state attributes, so a caller can override `data-fkc-open` or `data-fkc-disabled`."
     ],
-    "a11y": []
+    "a11y": [
+      "The trigger is a real button, so Enter and Space work without custom key handlers, and `aria-expanded`/`aria-controls` expose the relationship with the region.",
+      "The region is named by the button that controls it.",
+      "Closed content leaves the accessibility tree (`hidden` plus `visibility`), focus returns to the trigger when the content closes, and motion is removed when the user asks for reduced motion."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/collapse.css",
@@ -150,10 +154,43 @@
       "required": false,
       "default": "false",
       "description": "Disables the toggle button."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | CollapsePart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | CollapsePart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, CollapsePartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+    "CollapsePartsProps"
   ],
   "contract": {
     "tier": "A",

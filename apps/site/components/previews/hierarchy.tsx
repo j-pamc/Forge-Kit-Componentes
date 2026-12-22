@@ -9,7 +9,7 @@ return (
         <Preview name={name}>
           <Hierarchy
             label="Company"
-            defaultValue={{
+            value={{
               id: 'ada',
               label: 'Ada Lovelace',
               role: 'CEO',

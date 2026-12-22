@@ -1,7 +1,7 @@
 {
   "entry": "@forgekc/react",
   "spec": {
-    "purpose": "One menu engine, one public component: **Surface** — `Menu` with no `trigger` is the bare `role=\"menu\"` surface (items, roving focus, keyboard, submenus); exported so B19 (Menubar) reuses it. **Click** — `Menu` with `trigger={<Button>…</Button>}` renders a trigger and anchors the menu to it (the former `DropdownMenu`). **Context menu** — `Menu` with `trigger=\"contextmenu\"` wraps an area opened from right-click / long-press / Shift+F10 at the cursor (the former `ContextMenu`). `Menu` is the only menu component: the `trigger` prop selects the mode.",
+    "purpose": "One menu engine, one public component: **Surface** — `Menu` with no `trigger` is the bare `role=\"menu\"` surface (items, roving focus, keyboard, submenus); exported so B19 (Menubar) reuses it. **Click** — `Menu` with `trigger={<Button>…</Button>}` renders a trigger and anchors the menu to it (the former `DropdownMenu`). **Context menu** — `Menu` with `trigger=\"contextmenu\"` wraps an area opened from right-click / long-press / Shift+F10 at the cursor (the former `ContextMenu`). `Menu` is the only menu component: the `trigger` prop selects the mode. **Menu model (TASK-052).** Every menu surface takes `items: MenuItem[]` (action, checkbox, radio, separator, submenu). `Menubar` groups the same entries under its top-level `items`; `Menu` with a click/context trigger takes a flat `items` list; `ContextMenu` is the same engine with a cursor anchor. `Command` is intentionally different: it is a filterable combobox over `commands` inside a dialog, not a menu.",
     "behavior": [
       "**Trigger:** `aria-haspopup=\"menu\"` + `aria-expanded` + `aria-controls`; opens on click, `Enter`, `Space`, `ArrowDown` (first item) and `ArrowUp` (**last** item) — APG menu button.",
       "**Roving focus:** exactly one item with `tabindex=\"0\"` (the active one); focus follows keyboard moves; the menu is a single tab stop.",
@@ -282,7 +282,7 @@
       "type": "MenuTrigger",
       "required": false,
       "default": null,
-      "description": "What opens the menu. Omit it for the bare `role=\"menu\"` surface (Menubar and submenus); pass an element for the click/default mode; pass `\"contextmenu\"` to wrap an area opened by right-click, long-press or Shift+F10."
+      "description": "What opens the menu. Omit it for the bare `role=\"menu\"` surface (Menubar and\nsubmenus); pass an element for the click/default mode; pass `\"contextmenu\"`\nto wrap an area opened by right-click, long-press or Shift+F10."
     },
     {
       "name": "open",
@@ -343,7 +343,7 @@
     {
       "name": "anchor",
       "kind": "prop",
-      "type": "HTMLElement | null",
+      "type": "HTMLElement",
       "required": false,
       "default": null,
       "description": "Positioning anchor; submenus anchor to their parent item instead."
@@ -411,10 +411,43 @@
       "required": false,
       "default": null,
       "description": "The area that listens in `trigger=\"contextmenu\"` mode."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | MenuPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | MenuPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'children' | 'onClose'>, MenuPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'children' | 'onClose'>",
+    "MenuPartsProps"
   ],
   "contract": {
     "tier": "A",

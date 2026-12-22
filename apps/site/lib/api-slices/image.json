@@ -13,7 +13,13 @@
       "`variant=\"logo\"` renders `span.fkc-logo` with a lazy light image and, when `srcDark` is set, a dark one; CSS shows only the matching theme, `height` uses the size tokens and `href` wraps both images in a named link. A failed load shows the shared fallback.",
       "Ratio, fit, radius and the fallback work in every mode; the root carries `data-fkc-variant`, `data-fkc-fit`, `data-fkc-radius`, `data-fkc-ratio` and `data-fkc-failed`."
     ],
-    "a11y": []
+    "a11y": [
+      "The `img` keeps the consumer-provided `alt` (`''` only when decorative).",
+      "The failed state keeps a `role=\"img\"` wrapper named by the alt, so the meaning is never lost.",
+      "The zoom control is a real button with an explicit name and `aria-haspopup=\"dialog\"`;",
+      "the dialog is the existing focus-managed Dialog, so Escape closes it and focus returns to the trigger.",
+      "Colour is never the only signal."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/image.css",
@@ -407,7 +413,7 @@
     {
       "name": "texts",
       "kind": "prop",
-      "type": "{ close?: string; zoom?: string }",
+      "type": "{ close?: string; zoom?: string; }",
       "required": false,
       "default": null,
       "description": "Overrides for the enlarged view texts."
@@ -451,10 +457,43 @@
       "required": false,
       "default": null,
       "description": "Logo mode: wraps the logo in a link to this URL."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ImagePart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ImagePart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>, ImagePartsProps"
+    "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>",
+    "ImagePartsProps"
   ],
   "contract": {
     "tier": "A",

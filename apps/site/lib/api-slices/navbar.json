@@ -614,7 +614,7 @@
     {
       "name": "classNames",
       "kind": "prop",
-      "type": "Partial<Record<NavbarPart | 'root', string>>",
+      "type": "Partial<Record<'root' | NavbarPart, string>>",
       "required": false,
       "default": null,
       "description": "Per-part class names: root, inner, brand, nav, list, link and the menu parts."
@@ -622,7 +622,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<NavbarPart | 'root', CSSProperties>>",
+      "type": "Partial<Record<'root' | NavbarPart, CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles; `root` targets the root element."
@@ -634,10 +634,19 @@
       "required": false,
       "default": null,
       "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLElement>, 'children'>, NavbarPartsProps"
+    "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+    "NavbarPartsProps"
   ],
   "contract": {
     "tier": "A",

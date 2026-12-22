@@ -13,7 +13,12 @@
       "**Filtering.** `applyFilters` runs before layout from `filters` / `defaultFilters`, so non-matching events disappear from every view. `filters` is controlled, `defaultFilters` seeds the uncontrolled state and `onFiltersChange` receives the complete next state. The scheduler renders only the `filterBar` element it is given (see Filtering), so an external bar can drive the same state.",
       "**Month overflow.** A day shows at most `maxEventsPerDay` chips (default 3); the remaining count is a `+n more` button. Clicking or pressing Enter on it opens a `role=\"dialog\"` popover anchored to the day cell with the day title, a close button and ALL that day's events (time, title, colour). Popover events call `onOpen` like grid events; Escape closes the popover and returns focus to the trigger. `onMoreClick` overrides the popover with the day (for example to switch to day view). On narrow screens the chips are replaced by dots and a count, and tapping the day cell opens the same list."
     ],
-    "a11y": []
+    "a11y": [
+      "The grid follows the WAI-ARIA Grid pattern with row, columnheader, rowheader and gridcell roles.",
+      "The agenda list is the full keyboard and screen-reader alternative.",
+      "Enter and Alt+Arrow cover every pointer gesture, moves are announced through `role=\"status\"`, focus is visible with `--fkc-focus-ring`, and no event relies on colour alone.",
+      "The month day popover is a labelled non-modal dialog: opening it focuses the close button, Escape returns focus to the `+n more` trigger, and every listed event is a button with its time and title in its accessible name."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/scheduler.css",
@@ -90,7 +95,7 @@
       "args": {
         "label": "Team calendar",
         "defaultDate": "2026-11-12",
-        "events": [
+        "items": [
           {
             "id": "a",
             "title": "Sprint planning",
@@ -121,7 +126,7 @@
       "args": {
         "label": "Team calendar",
         "defaultDate": "2026-11-12",
-        "events": [
+        "items": [
           {
             "id": "a",
             "title": "Sprint planning",
@@ -152,7 +157,7 @@
       "args": {
         "label": "Team calendar",
         "defaultDate": "2026-11-12",
-        "events": [
+        "items": [
           {
             "id": "a",
             "title": "Sprint planning",
@@ -183,7 +188,7 @@
       "args": {
         "label": "Team calendar",
         "defaultDate": "2026-11-12",
-        "events": [
+        "items": [
           {
             "id": "a",
             "title": "Sprint planning",
@@ -214,7 +219,7 @@
       "args": {
         "label": "Team calendar",
         "defaultDate": "2026-11-12",
-        "events": [
+        "items": [
           {
             "id": "a",
             "title": "Planning",
@@ -248,7 +253,7 @@
       "args": {
         "label": "Team calendar",
         "defaultDate": "2026-11-12",
-        "events": [
+        "items": [
           {
             "id": "a",
             "title": "Sprint planning",
@@ -282,7 +287,7 @@
       "args": {
         "label": "Team calendar",
         "defaultDate": "2026-11-12",
-        "events": [
+        "items": [
           {
             "id": "a",
             "title": "Sprint planning",
@@ -314,7 +319,7 @@
       "args": {
         "label": "Team calendar",
         "defaultDate": "2026-11-12",
-        "events": [],
+        "items": [],
         "defaultView": "month"
       }
     },
@@ -323,7 +328,7 @@
       "args": {
         "label": "Customer success week",
         "defaultDate": "2026-11-12",
-        "events": [
+        "items": [
           {
             "id": "kickoff",
             "title": "Acme kickoff",
@@ -373,15 +378,15 @@
         "resources": [
           {
             "id": "ana",
-            "title": "Ana — Account owner"
+            "title": "Ana â€” Account owner"
           },
           {
             "id": "bruno",
-            "title": "Bruno — Solutions"
+            "title": "Bruno â€” Solutions"
           },
           {
             "id": "carla",
-            "title": "Carla — Support"
+            "title": "Carla â€” Support"
           }
         ]
       }
@@ -397,7 +402,7 @@
           "args": {
             "label": "Team calendar",
             "defaultDate": "2026-11-12",
-            "events": [
+            "items": [
               {
                 "id": "a",
                 "title": "Sprint planning",
@@ -429,7 +434,7 @@
           "args": {
             "label": "Team calendar",
             "defaultDate": "2026-11-12",
-            "events": [
+            "items": [
               {
                 "id": "a",
                 "title": "Sprint planning",
@@ -461,7 +466,7 @@
           "args": {
             "label": "Team calendar",
             "defaultDate": "2026-11-12",
-            "events": [
+            "items": [
               {
                 "id": "a",
                 "title": "Sprint planning",
@@ -493,7 +498,7 @@
           "args": {
             "label": "Team calendar",
             "defaultDate": "2026-11-12",
-            "events": [
+            "items": [
               {
                 "id": "a",
                 "title": "Sprint planning",
@@ -531,7 +536,7 @@
           "args": {
             "label": "Team calendar",
             "defaultDate": "2026-11-12",
-            "events": [
+            "items": [
               {
                 "id": "a",
                 "title": "Sprint planning",
@@ -562,7 +567,7 @@
           "args": {
             "label": "Team calendar",
             "defaultDate": "2026-11-12",
-            "events": [
+            "items": [
               {
                 "id": "a",
                 "title": "Sprint planning",
@@ -593,7 +598,7 @@
           "args": {
             "label": "Team calendar",
             "defaultDate": "2026-11-12",
-            "events": [
+            "items": [
               {
                 "id": "a",
                 "title": "Sprint planning",
@@ -624,7 +629,7 @@
           "args": {
             "label": "Team calendar",
             "defaultDate": "2026-11-12",
-            "events": [
+            "items": [
               {
                 "id": "a",
                 "title": "Sprint planning",
@@ -661,7 +666,7 @@
           "args": {
             "label": "Team calendar",
             "defaultDate": "2026-11-12",
-            "events": [
+            "items": [
               {
                 "id": "a",
                 "title": "Sprint planning",
@@ -693,10 +698,10 @@
   ],
   "props": [
     {
-      "name": "events",
+      "name": "items",
       "kind": "prop",
       "type": "SchedulerEvent[]",
-      "required": true,
+      "required": false,
       "default": null,
       "description": "Events to display."
     },
@@ -719,7 +724,7 @@
     {
       "name": "selected",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Selected id. Controlled when given."
@@ -727,7 +732,7 @@
     {
       "name": "defaultSelected",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Initially selected id when uncontrolled."
@@ -743,7 +748,7 @@
     {
       "name": "filterBar",
       "kind": "slot",
-      "type": "ReactElement<FilterBarProps>",
+      "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
       "required": false,
       "default": null,
       "description": "A `<FilterBar fields={…} />` element rendered above the views; cloned with `value`, `onChange` and `count`."
@@ -831,7 +836,7 @@
     {
       "name": "onCreate",
       "kind": "event",
-      "type": "(range: { start: string; end: string; resourceId?: string }) => void",
+      "type": "(range: { start: string; end: string; resourceId?: string; }) => void",
       "required": false,
       "default": null,
       "description": "Called with the range of an empty slot activated with Enter or the pointer."
@@ -943,7 +948,7 @@
     {
       "name": "classNames",
       "kind": "prop",
-      "type": "Partial<Record<SchedulerPart | 'root', string>>",
+      "type": "Partial<Record<'root' | SchedulerPart, string>>",
       "required": false,
       "default": null,
       "description": "Per-part class names: root, toolbar, title, views, grid, event, empty and live."
@@ -951,7 +956,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<SchedulerPart | 'root', CSSProperties>>",
+      "type": "Partial<Record<'root' | SchedulerPart, CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles; `root` targets the root element."
@@ -979,10 +984,19 @@
       "required": false,
       "default": null,
       "description": "Overrides for the built-in texts."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onSelect'>, SchedulerPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onSelect'>",
+    "SchedulerPartsProps"
   ],
   "contract": {
     "tier": "A",

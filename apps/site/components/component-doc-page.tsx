@@ -12,6 +12,8 @@ import { componentDoc } from '@/lib/component-docs';
 import { readContract } from '@/lib/contracts';
 import { apiOf } from '@/lib/api';
 import { basePath, type Locale } from '@/lib/locale-utils';
+import content from '@/lib/component-content.generated.json';
+import type { ComponentContent } from './component-doc';
 
 export async function ComponentDocPage({ locale, slug }: { locale: Locale; slug: string }) {
   const name = componentNameFromSlug(slug);
@@ -19,7 +21,11 @@ export async function ComponentDocPage({ locale, slug }: { locale: Locale; slug:
     const index = pageNames.indexOf(name);
     const previous = index > 0 ? pageNames[index - 1] : undefined;
     const next = index < pageNames.length - 1 ? pageNames[index + 1] : undefined;
-    const doc = componentDoc(name);
+    const doc = componentDoc(name, locale);
+    const specContent =
+      locale === 'en'
+        ? (content as Record<string, ComponentContent>)[name]
+        : undefined;
 
     return (
       <ComponentDoc
@@ -30,7 +36,14 @@ export async function ComponentDocPage({ locale, slug }: { locale: Locale; slug:
           code: doc.code,
           contract: readContract(name),
           api: await apiOf(name),
-          guidance: { whenToUse: doc.whenToUse, comparison: doc.comparison, related: doc.related }
+          guidance: { whenToUse: doc.whenToUse, comparison: doc.comparison, related: doc.related },
+          content: specContent ?? {
+            purpose: [],
+            behaviour: [],
+            a11y: [],
+            words: 0,
+            spec: null
+          }
         }}
         previous={previous}
         next={next}

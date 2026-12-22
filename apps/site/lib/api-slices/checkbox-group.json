@@ -366,28 +366,6 @@
       "prop": "orientation",
       "values": [
         {
-          "label": "vertical",
-          "args": {
-            "label": "Notify me about",
-            "options": [
-              {
-                "value": "mentions",
-                "label": "Mentions"
-              },
-              {
-                "value": "reviews",
-                "label": "Review requests"
-              },
-              {
-                "value": "releases",
-                "label": "Releases",
-                "disabled": true
-              }
-            ],
-            "orientation": "vertical"
-          }
-        },
-        {
           "label": "horizontal",
           "args": {
             "label": "Notify me about",
@@ -408,6 +386,28 @@
             ],
             "orientation": "horizontal"
           }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Notify me about",
+            "options": [
+              {
+                "value": "mentions",
+                "label": "Mentions"
+              },
+              {
+                "value": "reviews",
+                "label": "Review requests"
+              },
+              {
+                "value": "releases",
+                "label": "Releases",
+                "disabled": true
+              }
+            ],
+            "orientation": "vertical"
+          }
         }
       ]
     },
@@ -415,6 +415,28 @@
       "group": "States",
       "prop": "",
       "values": [
+        {
+          "label": "Error",
+          "args": {
+            "label": "Notify me about",
+            "options": [
+              {
+                "value": "mentions",
+                "label": "Mentions"
+              },
+              {
+                "value": "reviews",
+                "label": "Review requests"
+              },
+              {
+                "value": "releases",
+                "label": "Releases",
+                "disabled": true
+              }
+            ],
+            "error": "Something needs your attention."
+          }
+        },
         {
           "label": "Hint",
           "args": {
@@ -528,18 +550,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Error state or message; a truthy value sets `aria-invalid` on the fieldset."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Explicit error message; overrides a string `error` and is linked by `aria-describedby`."
     },
     {
       "name": "hint",
@@ -584,7 +598,7 @@
     {
       "name": "orientation",
       "kind": "prop",
-      "type": "'vertical' | 'horizontal'",
+      "type": "'horizontal' | 'vertical'",
       "required": false,
       "default": "'vertical'",
       "description": "Layout of the options: stacked (vertical, default) or a wrapping row (horizontal)."
@@ -604,10 +618,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | 'legend', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | 'legend', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLFieldSetElement>, 'onChange' | 'defaultValue'>, CheckboxGroupPartsProps"
+    "Omit<HTMLAttributes<HTMLFieldSetElement>, 'onChange' | 'defaultValue'>",
+    "CheckboxGroupPartsProps"
   ],
   "contract": {
     "tier": "A",

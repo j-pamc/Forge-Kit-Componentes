@@ -53,13 +53,12 @@
       }
     },
     {
-      "name": "WithErrorMessage",
+      "name": "WithErrorString",
       "args": {
         "label": "Project name",
         "hint": "Shown in the workspace list",
         "children": null,
-        "error": "Old message",
-        "errorMessage": "Use a name of at least 3 characters."
+        "error": "Use a name of at least 3 characters."
       }
     },
     {
@@ -127,21 +126,21 @@
       "prop": "orientation",
       "values": [
         {
-          "label": "vertical",
-          "args": {
-            "label": "Project name",
-            "hint": "Shown in the workspace list",
-            "children": null,
-            "orientation": "vertical"
-          }
-        },
-        {
           "label": "horizontal",
           "args": {
             "label": "Project name",
             "hint": "Shown in the workspace list",
             "children": null,
             "orientation": "horizontal"
+          }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Project name",
+            "hint": "Shown in the workspace list",
+            "children": null,
+            "orientation": "vertical"
           }
         }
       ]
@@ -150,6 +149,15 @@
       "group": "States",
       "prop": "",
       "values": [
+        {
+          "label": "Error",
+          "args": {
+            "label": "Project name",
+            "hint": "Shown in the workspace list",
+            "children": null,
+            "error": "Something needs your attention."
+          }
+        },
         {
           "label": "Required",
           "args": {
@@ -182,18 +190,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the field invalid; a string is also used as the visible error message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; marks the field invalid when not empty."
     },
     {
       "name": "required",
@@ -206,7 +206,7 @@
     {
       "name": "orientation",
       "kind": "prop",
-      "type": "'vertical' | 'horizontal'",
+      "type": "'horizontal' | 'vertical'",
       "required": false,
       "default": "'vertical'",
       "description": "Label above (`vertical`) or beside (`horizontal`) the control."
@@ -238,15 +238,15 @@
     {
       "name": "inputMode",
       "kind": "prop",
-      "type": "'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search'",
+      "type": "'text' | 'search' | 'none' | 'url' | 'tel' | 'email' | 'numeric' | 'decimal'",
       "required": false,
       "default": null,
-      "description": ""
+      "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
     },
     {
       "name": "texts",
       "kind": "prop",
-      "type": "{ required?: string }",
+      "type": "{ required?: string; }",
       "required": false,
       "default": null,
       "description": "Per-instance text overrides; context texts and built-in defaults apply to the keys you omit."
@@ -274,10 +274,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | FormFieldPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | FormFieldPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, FormFieldPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+    "FormFieldPartsProps"
   ],
   "contract": {
     "tier": "A",

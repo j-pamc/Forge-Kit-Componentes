@@ -9,7 +9,13 @@
       "`searchable` filters each list by label; the chosen order follows the order of `items`.",
       "The move arrows mirror in right-to-left so they keep pointing at the target pane."
     ],
-    "a11y": []
+    "a11y": [
+      "The group is named by `label`;",
+      "each listbox is named by its visible heading.",
+      "Options expose `aria-selected`, `aria-disabled` and a roving `tabIndex`, so one Tab stop enters a list and the arrow keys move inside it.",
+      "Disabled items are skipped by selection and by the move-all buttons.",
+      "A visually hidden `role=\"status\"` region announces how many items moved, keeping focus on the button that caused the change."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/transfer-list.css",
@@ -974,6 +980,81 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Team",
+            "availableLabel": "Available people",
+            "chosenLabel": "Team members",
+            "items": [
+              {
+                "id": "ada",
+                "label": "Ada Lovelace",
+                "description": "Staff engineer · Data platform"
+              },
+              {
+                "id": "alan",
+                "label": "Alan Turing",
+                "description": "Principal researcher · Applied AI"
+              },
+              {
+                "id": "grace",
+                "label": "Grace Hopper",
+                "description": "Engineering manager · Tooling"
+              },
+              {
+                "id": "linus",
+                "label": "Linus Torvalds",
+                "description": "Systems architect · Kernel"
+              },
+              {
+                "id": "margaret",
+                "label": "Margaret Hamilton",
+                "description": "Flight software lead · Reliability"
+              },
+              {
+                "id": "barbara",
+                "label": "Barbara Liskov",
+                "description": "Programming languages · Design"
+              },
+              {
+                "id": "katherine",
+                "label": "Katherine Johnson",
+                "description": "Analytics lead · Operations research"
+              },
+              {
+                "id": "edsger",
+                "label": "Edsger Dijkstra",
+                "description": "Distinguished engineer · Algorithms"
+              },
+              {
+                "id": "donald",
+                "label": "Donald Knuth",
+                "description": "Algorithm researcher · Performance"
+              },
+              {
+                "id": "radia",
+                "label": "Radia Perlman",
+                "description": "Network architect · Protocols"
+              },
+              {
+                "id": "frances",
+                "label": "Frances Allen",
+                "description": "Compiler optimiser · Parallelism"
+              },
+              {
+                "id": "tim",
+                "label": "Tim Berners-Lee",
+                "description": "Web standards lead · Open platforms"
+              }
+            ],
+            "defaultValue": [
+              "ada",
+              "grace"
+            ],
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Required",
           "args": {
             "label": "Team",
@@ -1218,18 +1299,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the group invalid; a string is also used as the visible message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over a string `error`."
     },
     {
       "name": "required",
@@ -1278,10 +1351,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | TransferListPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | TransferListPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, TransferListPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>",
+    "TransferListPartsProps"
   ],
   "contract": {
     "tier": "A",

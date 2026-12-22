@@ -54,7 +54,7 @@ function GanttPreview() {
   return (
     <Gantt
       label="Apollo release plan"
-      tasks={visibleTasks}
+      items={visibleTasks}
       scale={scale}
       onScaleChange={setScale}
       showProgress

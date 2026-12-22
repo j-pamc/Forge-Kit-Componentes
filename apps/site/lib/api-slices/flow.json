@@ -16,7 +16,11 @@
       "Switching `notation` keeps the model and selection; only shapes change.",
       "Editing never moves the camera: the view fits once, adding a node or connecting two of them does not refit, and a"
     ],
-    "a11y": []
+    "a11y": [
+      "The figure keeps the hidden text list (\"Check the receipt, leads to Valid?\").",
+      "In edit mode every action has a keyboard path and a polite status message (\"Added step Ship the goods\").",
+      "Each port has a name with the node and side, the toolbar is one tab stop with the arrows moving between its icon buttons, and reduced motion removes the port transitions."
+    ]
   },
   "css": null,
   "examples": [
@@ -800,168 +804,6 @@
       ]
     },
     {
-      "group": "Direction",
-      "prop": "direction",
-      "values": [
-        {
-          "label": "down",
-          "args": {
-            "label": "Expense approval",
-            "defaultValue": {
-              "version": 1,
-              "notation": "flowchart",
-              "name": "Expense approval",
-              "nodes": [
-                {
-                  "id": "start",
-                  "kind": "start",
-                  "label": "Receipt received"
-                },
-                {
-                  "id": "check",
-                  "kind": "process",
-                  "label": "Check the receipt"
-                },
-                {
-                  "id": "ok",
-                  "kind": "decision",
-                  "label": "Valid?"
-                },
-                {
-                  "id": "pay",
-                  "kind": "io",
-                  "label": "Send the payment"
-                },
-                {
-                  "id": "reject",
-                  "kind": "process",
-                  "label": "Ask for a new receipt"
-                },
-                {
-                  "id": "end",
-                  "kind": "end",
-                  "label": "Done"
-                }
-              ],
-              "edges": [
-                {
-                  "id": "e1",
-                  "from": "start",
-                  "to": "check"
-                },
-                {
-                  "id": "e2",
-                  "from": "check",
-                  "to": "ok"
-                },
-                {
-                  "id": "e3",
-                  "from": "ok",
-                  "to": "pay",
-                  "label": "yes"
-                },
-                {
-                  "id": "e4",
-                  "from": "ok",
-                  "to": "reject",
-                  "label": "no"
-                },
-                {
-                  "id": "e5",
-                  "from": "pay",
-                  "to": "end"
-                },
-                {
-                  "id": "e6",
-                  "from": "reject",
-                  "to": "check"
-                }
-              ]
-            },
-            "direction": "down"
-          }
-        },
-        {
-          "label": "right",
-          "args": {
-            "label": "Expense approval",
-            "defaultValue": {
-              "version": 1,
-              "notation": "flowchart",
-              "name": "Expense approval",
-              "nodes": [
-                {
-                  "id": "start",
-                  "kind": "start",
-                  "label": "Receipt received"
-                },
-                {
-                  "id": "check",
-                  "kind": "process",
-                  "label": "Check the receipt"
-                },
-                {
-                  "id": "ok",
-                  "kind": "decision",
-                  "label": "Valid?"
-                },
-                {
-                  "id": "pay",
-                  "kind": "io",
-                  "label": "Send the payment"
-                },
-                {
-                  "id": "reject",
-                  "kind": "process",
-                  "label": "Ask for a new receipt"
-                },
-                {
-                  "id": "end",
-                  "kind": "end",
-                  "label": "Done"
-                }
-              ],
-              "edges": [
-                {
-                  "id": "e1",
-                  "from": "start",
-                  "to": "check"
-                },
-                {
-                  "id": "e2",
-                  "from": "check",
-                  "to": "ok"
-                },
-                {
-                  "id": "e3",
-                  "from": "ok",
-                  "to": "pay",
-                  "label": "yes"
-                },
-                {
-                  "id": "e4",
-                  "from": "ok",
-                  "to": "reject",
-                  "label": "no"
-                },
-                {
-                  "id": "e5",
-                  "from": "pay",
-                  "to": "end"
-                },
-                {
-                  "id": "e6",
-                  "from": "reject",
-                  "to": "check"
-                }
-              ]
-            },
-            "direction": "right"
-          }
-        }
-      ]
-    },
-    {
       "group": "States",
       "prop": "",
       "values": [
@@ -1189,7 +1031,7 @@
       "type": "FlowNotation",
       "required": false,
       "default": null,
-      "description": "Which registry namespace supplies the fallback label (defaults to `notation`). @internal"
+      "description": "Which registry namespace supplies the fallback label (defaults to `notation`)."
     },
     {
       "name": "color",
@@ -1208,9 +1050,25 @@
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
     },
     {
+      "name": "controls",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows the zoom and fit buttons (default true)."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Height of the plot in pixels (default 360)."
+    },
+    {
       "name": "direction",
       "kind": "prop",
-      "type": "DiagramDirection",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramDirection",
       "required": false,
       "default": null,
       "description": "Main axis: down or right (default down)."
@@ -1232,14 +1090,6 @@
       "description": "Node height in svg units (default 56)."
     },
     {
-      "name": "controls",
-      "kind": "prop",
-      "type": "boolean",
-      "required": false,
-      "default": null,
-      "description": "Shows the zoom and fit buttons (default true)."
-    },
-    {
       "name": "minimap",
       "kind": "prop",
       "type": "boolean",
@@ -1250,7 +1100,7 @@
     {
       "name": "export",
       "kind": "prop",
-      "type": "boolean | DiagramExportFormat[]",
+      "type": "boolean | import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramExportFormat[]",
       "required": false,
       "default": null,
       "description": "Download buttons: true for SVG, PNG and JSON, or a list of formats (default false)."
@@ -1258,30 +1108,55 @@
     {
       "name": "exportable",
       "kind": "prop",
-      "type": "ComponentType<DiagramExportProps>",
+      "type": "ComponentType<import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram/export').DiagramExportProps>",
       "required": false,
       "default": null,
       "description": "Supplies the toolbar for `export`; pass `DiagramExporter` from `Diagram/export` to enable downloads."
     },
     {
-      "name": "height",
-      "kind": "prop",
-      "type": "number",
-      "required": false,
-      "default": null,
-      "description": "Height of the plot in pixels (default 360)."
-    },
-    {
       "name": "texts",
       "kind": "prop",
-      "type": "DiagramTexts",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramTexts",
       "required": false,
       "default": null,
       "description": "Overrides for the built-in texts."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit< FlowViewProps, | 'model' | 'errors' | 'warnings' | 'label' | 'execution' | 'onNodeMove' | 'fitKey' | 'selected' | 'onSelect' | 'onChange' | 'defaultValue' >, FlowPartsProps"
+    "Omit< FlowViewProps, | 'model' | 'errors' | 'warnings' | 'label' | 'execution' | 'onNodeMove' | 'fitKey' | 'selected' | 'onSelect' | 'onChange' | 'defaultValue' >",
+    "FlowPartsProps"
   ],
   "contract": {
     "tier": "C",

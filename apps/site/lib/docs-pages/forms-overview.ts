@@ -11,7 +11,7 @@ export const page: DocsPageDef = {
       title: 'Props every field shares',
       body: 'Input (with its multiline, password and masked modes), NumberInput, OTPInput, TagsInput, Select (with its multiple and editable modes), the date and time pickers, Slider, Rating, Switch, Checkbox (with its group mode), Radio and the groups take the same props for the same ideas. A conformance test renders each control and checks them.',
       bullets: [
-        'label, hint and error describe the field; error is true or a message, and errorMessage always carries text.',
+        'label, hint and error describe the field; error is true or a string message.',
         'required, disabled and readOnly are the three states; readOnly keeps the value selectable and focusable but not editable.',
         'name and id wire the control to a native form and to a label.',
         'The message, the hint and the control are linked with aria-describedby; a caller aria-describedby is kept next to the generated ids.'

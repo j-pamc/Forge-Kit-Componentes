@@ -358,7 +358,7 @@
     {
       "name": "classNames",
       "kind": "prop",
-      "type": "Partial<Record<ButtonPart | 'root', string>>",
+      "type": "Partial<Record<'root' | ButtonPart, string>>",
       "required": false,
       "default": null,
       "description": "Per-part class names: root, icon, label and spinner."
@@ -366,7 +366,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<ButtonPart | 'root', CSSProperties>>",
+      "type": "Partial<Record<'root' | ButtonPart, CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles: root, icon, label and spinner."
@@ -382,7 +382,7 @@
     {
       "name": "texts",
       "kind": "prop",
-      "type": "{ loading?: string }",
+      "type": "{ loading?: string; }",
       "required": false,
       "default": null,
       "description": "Per-instance text overrides; context texts and built-in defaults apply to the keys you omit."
@@ -394,10 +394,19 @@
       "required": false,
       "default": null,
       "description": "Content of the component."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'children'>, ButtonPartsProps"
+    "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'children'>",
+    "ButtonPartsProps"
   ],
   "contract": {
     "tier": "A",

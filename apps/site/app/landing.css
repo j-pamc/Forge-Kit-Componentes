@@ -4,7 +4,7 @@
   --landing-ember: var(--fkc-color-primary);
   --landing-ember-text: var(--fkc-color-primary-text);
   --landing-ember-wash: color-mix(in srgb, var(--fkc-color-primary) 9%, transparent);
-  --landing-stone: var(--fkc-p-neutral-50);
+  --landing-stone: var(--fkc-color-surface-sunken);
   display: flex;
   flex-direction: column;
   gap: clamp(var(--fkc-space-10), 6vw, var(--fkc-space-16));
@@ -377,7 +377,8 @@
 }
 
 .landing-final .landing-kicker,
-.landing-final > div > p:not(.landing-kicker) {
+.landing-final > div > p:not(.landing-kicker),
+.landing-final :is(h1, h2, h3, h4, h5, h6, .fkc-heading) {
   color: inherit;
 }
 

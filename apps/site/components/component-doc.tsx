@@ -19,6 +19,7 @@ import { ApiChapters } from './api-tables';
 import { ComponentPreview, ModePreview } from './component-preview';
 import { ExampleCode } from './example-code';
 import { A11yCallout, BuiltWith } from './component-meta';
+import { InlineMd } from './inline-md';
 
 interface TocItem {
   id: string;
@@ -34,6 +35,15 @@ const ModeView = ModePreview as unknown as ComponentType<{
   args?: unknown;
 }>;
 
+/** Spec-derived prose for one component page (TASK-063). */
+export interface ComponentContent {
+  purpose: string[];
+  behaviour: string[];
+  a11y: string[];
+  words: number;
+  spec: string | null;
+}
+
 /** What a page needs to document one component. */
 export interface MemberDoc {
   name: string;
@@ -44,6 +54,8 @@ export interface MemberDoc {
   api: ComponentApi | null;
   /** The guidance for this component, read on the server from the docs copy. */
   guidance: Pick<ComponentDocText, 'whenToUse' | 'comparison' | 'related'>;
+  /** Purpose, behaviour and a11y extracted from the component spec. */
+  content: ComponentContent;
 }
 
 export interface ComponentDocProps {
@@ -55,12 +67,14 @@ export interface ComponentDocProps {
 }
 
 export function ComponentDoc({ locale, member, previous, next }: ComponentDocProps) {
-  const { name, description, code, contract, api, guidance } = member;
+  const { name, description, code, contract, api, guidance, content } = member;
   // Keep the tab in sync when a client navigation changes the component.
   useEffect(() => {
     document.title = `${name} — ForgeKC`;
   }, [name]);
   const { t, base } = useSiteChrome();
+  const pt = locale === 'pt-AO';
+  const l = (en: string, ptText: string) => (pt ? ptText : en);
   const docs = `${base}/docs`;
   const group = groupOf(name);
   const componentHref = (item: string) => `${docs}/components/${componentSlug(item)}`;
@@ -87,15 +101,15 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
       : [];
   const replacesOf = (items: ComponentMode[]) => [...new Set(items.flatMap((mode) => mode.replaces))];
 
-  const [importCopied, setImportCopied] = useState(false);
+  const [importCopied, setImportCopiado] = useState(false);
   const [activeMode, setActiveMode] = useState<string | null>(null);
   const importPath = api?.entry ?? '@forgekc/react';
   const primitives = api?.contract?.primitives ?? [];
   const copyImport = async () => {
     try {
       await navigator.clipboard.writeText(importPath);
-      setImportCopied(true);
-      window.setTimeout(() => setImportCopied(false), 1500);
+      setImportCopiado(true);
+      window.setTimeout(() => setImportCopiado(false), 1500);
     } catch {
       /* clipboard unavailable */
     }
@@ -136,7 +150,7 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
           </Heading>
           {mode.replaces.length > 0 ? (
             <Text size="sm" color="muted">
-              Replaces: {mode.replaces.join(', ')}
+              {l('Replaces', 'Substitui')}: {mode.replaces.join(', ')}
             </Text>
           ) : null}
           {(() => {
@@ -169,19 +183,20 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
 
   /** The same sections, in document order, as library Scrollspy items. */
   const tocItems: TocItem[] = [];
-  if (whenToUse) tocItems.push({ id: 'when-to-use', label: 'When to use' });
-  tocItems.push({ id: 'preview', label: 'Preview' });
+  if (content.purpose.length > 0) tocItems.push({ id: 'about', label: l('About', 'Sobre') });
+  if (whenToUse) tocItems.push({ id: 'when-to-use', label: l('When to use', 'Quando usar') });
+  tocItems.push({ id: 'preview', label: l('Preview', 'Pré-visualização') });
   if (modes.length > 0) {
-    tocItems.push({ id: 'modes', label: 'Modes' });
+    tocItems.push({ id: 'modes', label: l('Modes', 'Modos') });
     for (const mode of modes) tocItems.push({ id: mode.id, label: mode.title, level: 2 });
   }
   if (parts.length > 0) {
-    tocItems.push({ id: 'sections', label: 'Sections' });
+    tocItems.push({ id: 'sections', label: l('Sections', 'Secções') });
     for (const part of parts) tocItems.push({ id: part.id, label: part.title, level: 2 });
   }
-  if (!hasMatrix) tocItems.push({ id: 'usage', label: 'Usage' });
+  if (!hasMatrix) tocItems.push({ id: 'usage', label: l('Usage', 'Utilização') });
   if (tocExamples.length > 0) {
-    tocItems.push({ id: 'examples', label: 'Variants and states' });
+    tocItems.push({ id: 'examples', label: l('Variants and states', 'Variantes e estados') });
     for (const example of tocExamples) {
       tocItems.push({ id: exampleId(example.name), label: exampleTitle(example.name), level: 2 });
     }
@@ -189,7 +204,9 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
   for (const group of api?.examples[0] ? matrix : []) {
     tocItems.push({ id: groupId(group.group), label: group.group });
   }
-  tocItems.push({ id: 'api', label: 'API' });
+  if (content.behaviour.length > 0) tocItems.push({ id: 'behaviour', label: l('Behaviour', 'Comportamento') });
+  if (content.a11y.length > 0) tocItems.push({ id: 'a11y', label: l('Accessibility', 'Acessibilidade') });
+  tocItems.push({ id: 'api', label: l('API', 'API') });
 
   return (
     <>
@@ -215,7 +232,12 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
             {name === 'Form' || name === 'FormField' ? (
               <>
                 {' '}
-                <Link href={`${docs}/forms`}>Read the Forms guide: fields, Form and FormField explained.</Link>
+                <Link href={`${docs}/forms`}>
+                  {l(
+                    'Read the Forms guide: fields, Form and FormField explained.',
+                    'Leia o guia de Formulários: campos, Form e FormField explicados.'
+                  )}
+                </Link>
               </>
             ) : null}
           </Text>
@@ -231,26 +253,47 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
                   icon={<Icon name={importCopied ? 'check' : 'copy'} size="sm" />}
                   onClick={() => void copyImport()}
                 >
-                  {importCopied ? 'Copied' : 'Copy'}
+                  {importCopied ? l('Copied', 'Copiado') : l('Copy', 'Copiar')}
                 </Button>
                 <span className="fkc-visually-hidden" role="status">
-                  {importCopied ? 'Copied' : ''}
+                  {importCopied ? l('Copied', 'Copiado') : ''}
                 </span>
               </dd>
             </div>
           </dl>
         </header>
 
+        {content.purpose.length > 0 ? (
+          <section id="about" className="site-docs-section">
+            <Heading level={2}>{l('About', 'Sobre')} {name}</Heading>
+            {content.purpose.map((paragraph, index) => (
+              <Text key={index}>
+                <InlineMd text={paragraph} />
+              </Text>
+            ))}
+            {content.spec ? (
+              <Text size="sm" color="muted">
+                {l('Full contract', 'Contrato completo')}: <code>{content.spec}</code>
+              </Text>
+            ) : null}
+          </section>
+        ) : null}
+
         {whenToUse || comparison || related.length > 0 ? (
           <section id="when-to-use" className="site-docs-section">
-            <Heading level={2}>When to use</Heading>
+            <Heading level={2}>{l('When to use', 'Quando usar')}</Heading>
             {whenToUse ? <Text>{whenToUse}</Text> : null}
             {comparison ? (
-              <div className="site-api-scroll" role="region" aria-label="When to use" tabIndex={0}>
+              <div
+                className="site-api-scroll"
+                role="region"
+                aria-label={l('When to use', 'Quando usar')}
+                tabIndex={0}
+              >
                 <table className="site-api-table">
                   <thead>
                     <tr>
-                      <th scope="col">Question</th>
+                      <th scope="col">{l('Question', 'Pergunta')}</th>
                       <th scope="col">{comparison.headers[0]}</th>
                       <th scope="col">{comparison.headers[1]}</th>
                     </tr>
@@ -269,7 +312,7 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
             ) : null}
             {related.length > 0 ? (
               <Text size="sm" color="muted">
-                Related:{' '}
+                {l('Related', 'Relacionados')}:{' '}
                 {related.map((item, index) => (
                   <span key={item}>
                     {index > 0 ? ', ' : ''}
@@ -282,13 +325,13 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
         ) : null}
 
         <section id="preview" className="site-docs-section">
-          <Heading level={2}>Preview</Heading>
+          <Heading level={2}>{l('Preview', 'Pré-visualização')}</Heading>
           <Preview name={name} fallback={firstExample?.args} />
         </section>
 
         {modes.length > 0 ? (
           <section id="modes" className="site-docs-section">
-            <Heading level={2}>Modes</Heading>
+            <Heading level={2}>{l('Modes', 'Modos')}</Heading>
             <Text color="muted">
               One component covers every form below, so there is one page and one import to learn.
             </Text>
@@ -304,22 +347,30 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
 
         {parts.length > 0 ? (
           <section id="sections" className="site-docs-section">
-            <Heading level={2}>Sections</Heading>
+            <Heading level={2}>{l('Sections', 'Secções')}</Heading>
             <Text color="muted">
-              These parts ship with the component and are documented here instead of on a page of their own.
+              {l(
+                'These parts ship with the component and are documented here instead of on a page of their own.',
+                'Estas partes acompanham o componente e são documentadas aqui em vez de terem uma página própria.'
+              )}
             </Text>
             <Text size="sm">
-              <strong>Replaces:</strong> {replacesOf(parts).join(', ')}
+              <strong>{l('Replaces', 'Substitui')}:</strong> {replacesOf(parts).join(', ')}
             </Text>
-            {modeButtons(parts, `${name} sections`)}
+            {modeButtons(parts, `${name} ${l('sections', 'secções')}`)}
             {modeList(parts)}
           </section>
         ) : null}
 
         {hasMatrix ? null : (
           <section id="usage" className="site-docs-section">
-            <Heading level={2}>Usage</Heading>
-            <Text color="muted">Copy this snippet into your app and change the props you need.</Text>
+            <Heading level={2}>{l('Usage', 'Utilização')}</Heading>
+            <Text color="muted">
+              {l(
+                'Copy this snippet into your app and change the props you need.',
+                'Copie este exemplo para a sua aplicação e altere as props de que precisa.'
+              )}
+            </Text>
             <ExampleCode
               component={name}
               code={singleExample ? code : firstExample ? exampleCode(name, firstExample.args) : code}
@@ -335,21 +386,57 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
           <ComponentMatrix component={name} groups={matrix} base={firstExample.args} />
         ) : null}
 
+        {content.behaviour.length > 0 ? (
+          <section id="behaviour" className="site-docs-section">
+            <Heading level={2}>{l('Behaviour', 'Comportamento')}</Heading>
+            <Text color="muted">
+              {l(
+                'The testable rules from the component contract.',
+                'As regras testáveis do contrato do componente.'
+              )}
+            </Text>
+            <ul className="site-docs-list">
+              {content.behaviour.map((rule, index) => (
+                <li key={index}>
+                  <Text>
+                    <InlineMd text={rule} />
+                  </Text>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {content.a11y.length > 0 ? (
+          <section id="a11y" className="site-docs-section">
+            <Heading level={2}>{l('Accessibility', 'Acessibilidade')}</Heading>
+            <ul className="site-docs-list">
+              {content.a11y.map((item, index) => (
+                <li key={index}>
+                  <Text>
+                    <InlineMd text={item} />
+                  </Text>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <section id="api" className="site-docs-section">
           <Heading level={2}>API</Heading>
           <div className="site-technical">
             <Heading level={3} size="sm">
-              Technical details
+              {l('Technical details', 'Detalhes técnicos')}
             </Heading>
-            <dl className="site-meta" aria-label="Technical details">
+            <dl className="site-meta" aria-label={l('Technical details', 'Detalhes técnicos')}>
               <div>
-                <dt>CSS layer</dt>
+                <dt>{l('CSS layer', 'Camada CSS')}</dt>
                 <dd>
                   <code>fkc.components</code>
                 </dd>
               </div>
               <div>
-                <dt>Primitives</dt>
+                <dt>{l('Primitives', 'Primitivas')}</dt>
                 <dd>{primitives.length === 0 ? 'none' : `${primitives.length}: ${primitives.join(', ')}`}</dd>
               </div>
             </dl>
@@ -358,11 +445,14 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
           <ApiChapters component={name} api={api} contract={contract} baseKeys={Object.keys(firstExample?.args ?? {})} />
         </section>
 
-        <nav className="site-docs-pager" aria-label="Component navigation">
+        <nav
+          className="site-docs-pager"
+          aria-label={l('Component navigation', 'Navegação de componentes')}
+        >
           {previous ? (
             <Link className="site-docs-pager__item" href={componentHref(previous)}>
               <Text as="span" size="xs" color="muted">
-                Previous
+                {l('Previous', 'Anterior')}
               </Text>
               <span className="site-docs-pager__label">
                 <Icon name="arrow-left" size="sm" />
@@ -375,7 +465,7 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
           {next ? (
             <Link className="site-docs-pager__item site-docs-pager__item--end" href={componentHref(next)}>
               <Text as="span" size="xs" color="muted">
-                Next
+                {l('Next', 'Seguinte')}
               </Text>
               <span className="site-docs-pager__label">
                 <Text as="span">{next}</Text>
@@ -393,8 +483,8 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
 
       <Scrollspy
         className="site-on-this-page"
-        label="On this page"
-        title="On this page"
+        label={l('On this page', 'Nesta página')}
+        title={l('On this page', 'Nesta página')}
         items={tocItems}
         sticky
         collapsible

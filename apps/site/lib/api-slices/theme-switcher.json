@@ -13,7 +13,13 @@
       "The segmented indicator slides with the spring easing; the selected sun turns and scales, the moon rotates in, and hovering/pressing the segments gives feedback. The menu items show the same mode icons and a check mark on the active option.",
       "The page theme change has no harsh flash. When `document.startViewTransition` exists, the new root snapshot is revealed by a circular `clip-path` animation centred on the activated control (coordinates are written on `<html>` as `--fkc-theme-reveal-x/y`). Otherwise a temporary `fkc-theme-transition` class on `<html>` cross-fades `background-color`, `color` and `border-color` for 200 ms and is then removed. Under `prefers-reduced-motion: reduce` or with `animation={false}` both paths are skipped and the switch is instant."
     ],
-    "a11y": []
+    "a11y": [
+      "The segmented control and each optional axis expose named radiogroups with roving focus and arrow-key selection;",
+      "the indicator is `aria-hidden`.",
+      "Every icon-only segment, toggle and menu trigger has an accessible name from the registry, and tooltips may name segments as well.",
+      "The toggle names the next mode in its accessible name.",
+      "The choice never relies on color alone: the selected mode is announced through `aria-checked` or `menuitemradio`."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/theme-switcher.css",
@@ -480,10 +486,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ThemeSwitcherPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ThemeSwitcherPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, ThemeSwitcherPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>",
+    "ThemeSwitcherPartsProps"
   ],
   "contract": {
     "tier": "A",

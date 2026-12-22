@@ -33,7 +33,15 @@
       "`Shift+F10` and the ContextMenu key open the menu at the caret through a real `contextmenu` event. Escape closes it, focuses the editable region and restores the saved range.",
       "In `readOnly` mode the menu contains only Copy and Select all. Copy works on the rendered content; Select all selects the whole read-only region through a DOM range."
     ],
-    "a11y": []
+    "a11y": [
+      "The visible label is associated with the editable region through `aria-labelledby`/`id`;",
+      "an app editor can pick up the same label through `labelId`.",
+      "Hint and error text are announced through `aria-describedby`, while `aria-invalid` marks the invalid state.",
+      "The toolbar is a named toolbar with pressed states, and task-list checkboxes expose `role=\"checkbox\"` and `aria-checked`.",
+      "Read-only content stays in the accessibility tree as a non-editable textbox.",
+      "The image Popover is a named dialog with APG tabs, the image toolbar is a named toolbar, and size/alignment buttons expose `aria-pressed`.",
+      "Upload errors are announced through `role=\"alert\"`, and the upload progress is a `role=\"status\"` message."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/rich-text-editor.css",
@@ -180,6 +188,14 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Notes",
+            "defaultValue": "<h2>Release notes</h2><p>The editor now formats <strong>rich text</strong> on its own and keeps <a href=\"https://forgekc.dev\" target=\"_blank\" rel=\"noopener noreferrer\">safe links</a> intact.</p><ul><li>Built-in editing engine</li><li>Paste normalisation</li><li>Task lists with checkboxes</li></ul>",
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Disabled",
           "args": {
             "label": "Notes",
@@ -250,18 +266,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the editor invalid; a string is also used as the message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the error string."
     },
     {
       "name": "disabled",
@@ -290,15 +298,15 @@
     {
       "name": "toolbar",
       "kind": "slot",
-      "type": "(string | string[])[] | false | ReactNode",
+      "type": "ReactNode | (string | string[])[]",
       "required": false,
       "default": null,
-      "description": "Command names, or groups of command names, in toolbar order; `false` hides it. A React node is still accepted as a custom toolbar slot."
+      "description": "Command names, or groups of command names, in toolbar order; `false` hides it.\nA React node is still accepted as a custom toolbar slot."
     },
     {
       "name": "minHeight",
       "kind": "prop",
-      "type": "number | string",
+      "type": "string | number",
       "required": false,
       "default": null,
       "description": "Minimum height of the content area (number = px). Default: 160px."
@@ -306,7 +314,7 @@
     {
       "name": "maxHeight",
       "kind": "prop",
-      "type": "number | string",
+      "type": "string | number",
       "required": false,
       "default": null,
       "description": "Maximum height of the frame (number = px). When set, only the content scrolls."
@@ -346,10 +354,10 @@
     {
       "name": "onImageUpload",
       "kind": "event",
-      "type": "(file: File) => Promise<{ src: string; alt?: string }>",
+      "type": "(file: File) => Promise<{ src: string; alt?: string; }>",
       "required": false,
       "default": null,
-      "description": "Persists an uploaded image and returns the durable URL to insert. Without it, images use object URLs that only live while the editor is mounted."
+      "description": "Persists an uploaded image and returns the durable URL to insert.\nWithout it, images use object URLs that only live while the editor is mounted."
     },
     {
       "name": "onSave",
@@ -382,10 +390,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | RichTextEditorPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | RichTextEditorPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'children'>, RichTextEditorPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'children'>",
+    "RichTextEditorPartsProps"
   ],
   "contract": {
     "tier": "A",

@@ -29,7 +29,7 @@ const CODE = {
 <Button loading>Saving</Button>`,
   planning: `<Kanban
   columns={columns}
-  cards={cards}
+  items={cards}
   onMove={(move) => setCards(apply(cards, move))}
 />`
 };
@@ -120,7 +120,7 @@ function ButtonsDemo() {
 function PlanningDemo() {
   const [cards, setCards] = useState(INITIAL);
   return (
-    <Kanban label="Sprint board" columns={COLUMNS} cards={cards} onMove={(move) => setCards((all) => applyMove(all, move))} />
+    <Kanban label="Sprint board" columns={COLUMNS} items={cards} onMove={(move) => setCards((all) => applyMove(all, move))} />
   );
 }
 

@@ -304,7 +304,7 @@
     {
       "name": "initialFocus",
       "kind": "prop",
-      "type": "RefObject<HTMLElement | null>",
+      "type": "RefObject<HTMLElement>",
       "required": false,
       "default": null,
       "description": "Element focused when the drawer opens."
@@ -312,7 +312,7 @@
     {
       "name": "returnFocus",
       "kind": "prop",
-      "type": "RefObject<HTMLElement | null>",
+      "type": "RefObject<HTMLElement>",
       "required": false,
       "default": null,
       "description": "Element focused on close (default: the opener)."
@@ -364,6 +364,54 @@
       "required": false,
       "default": null,
       "description": "Content of the component."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Extra class names for the root element."
+    },
+    {
+      "name": "style",
+      "kind": "prop",
+      "type": "CSSProperties",
+      "required": false,
+      "default": null,
+      "description": "Inline styles for the root element."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | DrawerPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | DrawerPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [

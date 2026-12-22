@@ -751,7 +751,7 @@
     {
       "name": "classNames",
       "kind": "prop",
-      "type": "Partial<Record<TabsPart | 'root', string>>",
+      "type": "Partial<Record<'root' | TabsPart, string>>",
       "required": false,
       "default": null,
       "description": "Per-part class names: root, viewport, list, scroll, tab, icon, label, badge, dirty, close, item, panel and add."
@@ -759,7 +759,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<TabsPart | 'root', CSSProperties>>",
+      "type": "Partial<Record<'root' | TabsPart, CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles; `root` targets the root element."
@@ -771,10 +771,19 @@
       "required": false,
       "default": null,
       "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange' | 'defaultValue'>, TabsPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange' | 'defaultValue'>",
+    "TabsPartsProps"
   ],
   "contract": {
     "tier": "A",

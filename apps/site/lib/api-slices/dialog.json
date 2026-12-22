@@ -264,19 +264,19 @@
       "prop": "tone",
       "values": [
         {
-          "label": "default",
-          "args": {
-            "title": "Edit project",
-            "children": "Change the project name and save.",
-            "tone": "default"
-          }
-        },
-        {
           "label": "danger",
           "args": {
             "title": "Edit project",
             "children": "Change the project name and save.",
             "tone": "danger"
+          }
+        },
+        {
+          "label": "neutral",
+          "args": {
+            "title": "Edit project",
+            "children": "Change the project name and save.",
+            "tone": "neutral"
           }
         }
       ]
@@ -342,7 +342,7 @@
     {
       "name": "initialFocus",
       "kind": "prop",
-      "type": "RefObject<HTMLElement | null>",
+      "type": "RefObject<HTMLElement>",
       "required": false,
       "default": null,
       "description": "Element focused when the dialog opens (default: the first focusable, or cancel for alertdialog)."
@@ -350,7 +350,7 @@
     {
       "name": "returnFocus",
       "kind": "prop",
-      "type": "RefObject<HTMLElement | null>",
+      "type": "RefObject<HTMLElement>",
       "required": false,
       "default": null,
       "description": "Element focused on close (default: the opener)."
@@ -470,9 +470,9 @@
     {
       "name": "tone",
       "kind": "prop",
-      "type": "'default' | 'danger'",
+      "type": "'danger' | 'neutral'",
       "required": false,
-      "default": "'default'",
+      "default": "'neutral'",
       "description": "`danger` marks the alertdialog and the confirm button as destructive."
     },
     {
@@ -498,10 +498,43 @@
       "required": false,
       "default": null,
       "description": "Overrides for the alertdialog texts (provider key: `alertDialog.error`)."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | DialogPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | DialogPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDialogElement>, 'title' | 'role' | 'onCancel'>, DialogPartsProps"
+    "Omit<HTMLAttributes<HTMLDialogElement>, 'title' | 'role' | 'onCancel'>",
+    "DialogPartsProps"
   ],
   "contract": {
     "tier": "A",

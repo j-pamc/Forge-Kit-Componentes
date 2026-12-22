@@ -13,7 +13,12 @@
       "`input` renders a `role=\"spinbutton\"` field beside the track: `true` shows two for a range,",
       "Marks, the allowed-values list and the numeric fields never bypass `disabled` or the range"
     ],
-    "a11y": []
+    "a11y": [
+      "Two thumbs in a range stay ordered and each announces its own value and bound;",
+      "every control is reachable and operable with the keyboard;",
+      "disabled sliders remove the thumbs from the tab order and ignore pointer input;",
+      "the value text is visual only and never announced as a live region."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/slider.css",
@@ -86,8 +91,7 @@
       "args": {
         "label": "Volume",
         "defaultValue": 40,
-        "error": "Choose a value between 0 and 100",
-        "errorMessage": "The value is outside the allowed range."
+        "error": "The value is outside the allowed range."
       }
     },
     {
@@ -283,6 +287,14 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Volume",
+            "defaultValue": 40,
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Full width",
           "args": {
             "label": "Volume",
@@ -425,18 +437,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the field invalid; a string is also used as the visible message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the `error` string."
     },
     {
       "name": "fullWidth",
@@ -461,10 +465,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | SliderPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | SliderPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>, SliderPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'value'>",
+    "SliderPartsProps"
   ],
   "contract": {
     "tier": "A",

@@ -15,7 +15,14 @@
       "**Popup options:** the minutes column uses `step` (for example 5 or 15); `min`/`max` disable any item whose complete time would fall outside the bounds; a `timePicker.now` button selects the current time, rounded down to the minute step.",
       "**Sync:** typing in the segments still works when the popup is closed; reopening reflects the segments. A disabled or read-only picker has a disabled, non-opening clock button."
     ],
-    "a11y": []
+    "a11y": [
+      "The group is named by `label` or the `timePicker.group` text.",
+      "Every segment is a `spinbutton` with an accessible name from the message registry and value attributes.",
+      "The popup is a dialog named by the field label (`timePicker.group` when absent) containing labelled listboxes;",
+      "options expose `aria-selected` and `aria-disabled`, and disabled items are skipped by the arrow keys.",
+      "Invalid and disabled states are exposed through `aria-invalid`, `aria-disabled` and the group's data attributes.",
+      "Hint and error text are linked with `aria-describedby`."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/time-picker.css",
@@ -233,6 +240,14 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Start time",
+            "defaultValue": "09:30",
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Full width",
           "args": {
             "label": "Start time",
@@ -295,7 +310,7 @@
     {
       "name": "value",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Controlled time as HH:mm or HH:mm:ss, or null when empty."
@@ -303,7 +318,7 @@
     {
       "name": "defaultValue",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": "null",
       "description": "Initial time when the field is uncontrolled."
@@ -335,18 +350,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the field invalid; a string is also used as the message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the `error` string."
     },
     {
       "name": "fullWidth",
@@ -451,10 +458,43 @@
       "required": false,
       "default": null,
       "description": "Overrides for the segment and clear labels (T1219)."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | TimePickerPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | TimePickerPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'>, TimePickerPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'>",
+    "TimePickerPartsProps"
   ],
   "contract": {
     "tier": "B",

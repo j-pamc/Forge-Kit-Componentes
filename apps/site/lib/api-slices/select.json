@@ -561,6 +561,28 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Priority",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High",
+                "disabled": true
+              }
+            ],
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Disabled",
           "args": {
             "label": "Priority",
@@ -631,25 +653,9 @@
   ],
   "props": [
     {
-      "name": "color",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Text color for the trigger value: a token name (`--my-token`), `var(--my-token)` or any CSS color."
-    },
-    {
-      "name": "background",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Surface color for the trigger: a token name (`--my-token`), `var(--my-token)` or any CSS color."
-    },
-    {
       "name": "multiple",
       "kind": "prop",
-      "type": "false",
+      "type": "boolean",
       "required": false,
       "default": "false",
       "description": "chips in the trigger with `+N` overflow and clear-all; selects several values; selecting keeps the list open"
@@ -657,7 +663,7 @@
     {
       "name": "value",
       "kind": "prop",
-      "type": "string",
+      "type": "string | string[]",
       "required": false,
       "default": null,
       "description": ""
@@ -665,7 +671,7 @@
     {
       "name": "defaultValue",
       "kind": "prop",
-      "type": "string",
+      "type": "string | string[]",
       "required": false,
       "default": null,
       "description": ""
@@ -673,10 +679,10 @@
     {
       "name": "onChange",
       "kind": "event",
-      "type": "(value: string | undefined) => void",
+      "type": "((value: string | undefined) => void) | ((value: string[]) => void)",
       "required": false,
       "default": null,
-      "description": "Receives the value (or the edited text in editable mode), not the event."
+      "description": "Receives the value (or the edited text in editable mode), not the event.\nReceives the next selected values, not the event."
     },
     {
       "name": "fullWidth",
@@ -700,7 +706,7 @@
       "type": "string",
       "required": false,
       "default": null,
-      "description": "The search text of `editable` + `multiple` (where `value` holds the selected values). Controlled equivalent of the text the user types in the trigger."
+      "description": "The search text of `editable` + `multiple` (where `value` holds the selected values).\nControlled equivalent of the text the user types in the trigger."
     },
     {
       "name": "defaultSearchValue",
@@ -748,7 +754,7 @@
       "type": "string",
       "required": false,
       "default": null,
-      "description": "Overrides the empty and no-results text in every mode (`emptyMessage` remains the editable alias)."
+      "description": "Overrides the empty and no-results text in every mode."
     },
     {
       "name": "groupBy",
@@ -761,7 +767,7 @@
     {
       "name": "renderOption",
       "kind": "slot",
-      "type": "( option: SelectOption, state: { selected: boolean; active: boolean; disabled: boolean; query?: string } ) => ReactNode",
+      "type": "(option: SelectOption, state: { selected: boolean; active: boolean; disabled: boolean; query?: string; }) => ReactNode",
       "required": false,
       "default": null,
       "description": "Full control over the option row content. The row keeps its role, state and click handling."
@@ -780,7 +786,7 @@
       "type": "boolean",
       "required": false,
       "default": null,
-      "description": "Shows a search field above the options. Defaults to true when there are more than 10 options. Filtering is accent-insensitive over label, description and keywords."
+      "description": "Shows a search field above the options. Defaults to true when there are more than 10 options.\nFiltering is accent-insensitive over label, description and keywords."
     },
     {
       "name": "editable",
@@ -788,7 +794,7 @@
       "type": "boolean",
       "required": false,
       "default": "false",
-      "description": "Turns the trigger into a text input (Combobox mode): local filtering, or a remote source through `onSearch`. With `multiple`, the input doubles as the chip entry field."
+      "description": "Turns the trigger into a text input (Combobox mode): local filtering, or a remote source\nthrough `onSearch`. With `multiple`, the input doubles as the chip entry field."
     },
     {
       "name": "creatable",
@@ -812,7 +818,7 @@
       "type": "boolean",
       "required": false,
       "default": null,
-      "description": "Closes the popup after a selection. Defaults to true in single mode and false in multiple mode, where toggling rows keeps the list open."
+      "description": "Closes the popup after a selection. Defaults to true in single mode and false in\nmultiple mode, where toggling rows keeps the list open."
     },
     {
       "name": "onSearch",
@@ -853,14 +859,6 @@
       "required": false,
       "default": null,
       "description": "Fires when an option is picked (editable and multiple modes)."
-    },
-    {
-      "name": "emptyMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Overrides the editable no-matches text."
     },
     {
       "name": "native",
@@ -913,18 +911,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the field invalid; a string is also used as the message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message (overrides a string `error`)."
     },
     {
       "name": "size",
@@ -977,7 +967,7 @@
     {
       "name": "virtual",
       "kind": "prop",
-      "type": "boolean | number",
+      "type": "number | boolean",
       "required": false,
       "default": null,
       "description": "Window the options (only visible rows in the DOM). `true` or a number = minimum option count; default 100; `false` disables. Ignored with groups."
@@ -1021,14 +1011,6 @@
       "required": false,
       "default": null,
       "description": "Maximum number of selected values in multiple mode; further options become disabled."
-    },
-    {
-      "name": "max",
-      "kind": "prop",
-      "type": "number",
-      "required": false,
-      "default": null,
-      "description": "Alias of `maxSelections`, for a compact multiple Select (`max={3}`)."
     },
     {
       "name": "selectAll",

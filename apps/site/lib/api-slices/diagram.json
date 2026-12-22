@@ -16,7 +16,12 @@
       "**Moving nodes (V4b).** With `onNodeMove`, dragging a node (after 3 px) calls it with the new top-left corner in svg units (the pointer distance divided by the scale), and the click that ends a drag does not select; `Alt` with an arrow on a focused node calls it 8 units away, `Alt` with `Shift` 32. The svg gets `data-fkc-movable`. The caller owns the positions (the manual layout) and the drag never pans the view. Without `onNodeMove` none of this exists and `Alt` with an arrow keeps moving the focus. With `fitKey`, the view is fitted again only when that key changes, not on every layout change, so a node that moves does not move the view.",
       "Under `prefers-reduced-motion: reduce` there is no transition on the view; under `forced-colors: active` nodes and lines use system colours and keep a border."
     ],
-    "a11y": []
+    "a11y": [
+      "The diagram is a named group;",
+      "its meaning lives in the hidden list, so a screen reader user gets every node and its connections in reading order without the drawing.",
+      "Every pointer action has a keyboard or button equivalent (WCAG 2.5.7).",
+      "Status is always text (badge), never colour alone."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/diagram.css",

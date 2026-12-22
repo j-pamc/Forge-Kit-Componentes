@@ -54,6 +54,14 @@
       "description": "Draws with this notation while keeping the model's own (default: the model's notation)."
     },
     {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Id of the selected node (controlled)."
+    },
+    {
       "name": "onSelect",
       "kind": "event",
       "type": "(id: string | null) => void",

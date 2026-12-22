@@ -412,10 +412,19 @@
       "required": false,
       "default": null,
       "description": "Drops the fkc-* classes (data-* and ARIA stay)."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange' | 'defaultValue'>, AccordionPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange' | 'defaultValue'>",
+    "AccordionPartsProps"
   ],
   "contract": {
     "tier": "A",

@@ -10,7 +10,13 @@
       "IME composition must not advance focus.",
       "`onComplete` is not called for a code already complete at mount, only when a change completes it; a disabled field does not submit its code."
     ],
-    "a11y": []
+    "a11y": [
+      "A single group exposes the accessible name;",
+      "every box has its own position label (`Digit n of N`), so screen-reader users know where they are.",
+      "Invalid state is exposed with `aria-invalid` and the error message is linked through `aria-describedby`;",
+      "disabled is exposed on the group and on every box.",
+      "Masked boxes still keep the position labels."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/otpinput.css",
@@ -191,6 +197,14 @@
       "prop": "",
       "values": [
         {
+          "label": "Error",
+          "args": {
+            "label": "Verification code",
+            "length": 6,
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Hint",
           "args": {
             "label": "Verification code",
@@ -309,18 +323,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the group invalid; a string is also used as the message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the `error` string."
     },
     {
       "name": "hint",
@@ -385,10 +391,43 @@
       "required": false,
       "default": null,
       "description": "Accessible text overrides."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | OTPInputPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | OTPInputPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'>, OTPInputPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'>",
+    "OTPInputPartsProps"
   ],
   "contract": {
     "tier": "A",

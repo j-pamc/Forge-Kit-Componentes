@@ -366,29 +366,6 @@
       "prop": "orientation",
       "values": [
         {
-          "label": "vertical",
-          "args": {
-            "label": "Plan",
-            "defaultValue": "basic",
-            "options": [
-              {
-                "value": "basic",
-                "label": "Basic"
-              },
-              {
-                "value": "pro",
-                "label": "Pro"
-              },
-              {
-                "value": "team",
-                "label": "Team",
-                "disabled": true
-              }
-            ],
-            "orientation": "vertical"
-          }
-        },
-        {
           "label": "horizontal",
           "args": {
             "label": "Plan",
@@ -410,6 +387,29 @@
             ],
             "orientation": "horizontal"
           }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Plan",
+            "defaultValue": "basic",
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team",
+                "disabled": true
+              }
+            ],
+            "orientation": "vertical"
+          }
         }
       ]
     },
@@ -417,6 +417,29 @@
       "group": "States",
       "prop": "",
       "values": [
+        {
+          "label": "Error",
+          "args": {
+            "label": "Plan",
+            "defaultValue": "basic",
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team",
+                "disabled": true
+              }
+            ],
+            "error": "Something needs your attention."
+          }
+        },
         {
           "label": "Hint",
           "args": {
@@ -533,18 +556,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the group invalid; a string also becomes the message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Message shown when invalid; takes precedence over a string `error`."
     },
     {
       "name": "hint",
@@ -589,7 +604,7 @@
     {
       "name": "orientation",
       "kind": "prop",
-      "type": "'vertical' | 'horizontal'",
+      "type": "'horizontal' | 'vertical'",
       "required": false,
       "default": "'vertical'",
       "description": "Layout of the options: stacked (vertical, default) or a wrapping row (horizontal)."
@@ -609,10 +624,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | RadioGroupPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | RadioGroupPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLFieldSetElement>, 'onChange' | 'defaultValue'>, RadioGroupPartsProps"
+    "Omit<HTMLAttributes<HTMLFieldSetElement>, 'onChange' | 'defaultValue'>",
+    "RadioGroupPartsProps"
   ],
   "contract": {
     "tier": "A",

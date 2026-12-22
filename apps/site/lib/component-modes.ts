@@ -294,63 +294,63 @@ import { FlowEditorView } from '@forgekc/react/flow-editor';
       title: 'Day scale',
       replaces: [],
       example: 'DayScale',
-      migration: '<Gantt label="Sprint plan" defaultScale="day" tasks={tasks} />'
+      migration: '<Gantt label="Sprint plan" defaultScale="day" items={tasks} />'
     },
     {
       id: 'week',
       title: 'Week scale',
       replaces: [],
       example: 'WeekScale',
-      migration: '<Gantt label="Release plan" defaultScale="week" tasks={tasks} />'
+      migration: '<Gantt label="Release plan" defaultScale="week" items={tasks} />'
     },
     {
       id: 'month',
       title: 'Month scale',
       replaces: [],
       example: 'MonthScale',
-      migration: '<Gantt label="Roadmap" defaultScale="month" tasks={tasks} />'
+      migration: '<Gantt label="Roadmap" defaultScale="month" items={tasks} />'
     },
     {
       id: 'quarter',
       title: 'Quarter scale',
       replaces: [],
       example: 'QuarterScale',
-      migration: '<Gantt label="Roadmap" defaultScale="quarter" tasks={tasks} />'
+      migration: '<Gantt label="Roadmap" defaultScale="quarter" items={tasks} />'
     },
     {
       id: 'year',
       title: 'Year scale',
       replaces: [],
       example: 'YearScale',
-      migration: '<Gantt label="Portfolio" defaultScale="year" tasks={tasks} />'
+      migration: '<Gantt label="Portfolio" defaultScale="year" items={tasks} />'
     },
     {
       id: 'dependencies',
       title: 'Dependencies',
       replaces: [],
       example: 'Dependencies',
-      migration: '<Gantt tasks={tasks} onDependencyCreate={addLink} />'
+      migration: '<Gantt items={tasks} onDependencyCreate={addLink} />'
     },
     {
       id: 'critical-path',
       title: 'Critical path',
       replaces: [],
       example: 'CriticalPath',
-      migration: '<Gantt showCritical calendar={{ workingDays: [1, 2, 3, 4, 5], holidays }} tasks={tasks} />'
+      migration: '<Gantt showCritical calendar={{ workingDays: [1, 2, 3, 4, 5], holidays }} items={tasks} />'
     },
     {
       id: 'milestones',
       title: 'Milestones',
       replaces: [],
       example: 'Milestones',
-      migration: '<Gantt tasks={[{ id: \'launch\', name: \'Public launch\', start: \'2026-12-16\', end: \'2026-12-16\', milestone: true }]} />'
+      migration: '<Gantt items={[{ id: \'launch\', name: \'Public launch\', start: \'2026-12-16\', end: \'2026-12-16\', milestone: true }]} />'
     },
     {
       id: 'read-only',
       title: 'Read-only',
       replaces: [],
       example: 'ReadOnly',
-      migration: '<Gantt tasks={tasks} />'
+      migration: '<Gantt items={tasks} />'
     }
   ],
   Hierarchy: [
@@ -527,7 +527,7 @@ import { FlowEditorView } from '@forgekc/react/flow-editor';
       title: 'Tree grid',
       replaces: [],
       example: 'Columns',
-      migration: '<Tree columns={columns} nodes={nodes} defaultExpanded={["dev"]} />'
+      migration: '<Tree columns={columns} items={nodes} defaultExpanded={["dev"]} />'
     }
   ]
 };

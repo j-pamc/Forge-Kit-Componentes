@@ -40,6 +40,17 @@
   }
 }
 
+.site-docs-list {
+  display: grid;
+  gap: var(--fkc-space-2);
+  margin: 0;
+  padding-inline-start: var(--fkc-space-5);
+}
+
+.site-docs-list li::marker {
+  color: var(--fkc-color-text-muted);
+}
+
 .site-code-block {
   margin-block-start: var(--fkc-space-2);
 }

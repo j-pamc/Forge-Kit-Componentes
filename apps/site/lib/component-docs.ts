@@ -2,6 +2,7 @@
  * Copy and usage snippets for the per-component documentation pages.
  * The live preview lives in components/component-preview.tsx.
  */
+import { componentDocsPt } from './component-docs-pt';
 
 export interface ComponentDocText {
   description: string;
@@ -186,7 +187,7 @@ const docs: Record<string, ComponentDocText> = {
   },
   Gantt: {
     description: 'One working project timeline: Day, Week, Month, Quarter and Year scales, a Today control, a filter bar, a sticky table with a splitter, progress, dependencies, milestones, overdue tasks, a working-day calendar and a critical path. Import it from @forgekc/react/planning.',
-    code: '<Gantt\n  label="Release plan"\n  defaultScale="week"\n  showProgress\n  today="2026-11-27"\n  tasks={[\n    { id: \'a\', name: \'Design\', group: \'Discovery\', start: \'2026-11-02\', end: \'2026-11-06\', progress: 100 },\n    { id: \'b\', name: \'Build\', group: \'Delivery\', start: \'2026-11-09\', end: \'2026-11-20\', progress: 40, dependsOn: [\'a\'] }\n  ]}\n/>'
+    code: '<Gantt\n  label="Release plan"\n  defaultScale="week"\n  showProgress\n  today="2026-11-27"\n  items={[\n    { id: \'a\', name: \'Design\', group: \'Discovery\', start: \'2026-11-02\', end: \'2026-11-06\', progress: 100 },\n    { id: \'b\', name: \'Build\', group: \'Delivery\', start: \'2026-11-09\', end: \'2026-11-20\', progress: 40, dependsOn: [\'a\'] }\n  ]}\n/>'
   },
   Grid: {
     description: 'A container-driven grid whose items can span columns at different container widths.',
@@ -206,7 +207,7 @@ const docs: Record<string, ComponentDocText> = {
   },
   Kanban: {
     description: 'A board of columns (and optional swimlanes) whose cards move by pointer, menu or keyboard, with work-in-progress limits, optimistic moves and Undo. Import it from @forgekc/react/planning.',
-    code: '<Kanban label="Sprint board" columns={[{ id: \'todo\', title: \'To do\' }, { id: \'doing\', title: \'Doing\', limit: 3 }, { id: \'done\', title: \'Done\' }]} cards={[{ id: \'a\', columnId: \'todo\', title: \'Write spec\' }, { id: \'b\', columnId: \'doing\', title: \'Build component\' }]} />'
+    code: '<Kanban label="Sprint board" columns={[{ id: \'todo\', title: \'To do\' }, { id: \'doing\', title: \'Doing\', limit: 3 }, { id: \'done\', title: \'Done\' }]} items={[{ id: \'a\', columnId: \'todo\', title: \'Write spec\' }, { id: \'b\', columnId: \'doing\', title: \'Build component\' }]} />'
   },
   Kbd: {
     description: 'Renders a keyboard key or shortcut with the right modifier for the platform.',
@@ -230,7 +231,7 @@ const docs: Record<string, ComponentDocText> = {
   },
   Menubar: {
     description: 'A desktop-style horizontal menu bar whose items open drop-down menus.',
-    code: '<Menubar label="Application" menus={[{ id: \'file\', label: \'File\', items: [{ id: \'new\', label: \'New\' }, { id: \'open\', label: \'Open\' }] }, { id: \'edit\', label: \'Edit\', items: [{ id: \'undo\', label: \'Undo\' }] }]} />'
+    code: '<Menubar label="Application" items={[{ id: \'file\', label: \'File\', items: [{ id: \'new\', label: \'New\' }, { id: \'open\', label: \'Open\' }] }, { id: \'edit\', label: \'Edit\', items: [{ id: \'undo\', label: \'Undo\' }] }]} />'
   },
   Nav: {
     description: 'A list of navigation links or buttons laid out as a plain list, tabs or pills.',
@@ -278,7 +279,7 @@ const docs: Record<string, ComponentDocText> = {
   },
   Scheduler: {
     description: 'A calendar of events with day, week, month and agenda views, where events can be created, moved and resized with the keyboard or the pointer.',
-    code: '<Scheduler label="Team calendar" defaultDate="2026-11-12" events={[{ id: \'a\', title: \'Planning\', start: \'2026-11-12T09:00\', end: \'2026-11-12T10:00\' }, { id: \'b\', title: \'Review\', start: \'2026-11-13T14:00\', end: \'2026-11-13T15:30\' }]} />'
+    code: '<Scheduler label="Team calendar" defaultDate="2026-11-12" items={[{ id: \'a\', title: \'Planning\', start: \'2026-11-12T09:00\', end: \'2026-11-12T10:00\' }, { id: \'b\', title: \'Review\', start: \'2026-11-13T14:00\', end: \'2026-11-13T15:30\' }]} />'
   },
   Scrollspy: {
     description: 'On this page navigation (table of contents) that highlights the section in view.',
@@ -388,7 +389,7 @@ const docs: Record<string, ComponentDocText> = {
   },
   Tree: {
     description: 'A hierarchical list whose branches expand and collapse, with optional selection and checkboxes.',
-    code: '<Tree label="Files" nodes={[{ id: \'src\', label: \'src\', children: [{ id: \'app\', label: \'app.tsx\' }, { id: \'index\', label: \'index.ts\' }] }, { id: \'readme\', label: \'README.md\' }]} defaultExpanded={[\'src\']} />'
+    code: '<Tree label="Files" items={[{ id: \'src\', label: \'src\', children: [{ id: \'app\', label: \'app.tsx\' }, { id: \'index\', label: \'index.ts\' }] }, { id: \'readme\', label: \'README.md\' }]} defaultExpanded={[\'src\']} />'
   },
   VirtualList: {
     description: 'A long list that renders only the visible rows, with correct scroll height and keyboard navigation.',
@@ -416,7 +417,7 @@ const docs: Record<string, ComponentDocText> = {
   },
   Hierarchy: {
     description: 'A tree drawn as an org chart or a mind map, with collapsible branches and keyboard navigation.',
-    code: '<Hierarchy label="Company" layout="org" defaultValue={{ id: \'ceo\', label: \'Ada\', children: [{ id: \'cto\', label: \'Grace\' }] }} />'
+    code: '<Hierarchy label="Company" layout="org" value={{ id: \'ceo\', label: \'Ada\', children: [{ id: \'cto\', label: \'Grace\' }] }} />'
   },
   Image: {
     description: 'An image with a fixed ratio, a fallback when it fails to load and optional zoom.',
@@ -442,11 +443,23 @@ const docs: Record<string, ComponentDocText> = {
   }
 };
 
-export function componentDoc(name: string): ComponentDocText {
-  return (
+/** Every component that has a documentation page (and therefore a generated content entry). */
+export const componentDocNames = Object.keys(docs);
+
+export function componentDoc(name: string, locale = 'en'): ComponentDocText {
+  const base =
     docs[name] ?? {
       description: `${name} is part of the ForgeKC component set.`,
       code: `import { ${name} } from '@forgekc/react';`
-    }
-  );
+    };
+  if (locale === 'pt-AO') {
+    return {
+      ...base,
+      description: componentDocsPt[name] ?? base.description,
+      // The guidance copy is editorial English; the Portuguese page keeps the neutral contract.
+      whenToUse: undefined,
+      comparison: undefined
+    };
+  }
+  return base;
 }

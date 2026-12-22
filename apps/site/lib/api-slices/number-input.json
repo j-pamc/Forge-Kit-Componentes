@@ -9,7 +9,13 @@
       "`onChange` receives a number or `null`, never a string; the displayed text uses `locale` and `format` (for example currency).",
       "Text typed back into a formatted field keeps working: currency symbols and units around the number are ignored when it is parsed, while words (`12abc`) stay invalid."
     ],
-    "a11y": []
+    "a11y": [
+      "The input exposes the spinbutton role and the current value and range, so assistive technology announces the numeric state.",
+      "The label is linked with `for`/`id`, and the hint and error use `aria-describedby` with `aria-invalid` on the field.",
+      "The step buttons are real buttons with accessible names but are removed from the tab order, so the whole control remains one tab stop;",
+      "keyboard stepping works from the field.",
+      "Invalid text never removes focus and is announced through the usual error convention."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/number-input.css",
@@ -93,8 +99,7 @@
         "defaultValue": 1,
         "min": 0,
         "max": 99,
-        "error": "Value out of range",
-        "errorMessage": "Enter a number between 0 and 99."
+        "error": "Enter a number between 0 and 99."
       }
     },
     {
@@ -225,6 +230,16 @@
           }
         },
         {
+          "label": "Error",
+          "args": {
+            "label": "Quantity",
+            "defaultValue": 1,
+            "min": 0,
+            "max": 99,
+            "error": "Something needs your attention."
+          }
+        },
+        {
           "label": "Disabled",
           "args": {
             "label": "Quantity",
@@ -269,6 +284,22 @@
   ],
   "props": [
     {
+      "name": "placeholder",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Native input placeholder, forwarded to the control."
+    },
+    {
+      "name": "tabIndex",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Native tab order, forwarded to the control."
+    },
+    {
       "name": "color",
       "kind": "prop",
       "type": "string",
@@ -287,7 +318,7 @@
     {
       "name": "value",
       "kind": "prop",
-      "type": "number | null",
+      "type": "number",
       "required": false,
       "default": null,
       "description": "Controlled numeric value."
@@ -295,7 +326,7 @@
     {
       "name": "defaultValue",
       "kind": "prop",
-      "type": "number | null",
+      "type": "number",
       "required": false,
       "default": null,
       "description": "Initial value when the component is uncontrolled."
@@ -359,18 +390,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the field invalid; a string is also used as the message."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the `error` string."
     },
     {
       "name": "disabled",
@@ -459,10 +482,43 @@
       "required": false,
       "default": null,
       "description": "Overrides for the button accessible names."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | NumberInputPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | NumberInputPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit< HTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'defaultValue' | 'size' >, NumberInputPartsProps"
+    "Omit< HTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'defaultValue' | 'size' >",
+    "NumberInputPartsProps"
   ],
   "contract": {
     "tier": "A",

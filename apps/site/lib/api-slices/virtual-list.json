@@ -3,14 +3,17 @@
   "spec": {
     "purpose": "A long list that renders only the visible rows, with correct scroll height and keyboard navigation.",
     "behavior": [
-      "The container is `role=\"list\"` with an accessible name; only the rows in the window plus `overscan` are in the DOM; two spacer elements keep the scrollbar proportional; every rendered row has `aria-setsize` and `aria-posinset`.",
+      "The container is `role=\"listbox\"` with an accessible name; only the rows in the window plus `overscan` are in the DOM; two spacer elements keep the scrollbar proportional; every rendered row has `aria-selected`, `aria-setsize` and `aria-posinset`.",
       "The window maths come from `useVirtualWindow` with the fixed `itemHeight` and `overscan`.",
       "The container is focusable (`tabIndex={0}`); ArrowDown/ArrowUp move the active row and update `aria-activedescendant`; PageUp/PageDown move by a page; Home/End jump to the first and last rows and scroll them into view with `scrollToIndex`.",
       "Changing `items` clamps the scroll position; an empty list renders no rows but keeps the label; the component never exceeds its container width.",
       "An `itemHeight` of 0 or less is measured as 1 px: no division by zero and rows still render.",
       "**Filtering.** Because rows are opaque, filtering uses the `fields` of the composed `filterBar` element; without a bar (or with an empty field list) the items are untouched. `applyFilters` runs before windowing, so `aria-setsize`, the spacers, the active row and `onActiveChange` all use the filtered indexes. `filters` is controlled, `defaultFilters` seeds the uncontrolled state and `onFiltersChange` receives the complete next state."
     ],
-    "a11y": []
+    "a11y": [
+      "The list keeps one tab stop and exposes the active row through `aria-activedescendant`, so focus never leaves the container.",
+      "Row positions and the total size are announced even though the other rows are not in the DOM."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/virtual-list.css",
@@ -65,7 +68,7 @@
     {
       "name": "filterBar",
       "kind": "slot",
-      "type": "ReactElement<FilterBarProps>",
+      "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
       "required": false,
       "default": null,
       "description": "A `<FilterBar fields={…} />` element rendered above the list; cloned with `value`, `onChange` and `count`."
@@ -149,10 +152,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | VirtualListPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | VirtualListPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>, VirtualListPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+    "VirtualListPartsProps"
   ],
   "contract": {
     "tier": "A",

@@ -31,7 +31,7 @@ export const page: DocsPageDef = {
       title: 'Remap or disable one instance',
       body: 'Components that own configurable actions accept a shortcuts prop keyed by action name. It takes precedence over the provider: pass a chord (or an array of alternative chords) to remap, or false to disable just that action in that instance.',
       code: `<RichTextEditor shortcuts={{ bold: false, save: 'Mod+Shift+S' }} label="Notes" />
-<Tree shortcuts={{ expandAll: false }} nodes={nodes} label="Files" />`
+<Tree shortcuts={{ expandAll: false }} items={nodes} label="Files" />`
     },
     {
       id: 'scope',

@@ -22,7 +22,7 @@ Disabled         disabled
 Read only        readOnly
 Required         required
 Error            error
-Messages         label, hint, errorMessage
+Messages         label, hint, error
 Loading          loading
 Placeholder      placeholder
 Lists            items, options

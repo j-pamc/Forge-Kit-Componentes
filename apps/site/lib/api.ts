@@ -44,7 +44,15 @@ export interface ComponentApi {
  * then split by scripts/split-api.mjs. The server loads only the slice for the
  * page it is rendering; the whole registry is never read by a client component.
  */
+/**
+ * A page whose public surface is a provider/hook rather than a component still has a real API.
+ * Toast documents `ToastProvider` (the toast component itself is internal).
+ */
+const API_ALIASES: Record<string, string> = {
+  Toast: 'ToastProvider'
+};
+
 export async function apiOf(name: string): Promise<ComponentApi | null> {
-  const load = apiLoaders[name];
+  const load = apiLoaders[API_ALIASES[name] ?? name];
   return load ? ((await load()) as { default: ComponentApi }).default : null;
 }

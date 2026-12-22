@@ -14,7 +14,12 @@
       "Treegrid selection is exposed with `aria-selected` and a text-independent marker (a check shape plus visually hidden text), never by colour alone. The scroll container keeps `min-inline-size: 0`, scrolls horizontally inside itself and long text wraps.",
       "**Filtering.** `applyFilters` runs over every node from `filters` / `defaultFilters`; a match keeps its ancestors visible and their branches render expanded while filtering. `filters` is controlled, `defaultFilters` seeds the uncontrolled state and `onFiltersChange` receives the complete next state. Only the `filterBar` element given is rendered, cloned with `value`, `onChange` and `count`."
     ],
-    "a11y": []
+    "a11y": [
+      "The tree is a single composite widget: one tab stop, arrow-key navigation and a stable focus target while branches change.",
+      "`aria-selected` reflects selection and `aria-checked` (including `mixed`) reflects checkboxes.",
+      "Disabled nodes keep `aria-disabled` and are skipped by the keyboard.",
+      "In treegrid mode the grid keeps a single cell in the tab order, every branch can be expanded from the keyboard, the expand control and selected row have registry texts, and long cells wrap so reflow never forces horizontal page scrolling (WCAG 1.4.10)."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/tree.css",
@@ -67,7 +72,7 @@
       "name": "Default",
       "args": {
         "label": "Files",
-        "nodes": [
+        "items": [
           {
             "id": "src",
             "label": "src",
@@ -103,7 +108,7 @@
       "name": "Small",
       "args": {
         "label": "Files",
-        "nodes": [
+        "items": [
           {
             "id": "src",
             "label": "src",
@@ -140,7 +145,7 @@
       "name": "Expanded",
       "args": {
         "label": "Files",
-        "nodes": [
+        "items": [
           {
             "id": "src",
             "label": "src",
@@ -179,7 +184,7 @@
       "name": "Selected",
       "args": {
         "label": "Files",
-        "nodes": [
+        "items": [
           {
             "id": "src",
             "label": "src",
@@ -216,7 +221,7 @@
       "name": "Checkable",
       "args": {
         "label": "Files",
-        "nodes": [
+        "items": [
           {
             "id": "src",
             "label": "src",
@@ -253,7 +258,7 @@
       "name": "MixedCheckbox",
       "args": {
         "label": "Files",
-        "nodes": [
+        "items": [
           {
             "id": "src",
             "label": "src",
@@ -296,7 +301,7 @@
       "name": "Disabled",
       "args": {
         "label": "Files",
-        "nodes": [
+        "items": [
           {
             "id": "src",
             "label": "src",
@@ -319,7 +324,7 @@
       "name": "CollapsedBranches",
       "args": {
         "label": "Project files",
-        "nodes": [
+        "items": [
           {
             "id": "design",
             "label": "Design",
@@ -348,7 +353,7 @@
       "name": "Columns",
       "args": {
         "label": "Budget",
-        "nodes": [
+        "items": [
           {
             "id": "dev",
             "label": "Development",
@@ -402,7 +407,7 @@
       "name": "ColumnsExpanded",
       "args": {
         "label": "Budget",
-        "nodes": [
+        "items": [
           {
             "id": "dev",
             "label": "Development",
@@ -459,7 +464,7 @@
       "name": "Realistic",
       "args": {
         "label": "Apollo workspace",
-        "nodes": [
+        "items": [
           {
             "id": "discovery",
             "label": "Discovery",
@@ -511,7 +516,7 @@
           "label": "sm",
           "args": {
             "label": "Files",
-            "nodes": [
+            "items": [
               {
                 "id": "src",
                 "label": "src",
@@ -548,7 +553,7 @@
           "label": "md",
           "args": {
             "label": "Files",
-            "nodes": [
+            "items": [
               {
                 "id": "src",
                 "label": "src",
@@ -586,10 +591,10 @@
   ],
   "props": [
     {
-      "name": "nodes",
+      "name": "items",
       "kind": "prop",
       "type": "TreeNode[]",
-      "required": true,
+      "required": false,
       "default": null,
       "description": "Hierarchical nodes to render; each branch expands and collapses."
     },
@@ -604,7 +609,7 @@
     {
       "name": "filterBar",
       "kind": "slot",
-      "type": "ReactElement<FilterBarProps>",
+      "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
       "required": false,
       "default": null,
       "description": "A `<FilterBar fields={…} />` element rendered above the treegrid; cloned with `value`, `onChange` and `count`."
@@ -760,10 +765,43 @@
       "required": false,
       "default": null,
       "description": "Per-instance shortcut overrides keyed by action; `false` disables an action."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | TreePart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | TreePart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit< HTMLAttributes<HTMLDivElement>, 'children' | 'onSelect' | 'checked' | 'defaultChecked' | 'selected' | 'onChange' >, TreePartsProps"
+    "Omit< HTMLAttributes<HTMLDivElement>, 'children' | 'onSelect' | 'checked' | 'defaultChecked' | 'selected' | 'onChange' >",
+    "TreePartsProps"
   ],
   "contract": {
     "tier": "A",

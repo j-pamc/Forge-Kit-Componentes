@@ -18,7 +18,16 @@
       "`variant=\"panel\"` renders one labelled control per field in a grid (one column on mobile,",
       "External state changes refresh the panel form defaults; its own commits keep focus and typing."
     ],
-    "a11y": []
+    "a11y": [
+      "The search field has an accessible name.",
+      "Chips are real buttons with names that include the chip label;",
+      "the remove control is a separate button.",
+      "The editor is an ARIA dialog (Popover) with a Select/MultiSelect, NumberInput, DatePicker, Switch or Input, each with a visible label.",
+      "Focus returns to the chip when the Popover closes (Popover contract).",
+      "The result count is announced politely from an `aria-live=\"polite\"` slot in both variants.",
+      "The field-menu search and the saved-filters trigger have accessible names;",
+      "the panel toggle exposes `aria-expanded` and `aria-controls`, and every panel control is named after its field via a real `<label>`."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/filter-bar.css",
@@ -1173,6 +1182,54 @@
       "required": false,
       "default": null,
       "description": "Accessible name when there is no visible label."
+    },
+    {
+      "name": "className",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Extra class names for the root element."
+    },
+    {
+      "name": "style",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties",
+      "required": false,
+      "default": null,
+      "description": "Inline styles for the root element."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | FilterBarPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | FilterBarPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [

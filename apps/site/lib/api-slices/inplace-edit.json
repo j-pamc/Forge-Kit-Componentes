@@ -7,11 +7,17 @@
       "In edit mode Enter (Ctrl+Enter when multiline) confirms: `validate` runs, a rejection keeps edit mode and shows the reason with the error convention; Escape cancels and restores the previous value and calls `onCancel`; blur confirms, or cancels when `saveOnBlur={false}`. A rejection on blur keeps the editor open and returns focus to the field when focus did not move to another control.",
       "Mode changes are announced through a polite live region, using the `inplaceEdit.editing`, `inplaceEdit.saved` and `inplaceEdit.canceled` texts; focus returns to the display button after confirm or cancel.",
       "IME composition must not confirm or cancel.",
-      "`disabled` prevents activation and marks the display button disabled; `error` and `errorMessage` expose `aria-invalid` and the message through `aria-describedby`.",
+      "`disabled` prevents activation and marks the display button disabled; `error` expose `aria-invalid` and the message through `aria-describedby`.",
       "An unchanged draft closes the editor without calling `onChange`; a blur toward another control does not pull focus back to the display button; borders use the stroke token and focus keeps an outline in forced-colors mode.",
       "The editor is the library Input/Textarea and keeps the display's font, padding, stroke and minimum size, so switching modes does not shift the layout. A controlled `value` change while editing updates the draft."
     ],
-    "a11y": []
+    "a11y": [
+      "The display is a native button named `Edit <label>`, so it is keyboard operable and announces its purpose.",
+      "The editor is a labelled textbox (or textarea when multiline) with the same accessible name and `aria-invalid` plus `aria-describedby` when rejected.",
+      "Errors are shown in text and with the danger border, never by colour alone.",
+      "The polite status region announces entering, saving and canceling, and focus returns to the display button after either outcome.",
+      "IME composition is ignored until it ends."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/inplace-edit.css",
@@ -161,6 +167,14 @@
             "defaultValue": "Apollo rollout",
             "disabled": true
           }
+        },
+        {
+          "label": "Error",
+          "args": {
+            "label": "Project name",
+            "defaultValue": "Apollo rollout",
+            "error": "Something needs your attention."
+          }
         }
       ]
     }
@@ -249,18 +263,10 @@
     {
       "name": "error",
       "kind": "prop",
-      "type": "boolean | string",
+      "type": "string | boolean",
       "required": false,
       "default": null,
       "description": "Marks the value invalid; a string is also used as the reason."
-    },
-    {
-      "name": "errorMessage",
-      "kind": "prop",
-      "type": "string",
-      "required": false,
-      "default": null,
-      "description": "Visible error message; takes precedence over the `error` string."
     },
     {
       "name": "texts",
@@ -285,10 +291,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | InplaceEditPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | InplaceEditPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'defaultValue' | 'onChange'>, InplaceEditPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'defaultValue' | 'onChange'>",
+    "InplaceEditPartsProps"
   ],
   "contract": {
     "tier": "B",

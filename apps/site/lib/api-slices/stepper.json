@@ -10,7 +10,13 @@
       "`orientation` sets `data-fkc-orientation`; `aria-orientation` semantics are not used on the list.",
       "An uncontrolled Stepper whose steps arrive after mount, or whose current step was removed, falls back to the first step."
     ],
-    "a11y": []
+    "a11y": [
+      "The list is a named navigation landmark.",
+      "The current step is exposed with `aria-current=\"step\"`.",
+      "State is never conveyed by colour alone: completed steps carry a hidden “Completed” text, optional steps a visible “Optional” text and error steps a visible “Error” text next to the mark.",
+      "When clickable, only reachable steps are focusable buttons with a roving tab stop and arrow-key focus movement;",
+      "Enter and Space activate the step."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/stepper.css",
@@ -492,10 +498,43 @@
       "required": false,
       "default": null,
       "description": "Text color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | StepperPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | StepperPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onChange'>, StepperPartsProps"
+    "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onChange'>",
+    "StepperPartsProps"
   ],
   "contract": {
     "tier": "A",

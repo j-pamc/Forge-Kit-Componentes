@@ -15,7 +15,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <p className="site-footer__brand">ForgeKC</p>
           <p>{t.footer}</p>
         </div>
-        <nav className="site-footer__nav" aria-label={t.nav.label}>
+        <nav className="site-footer__nav" aria-label={t.nav.footerLabel}>
           <Link href={base || '/'}>{t.nav.home}</Link>
           <Link href={docs}>{t.nav.docs}</Link>
           <Link href={`${docs}/components`}>{t.nav.components}</Link>

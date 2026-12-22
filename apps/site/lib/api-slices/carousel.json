@@ -14,7 +14,16 @@
       "Embedded images and videos never exceed the slide width (`max-inline-size: 100%`, `block-size: auto`).",
       "In forced-colors mode the indicator dot keeps a system colour (`CanvasText`, and `Highlight` for the current slide), so the position does not rely on the remapped palette."
     ],
-    "a11y": []
+    "a11y": [
+      "The region and every slide carry an explicit accessible name and a roledescription, so screen readers announce the carousel structure and the position in the set;",
+      "a caller `aria-label` takes precedence over the registry name.",
+      "Keyboard users can move with ArrowLeft/ArrowRight, including in right-to-left layouts, and every control is a native button with `aria-current` on the active indicator.",
+      "`inert` removes the off-screen slides from the accessibility tree while keeping the visible slide fully interactive.",
+      "Auto-play honours `prefers-reduced-motion`, pauses on hover, focus and page hide, and always offers a pause/play control (WCAG 2.2.2).",
+      "An `aria-live` region announces the new slide only when the timer is not running, avoiding a stream of announcements during automatic changes;",
+      "it is visually hidden, never `display: none`.",
+      "The indicator position is painted with a colour that carries meaning, so forced-colors mode remaps it to a system colour and the current dot stays distinguishable."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/carousel.css",
@@ -552,10 +561,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | CarouselPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | CarouselPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLElement>, 'onChange'>, CarouselPartsProps"
+    "Omit<HTMLAttributes<HTMLElement>, 'onChange'>",
+    "CarouselPartsProps"
   ],
   "contract": {
     "tier": "A",

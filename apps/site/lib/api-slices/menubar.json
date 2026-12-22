@@ -7,7 +7,7 @@
       "ArrowRight/ArrowLeft move between top-level items (mirrored under `dir=\"rtl\"`) and, when a menu is open, open the neighbour menu; ArrowDown, Enter or Space open the menu with the first item focused; Escape closes and returns focus to the top-level item; Home/End go to the first and last item. With `orientation=\"vertical\"` ArrowDown/ArrowUp move between items, ArrowRight (ArrowLeft under `dir=\"rtl\"`) opens the menu beside the item, and the root exposes `aria-orientation=\"vertical\"`.",
       "The drop-downs reuse the existing Menu component (roles, roving focus, type-ahead and submenus are not reimplemented); choosing an entry calls its `onSelect` and closes the menu.",
       "Hovering a top-level item while another menu is open opens it; the bar scrolls inside its own container on narrow screens and never makes the page scroll sideways.",
-      "The roving tab stop follows the `menus` list and a removed open menu is closed; transitions stop under reduced motion and the open menu keeps an outline in forced-colors mode.",
+      "The roving tab stop follows the `items` list and a removed open menu is closed; transitions stop under reduced motion and the open menu keeps an outline in forced-colors mode.",
       "**Wide (≥40rem):** the normal `role=\"menubar\"` with roving tabindex and drop-downs is unchanged.",
       "**Narrow (<40rem):** one `fkc-menubar__collapsed` button replaces the bar. It exposes"
     ],
@@ -49,7 +49,7 @@
       "name": "Medium",
       "args": {
         "label": "Application",
-        "menus": [
+        "items": [
           {
             "id": "file",
             "label": "File",
@@ -103,7 +103,7 @@
       "name": "Small",
       "args": {
         "label": "Application",
-        "menus": [
+        "items": [
           {
             "id": "file",
             "label": "File",
@@ -158,7 +158,7 @@
       "name": "Vertical",
       "args": {
         "label": "Application",
-        "menus": [
+        "items": [
           {
             "id": "file",
             "label": "File",
@@ -213,7 +213,7 @@
       "name": "WithShortcuts",
       "args": {
         "label": "Application",
-        "menus": [
+        "items": [
           {
             "id": "file",
             "label": "File",
@@ -254,7 +254,7 @@
       "name": "WithDisabledItem",
       "args": {
         "label": "Application",
-        "menus": [
+        "items": [
           {
             "id": "file",
             "label": "File",
@@ -287,7 +287,7 @@
       "name": "DangerItem",
       "args": {
         "label": "Application",
-        "menus": [
+        "items": [
           {
             "id": "project",
             "label": "Project",
@@ -314,7 +314,7 @@
       "name": "WithToggles",
       "args": {
         "label": "Application",
-        "menus": [
+        "items": [
           {
             "id": "view",
             "label": "View",
@@ -350,7 +350,7 @@
       "name": "Realistic",
       "args": {
         "label": "CRM application",
-        "menus": [
+        "items": [
           {
             "id": "file",
             "label": "File",
@@ -466,7 +466,7 @@
           "label": "sm",
           "args": {
             "label": "Application",
-            "menus": [
+            "items": [
               {
                 "id": "file",
                 "label": "File",
@@ -521,7 +521,7 @@
           "label": "md",
           "args": {
             "label": "Application",
-            "menus": [
+            "items": [
               {
                 "id": "file",
                 "label": "File",
@@ -582,7 +582,7 @@
           "label": "horizontal",
           "args": {
             "label": "Application",
-            "menus": [
+            "items": [
               {
                 "id": "file",
                 "label": "File",
@@ -637,7 +637,7 @@
           "label": "vertical",
           "args": {
             "label": "Application",
-            "menus": [
+            "items": [
               {
                 "id": "file",
                 "label": "File",
@@ -693,7 +693,7 @@
   ],
   "props": [
     {
-      "name": "menus",
+      "name": "items",
       "kind": "prop",
       "type": "MenubarMenu[]",
       "required": true,
@@ -739,10 +739,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | MenubarPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | MenubarPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'aria-label'>, MenubarPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'aria-label'>",
+    "MenubarPartsProps"
   ],
   "contract": {
     "tier": "A",

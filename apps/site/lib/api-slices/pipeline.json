@@ -10,14 +10,18 @@
       "Everything else (keyboard, pan, zoom, minimap, export) is Diagram.",
       "Each status has an icon next to the badge text: pending → clock, running → animated ring (Progress",
       "Optional `duration` and `description` per stage, shown under the label.",
-      "`value` / `defaultValue` / `onChange` replace `stages` (kept as alias). `editable`: add a stage after the",
+      "Pipeline is read-only in v1: `stages` is the only data prop. Editing the graph (add, connect, rename, delete,",
       "Parallel stages share a column (a lane) and are joined by a fork/merge connector with arrowheads. `group` marks",
       "`startedAt` and `endedAt` (ISO strings, timestamps or `Date`) are shown as `HH:MM` and `elapsed` in milliseconds as",
       "`onOpen` fires with `onSelect`; activating a stage opens a small menu with `onRetry` and `onOpenLog` (using",
       "A legend lists the five statuses by text and a coloured dot, so status is never colour alone. Status, time and",
       "Keyboard navigation (arrows, Home/End, +/-/0) is unchanged; the toggle of a collapsed group is a focusable button."
     ],
-    "a11y": []
+    "a11y": [
+      "Status is text;",
+      "the hidden list reads `Build, Started 09:00, 09:01, Succeeded, leads to Unit tests, E2E tests` and includes the progress percentage for a running stage.",
+      "The menu is a `role=\"menu\"` with two `menuitem` buttons and closes on Escape."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/pipeline.css",
@@ -573,7 +577,7 @@
       "type": "(id: string) => void",
       "required": false,
       "default": null,
-      "description": ""
+      "description": "Called with the node id when a node is activated; makes the nodes buttons."
     },
     {
       "name": "onOpen",
@@ -632,6 +636,30 @@
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
     },
     {
+      "name": "controls",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows the zoom and fit buttons (default true)."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Height of the plot in pixels (default 360)."
+    },
+    {
+      "name": "fitKey",
+      "kind": "prop",
+      "type": "string | number",
+      "required": false,
+      "default": null,
+      "description": "The view is fitted again only when this changes (default: whenever the layout changes), so a moved node does not move the view."
+    },
+    {
       "name": "nodeWidth",
       "kind": "prop",
       "type": "number",
@@ -650,26 +678,10 @@
     {
       "name": "defaultSelected",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Initial selected node when uncontrolled; also makes the nodes buttons."
-    },
-    {
-      "name": "fitKey",
-      "kind": "prop",
-      "type": "string | number",
-      "required": false,
-      "default": null,
-      "description": "The view is fitted again only when this changes (default: whenever the layout changes), so a moved node does not move the view."
-    },
-    {
-      "name": "controls",
-      "kind": "prop",
-      "type": "boolean",
-      "required": false,
-      "default": null,
-      "description": "Shows the zoom and fit buttons (default true)."
     },
     {
       "name": "minimap",
@@ -682,7 +694,7 @@
     {
       "name": "export",
       "kind": "prop",
-      "type": "boolean | DiagramExportFormat[]",
+      "type": "boolean | import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramExportFormat[]",
       "required": false,
       "default": null,
       "description": "Download buttons: true for SVG, PNG and JSON, or a list of formats (default false)."
@@ -690,30 +702,55 @@
     {
       "name": "exportable",
       "kind": "prop",
-      "type": "ComponentType<DiagramExportProps>",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').ComponentType<import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram/export').DiagramExportProps>",
       "required": false,
       "default": null,
       "description": "Supplies the toolbar for `export`; pass `DiagramExporter` from `Diagram/export` to enable downloads."
     },
     {
-      "name": "height",
-      "kind": "prop",
-      "type": "number",
-      "required": false,
-      "default": null,
-      "description": "Height of the plot in pixels (default 360)."
-    },
-    {
       "name": "texts",
       "kind": "prop",
-      "type": "DiagramTexts",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramTexts",
       "required": false,
       "default": null,
       "description": "Overrides for the built-in texts."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit< DiagramProps, 'nodes' | 'edges' | 'label' | 'layout' | 'direction' | 'arrows' | 'selected' | 'onNodeToggle' | 'alternative' | 'onNodeMove' >, PipelinePartsProps"
+    "Omit< DiagramProps, 'nodes' | 'edges' | 'label' | 'layout' | 'direction' | 'arrows' | 'selected' | 'onNodeToggle' | 'alternative' | 'onNodeMove' >",
+    "PipelinePartsProps"
   ],
   "contract": {
     "tier": "C",

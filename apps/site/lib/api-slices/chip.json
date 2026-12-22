@@ -13,7 +13,13 @@
       "The remove target is `--fkc-hit-min` wide and `--fkc-chip-min-h` tall, so it is not smaller than the chip and does not stretch a `sm` chip under a coarse pointer.",
       "In forced-colors mode the chip keeps a `ButtonText` edge, a selected chip keeps a `Highlight` edge, and both focusable controls draw a `Highlight` outline, because the `box-shadow` ring is invisible there."
     ],
-    "a11y": []
+    "a11y": [
+      "The toggle is a real button with `aria-pressed`, so it is keyboard operable and announced as a toggle.",
+      "The remove control is a separate button in the tab order with a name that includes the chip label;",
+      "it is a sibling of the toggle, so browsers never reparent it.",
+      "Selection always adds the check mark and the heavier weight, never colour alone.",
+      "Disabled state is announced on the real controls, not on a bare `span`."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/chip.css",
@@ -249,7 +255,7 @@
     {
       "name": "texts",
       "kind": "prop",
-      "type": "{ remove?: string }",
+      "type": "{ remove?: string; }",
       "required": false,
       "default": null,
       "description": "Overrides for the visible and announced texts."
@@ -269,10 +275,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ChipPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ChipPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLElement>, 'children'>, ChipPartsProps"
+    "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+    "ChipPartsProps"
   ],
   "contract": {
     "tier": "A",

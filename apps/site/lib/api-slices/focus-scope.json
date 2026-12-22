@@ -44,7 +44,7 @@
     {
       "name": "initialFocus",
       "kind": "prop",
-      "type": "FocusScopeOptions['initialFocus']",
+      "type": "HTMLElement",
       "required": false,
       "default": null,
       "description": "Element focused first; defaults to the first tabbable."

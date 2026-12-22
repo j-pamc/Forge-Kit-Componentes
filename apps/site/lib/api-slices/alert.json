@@ -3,8 +3,8 @@
   "spec": {
     "purpose": "Inline message next to the content it describes (form summaries, notices) — static, never a popup. `variant=\"banner\"` is the full-width announcement mode that absorbs the former `AnnouncementBar` component (T1012): dismissible with a persistence key, an optional action and a text-based icon per tone.",
     "behavior": [
-      "**Role mapping:** `error` → `role=\"alert\"` (assertive); `info`/`success`/`warning` → `role=\"status\"` (polite) — the announcement matches the severity.",
-      "**Icon per tone** (own icon set, `aria-hidden`): info → `info`, success → `check`, warning → `alert`, error → `x`.",
+      "**Role mapping:** `danger` → `role=\"alert\"` (assertive); `info`/`success`/`warning` → `role=\"status\"` (polite) — the announcement matches the severity.",
+      "**Icon per tone** (own icon set, `aria-hidden`): info → `info`, success → `check`, warning → `alert`, danger → `x`.",
       "**Dismissible** renders the close button named `alert.dismiss`; without `onDismiss` no button appears (a dismiss button that does nothing is worse than none).",
       "**`action`** renders in `.fkc-alert__action` as consumer content (no copy of ours).",
       "**No loose strings:** the only copy is `alert.dismiss`.",
@@ -43,6 +43,7 @@
     ],
     "attributes": [
       "data-fkc-banner",
+      "data-fkc-tone=danger",
       "data-fkc-tone=error",
       "data-fkc-tone=info",
       "data-fkc-tone=success",
@@ -77,7 +78,7 @@
     {
       "name": "Error",
       "args": {
-        "tone": "error",
+        "tone": "danger",
         "title": "Could not save",
         "description": "Check the highlighted fields."
       }
@@ -197,9 +198,9 @@
           }
         },
         {
-          "label": "error",
+          "label": "danger",
           "args": {
-            "tone": "error",
+            "tone": "danger",
             "title": "Draft saved",
             "description": "Your changes are stored until you submit."
           }
@@ -298,7 +299,7 @@
     {
       "name": "texts",
       "kind": "prop",
-      "type": "{ dismiss?: string }",
+      "type": "{ dismiss?: string; }",
       "required": false,
       "default": null,
       "description": "Overrides for the dismiss text."
@@ -318,10 +319,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | AlertPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | AlertPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'title'>, AlertPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'title'>",
+    "AlertPartsProps"
   ],
   "contract": {
     "tier": "A",
@@ -343,7 +377,7 @@
       "info",
       "success",
       "warning",
-      "error"
+      "danger"
     ],
     "sizes": [],
     "states": [],

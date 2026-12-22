@@ -251,14 +251,6 @@
       "prop": "tone",
       "values": [
         {
-          "label": "primary",
-          "args": {
-            "value": 40,
-            "label": "Sprint progress",
-            "tone": "primary"
-          }
-        },
-        {
           "label": "success",
           "args": {
             "value": 40,
@@ -272,6 +264,14 @@
             "value": 40,
             "label": "Sprint progress",
             "tone": "danger"
+          }
+        },
+        {
+          "label": "primary",
+          "args": {
+            "value": 40,
+            "label": "Sprint progress",
+            "tone": "primary"
           }
         }
       ]
@@ -351,7 +351,7 @@
     {
       "name": "tone",
       "kind": "prop",
-      "type": "'primary' | 'success' | 'danger'",
+      "type": "'success' | 'danger' | 'primary'",
       "required": false,
       "default": "'primary'",
       "description": "Color intent."
@@ -367,7 +367,7 @@
     {
       "name": "texts",
       "kind": "prop",
-      "type": "{ value?: string; label?: string }",
+      "type": "{ value?: string; label?: string; }",
       "required": false,
       "default": null,
       "description": "Overrides for the rendered value text and the `spinner` status label."
@@ -387,10 +387,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ProgressPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ProgressPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>, ProgressPartsProps"
+    "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>",
+    "ProgressPartsProps"
   ],
   "contract": {
     "tier": "A",

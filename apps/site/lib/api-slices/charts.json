@@ -15,7 +15,13 @@
       "`export` renders a toolbar named by `charts.export` with one button per format: `csv` downloads the rows with a header line of the series labels, escaping quotes, commas and line breaks and prefixing cells that start with `=`, `+`, `-` or `@` with a single quote; `svg` downloads the drawn svg. The buttons are not shown in the loading, error and empty states.",
       "Under `prefers-reduced-motion: reduce` the entry animation is off. Under `forced-colors: active` the pattern detail is painted with system colours (`CanvasText` on `Canvas`) so series stay apart when the palette is remapped."
     ],
-    "a11y": []
+    "a11y": [
+      "The chart is a labelled group of images with a title and a description.",
+      "The data table is the complete text alternative, so every drawn value stays available to assistive technology even when the visual marks are not.",
+      "Colour is reinforced by shapes and patterns, never by colour alone;",
+      "the tooltip is announced through a polite status region and an error through an alert.",
+      "Axis titles and tick labels are decoration for the group, the table carries the same information."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/charts.css",
@@ -1308,10 +1314,43 @@
       "required": false,
       "default": null,
       "description": "Surface colour, token name or CSS colour; feeds `--fkc-charts-bg`."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ChartPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | ChartPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'>, ChartsPartsProps"
+    "Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'>",
+    "ChartsPartsProps"
   ],
   "contract": {
     "tier": "B",

@@ -145,6 +145,7 @@ async function renderIndex(): Promise<{ host: HTMLElement; root: Root }> {
 }
 
 describe('component index thumbnails', () => {
+  // The suite renders the full ~105-card catalogue in jsdom (seconds under CPU contention).
   it('renders exactly one link per card and a quiet, accessible thumb', async () => {
     const { host, root } = await renderIndex();
     try {
@@ -166,7 +167,7 @@ describe('component index thumbnails', () => {
       root.unmount();
       host.remove();
     }
-  });
+  }, 60_000);
 
   it('does not mount a preview until its thumb intersects', async () => {
     const { host, root } = await renderIndex();
@@ -195,5 +196,5 @@ describe('component index thumbnails', () => {
       root.unmount();
       host.remove();
     }
-  });
+  }, 60_000);
 });

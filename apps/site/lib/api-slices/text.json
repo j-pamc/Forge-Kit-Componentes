@@ -114,13 +114,6 @@
       "prop": "size",
       "values": [
         {
-          "label": "xs",
-          "args": {
-            "children": "The quick brown fox jumps over the lazy dog.",
-            "size": "xs"
-          }
-        },
-        {
           "label": "sm",
           "args": {
             "children": "The quick brown fox jumps over the lazy dog.",
@@ -146,6 +139,13 @@
           "args": {
             "children": "The quick brown fox jumps over the lazy dog.",
             "size": "xl"
+          }
+        },
+        {
+          "label": "xs",
+          "args": {
+            "children": "The quick brown fox jumps over the lazy dog.",
+            "size": "xs"
           }
         },
         {
@@ -175,7 +175,7 @@
     {
       "name": "size",
       "kind": "prop",
-      "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'",
+      "type": "'sm' | 'md' | 'lg' | 'xl' | 'xs' | '2xl'",
       "required": false,
       "default": "'md'",
       "description": "Font size token."
@@ -183,7 +183,7 @@
     {
       "name": "color",
       "kind": "prop",
-      "type": "TextColor | string",
+      "type": "string",
       "required": false,
       "default": "'default'",
       "description": "Semantic color, or a token name (`--my-token`), `var(--my-token)` or any CSS color."
@@ -207,7 +207,7 @@
     {
       "name": "as",
       "kind": "prop",
-      "type": "'p' | 'span' | 'div'",
+      "type": "'div' | 'p' | 'span'",
       "required": false,
       "default": null,
       "description": "Element to render."
@@ -235,10 +235,43 @@
       "required": false,
       "default": null,
       "description": "Content of the component."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root', CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "HTMLAttributes<HTMLElement>, TextPartsProps"
+    "HTMLAttributes<HTMLElement>",
+    "TextPartsProps"
   ],
   "contract": {
     "tier": "A",

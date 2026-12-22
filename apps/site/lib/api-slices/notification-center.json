@@ -9,7 +9,13 @@
       "With no items the empty text is shown. When `maxHeight` is set, the list scrolls and becomes keyboard focusable (`tabIndex=0`).",
       "Dismissing hands focus to a neighbouring notification; a re-render without new items keeps the current announcement; a modified or non-primary click on a link is not reported as read; unread rows keep a marker in forced-colors mode."
     ],
-    "a11y": []
+    "a11y": [
+      "The region has an accessible name.",
+      "Read and unread state is conveyed by text, not colour.",
+      "Item controls are native links or buttons, and the dismiss control has a title-specific accessible name.",
+      "The live region exists from the first render and only announces additions, not re-renders.",
+      "The scrolling list is a tab stop with a visible focus ring."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/notification-center.css",
@@ -380,10 +386,43 @@
       "required": false,
       "default": null,
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | NotificationCenterPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | NotificationCenterPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onChange'>, NotificationCenterPartsProps"
+    "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onChange'>",
+    "NotificationCenterPartsProps"
   ],
   "contract": {
     "tier": "B",

@@ -88,7 +88,7 @@ export interface DocCard {
 export interface SiteTexts {
   skip: string;
   brandHome: string;
-  nav: { label: string; home: string; docs: string; components: string };
+  nav: { label: string; footerLabel: string; home: string; docs: string; components: string };
   language: string;
   theme: { label: string; light: string; dark: string };
   status: { label: string; react: string; angular: string; blazor: string };
@@ -209,7 +209,7 @@ export const texts: Record<Locale, SiteTexts> = {
   en: {
     skip: 'Skip to content',
     brandHome: 'ForgeKC home',
-    nav: { label: 'Main', home: 'Home', docs: 'Documentation', components: 'Components' },
+    nav: { label: 'Main', footerLabel: 'Footer', home: 'Home', docs: 'Documentation', components: 'Components' },
     language: 'Language',
     theme: { label: 'Theme', light: 'Light mode', dark: 'Dark mode' },
     status: {
@@ -446,7 +446,7 @@ export const texts: Record<Locale, SiteTexts> = {
   'pt-AO': {
     skip: 'Ir para o conteúdo',
     brandHome: 'Página inicial do ForgeKC',
-    nav: { label: 'Principal', home: 'Início', docs: 'Documentação', components: 'Componentes' },
+    nav: { label: 'Principal', footerLabel: 'Rodapé', home: 'Início', docs: 'Documentação', components: 'Componentes' },
     language: 'Idioma',
     theme: { label: 'Tema', light: 'Modo claro', dark: 'Modo escuro' },
     status: {

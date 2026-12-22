@@ -1,19 +1,17 @@
 {
   "entry": "@forgekc/react/diagrams",
   "spec": {
-    "purpose": "One component for anything that is a tree drawn as a diagram: an organisation, a mind map, a taxonomy. The layout is a prop. It can be viewed or edited.",
+    "purpose": "One component for anything that is a tree drawn as a diagram: an organisation, a mind map, a taxonomy. The layout is a prop. It is view-only.",
     "behavior": [
       "`layout=\"org\"`: cards with avatar (image or initials), name and role; children centred under the parent;",
       "`layout=\"mind\"`: the root is a pill in the centre; first-level branches alternate left and right; edges are",
       "A collapsed node shows a count badge (`+5`) instead of its subtree.",
-      "Edit mode:",
-      "Selected node shows a small toolbar: add child, add sibling, rename, delete.",
-      "Keyboard: Tab adds a child, Enter adds a sibling, F2 renames, Delete removes (with its subtree, after a",
-      "Drag a node onto another to make it its child; a drop indicator shows the target.",
-      "Undo/redo (Ctrl+Z / Ctrl+Y); every change calls `onChange` once.",
+      "The hierarchy is view-only: there is no edit toolbar, inline rename, drag-to-reparent or `onChange`.",
       "Text never renders below 12 px (same rule as Flow)."
     ],
-    "a11y": []
+    "a11y": [
+      "Hidden nested list mirrors the tree (`ul`/`li`), as OrgChart does today."
+    ]
   },
   "css": {
     "file": "packages/styles/src/components/hierarchy.css",
@@ -42,7 +40,7 @@
       "name": "Org",
       "args": {
         "label": "Company",
-        "defaultValue": {
+        "value": {
           "id": "ada",
           "label": "Ada Lovelace",
           "role": "CEO",
@@ -82,7 +80,7 @@
       "name": "Mind",
       "args": {
         "label": "Launch plan",
-        "defaultValue": {
+        "value": {
           "id": "launch",
           "label": "Launch",
           "children": [
@@ -117,7 +115,7 @@
       "name": "Horizontal",
       "args": {
         "label": "Company",
-        "defaultValue": {
+        "value": {
           "id": "ada",
           "label": "Ada Lovelace",
           "role": "CEO",
@@ -158,7 +156,7 @@
       "name": "Collapsible",
       "args": {
         "label": "Company",
-        "defaultValue": {
+        "value": {
           "id": "ada",
           "label": "Ada Lovelace",
           "role": "CEO",
@@ -202,7 +200,7 @@
       "name": "Selected",
       "args": {
         "label": "Company",
-        "defaultValue": {
+        "value": {
           "id": "ada",
           "label": "Ada Lovelace",
           "role": "CEO",
@@ -244,7 +242,7 @@
       "name": "CustomSize",
       "args": {
         "label": "Company",
-        "defaultValue": {
+        "value": {
           "id": "ada",
           "label": "Ada Lovelace",
           "role": "CEO",
@@ -287,7 +285,7 @@
       "name": "Realistic",
       "args": {
         "label": "Account team",
-        "defaultValue": {
+        "value": {
           "id": "sponsor",
           "label": "Dora Chen",
           "role": "Executive sponsor",
@@ -348,7 +346,7 @@
           "label": "org",
           "args": {
             "label": "Company",
-            "defaultValue": {
+            "value": {
               "id": "ada",
               "label": "Ada Lovelace",
               "role": "CEO",
@@ -388,7 +386,7 @@
           "label": "mind",
           "args": {
             "label": "Company",
-            "defaultValue": {
+            "value": {
               "id": "ada",
               "label": "Ada Lovelace",
               "role": "CEO",
@@ -431,51 +429,10 @@
       "prop": "orientation",
       "values": [
         {
-          "label": "vertical",
-          "args": {
-            "label": "Company",
-            "defaultValue": {
-              "id": "ada",
-              "label": "Ada Lovelace",
-              "role": "CEO",
-              "description": "Leads the company and the board",
-              "avatar": "AL",
-              "children": [
-                {
-                  "id": "grace",
-                  "label": "Grace Hopper",
-                  "role": "CTO",
-                  "tone": "info",
-                  "children": [
-                    {
-                      "id": "alan",
-                      "label": "Alan Turing",
-                      "role": "Engineering lead"
-                    },
-                    {
-                      "id": "margaret",
-                      "label": "Margaret Hamilton",
-                      "role": "Software lead"
-                    }
-                  ]
-                },
-                {
-                  "id": "katherine",
-                  "label": "Katherine Johnson",
-                  "role": "CFO",
-                  "tone": "success"
-                }
-              ]
-            },
-            "layout": "org",
-            "orientation": "vertical"
-          }
-        },
-        {
           "label": "horizontal",
           "args": {
             "label": "Company",
-            "defaultValue": {
+            "value": {
               "id": "ada",
               "label": "Ada Lovelace",
               "role": "CEO",
@@ -511,6 +468,47 @@
             "layout": "org",
             "orientation": "horizontal"
           }
+        },
+        {
+          "label": "vertical",
+          "args": {
+            "label": "Company",
+            "value": {
+              "id": "ada",
+              "label": "Ada Lovelace",
+              "role": "CEO",
+              "description": "Leads the company and the board",
+              "avatar": "AL",
+              "children": [
+                {
+                  "id": "grace",
+                  "label": "Grace Hopper",
+                  "role": "CTO",
+                  "tone": "info",
+                  "children": [
+                    {
+                      "id": "alan",
+                      "label": "Alan Turing",
+                      "role": "Engineering lead"
+                    },
+                    {
+                      "id": "margaret",
+                      "label": "Margaret Hamilton",
+                      "role": "Software lead"
+                    }
+                  ]
+                },
+                {
+                  "id": "katherine",
+                  "label": "Katherine Johnson",
+                  "role": "CFO",
+                  "tone": "success"
+                }
+              ]
+            },
+            "layout": "org",
+            "orientation": "vertical"
+          }
         }
       ]
     },
@@ -522,7 +520,7 @@
           "label": "Collapsible",
           "args": {
             "label": "Company",
-            "defaultValue": {
+            "value": {
               "id": "ada",
               "label": "Ada Lovelace",
               "role": "CEO",
@@ -567,25 +565,9 @@
       "name": "value",
       "kind": "prop",
       "type": "HierarchyNode",
-      "required": false,
+      "required": true,
       "default": null,
-      "description": "Root node of the hierarchy."
-    },
-    {
-      "name": "defaultValue",
-      "kind": "prop",
-      "type": "HierarchyNode",
-      "required": false,
-      "default": null,
-      "description": "Root node used when the component is uncontrolled."
-    },
-    {
-      "name": "onChange",
-      "kind": "event",
-      "type": "(root: HierarchyNode) => void",
-      "required": false,
-      "default": null,
-      "description": "Edit mode only: receives the new root after each change. The viewer does not call it yet."
+      "description": "Root node of the hierarchy (view-only)."
     },
     {
       "name": "layout",
@@ -598,7 +580,7 @@
     {
       "name": "orientation",
       "kind": "prop",
-      "type": "'vertical' | 'horizontal'",
+      "type": "'horizontal' | 'vertical'",
       "required": false,
       "default": "'vertical'",
       "description": "Org only: vertical puts children below, horizontal beside the parent."
@@ -644,6 +626,46 @@
       "description": "Surface color: a token name (`--my-token`), `var(--my-token)` or any CSS color."
     },
     {
+      "name": "onSelect",
+      "kind": "event",
+      "type": "(id: string) => void",
+      "required": false,
+      "default": null,
+      "description": "Called with the node id when a node is activated; makes the nodes buttons."
+    },
+    {
+      "name": "controls",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Shows the zoom and fit buttons (default true)."
+    },
+    {
+      "name": "height",
+      "kind": "prop",
+      "type": "number",
+      "required": false,
+      "default": null,
+      "description": "Height of the plot in pixels (default 360)."
+    },
+    {
+      "name": "fitKey",
+      "kind": "prop",
+      "type": "string | number",
+      "required": false,
+      "default": null,
+      "description": "The view is fitted again only when this changes (default: whenever the layout changes), so a moved node does not move the view."
+    },
+    {
+      "name": "selected",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Id of the selected node (controlled)."
+    },
+    {
       "name": "nodeWidth",
       "kind": "prop",
       "type": "number",
@@ -660,44 +682,12 @@
       "description": "Node height in svg units (default 56)."
     },
     {
-      "name": "selected",
-      "kind": "prop",
-      "type": "string | null",
-      "required": false,
-      "default": null,
-      "description": "Id of the selected node (controlled)."
-    },
-    {
       "name": "defaultSelected",
       "kind": "prop",
-      "type": "string | null",
+      "type": "string",
       "required": false,
       "default": null,
       "description": "Initial selected node when uncontrolled; also makes the nodes buttons."
-    },
-    {
-      "name": "onSelect",
-      "kind": "event",
-      "type": "(id: string) => void",
-      "required": false,
-      "default": null,
-      "description": "Called with the node id when a node is activated; makes the nodes buttons."
-    },
-    {
-      "name": "fitKey",
-      "kind": "prop",
-      "type": "string | number",
-      "required": false,
-      "default": null,
-      "description": "The view is fitted again only when this changes (default: whenever the layout changes), so a moved node does not move the view."
-    },
-    {
-      "name": "controls",
-      "kind": "prop",
-      "type": "boolean",
-      "required": false,
-      "default": null,
-      "description": "Shows the zoom and fit buttons (default true)."
     },
     {
       "name": "minimap",
@@ -710,7 +700,7 @@
     {
       "name": "export",
       "kind": "prop",
-      "type": "boolean | DiagramExportFormat[]",
+      "type": "boolean | import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramExportFormat[]",
       "required": false,
       "default": null,
       "description": "Download buttons: true for SVG, PNG and JSON, or a list of formats (default false)."
@@ -718,30 +708,55 @@
     {
       "name": "exportable",
       "kind": "prop",
-      "type": "ComponentType<DiagramExportProps>",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').ComponentType<import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram/export').DiagramExportProps>",
       "required": false,
       "default": null,
       "description": "Supplies the toolbar for `export`; pass `DiagramExporter` from `Diagram/export` to enable downloads."
     },
     {
-      "name": "height",
-      "kind": "prop",
-      "type": "number",
-      "required": false,
-      "default": null,
-      "description": "Height of the plot in pixels (default 360)."
-    },
-    {
       "name": "texts",
       "kind": "prop",
-      "type": "DiagramTexts",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramTexts",
       "required": false,
       "default": null,
       "description": "Overrides for the built-in texts."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root', string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
     }
   ],
   "extends": [
-    "Omit< DiagramProps, | 'nodes' | 'edges' | 'label' | 'layout' | 'direction' | 'arrows' | 'onNodeToggle' | 'alternative' | 'onNodeMove' | 'defaultValue' | 'onChange' >, HierarchyPartsProps"
+    "Omit< DiagramProps, | 'nodes' | 'edges' | 'label' | 'layout' | 'direction' | 'arrows' | 'onNodeToggle' | 'alternative' | 'onNodeMove' | 'defaultValue' | 'onChange' >",
+    "HierarchyPartsProps"
   ],
   "contract": {
     "tier": "C",
