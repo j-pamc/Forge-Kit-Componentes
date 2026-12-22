@@ -312,7 +312,8 @@ describe('Gantt — GN4 Notion polish', () => {
     proto.getBoundingClientRect = () =>
       ({ width, height, top: 0, left: 0, right: width, bottom: height, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
     try {
-      render(<Gantt items={STORY_TASKS} scale="week" />);
+      // A fixed today inside the plan: the window grows to include today, which would shift the expected bars.
+      render(<Gantt items={STORY_TASKS} scale="week" today="2026-11-16" />);
       const window = storyWindow();
       const rowHeight = height / STORY_TASKS.length;
       const xOf = (day: number) => ((day - window.start) / window.total) * width;
