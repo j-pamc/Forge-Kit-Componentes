@@ -14,8 +14,11 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DATA_TABLE_BUDGET_BYTES = 50 * 1024;
 /** The @forgekc/react/charts entry (ADR-0006): Charts with Button. */
 export const CHARTS_BUDGET_BYTES = 12 * 1024;
-/** The @forgekc/react/planning entry (ADR-0006): Kanban and Gantt with DropdownMenu, Popover and Resizable. */
-export const PLANNING_BUDGET_BYTES = 21 * 1024;
+/**
+ * The @forgekc/react/planning entry (ADR-0006): Kanban and Gantt with DropdownMenu, Popover,
+ * Resizable and the Select used to pick a dependency target in the task details.
+ */
+export const PLANNING_BUDGET_BYTES = 30 * 1024;
 /** The @forgekc/react/diagrams entry (ADR-0006): Diagram, Hierarchy, Flow and Pipeline. */
 export const DIAGRAMS_BUDGET_BYTES = 16 * 1024;
 /** The @forgekc/react/flow-editor entry (ADR-0006): the Flow editor view with the Diagram, Input and Select it uses. */
@@ -86,10 +89,10 @@ if (isMain) {
   console.log(`[budget] charts entry ${(charts.gzip / 1024).toFixed(1)} KB gzip (limit 12 KB)`);
   const planning = await measurePlanning();
   if (planning.gzip > PLANNING_BUDGET_BYTES) {
-    console.error(`[budget] planning entry ${(planning.gzip / 1024).toFixed(1)} KB gzip exceeds the 21 KB budget`);
+    console.error(`[budget] planning entry ${(planning.gzip / 1024).toFixed(1)} KB gzip exceeds the 30 KB budget`);
     process.exit(1);
   }
-  console.log(`[budget] planning entry ${(planning.gzip / 1024).toFixed(1)} KB gzip (limit 21 KB)`);
+  console.log(`[budget] planning entry ${(planning.gzip / 1024).toFixed(1)} KB gzip (limit 30 KB)`);
   const diagrams = await measureDiagrams();
   if (diagrams.gzip > DIAGRAMS_BUDGET_BYTES) {
     console.error(`[budget] diagrams entry ${(diagrams.gzip / 1024).toFixed(1)} KB gzip exceeds the 16 KB budget`);

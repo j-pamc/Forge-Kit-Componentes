@@ -1,5 +1,5 @@
 /**
- * Gate for the boolean error plus errorMessage contract of a field component.
+ * Gate for the single `error` contract of a field component (TASK-048).
  *   node scripts/check-error-prop.mjs <Component> <test-file-name>
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -24,10 +24,13 @@ const src = existsSync(srcFile) ? readFileSync(srcFile, 'utf8') : '';
 const test = existsSync(testFile) ? readFileSync(testFile, 'utf8') : '';
 if (!src) fail(`missing ${srcFile}`);
 if (!/error\??:\s*boolean\s*\|\s*string/.test(src)) fail('props must declare `error?: boolean | string`');
-if (!/errorMessage\??:\s*string/.test(src)) fail('props must declare `errorMessage?: string`');
-if (!/\/\*\*[^]*?errorMessage[^]*?\*\/|\/\*\*[^*]*\*\/\s*\n\s*errorMessage/.test(src) && !/\*\/\s*\n\s*errorMessage/.test(src)) fail('errorMessage needs a JSDoc line');
-if (!test.includes('errorMessage')) fail('the test file must cover errorMessage');
-if (!/error(=\{true\}|\s)/.test(test) && !test.includes('error={true}') && !/\berror\b[^=\n]*(?=\s|\/|>)/.test(test)) fail('the test file must cover boolean error');
+if (/errorMessage\??\s*:/.test(src)) fail('`errorMessage` must not exist; use `error="message"`');
+if (!/\berror=\{true\}/.test(test) && !/\berror(\s|>)/.test(test)) {
+  fail('the test file must cover boolean error');
+}
+if (!/\berror=("|')/.test(test) && !/\berror=\{\s*["'`]/.test(test)) {
+  fail('the test file must cover a string error');
+}
 
 function step(label, command, args) {
   const result = spawnSync(command, args, { cwd: root, shell: true, encoding: 'utf8' });

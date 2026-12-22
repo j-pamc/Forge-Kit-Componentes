@@ -10,11 +10,13 @@ import { fileURLToPath } from 'node:url';
 import { members } from './lib/ts-members.mjs';
 import { examplesFromStories } from './lib/story-examples.mjs';
 import { propMatrix, typeAliases } from './lib/prop-matrix.mjs';
+import { createTsReader } from './lib/ts-api.mjs';
 import { publicText } from './lib/public-text.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'packages/react/src');
 const out = path.join(root, 'apps/site/lib/api.generated.json');
+const tsReader = createTsReader(src);
 
 const files = [];
 (function walk(dir) {
@@ -256,7 +258,19 @@ function specSections(name) {
     }
     if (key && line.trim() !== '') sections[key].push(line.trim());
   }
-  const items = (arr = []) => arr.filter((l) => /^([0-9]+[.]|[-*]) /.test(l)).map((l) => l.replace(/^([0-9]+[.]|[-*]) /, ''));
+  const items = (arr = []) => {
+    const bullets = arr
+      .filter((l) => /^([0-9]+[.]|[-*]) /.test(l))
+      .map((l) => l.replace(/^([0-9]+[.]|[-*]) /, ''));
+    if (bullets.length > 0) return bullets;
+    // Some specs describe a11y in prose: keep it as sentence-sized checklist items.
+    const prose = arr.filter((l) => !l.startsWith('```')).join(' ').replace(/\s+/g, ' ').trim();
+    if (!prose) return [];
+    return prose
+      .split(/(?<=[.!?;])\s+/)
+      .map((sentence) => sentence.trim())
+      .filter(Boolean);
+  };
   return {
     purpose: publicText((sections.purpose ?? []).map((l) => l.replace(/^[-*] /, '')).join(' ')),
     behavior: items(sections.behavior).map(publicText).filter(Boolean),
@@ -361,7 +375,21 @@ for (const name of [...names].sort()) {
   const notes = specPropNotes(name);
   let extendsList = [];
   const declared = declarationOf(`${name}Props`);
-  if (found || declared) {
+  const typed = tsReader.propsOf(name);
+  if (typed.props.length > 0) {
+    props = typed.props.map((p) => {
+      const def = defaultsOf(name).get(p.name) ?? null;
+      return {
+        name: p.name,
+        kind: kindOf(p),
+        type: p.type,
+        required: !p.optional,
+        default: def ?? null,
+        description: publicText(p.doc || notes.get(p.name) || CONVENTIONS[p.name] || '')
+      };
+    });
+    extendsList = typed.extends;
+  } else if (found || declared) {
     props = propsMembers(`${name}Props`, (found ?? declared).file).map((p) => {
       const def = defaultsOf(name).get(p.name) ?? null;
       return { name: p.name, kind: kindOf(p), type: p.type, required: !p.optional, default: def ?? null, description: publicText(p.doc || notes.get(p.name) || CONVENTIONS[p.name] || '') };
@@ -394,6 +422,34 @@ for (const name of [...names].sort()) {
     }
   };
 }
+
+/** Every hand-written example must point at a real contract and only use real props (R8). */
+function validateExamples() {
+  const problems = [];
+  for (const [component, list] of Object.entries(manualExamples)) {
+    if (component.startsWith('$')) continue;
+    const entry = api[component];
+    if (!entry) {
+      problems.push(`${component}: no component contract`);
+      continue;
+    }
+    const known = new Set(entry.props.map((prop) => prop.name));
+    for (const example of list) {
+      for (const arg of Object.keys(example.args ?? {})) {
+        // Slot content and ARIA/data passthrough are valid without being declared props.
+        if (arg === 'children' || arg.startsWith('data-') || arg.startsWith('aria-')) continue;
+        if (!known.has(arg)) problems.push(`${component}/${example.name}: unknown prop "${arg}"`);
+      }
+    }
+  }
+  if (problems.length > 0) {
+    console.error('[api] invalid spec/examples.json entries:');
+    for (const problem of problems) console.error('  - ' + problem);
+    process.exit(1);
+  }
+}
+
+validateExamples();
 
 const next = JSON.stringify(api, null, 2) + '\n';
 if (process.argv.includes('--check')) {

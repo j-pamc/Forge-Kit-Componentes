@@ -14,7 +14,7 @@ const kebab = (n) => n.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
 const HOW = {
   hint: 'hint (string): help text. Use useFieldMeta and FieldMessages from packages/react/src/field-meta.tsx: render <FieldMessages meta={meta} hint={hint} /> after the control and put meta.describedBy in aria-describedby of the control.',
-  error: 'error (boolean | string) and errorMessage (string): same helper; set aria-invalid="true" on the control when meta.invalid. If the component already has error and errorMessage, only make sure they use the helper.',
+  error: 'error (boolean | string): the only error channel. Use useFieldMeta and FieldMessages from packages/react/src/field-meta.tsx and set aria-invalid="true" on the control when meta.invalid.',
   required: 'required (boolean): set required (native control) or aria-required="true" (composite widgets) and add the required marker the other fields use (look at packages/react/src/Input.tsx).',
   name: 'name (string): render a hidden <input type="hidden" name={name} value={...}> carrying the form value (ISO date, or the selected ids joined or repeated) so a native form submits it.',
   readOnly: 'readOnly (boolean): the value can be read, focused and copied but not changed; set readOnly on text inputs, aria-readonly="true" on composite widgets, data-fkc-readonly on the root, and skip every change handler.',

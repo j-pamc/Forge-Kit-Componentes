@@ -28,26 +28,62 @@ const required = [
   `packages/react/src/${name}/component.json`,
   `packages/react/src/${name}.stories.tsx`,
   `packages/react/test/${kebab}.test.tsx`,
-  `packages/styles/src/components/${kebab}.css`,
   `spec/components/${name}.md`
 ];
 for (const file of required) if (!existsSync(path.join(root, file))) fail(`missing ${file}`);
+
+/** Components whose styles live in a shared sheet (typography, form, base, grid, flowchart). */
+const SHARED_CSS = {
+  FieldGroup: 'packages/styles/src/components/form.css',
+  Flow: 'packages/styles/src/components/flowchart.css',
+  FormField: 'packages/styles/src/components/form.css',
+  GridItem: 'packages/styles/src/components/grid.css',
+  Heading: 'packages/styles/src/components/typography.css',
+  Kbd: 'packages/styles/src/components/typography.css',
+  Label: 'packages/styles/src/components/typography.css',
+  Link: 'packages/styles/src/components/typography.css',
+  LiveRegion: 'packages/styles/src/base.css',
+  SkipLink: 'packages/styles/src/base.css',
+  Text: 'packages/styles/src/components/typography.css',
+  VisuallyHidden: 'packages/styles/src/base.css'
+};
+const cssFile = SHARED_CSS[name] ?? `packages/styles/src/components/${kebab}.css`;
+if (!existsSync(path.join(root, cssFile))) fail(`missing ${cssFile}`);
+
+const familiesPath = 'apps/site/lib/families.json';
+const families = existsSync(path.join(root, familiesPath))
+  ? JSON.parse(read(familiesPath))
+  : {};
+const aliases = [...(families.componentAliases ?? []), ...(families.guideAliases ?? [])];
+const hasAlias = aliases.some((entry) => entry.from === name);
+
+const tsx = read(`packages/react/src/${name}.tsx`);
+// Provider-only modules (Toast) export `XProvider`/`useX` instead of a component symbol.
+const declaresComponent = new RegExp(String.raw`export (?:const|function|class) ${name}\b`).test(tsx);
+const classComponent = new RegExp(String.raw`export class ${name}\b`).test(tsx);
 
 const exportPattern = new RegExp(String.raw`export \{[^}]*\b${name}\b[^}]*\} from '[./]+/?${name}'`);
 const entryFiles = existsSync(path.join(root, 'packages/react/src/entries'))
   ? readdirSync(path.join(root, 'packages/react/src/entries')).map((file) => `packages/react/src/entries/${file}`)
   : [];
 // A component is exported from the main entry or from a subpath entry (ADR-0006).
-if (![ 'packages/react/src/index.ts', ...entryFiles ].some((file) => exportPattern.test(read(file)))) {
+if (
+  declaresComponent &&
+  !['packages/react/src/index.ts', ...entryFiles].some((file) => exportPattern.test(read(file)))
+) {
   fail('not exported from packages/react/src/index.ts or a file in packages/react/src/entries');
 }
-if (!read('apps/site/lib/catalog.ts').includes(`'${name}'`)) fail("not listed in apps/site/lib/catalog.ts");
-if (!read('apps/site/lib/component-docs.ts').includes(`${name}: {`)) fail('no entry in apps/site/lib/component-docs.ts');
-const css = read(`packages/styles/src/components/${kebab}.css`);
-if (css && !css.includes('@layer fkc.components')) fail('css must be inside @layer fkc.components');
-const tsx = read(`packages/react/src/${name}.tsx`);
+if (!read('apps/site/lib/catalog.ts').includes(`'${name}'`) && !hasAlias) {
+  fail('not listed in apps/site/lib/catalog.ts (or in families.json aliases)');
+}
+if (!read('apps/site/lib/component-docs.ts').includes(`${name}: {`) && !hasAlias) {
+  fail('no entry in apps/site/lib/component-docs.ts (or in families.json aliases)');
+}
+const css = read(cssFile);
+const expectedLayer = cssFile.endsWith('base.css') ? '@layer fkc.base' : '@layer fkc.components';
+if (css && !css.includes(expectedLayer)) fail(`css must be inside ${expectedLayer}`);
 if (tsx && /dangerouslySetInnerHTML|\beval\(/.test(tsx)) fail('unsafe HTML or eval');
-if (tsx && !tsx.includes(`${name}.displayName`)) fail('missing displayName');
+if (declaresComponent && !classComponent && !tsx.includes(`${name}.displayName`)) fail('missing displayName');
 
 function step(label, command, args) {
   const result = spawnSync(command, args, { cwd: root, shell: true, encoding: 'utf8' });

@@ -38,6 +38,12 @@ jobs:
       - name: "T1.3 - style lint (logical properties, tokens, no external assets)"
         run: pnpm lint
 
+      - name: "Gate - files, wiring and docs for every component contract (95)"
+        run: |
+          for name in $(node -e "const fs=require('fs'),p=require('path');console.log(fs.readdirSync('packages/react/src',{withFileTypes:true}).filter(d=>d.isDirectory()&&fs.existsSync(p.join('packages/react/src',d.name,'component.json'))).map(d=>d.name).join(' '))"); do
+            node scripts/check-component.mjs "$name" --fast
+          done
+
       - name: "T1.4 - zero runtime dependencies"
         run: node scripts/check-runtime-deps.mjs
 
@@ -51,7 +57,7 @@ jobs:
 
       - name: "T1.9 - E2E (SPA invariant, real keyboard, axe)"
         run: |
-          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright install --with-deps chromium webkit firefox
           pnpm test:e2e
 
       - name: "Storybook build (T1.8)"

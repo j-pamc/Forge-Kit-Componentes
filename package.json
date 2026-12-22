@@ -18,6 +18,8 @@
     "clean": "turbo run clean",
     "check:deps": "node scripts/check-runtime-deps.mjs",
     "check:budget": "node scripts/check-budget.mjs",
+    "check:css": "node scripts/check-css-split.mjs",
+    "check:docs": "node scripts/check-docs-page.mjs",
     "changeset": "changeset",
     "changeset:status": "changeset status --verbose",
     "version-packages": "changeset version",
@@ -25,7 +27,8 @@
     "test:scripts": "vitest run test/release.test.ts test/notices.test.ts test/snippet-scan.test.ts test/budget.test.ts",
     "test:dotnet": "dotnet test dotnet/ForgeKC.Core.Tests/ForgeKC.Core.Tests.csproj --configuration Release",
     "stats:site": "node scripts/gen-site-stats.mjs",
-    "api:site": "node scripts/gen-component-api.mjs && node apps/site/scripts/split-api.mjs",
+    "api:site": "node scripts/gen-component-api.mjs && node scripts/gen-component-content.mjs && node apps/site/scripts/split-api.mjs",
+    "content:site": "node scripts/gen-component-content.mjs",
     "messages": "node scripts/gen-messages.mjs",
     "audit:stories": "node scripts/audit-stories.mjs",
     "scan:snippets": "node scripts/snippet-scan.mjs --from-git HEAD~1",
@@ -42,6 +45,7 @@
     "storybook": "10.6.6",
     "turbo": "2.11.10",
     "typescript": "7.0.2",
+    "typescript5": "npm:typescript@5.9.3",
     "vite": "8.3.6",
     "vitest": "5.1.0"
   }

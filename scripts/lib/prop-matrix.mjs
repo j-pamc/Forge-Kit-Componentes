@@ -38,11 +38,14 @@ const STATE_BOOLEANS = [
   'defaultCollapsed'
 ];
 
-/** String props whose presence is a state; the sample text is plain English data. */
+/** Props whose presence is a state; the sample text is plain English data. */
 const STATE_STRINGS = {
   error: 'Something needs your attention.',
   hint: 'Helpful guidance for this field.'
 };
+
+/** `string`, `boolean | string`, `string | boolean` — the field-error props are all of these. */
+const acceptsString = (type) => /(^|\|)\s*string\s*(\||$)/.test(type.replace(/\s+/g, ' '));
 
 const GROUP_TITLES = {
   variant: 'Variants',
@@ -113,7 +116,7 @@ export function propMatrix(props, base, aliases = new Map()) {
       states.push({ label: titleCase(prop.name), args: { ...base, [prop.name]: true } });
       continue;
     }
-    if (prop.name in STATE_STRINGS && prop.type === 'string' && base[prop.name] === undefined) {
+    if (prop.name in STATE_STRINGS && acceptsString(prop.type) && base[prop.name] === undefined) {
       states.push({ label: titleCase(prop.name), args: { ...base, [prop.name]: STATE_STRINGS[prop.name] } });
     }
   }
