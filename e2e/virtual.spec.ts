@@ -37,11 +37,15 @@ test('DataTable with 10,000 rows keeps a window in the DOM and reaches the last 
   await table.scrollIntoViewIfNeeded();
   const rows = page.locator('.fkc-data-table__wrap[data-fkc-virtual] tbody tr[data-fkc-row]');
   expect(await rows.count()).toBeLessThan(60);
+  // Budget: 10k rows must stay under 3k DOM nodes and reach the end within 5s.
+  expect(await page.evaluate(() => document.querySelectorAll('*').length)).toBeLessThan(3000);
+  const started = Date.now();
   await page.evaluate(() => {
     const wrap = document.querySelector<HTMLElement>('.fkc-data-table__wrap[data-fkc-virtual]')!;
     wrap.scrollTop = wrap.scrollHeight;
   });
-  await expect(rows.last()).toContainText('Task 10000');
+  await expect(rows.last()).toContainText('Task 10000', { timeout: 5000 });
+  expect(Date.now() - started).toBeLessThan(5000);
   await expect(rows.last()).toHaveAttribute('aria-rowindex', '10001');
 });
 

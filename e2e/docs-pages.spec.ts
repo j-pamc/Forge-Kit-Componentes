@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const SITE = 'http://localhost:3200';
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'apps/site/lib/docs-pages');
 const slugs = readdirSync(dir)
-  .filter((file) => file.endsWith('.ts') && file !== 'index.ts')
+  // pt*.ts hold the Portuguese bodies served under /pt, not pages of their own
+  .filter((file) => file.endsWith('.ts') && file !== 'index.ts' && !/^pt(-|[.])/.test(file))
   .map((file) => file.replace(/[.]ts$/, ''))
   .filter((slug) => /id: '/.test(readFileSync(path.join(dir, `${slug}.ts`), 'utf8')));
 

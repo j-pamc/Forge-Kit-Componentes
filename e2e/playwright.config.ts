@@ -15,6 +15,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:3100'
   },
+  // TASK-066: one baseline folder per browser project, so Chromium and WebKit can
+  // both keep screenshots without overwriting each other.
+  snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{testFilePath}/{arg}{ext}',
   webServer: [
     {
       command: 'pnpm --filter @forgekc/demo-next start',
