@@ -270,6 +270,7 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
       textOf('slide')
         .replace('{current}', String(position + 1))
         .replace('{total}', String(slides.length)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- textOf only reads texts and ctxTexts
     [texts, ctxTexts, slides.length]
   );
 
@@ -278,6 +279,7 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
       galleryTextOf('image')
         .replace('{current}', String(position + 1))
         .replace('{total}', String(slides.length)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- galleryTextOf only reads texts and ctxTexts
     [texts, ctxTexts, slides.length]
   );
 

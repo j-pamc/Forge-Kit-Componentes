@@ -282,7 +282,7 @@ function DatePickerSingle(inputProps: DatePickerSingleProps) {
     if (!isComplete(segments)) return false;
     const iso = assemble(segments);
     if (!iso || refuses(iso)) {
-      setInvalid(true); // visible error, text untouched (ADR-0003)
+      setInvalid(true); // visible error, text untouched
       return false;
     }
     setInvalid(false);
@@ -360,7 +360,7 @@ function DatePickerSingle(inputProps: DatePickerSingleProps) {
     if (!inline) focusPart(order[0]!); // focus returns to the field (APG dialog)
   };
 
-  const usePreset = (preset: DatePreset) => {
+  const applyPreset = (preset: DatePreset) => {
     if (readOnly) return;
     setSegments(segmentsFrom(preset.date));
     setCommitted(preset.date);
@@ -524,7 +524,7 @@ function DatePickerSingle(inputProps: DatePickerSingleProps) {
               type="button"
               {...partOf('preset')}
               disabled={disabled || readOnly}
-              onClick={() => usePreset(preset)}
+              onClick={() => applyPreset(preset)}
             >
               {preset.label}
             </button>
@@ -621,6 +621,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
     setStartSegs(segmentsFrom(next.start));
     setEndSegs(segmentsFrom(next.end));
     setInvalidField(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- compares the days: the range object may be new on every render
   }, [valueProp?.start, valueProp?.end]);
 
   // A disabled picker cannot keep its popup open.
@@ -754,7 +755,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
     focusPart('start', order[0]!); // the clear button unmounts: keep focus in the control
   };
 
-  const usePreset = (preset: DateRangePreset) => {
+  const applyPreset = (preset: DateRangePreset) => {
     if (readOnly || disabled) return;
     apply(preset.value);
     if (!inline) setOpen(false);
@@ -886,7 +887,7 @@ function DatePickerRange(inputProps: DatePickerRangeProps) {
             type="button"
             {...partOf('preset')}
             disabled={disabled || readOnly}
-            onClick={() => usePreset(preset)}
+            onClick={() => applyPreset(preset)}
           >
             {preset.label}
           </button>

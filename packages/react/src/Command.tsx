@@ -247,6 +247,7 @@ export const Command = forwardRef<HTMLDivElement, CommandProps>(function Command
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- setPaletteOpen only reads controlled and onOpenChange
   }, [engine, shortcut, isOpen, controlled, onOpenChange]);
 
   const filtered = useMemo(() => {

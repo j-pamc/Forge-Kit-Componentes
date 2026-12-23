@@ -374,7 +374,6 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
       window.removeEventListener('pointerup', cancel);
       window.removeEventListener('pointercancel', cancel);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragging]);
 
   const handlePointerDown = (

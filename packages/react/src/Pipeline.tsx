@@ -66,6 +66,8 @@ const timeOf = (value?: string | number | Date) => {
 };
 const elapsedOf = (ms?: number) =>
   ms === undefined ? undefined : `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`;
+const NO_STAGES: PipelineStage[] = [];
+
 /** The layout recomputes positions, so onNodeMove is never forwarded to the engine. */
 type Internal = PipelineProps & { onNodeMove?: unknown };
 
@@ -112,7 +114,7 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
   const [collapsed, setCollapsed] = useState<string[]>(defaultCollapsed ?? []);
   const [actionStage, setActionStage] = useState<string | null>(null);
   const hasActions = Boolean(onRetry || onOpenLog);
-  const list = Array.isArray(stages) ? stages : [];
+  const list = Array.isArray(stages) ? stages : NO_STAGES;
   const byId = useMemo(() => new Map(list.map((stage) => [stage.id, stage])), [list]);
   const hidden = (stage: PipelineStage) => !!stage.group && collapsed.includes(stage.group);
   const proxy = (id: string) => {
@@ -199,7 +201,7 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
       }
     }
     return { nodes: [...stageNodes, ...groupNodes], edges: edgeList };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- text only reads ctxTexts; proxy and hidden only read byId and collapsed
   }, [list, byId, collapsed, density, ctxTexts]);
 
   const extensions: DiagramExtensions = {

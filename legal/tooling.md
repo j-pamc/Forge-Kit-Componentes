@@ -30,8 +30,9 @@ Verification date: **2026-11-07** (T1.8 additions — `@storybook/react-vite`, `
 | @testing-library/dom | 10.4.2 | MIT | RTL peer (queries) | no | ✅ allowlist |
 | jsdom | 31.0.0 | MIT | DOM in unit tests (vitest environment) | no | ✅ allowlist |
 | @axe-core/playwright | 4.14.0 | MPL-2.0 | axe in Playwright E2E | no | ⚠️ conditional: tests only, unmodified (same rule as axe-core) |
-| eslint | 10.14.0 | MIT | lint (tokens, logic, strings) | no | ✅ allowlist |
-| typescript-eslint | 8.72.1 | MIT | TS lint | no | ✅ allowlist |
+| eslint | 10.17.0 | MIT | lint, only the two rules of hooks (`tools/lint`) | no | ✅ allowlist (its transitive `minimatch` 11 and `@isaacs/nonrecursive-glob-match` are BlueOak-1.0.0, not on the list; `minimatch` 10, `glob` and `lru-cache` already were) |
+| eslint-plugin-react-hooks | 7.1.1 | MIT | rules of hooks | no | ✅ allowlist |
+| @typescript-eslint/parser | 8.77.0 | MIT | TypeScript syntax for eslint | no | ✅ allowlist |
 | prettier | 3.9.10 | MIT | formatting | no | ✅ allowlist |
 | pagefind | 1.6.0 | MIT | static docs search (T17.3) | no | ✅ allowlist |
 
@@ -58,6 +59,6 @@ Verification date: **2026-11-07** (T1.8 additions — `@storybook/react-vite`, `
 | --- | --- |
 | Playwright browsers | Chromium/Firefox/WebKit binaries downloaded to the CI/dev machines; they are not distributed with our packages. Confirm the terms at install time (T1.9) |
 | Transitive licenses | This table covers direct dependencies. `pnpm licenses` / `dotnet list package --include-transitive` in T1.11 gives the full tree; any unexpected one outside the allowlist blocks |
-| Snippet scanning tool (T0.5) | **ScanCode Toolkit 32.5.0** — software Apache-2.0, detection data CC-BY-4.0 (dev-only attribution, never shipped); Python 3.14 venv, `pluggy<1.6` required | license/copyright scanning (not a corpus clone matcher); ADR-0005, PoC caught a GPL fixture |
+| Snippet scanning tool (T0.5) | **ScanCode Toolkit 32.5.0** — software Apache-2.0, detection data CC-BY-4.0 (dev-only attribution, never shipped); Python 3.14 venv, `pluggy<1.6` required | license/copyright scanning (not a corpus clone matcher); the PoC caught a GPL fixture |
 | Lighthouse (T17.6) | Not verified yet; add when the site gate is implemented |
 | Renewal | Before every release and on every major upgrade (policy, section 4) |

@@ -140,6 +140,8 @@ export interface DiagramCoreProps extends DiagramProps {
 
 /** English defaults come from the registry (@forgekc/core, T3.5). */
 const DEFAULT_TEXTS = messagesFor('diagram');
+const NO_NODES: DiagramNode[] = [];
+const NO_EDGES: DiagramEdge[] = [];
 
 const SCALE_LIMITS = { min: 0.1, max: 4 };
 const FIT_PADDING = 24;
@@ -281,12 +283,11 @@ export const DiagramCore = forwardRef<HTMLElement, DiagramCoreProps>(function Di
   const textOf = (key: keyof typeof DEFAULT_TEXTS) =>
     (texts as Record<string, string | undefined> | undefined)?.[key] ?? ctxTexts?.[`diagram.${key}`] ?? DEFAULT_TEXTS[key];
 
-  const nodeList = Array.isArray(nodes) ? nodes : [];
-  const edgeList = Array.isArray(edges) ? edges : [];
+  const nodeList = Array.isArray(nodes) ? nodes : NO_NODES;
+  const edgeList = Array.isArray(edges) ? edges : NO_EDGES;
   const geometry = useMemo(
     () => computeGeometry(nodeList, edgeList, { layout, direction, nodeWidth, nodeHeight, tree: extensions?.tree }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [nodes, edges, layout, direction, nodeWidth, nodeHeight, extensions?.tree]
+    [nodeList, edgeList, layout, direction, nodeWidth, nodeHeight, extensions?.tree]
   );
   const nodeById = useMemo(() => new Map(nodeList.map((node) => [node.id, node])), [nodeList]);
   const boxOf = (id: string): PlacedBox => ({ ...(geometry.positions[id] ?? { x: 0, y: 0 }), width: nodeWidth, height: nodeHeight });
@@ -391,7 +392,7 @@ export const DiagramCore = forwardRef<HTMLElement, DiagramCoreProps>(function Di
       }
     }
     previousSizeRef.current = current;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on a new signature or size; the rest is read at that moment
   }, [fitSignature, size.width, size.height]);
 
   // ctrl with the wheel zooms at the pointer; a native listener so the page itself does not zoom.
@@ -409,7 +410,6 @@ export const DiagramCore = forwardRef<HTMLElement, DiagramCoreProps>(function Di
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
     // The listener is installed once; a re-render must not add a second one (zoomBy reads refs, not props).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const zoomBy = (factor: number) => {

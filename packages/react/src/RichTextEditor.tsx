@@ -732,7 +732,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
     useEffect(() => {
       document.addEventListener('selectionchange', syncSelectionState);
       return () => document.removeEventListener('selectionchange', syncSelectionState);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- the handler reads refs; the listed props are what remounts the editor
     }, [readOnly, renderEditor, sourceMode, disabled]);
 
     // The editable element belongs to renderEditor; label it here when the engine did not already do so.

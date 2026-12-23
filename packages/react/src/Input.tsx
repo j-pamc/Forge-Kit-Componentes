@@ -423,7 +423,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(inp
     };
     form.addEventListener('submit', handler, true);
     return () => form.removeEventListener('submit', handler, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runValidate may be new on every render; validate is what changes the result
   }, [validate, validateOn]);
 
   // After a formatted value renders, put the caret where the mask logic asked for it.

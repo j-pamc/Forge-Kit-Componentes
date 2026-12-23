@@ -133,6 +133,8 @@ export const VirtualList = forwardRef<HTMLDivElement, VirtualListProps>(function
     rowSelector: '[role="listitem"]'
   });
 
+  const { onScroll: syncScroll } = windowing;
+
   // A shorter list cannot leave the scroll position past its new end.
   useEffect(() => {
     const node = listRef.current;
@@ -140,9 +142,9 @@ export const VirtualList = forwardRef<HTMLDivElement, VirtualListProps>(function
     const maxTop = Math.max(0, visibleItems.length * itemHeight - height);
     if (node.scrollTop > maxTop) {
       node.scrollTop = maxTop;
-      windowing.onScroll();
+      syncScroll();
     }
-  }, [visibleItems, itemHeight, height, windowing.onScroll]);
+  }, [visibleItems, itemHeight, height, syncScroll]);
 
   // The fixed row height is what windowing needs, but a taller row would be clipped by the CSS.
   // Measure the rendered rows and warn once so the caller can raise itemHeight.

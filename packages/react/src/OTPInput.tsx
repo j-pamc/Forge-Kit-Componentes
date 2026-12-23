@@ -142,6 +142,7 @@ export const OTPInput = forwardRef<HTMLDivElement, OTPInputProps>(function OTPIn
       return next;
     },
     // sanitize follows the allowed characters of `type`
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sanitize only reads type
     [length, type]
   );
 

@@ -40,7 +40,7 @@ export function FocusScope({
       if (restoreRef.current && entered) scope.restore();
       scope.destroy();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initial focus belongs to the mount
   }, []);
 
   // The trap can be switched on and off while mounted.

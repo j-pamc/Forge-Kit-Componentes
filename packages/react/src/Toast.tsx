@@ -362,7 +362,7 @@ export function ToastProvider(inputProps: ToastProviderProps) {
       },
       dismiss
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- show and withVariant only touch refs and setters
   }, [dismiss]);
 
   // Track the last element focused outside the region, so closing the last toast can

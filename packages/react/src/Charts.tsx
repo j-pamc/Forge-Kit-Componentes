@@ -326,8 +326,7 @@ const ChartsFull = forwardRef<HTMLElement, ChartsProps>(function ChartsFull(
           .map((index) => JSON.stringify(rows[index]))
           .join('|')
       ].join('\u0001'),
-    // `rows` identity is the signal that the data changed; pointer moves must not re-hash it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `rows` identity is the signal that the data changed; pointer moves must not re-hash it
     [rows, type, stackedChart, x, maxPoints, drawnSeries.map((item) => item.key).join('|')]
   );
 
@@ -377,7 +376,7 @@ const ChartsFull = forwardRef<HTMLElement, ChartsProps>(function ChartsFull(
     });
     observer.observe(host);
     return () => observer.disconnect();
-  }, [dataKey, states?.error, states?.loading, isEmpty]);
+  }, [dataKey, stackedChart, states?.error, states?.loading, isEmpty]);
 
   const chartWidth = containerWidth > 0 ? containerWidth : VIEW_WIDTH;
   const explicitHeight = typeof height === 'number' && Number.isFinite(height) ? Math.max(MIN_HEIGHT, height) : null;

@@ -528,7 +528,7 @@ export function DataTable<T>(inputProps: DataTableProps<T>) {
       /* unreadable or corrupt storage: start from the defaults */
     }
     setPersistReady(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restores once per storage key; later queries belong to the reader
   }, [persistKey]);
 
   useEffect(() => {
@@ -625,7 +625,7 @@ export function DataTable<T>(inputProps: DataTableProps<T>) {
       window.clearTimeout(timer);
       controller.abort();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sortKey and filterKey stand for the query objects; the loader may be a new function on every render
   }, [hasLoader, persistReady, query.page, query.pageSize, sortKey, filterKey, reloadToken]);
 
   const reload = useCallback(() => {
@@ -680,6 +680,7 @@ export function DataTable<T>(inputProps: DataTableProps<T>) {
         })
       );
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- columnName only reads columnsById
     [order, hiddenIds, columnsById, menuTexts]
   );
   const setColumnVisible = useCallback(
@@ -693,6 +694,7 @@ export function DataTable<T>(inputProps: DataTableProps<T>) {
       setHiddenColumns((previous) => [...previous.filter((id) => id !== columnId), columnId]);
       setAnnouncement(fillTemplate(menuTexts.columnHidden, { name: columnName(columnId) }));
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- columnName only reads columnsById
     [order, hiddenIds, columnsById, menuTexts]
   );
 

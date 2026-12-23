@@ -166,5 +166,5 @@ export function useContrastWarning(
       warned.add(message);
       console.warn(message);
     }
-  }, [component, ref, color, background, large]);
+  }, [component, ref, active, color, background, large]);
 }

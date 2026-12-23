@@ -109,6 +109,7 @@ export type SelectProps = SelectBasePropsByName &
 
 /** English defaults come from the registry (@forgekc/core, T3.5). */
 const DEFAULT_TEXTS = messagesFor('select');
+const NO_VALUES: string[] = [];
 
 interface FlatItem {
   option: SelectOption;
@@ -288,7 +289,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
     ? isControlled
       ? (valueProp as string[])
       : innerValues
-    : [];
+    : NO_VALUES;
   const selectedSet = useMemo(() => new Set(selectedValues), [selectedValues]);
 
   // The editable single mode uses the same string as its text and its value.
@@ -449,7 +450,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
         currentIndex: () => activeRef.current,
         onMatch: (i) => setActive(i)
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one typeahead buffer for the whole life of the field; it reads refs
     []
   );
 
@@ -775,7 +776,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
     const next =
       first >= 0 ? first + optionOffset : showSelectAll && !selectAllDisabled ? 0 : -1;
     setActive(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the active row is chosen when the list opens or the text changes, not when the options are new arrays
   }, [isOpen, text, searchTerm, showSelectAll, isInputMode]);
 
   // Clear the query only once the exit animation has finished, so the closing list keeps its shape.
@@ -793,7 +794,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(in
     }
     const el = document.getElementById(rowId(active));
     el?.scrollIntoView?.({ block: 'nearest' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- scrolls when the active row changes, not when the reader scrolls away
   }, [isOpen, active]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {

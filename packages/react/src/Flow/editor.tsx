@@ -421,7 +421,7 @@ export const FlowEditorView = forwardRef<HTMLDivElement, FlowEditorViewProps>(fu
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancelWire);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the listeners live while a wire is being drawn and read it from a ref
   }, [wire !== null]);
 
   // The ports and the live wire live inside the diagram's transformed group, so they follow pan and zoom for free.

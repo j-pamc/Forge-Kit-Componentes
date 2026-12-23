@@ -131,6 +131,7 @@ export const InplaceEdit = forwardRef<HTMLDivElement, InplaceEditProps>(function
   // Running only on `value` changes keeps an uncontrolled draft untouched when editing starts.
   useEffect(() => {
     if (controlled && editing) setDraft(value ?? '');
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new value replaces the draft, not the start of the edit
   }, [value]);
 
   useEffect(() => {

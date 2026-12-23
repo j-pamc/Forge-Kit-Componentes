@@ -224,6 +224,7 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(inputPro
     const observer = new MutationObserver(apply);
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- surfaceStyle is made from color and background
   }, [classNames, styles, unstyled, color, background, ownerId, clickMode, contextMode, contextId]);
 
   const containerProps = {

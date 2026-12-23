@@ -1153,6 +1153,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
           : gridColumnIds[0]!
     });
     // The join keys keep the effect stable while rows and columns are new arrays.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- visibleKey and gridColumnKey stand for arrays that are new on every render
   }, [isGrid, activeCell, visibleKey, gridColumnKey]);
 
   const applySelection = (next: string[]) => {
@@ -1381,6 +1382,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
     if (!editState) return;
     editInputRef.current?.focus();
     editInputRef.current?.select();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- selects the text when another cell opens, not on every keystroke
   }, [editState?.rowId, editState?.columnId]);
 
   useEffect(() => {
@@ -1390,6 +1392,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
     );
     firstInput?.focus();
     firstInput?.select();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- selects the text when another row opens, not on every keystroke
   }, [rowEdit?.rowId]);
 
   useEffect(() => {
@@ -1636,7 +1639,7 @@ export function DataTableEngine<T>(inputProps: DataTableEngineProps<T>) {
     handledFilterRequest.current = filterRequest.request;
     addColumnFilter(filterRequest.columnId);
     // The request is an event: only a new request object (or counter) runs it again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the request is an event: only a new one runs it again
   }, [filterRequest]);
 
   useEffect(() => {

@@ -58,6 +58,7 @@ export function useVirtualWindow({
   const [padTop, setPadTop] = useState(0);
 
   // Sync measurements after every render; setState only fires when a value changed.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- measures after every render on purpose; each setter runs only when its value changed
   useLayoutEffect(() => {
     const node = listRef.current;
     if (!enabled || !node) return;

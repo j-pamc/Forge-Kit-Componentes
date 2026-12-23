@@ -46,6 +46,7 @@ export function useTween<T>(current: T, key: string, animate: boolean): { from: 
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `current` is read when `key` changes; a new object with the same key is the same drawing
   }, [key, animate]);
 
   return { from: from.current, t: stale ? 0 : progress };

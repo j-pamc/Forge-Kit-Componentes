@@ -91,5 +91,6 @@ export function useShortcutList(): ComponentShortcutInfo[] {
       });
     }
     return [...all.values()].sort((a, b) => a.id.localeCompare(b.id));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- version says that the catalogue outside React changed
   }, [engine, version]);
 }

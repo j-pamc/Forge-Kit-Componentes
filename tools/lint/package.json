@@ -1,0 +1,13 @@
+{
+  "name": "@forgekc/lint",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ESLint for the rules of hooks. A package of its own because the parser needs TypeScript 5, not the native 7.",
+  "type": "module",
+  "devDependencies": {
+    "@typescript-eslint/parser": "8.77.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "typescript": "5.9.3"
+  }
+}

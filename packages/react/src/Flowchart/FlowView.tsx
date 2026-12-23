@@ -112,7 +112,7 @@ export const FlowView = forwardRef<HTMLDivElement, FlowViewInternalProps>(functi
   onIssuesRef.current = onIssues;
   useEffect(() => {
     onIssuesRef.current?.(issues);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- issueKey stands for the issues: an equal list is not reported twice
   }, [issueKey]);
 
   const labelOf = (id: string | undefined) => model?.nodes.find((node) => node.id === id)?.label || id || '';
@@ -152,7 +152,7 @@ export const FlowView = forwardRef<HTMLDivElement, FlowViewInternalProps>(functi
       .filter((edge) => seen.has(edge.from) && seen.has(edge.to))
       .map((edge) => ({ from: edge.from, to: edge.to, label: edge.label || edge.condition, state: execution?.edges?.[edge.id] }));
     return { nodes: nodeList, edges: edgeList };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- text only reads ctxTexts; worst comes from issues
   }, [model, issues, execution, ctxTexts, manual]);
 
   const focusNode = (id: string) => rootRef.current?.querySelector<SVGGElement>(`[data-fkc-node="${CSS.escape(id)}"]`)?.focus();

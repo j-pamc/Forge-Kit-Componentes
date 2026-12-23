@@ -353,6 +353,7 @@ export function createComponentShortcutsHook(hooks: HookBundle) {
     const configKey = JSON.stringify(config ?? null);
     const resolved = useMemo(
       () => resolveComponentShortcuts(component, actions, instance, config),
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- the keys stand for objects that are new on every render
       [component, actionsKey, instanceKey, configKey]
     );
     const conflicts = useMemo(() => {

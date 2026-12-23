@@ -254,6 +254,7 @@ export const ShortcutPanel = forwardRef<HTMLDivElement, ShortcutPanelProps>(func
 
     dialog.addEventListener('keydown', onKeyDown);
     return () => dialog.removeEventListener('keydown', onKeyDown);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- keysOf only reads overrides
   }, [open, recordingId, pendingKeys, rows, overrides, onRemap]);
 
   const normalizedQuery = query.trim().toLowerCase();

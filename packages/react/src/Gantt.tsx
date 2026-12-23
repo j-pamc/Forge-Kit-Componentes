@@ -703,7 +703,7 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
     const y2 = linkPoint.y;
     const curve = Math.max(24, Math.abs(x2 - x1) / 2);
     return `M ${roundCoordinate(x1)} ${roundCoordinate(y1)} C ${roundCoordinate(x1 + curve)} ${roundCoordinate(y1)}, ${roundCoordinate(x2 - curve)} ${roundCoordinate(y2)}, ${roundCoordinate(x2)} ${roundCoordinate(y2)}`;
-  }, [linkFrom, linkPoint, range, displayTasks, chartSize]);
+  }, [linkFrom, linkPoint, range, displayTasks, tasks.length, chartSize]);
 
   const schedule = useMemo(() => (showCritical ? computeSchedule(tasks, calendar) : null), [showCritical, tasks, calendar]);
 

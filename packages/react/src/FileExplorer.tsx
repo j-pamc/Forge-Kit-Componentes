@@ -320,7 +320,7 @@ export const FileExplorer = forwardRef<HTMLDivElement, FileExplorerProps>(functi
   // A later `items` update may remove the open folder: fall back to the root instead of an orphan path.
   useEffect(() => {
     if (current !== null && !byId.has(current)) navigate(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- byId comes from items; navigate may be new on every render
   }, [items, current]);
 
   const commitSelection = (ids: string[], primaryId: string) => {

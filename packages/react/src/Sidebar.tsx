@@ -311,7 +311,6 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
       return next;
     });
     // activeKey is the stable fingerprint of activeKeys.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey]);
 
   // A string `filter` seeds (and can update) the query; typing still works locally.
@@ -346,7 +345,6 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
     revealActive();
     if (activeKeys.every(isBranchOpen)) revealedFor.current = target;
     // activeKey is the stable fingerprint of activeKeys; isBranchOpen reads `branches`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeHref, activeKey, branches, filtering, revealActive]);
 
   // A breakpoint can turn the tree into a drawer independently of the CSS 48rem rule.
@@ -403,6 +401,7 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- setCollapsed only reads isControlled and onCollapsedChange
   }, [toggleOff, engine, isCollapsed, isControlled, onCollapsedChange]);
 
   const toggleBranch = (key: string, open: boolean) => (event: ReactMouseEvent<HTMLElement>) => {

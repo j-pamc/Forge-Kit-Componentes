@@ -147,7 +147,7 @@ export function MenuContext({
     if (!disabled) return;
     cancelPress();
     if (open) changeOpen(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when `disabled` changes, not when the menu opens
   }, [disabled]);
 
   // A controlled/default-open menu has no pointer event: anchor it where it would
@@ -165,7 +165,6 @@ export function MenuContext({
         : ((rootRef.current?.firstElementChild as HTMLElement | null) ?? null);
     const rect = target?.getBoundingClientRect();
     setPoint({ x: rect?.left ?? 0, y: rect?.bottom ?? 0 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, point]);
 
   const onContextMenu = (event: ReactMouseEvent<HTMLDivElement>) => {

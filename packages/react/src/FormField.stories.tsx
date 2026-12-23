@@ -86,7 +86,7 @@ export const RenderProp: Story = {
 
 /** A controlled message appears as soon as the value is empty. */
 export const ControlledError: Story = {
-  render: () => {
+  render: function ControlledError() {
     const [value, setValue] = useState('');
     const error = value.trim() ? undefined : 'Type something first';
     return (

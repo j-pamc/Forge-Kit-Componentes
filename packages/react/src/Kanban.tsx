@@ -370,7 +370,6 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
     if (!pending) return;
     pendingFocusRef.current = null;
     cardRefs.current.get(pending)?.focus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cards]);
 
   // The same sentence twice in a row must still be announced: alternate a trailing no-break space so the node text changes.
