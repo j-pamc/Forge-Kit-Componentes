@@ -20,6 +20,8 @@
     "check:budget": "node scripts/check-budget.mjs",
     "check:css": "node scripts/check-css-split.mjs",
     "check:docs": "node scripts/check-docs-page.mjs",
+    "check:contrast": "pnpm --filter @forgekc/tokens check:contrast",
+    "check:generated": "node scripts/check-generated.mjs",
     "changeset": "changeset",
     "changeset:status": "changeset status --verbose",
     "version-packages": "changeset version",

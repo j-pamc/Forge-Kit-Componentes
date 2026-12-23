@@ -4,3 +4,6 @@
 # Executable scripts must keep LF so their shebang works once published
 *.mjs text eol=lf
 *.sh text eol=lf
+
+# Compared byte by byte by the tests
+spec/test-vectors/** text eol=lf

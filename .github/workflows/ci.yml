@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The release runs these same jobs on the tagged commit before it publishes.
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   build-test:
@@ -26,6 +31,9 @@ jobs:
       - name: "Build (turbo: tokens -> styles -> demo)"
         run: pnpm build
 
+      - name: "Generated files are committed and carry no local path"
+        run: pnpm check:generated
+
       - name: Typecheck (all packages)
         run: pnpm typecheck
 
@@ -43,6 +51,12 @@ jobs:
           for name in $(node -e "const fs=require('fs'),p=require('path');console.log(fs.readdirSync('packages/react/src',{withFileTypes:true}).filter(d=>d.isDirectory()&&fs.existsSync(p.join('packages/react/src',d.name,'component.json'))).map(d=>d.name).join(' '))"); do
             node scripts/check-component.mjs "$name" --fast
           done
+
+      - name: "CSS split, docs page and contrast"
+        run: |
+          pnpm check:css
+          pnpm check:docs
+          pnpm check:contrast
 
       - name: "T1.4 - zero runtime dependencies"
         run: node scripts/check-runtime-deps.mjs
