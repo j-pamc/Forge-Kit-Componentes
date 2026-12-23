@@ -3,8 +3,9 @@
 - Tier: C · configKey: `components.defaults.Pipeline`
 - Spec source: Diagram (spec/components/Diagram.md); WCAG 1.4.1 (status never by colour alone), 1.1.1, 2.1.1
 - Status: approved for implementation (2026-11-17)
+- Stability: **experimental** — props and behaviour may change in any release
 - Contract: `packages/react/src/Pipeline/component.json`
-- Entry: `@forgekc/react/diagrams` (ADR-0006)
+- Entry: `@forgekc/react/diagrams`
 - Primitives: GraphLayout (P19), PanZoom (P18), through Diagram
 
 ## 1. Purpose

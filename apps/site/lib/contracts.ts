@@ -4,6 +4,8 @@ import path from 'node:path';
 export interface ComponentContract {
   name: string;
   tier: string;
+  /** Set when the component may change in any release. */
+  stability?: 'experimental';
   parts: string[];
   variants: string[];
   tones?: string[];

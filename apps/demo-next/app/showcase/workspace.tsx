@@ -615,7 +615,7 @@ export function Workspace() {
         </Text>
       </Dialog>
 
-      <Drawer open={filtersOpen} onOpenChange={setFiltersOpen} title="Filters" size="xl" resizable persist>
+      <Drawer open={filtersOpen} onOpenChange={setFiltersOpen} title="Filters" size="xl" resizable persist="workspace-filters">
         <Text color="muted">Narrow the board. The filters combine and apply together.</Text>
         <FormField label="Search" hint="Task id or title">
           <Input

@@ -22,14 +22,14 @@ export type TogglerPart = 'label';
 type TogglerPartsProps = PartsProps<TogglerPart>;
 
 export interface TogglerProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'aria-pressed'>,
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'aria-pressed' | 'onChange' | 'defaultChecked'>,
     TogglerPartsProps {
-  /** Controlled pressed state. */
-  pressed?: boolean;
-  /** Initial pressed state when the component is uncontrolled. */
-  defaultPressed?: boolean;
-  /** Called with the next pressed state. */
-  onPressedChange?: (pressed: boolean) => void;
+  /** Controlled on state, exposed as `aria-pressed`. */
+  checked?: boolean;
+  /** Initial on state when the component is uncontrolled. */
+  defaultChecked?: boolean;
+  /** Called with the next on state. */
+  onChange?: (checked: boolean) => void;
   /** Visible label or icon inside the button. */
   children?: ReactNode;
   /** Accessible name when the children are only an icon. */
@@ -53,9 +53,9 @@ export const Toggler = forwardRef<HTMLButtonElement, TogglerProps>(function Togg
   const props = useDefaults('Toggler', inputProps);
   const part = useParts<TogglerPart>('toggler', props);
   const {
-    pressed,
-    defaultPressed = false,
-    onPressedChange,
+    checked,
+    defaultChecked = false,
+    onChange,
     children,
     label,
     variant = 'outline',
@@ -75,15 +75,15 @@ export const Toggler = forwardRef<HTMLButtonElement, TogglerProps>(function Togg
     background: _background,
     ...rest
   } = props;
-  const isControlled = pressed !== undefined;
-  const [inner, setInner] = useState(defaultPressed);
-  const current = isControlled ? pressed : inner;
+  const isControlled = checked !== undefined;
+  const [inner, setInner] = useState(defaultChecked);
+  const current = isControlled ? checked : inner;
 
   const toggle = () => {
     if (disabled) return;
     const next = !current;
     if (!isControlled) setInner(next);
-    onPressedChange?.(next);
+    onChange?.(next);
   };
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {

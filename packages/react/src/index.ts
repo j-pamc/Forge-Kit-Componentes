@@ -9,8 +9,6 @@ export { ForgeKCContext } from './context';
 export { TooltipLayer } from './shared/tooltip-layer';
 export {
   useComponentShortcuts,
-  useGanttShortcuts,
-  useKanbanShortcuts,
   useShortcutList
 } from './shared/shortcuts';
 export type {

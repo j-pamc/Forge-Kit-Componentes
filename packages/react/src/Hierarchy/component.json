@@ -1,6 +1,7 @@
 {
   "name": "Hierarchy",
   "tier": "C",
+  "stability": "experimental",
   "element": "figure",
   "parts": [
     "root"

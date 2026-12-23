@@ -24,6 +24,7 @@
   "properties": {
     "name": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
     "tier": { "type": "string", "enum": ["A", "B", "C"] },
+    "stability": { "type": "string", "enum": ["experimental"], "description": "Left out for stable components." },
     "element": { "type": "string", "minLength": 1 },
     "parts": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" } },
     "variants": { "type": "array", "items": { "type": "string" } },

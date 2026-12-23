@@ -439,7 +439,7 @@ const docs: Record<string, ComponentDocText> = {
   },
   ThemeSwitcher: {
     description: 'Switches light, dark or system theme, plus contrast and density, and remembers the choice.',
-    code: '<ThemeSwitcher label="Theme" persist />'
+    code: '<ThemeSwitcher label="Theme" />'
   }
 };
 

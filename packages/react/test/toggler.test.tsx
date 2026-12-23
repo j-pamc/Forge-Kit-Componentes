@@ -30,7 +30,7 @@ describe('Toggler — render and attributes (behaviour 1)', () => {
 
   it('pressed variants and sizes reflect in the attributes', () => {
     const { unmount } = render(
-      <Toggler variant="filled" size="lg" defaultPressed>
+      <Toggler variant="filled" size="lg" defaultChecked>
         Mute
       </Toggler>
     );
@@ -82,7 +82,7 @@ describe('Toggler — render and attributes (behaviour 1)', () => {
 
 describe('Toggler — pressed state is never colour alone (behaviour 2)', () => {
   it('exposes the state through aria-pressed and adds an inset shape in CSS', () => {
-    render(<Toggler defaultPressed>Bold</Toggler>);
+    render(<Toggler defaultChecked>Bold</Toggler>);
     expect(screen.getByRole('button', { name: 'Bold' }).getAttribute('aria-pressed')).toBe('true');
     expect(css).toContain('[data-fkc-pressed="true"]');
     expect(css).toContain('box-shadow: inset');
@@ -90,37 +90,37 @@ describe('Toggler — pressed state is never colour alone (behaviour 2)', () => 
 });
 
 describe('Toggler — controlled, uncontrolled, disabled and target (behaviour 3)', () => {
-  it('uncontrolled: click and defaultPressed work without a parent', () => {
-    const onPressedChange = vi.fn();
+  it('uncontrolled: click and defaultChecked work without a parent', () => {
+    const onChange = vi.fn();
     render(
-      <Toggler defaultPressed onPressedChange={onPressedChange}>
+      <Toggler defaultChecked onChange={onChange}>
         Italic
       </Toggler>
     );
     const el = screen.getByRole('button', { name: 'Italic' });
     expect(el.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(el);
-    expect(onPressedChange).toHaveBeenCalledWith(false);
+    expect(onChange).toHaveBeenCalledWith(false);
     expect(el.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('controlled: emits the next value and leaves the DOM to the parent', () => {
-    const onPressedChange = vi.fn();
+    const onChange = vi.fn();
     render(
-      <Toggler pressed onPressedChange={onPressedChange}>
+      <Toggler checked onChange={onChange}>
         Underline
       </Toggler>
     );
     const el = screen.getByRole('button', { name: 'Underline' });
     fireEvent.click(el);
-    expect(onPressedChange).toHaveBeenCalledWith(false);
+    expect(onChange).toHaveBeenCalledWith(false);
     expect(el.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('disabled: native disabled, no toggle from click or keyboard', () => {
-    const onPressedChange = vi.fn();
+    const onChange = vi.fn();
     render(
-      <Toggler disabled onPressedChange={onPressedChange}>
+      <Toggler disabled onChange={onChange}>
         Bold
       </Toggler>
     );
@@ -128,7 +128,7 @@ describe('Toggler — controlled, uncontrolled, disabled and target (behaviour 3
     expect(el.disabled).toBe(true);
     fireEvent.click(el);
     fireEvent.keyDown(el, { key: 'Enter' });
-    expect(onPressedChange).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('respects --fkc-hit-min on the root', () => {
@@ -138,13 +138,13 @@ describe('Toggler — controlled, uncontrolled, disabled and target (behaviour 3
 
 describe('Toggler — audit fixes', () => {
   it('a held key does not toggle on every auto-repeat, and a passed aria-label names the button', () => {
-    const onPressedChange = vi.fn();
-    render(<Toggler aria-label="Bold" onPressedChange={onPressedChange}>B</Toggler>);
+    const onChange = vi.fn();
+    render(<Toggler aria-label="Bold" onChange={onChange}>B</Toggler>);
     const button = screen.getByRole('button', { name: 'Bold' });
     fireEvent.keyDown(button, { key: 'Enter' });
     fireEvent.keyDown(button, { key: 'Enter', repeat: true });
     fireEvent.keyDown(button, { key: 'Enter', repeat: true });
-    expect(onPressedChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 });
 

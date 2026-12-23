@@ -4,6 +4,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
+import { StrictMode } from 'react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ForgeKCProvider, CookieBanner, type CookieBannerProps } from '../src';
@@ -141,12 +142,58 @@ describe('CookieBanner — customize and save (behaviour 2)', () => {
   });
 });
 
+const store = (key: string, accepted: string[], asked = CATEGORIES.map((category) => category.id)) =>
+  window.localStorage.setItem(key, JSON.stringify({ accepted, asked }));
+
+describe('CookieBanner — returning visitors (behaviour 3)', () => {
+  it('reports the stored choice once on mount, without showing the banner', () => {
+    store('fkc-consent', ['necessary', 'analytics']);
+    const onConsent = vi.fn();
+    const ui = (
+      <StrictMode>
+        <CookieBanner categories={CATEGORIES} onConsent={onConsent} />
+      </StrictMode>
+    );
+    const { rerender } = render(ui);
+    rerender(ui);
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(onConsent.mock.calls).toEqual([[['necessary', 'analytics']]]);
+  });
+
+  it('says nothing on mount when there is no answer yet', () => {
+    const onConsent = vi.fn();
+    renderBanner({ onConsent });
+    expect(onConsent).not.toHaveBeenCalled();
+  });
+
+  it('asks again for a new optional category, keeping the earlier choices ticked', () => {
+    store('fkc-consent', ['necessary', 'analytics'], ['necessary', 'analytics']);
+    const onConsent = vi.fn();
+    renderBanner({ onConsent });
+    expect(onConsent).toHaveBeenLastCalledWith(['necessary', 'analytics']);
+    fireEvent.click(screen.getByRole('button', { name: 'Customize' }));
+    expect(screen.getByRole('switch', { name: 'Analytics' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('switch', { name: 'Marketing' }).getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Save choices' }));
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(onConsent).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not ask again when the new category is required or one was removed', () => {
+    store('fkc-consent', ['analytics', 'old'], ['analytics', 'marketing', 'old']);
+    const onConsent = vi.fn();
+    renderBanner({ onConsent });
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(onConsent).toHaveBeenCalledWith(['necessary', 'analytics']);
+  });
+});
+
 describe('CookieBanner — persistence (behaviour 3)', () => {
   it('stores the answer under the default key and hides the banner', () => {
     renderBanner();
     fireEvent.click(screen.getByRole('button', { name: 'Accept all' }));
     expect(window.localStorage.getItem('fkc-consent')).toBe(
-      JSON.stringify(['necessary', 'analytics', 'marketing'])
+      JSON.stringify({ accepted: ['necessary', 'analytics', 'marketing'], asked: ['necessary', 'analytics', 'marketing'] })
     );
     expect(screen.queryByRole('region')).toBeNull();
   });
@@ -154,7 +201,7 @@ describe('CookieBanner — persistence (behaviour 3)', () => {
   it('uses storageKey for both the saved answer and the hidden state', () => {
     const { unmount } = renderBanner({ storageKey: 'privacy-v1' });
     fireEvent.click(screen.getByRole('button', { name: 'Reject all' }));
-    expect(window.localStorage.getItem('privacy-v1')).toBe(JSON.stringify(['necessary']));
+    expect(JSON.parse(window.localStorage.getItem('privacy-v1')!).accepted).toEqual(['necessary']);
     unmount();
 
     renderBanner({ storageKey: 'privacy-v1' });
@@ -162,7 +209,7 @@ describe('CookieBanner — persistence (behaviour 3)', () => {
   });
 
   it('reads the stored answer synchronously on the first client render', () => {
-    window.localStorage.setItem('fkc-consent', JSON.stringify(['necessary']));
+    store('fkc-consent', ['necessary']);
     const { container } = renderBanner();
     expect(container.innerHTML).toBe('');
     expect(screen.queryByRole('region')).toBeNull();
@@ -226,7 +273,7 @@ describe('CookieBanner — audit fixes', () => {
   });
 
   it('shows the banner for a fresh storageKey after an answered one', () => {
-    window.localStorage.setItem('answered', '["necessary"]');
+    store('answered', ['necessary']);
     const { rerender } = renderBanner({ storageKey: 'answered' });
     expect(screen.queryByRole('region')).toBeNull();
     rerender(<CookieBanner categories={CATEGORIES} onConsent={() => {}} storageKey="fresh" />);

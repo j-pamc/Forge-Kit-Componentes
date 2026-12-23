@@ -40,11 +40,11 @@ The root is always a `span`. A non-selectable chip renders no `toggle` button an
 
 ## 3. Props
 
-`label: string` (required) · `selected?: boolean` · `defaultSelected?: boolean` · `onSelectedChange?: (selected: boolean) => void` · `onRemove?: () => void` · `variant?: 'filled' | 'outlined'` (outlined) · `size?: 'sm' | 'md'` (md) · `icon?: ReactNode` · `disabled?: boolean` · `texts?: { remove? }`.
+`label: string` (required) · `selected?: boolean` · `defaultSelected?: boolean` · `onSelect?: (selected: boolean) => void` · `onRemove?: () => void` · `variant?: 'filled' | 'outlined'` (outlined) · `size?: 'sm' | 'md'` (md) · `icon?: ReactNode` · `disabled?: boolean` · `texts?: { remove? }`.
 
 ## 4. Behaviour (testable rules)
 
-1. A selectable chip renders a `button.fkc-chip__toggle` inside the root with `aria-pressed` reflecting `selected`; Enter and Space toggle it and call `onSelectedChange`; a non-selectable chip renders no toggle button. The root element stays a `span` when selectability props arrive after mount.
+1. A selectable chip renders a `button.fkc-chip__toggle` inside the root with `aria-pressed` reflecting `selected`; Enter and Space toggle it and call `onSelect`; a non-selectable chip renders no toggle button. The root element stays a `span` when selectability props arrive after mount.
 2. With `onRemove` a separate remove button with accessible name `Remove <label>` is rendered. It is a sibling of the toggle, never a child, so no button is nested inside another button. Backspace/Delete on the chip calls `onRemove`; the remove button is in the tab order.
 3. `data-fkc-selected`, `data-fkc-variant` and `data-fkc-size` are set on the root, and `data-fkc-disabled` is added when `disabled` is true; selected is never shown by color alone (a check mark icon and font weight are added).
 4. `disabled` disables the toggle and the remove button and sets `aria-disabled` on both. The root carries `data-fkc-disabled` for the visual state; a plain `span` does not support `aria-disabled`, so the root never claims it.

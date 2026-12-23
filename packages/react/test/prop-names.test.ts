@@ -42,12 +42,6 @@ const KNOWN_EXCEPTIONS: readonly Exception[] = [
     reason: 'Presence (online/away/busy/offline), not visual severity; tone is reserved for severity.'
   },
   {
-    component: 'Chip',
-    prop: 'onSelectedChange',
-    canonical: 'onSelect',
-    reason: 'Boolean select callback; rename to onSelect when Chip is next changed.'
-  },
-  {
     component: 'Container',
     prop: 'size',
     canonical: 'size: sm | md | lg',
@@ -106,24 +100,6 @@ const KNOWN_EXCEPTIONS: readonly Exception[] = [
     prop: 'size',
     canonical: 'size: sm | md | lg',
     reason: 'Typography scale includes xs/xl/2xl; this is a type scale, not a control size.'
-  },
-  {
-    component: 'Toggler',
-    prop: 'defaultPressed',
-    canonical: 'defaultChecked',
-    reason: 'ARIA pressed vocabulary; rename the trio to checked/defaultChecked/onChange.'
-  },
-  {
-    component: 'Toggler',
-    prop: 'onPressedChange',
-    canonical: 'onChange',
-    reason: 'ARIA pressed vocabulary; rename the trio to checked/defaultChecked/onChange.'
-  },
-  {
-    component: 'Toggler',
-    prop: 'pressed',
-    canonical: 'checked',
-    reason: 'ARIA pressed vocabulary; rename the trio to checked/defaultChecked/onChange.'
   },
 ];
 
@@ -285,5 +261,17 @@ describe('prop names — generated API follows the prop names table', () => {
       'Demo.size',
       'Demo.status'
     ]);
+  });
+});
+
+describe('persist', () => {
+  it('is always a storage key, never a switch', () => {
+    const api = JSON.parse(
+      readFileSync(path.resolve(process.cwd(), '..', '..', 'apps/site/lib/api.generated.json'), 'utf8')
+    ) as Api;
+    const wrong = Object.entries(api).flatMap(([name, entry]) =>
+      (entry.props ?? []).filter((prop) => prop.name === 'persist' && !/^string\b/.test(prop.type ?? '')).map(() => name)
+    );
+    expect(wrong).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 {
   "name": "Gantt",
   "tier": "A",
+  "stability": "experimental",
   "element": "div",
   "parts": [
     "root",

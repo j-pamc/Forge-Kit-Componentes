@@ -110,7 +110,7 @@ function Catalogue() {
             size="sm"
             label={id === 'all' ? 'All' : (CATEGORY_LABEL[id] ?? id)}
             selected={category === id}
-            onSelectedChange={() => setCategory(id)}
+            onSelect={() => setCategory(id)}
           />
         ))}
       </div>

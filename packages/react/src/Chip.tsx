@@ -32,7 +32,7 @@ type ChipPartsProps = PartsProps<ChipPart>;
  * and `styles.<part>`, and every other DOM prop lands on the root element.
  */
 export interface ChipProps
-  extends Omit<HTMLAttributes<HTMLElement>, 'children'>,
+  extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onSelect'>,
     ChipPartsProps {
   /** Visible text of the chip, also used in the remove button name. */
   label: string;
@@ -41,7 +41,7 @@ export interface ChipProps
   /** Initial selected state when the chip is uncontrolled. */
   defaultSelected?: boolean;
   /** Called with the next selected state when the chip is toggled. */
-  onSelectedChange?: (selected: boolean) => void;
+  onSelect?: (selected: boolean) => void;
   /** Shows a separate remove button and handles Backspace/Delete. */
   onRemove?: () => void;
   /** Visual style of the chip surface. */
@@ -70,7 +70,7 @@ export const Chip = forwardRef<HTMLElement, ChipProps>(function Chip(inputProps,
     label,
     selected,
     defaultSelected = false,
-    onSelectedChange,
+    onSelect,
     onRemove,
     variant = 'outlined',
     size = 'md',
@@ -95,9 +95,9 @@ export const Chip = forwardRef<HTMLElement, ChipProps>(function Chip(inputProps,
   const removeRef = useRef<HTMLButtonElement>(null);
   const [innerSelected, setInnerSelected] = useState(defaultSelected);
   // Selection support follows the props: a static chip becomes a toggle when the
-  // consumer starts passing selected/defaultSelected/onSelectedChange.
+  // consumer starts passing selected/defaultSelected/onSelect.
   const isSelectable =
-    selected !== undefined || defaultSelected || onSelectedChange !== undefined;
+    selected !== undefined || defaultSelected || onSelect !== undefined;
   const wasSelectable = useRef(isSelectable);
 
   // A controlled chip keeps its last reported value when it becomes uncontrolled.
@@ -128,7 +128,7 @@ export const Chip = forwardRef<HTMLElement, ChipProps>(function Chip(inputProps,
   const toggle = () => {
     const next = !isSelected;
     if (selected === undefined) setInnerSelected(next);
-    onSelectedChange?.(next);
+    onSelect?.(next);
   };
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {

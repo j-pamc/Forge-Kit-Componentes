@@ -2,6 +2,7 @@
 
 - Tier: C · configKey: `components.defaults.Hierarchy`
 - Status: draft (2026-11-26) — one component for org charts and mind maps
+- Stability: **experimental** — props and behaviour may change in any release
 - Entry: `@forgekc/react/diagrams`
 - Engine: internal `Diagram` engine with the tree layout (GraphLayout P19, PanZoom P18)
 

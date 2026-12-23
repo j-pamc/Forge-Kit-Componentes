@@ -300,8 +300,8 @@ describe('ThemeSwitcher — persistence (spec behaviour 2)', () => {
     expect(written).toContain('samesite=lax');
   });
 
-  it('persist={false} leaves data-mode and the cookie to the app', () => {
-    render(<ThemeSwitcher persist={false} />);
+  it('applyToPage={false} leaves data-mode and the cookie to the app', () => {
+    render(<ThemeSwitcher applyToPage={false} />);
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
 
     expect(document.documentElement.getAttribute('data-mode')).toBeNull();
@@ -310,7 +310,7 @@ describe('ThemeSwitcher — persistence (spec behaviour 2)', () => {
 
   it('system resolves through prefers-color-scheme and follows changes', () => {
     const { media, listeners } = stubMatchMedia(false);
-    render(<ThemeSwitcher defaultValue="system" persist />);
+    render(<ThemeSwitcher defaultValue="system" applyToPage />);
     expect(document.documentElement.getAttribute('data-mode')).toBe('light');
 
     media.matches = true;

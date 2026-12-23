@@ -93,7 +93,7 @@ export function TemplateDetail({ id, locale: _locale }: { id: string; locale: Lo
         </Text>
         <ButtonGroup label="Preview width" size="sm">
           {VIEWPORTS.map((option) => (
-            <Toggler key={option.id} size="sm" variant="outline" pressed={viewport === option.id} onPressedChange={() => setViewport(option.id)}>
+            <Toggler key={option.id} size="sm" variant="outline" checked={viewport === option.id} onChange={() => setViewport(option.id)}>
               {option.label}
             </Toggler>
           ))}

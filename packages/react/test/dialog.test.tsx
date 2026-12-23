@@ -625,7 +625,7 @@ describe('Dialog — placement (merged Drawer, T1016)', () => {
 
   it('keeps the drawer size table and resizable separator inside Dialog', () => {
     const { container } = render(
-      <Dialog open title="Filters" placement="start" size="lg" resizable persist />
+      <Dialog open title="Filters" placement="start" size="lg" resizable persist="filters" />
     );
     const dialog = container.querySelector('dialog') as HTMLElement;
     const separator = container.querySelector('.fkc-drawer__separator')!;
@@ -636,7 +636,7 @@ describe('Dialog — placement (merged Drawer, T1016)', () => {
 
     fireEvent.keyDown(separator, { key: 'ArrowRight' });
     expect(separator.getAttribute('aria-valuenow')).toBe('656');
-    expect(JSON.parse(localStorage.getItem('fkc-drawer-size')!)).toEqual({ Filters: 656 });
+    expect(JSON.parse(localStorage.getItem('fkc-drawer-size')!)).toEqual({ filters: 656 });
   });
 
   it('keeps vertical resizing and swipeToClose on a bottom placement', () => {

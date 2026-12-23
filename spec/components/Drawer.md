@@ -34,7 +34,7 @@ Attributes: `data-fkc-side` (start|end|top|bottom), `data-fkc-size` (sm|md|lg|fu
 
 ## 3. Props
 
-`open`, `onOpenChange`, `title`, `description`, `side?` ('start'), `size?` ('md'), `modal?` (true), `swipeToClose?` (false), `resizable?` (false), `persist?` (false), `initialFocus?`, `returnFocus?`, `footer?`, `footerActions?`, `className?`, `style?`, `aria-label?`, `children?`.
+`open`, `onOpenChange`, `title`, `description`, `side?` ('start'), `size?` ('md'), `modal?` (true), `swipeToClose?` (false), `resizable?` (false), `persist?: string` (storage key), `initialFocus?`, `returnFocus?`, `footer?`, `footerActions?`, `className?`, `style?`, `aria-label?`, `children?`.
 
 ## 4. Behaviour (testable rules)
 
@@ -45,7 +45,7 @@ Attributes: `data-fkc-side` (start|end|top|bottom), `data-fkc-size` (sm|md|lg|fu
 5. **Scroll lock:** while the state is `open` or `closing`, the page cannot scroll and `scrollbar-gutter: stable` reserves the scrollbar space; engines without support get an inline padding fallback measured before the lock. The value is removed when the drawer closes.
 6. **Look:** header with title, optional description and an always available close button; the body is the only scrolling region; the footer is sticky below it for actions. `sm|md|lg|full` size the docked axis. Only the inner corners are rounded, and the panel uses the shadow token.
 7. **Resizable:** with `resizable`, a `role="separator"` renders with `aria-valuenow` (px), `aria-orientation` (vertical for side drawers, horizontal for top/bottom) and `tabindex="0"`; Arrow keys resize by 16px steps (Left/Right for side — swapped in RTL —, Up/Down for top/bottom), clamped to 160px…800px; `Home`/`End` jump to the min/max.
-8. **persist:** the resized size is stored under `fkc-drawer-size` in `localStorage` and restored on mount (per drawer `title`, so two drawers don't fight); missing/corrupt data is ignored (never throws).
+8. **persist:** the resized size is stored under `fkc-drawer-size` in `localStorage` and restored on mount (one entry per `persist` key, so two drawers don't fight); missing/corrupt data is ignored (never throws).
 9. **swipeToClose:** pointer drag from the drawer past 40px towards its closing edge closes it (`data-fkc-state="dragging"` while the threshold is being approached); works for all four sides with the RTL flip.
 10. **No loose strings:** the only built-in copy is `dialog.close`; titles, descriptions and action labels come from the consumer.
 11. A resizable drawer sizes the axis it docks on and re-seeds when `size`, `side` or `title` change; the saved size is applied after mount so server and client markup match. A press inside a field or a button never starts a swipe, and dragging back under the minimum drops the dragging state.

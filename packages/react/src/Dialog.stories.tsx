@@ -71,7 +71,7 @@ export const SwipeToClose: Story = {
     children: 'Narrow the task list.',
     swipeToClose: true,
     resizable: true,
-    persist: true
+    persist: 'filters'
   }
 };
 export const Modal: Story = {

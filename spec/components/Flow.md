@@ -2,6 +2,7 @@
 
 - Tier: C · configKey: `components.defaults.Flow`
 - Status: draft (2026-11-26) — one component for flowcharts, BPMN and the editor
+- Stability: **experimental** — props and behaviour may change in any release
 - Entry: `@forgekc/react/diagrams`
 - Engine: `FlowView` over the internal `Diagram` engine (GraphLayout P19, PanZoom P18). `FlowView` is an internal renderer; the public contract is `Flow` (and `FlowEditorView` through `editable` + `editor`).
 

@@ -63,8 +63,8 @@ export interface DrawerProps extends PartsProps<DrawerPart> {
   swipeToClose?: boolean;
   /** Lets the user drag the panel edge to resize it. */
   resizable?: boolean;
-  /** Persist the resized size per title in localStorage. */
-  persist?: boolean;
+  /** Storage key that remembers the resized size in localStorage. */
+  persist?: string;
   /** Element focused when the drawer opens. */
   initialFocus?: RefObject<HTMLElement | null>;
   /** Element focused on close (default: the opener). */
@@ -109,24 +109,24 @@ const reducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Restores the persisted size; corrupt/missing data falls back to the default. */
-function restoreSize(title: string | undefined, fallback: number): number {
-  if (!title) return fallback;
+function restoreSize(key: string | undefined, fallback: number): number {
+  if (!key) return fallback;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
-    const stored = Number((JSON.parse(raw) as Record<string, unknown>)[title]);
+    const stored = Number((JSON.parse(raw) as Record<string, unknown>)[key]);
     return Number.isFinite(stored) && stored >= MIN && stored <= MAX ? stored : fallback;
   } catch {
     return fallback;
   }
 }
 
-function persistSize(title: string, value: number): void {
+function persistSize(key: string, value: number): void {
   try {
     let data: Record<string, unknown> = {};
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) data = JSON.parse(raw) as Record<string, unknown>;
-    data[title] = value;
+    data[key] = value;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
     /* storage unavailable or full — resizing still works for the session */
@@ -171,7 +171,7 @@ export const Drawer = forwardRef<HTMLDialogElement, DrawerProps>(function Drawer
   modal = true,
   swipeToClose = false,
   resizable = false,
-  persist = false,
+  persist,
   initialFocus,
   returnFocus,
   footer,
@@ -246,6 +246,7 @@ export const Drawer = forwardRef<HTMLDialogElement, DrawerProps>(function Drawer
       );
     }
     return clearTimers;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- finishExit only touches refs and setters
   }, [open]);
 
   const dialogOpen = state !== 'closed';
@@ -260,10 +261,10 @@ export const Drawer = forwardRef<HTMLDialogElement, DrawerProps>(function Drawer
   const [sizePx, setSizePx] = useState(fallback);
   const latestSize = useRef(sizePx);
   useEffect(() => {
-    const next = persist ? restoreSize(title, fallback) : fallback;
+    const next = restoreSize(persist, fallback);
     latestSize.current = next;
     setSizePx(next);
-  }, [persist, title, size]);
+  }, [persist, fallback]);
 
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
@@ -273,7 +274,7 @@ export const Drawer = forwardRef<HTMLDialogElement, DrawerProps>(function Drawer
     const next = clamp(value);
     latestSize.current = next;
     setSizePx(next);
-    if (persist && title) persistSize(title, next);
+    if (persist) persistSize(persist, next);
   };
 
   // The separator sits on the panel's inner edge: pulling it away grows the panel.

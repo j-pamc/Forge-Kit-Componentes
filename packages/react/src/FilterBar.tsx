@@ -324,7 +324,7 @@ export function FilterBar(inputProps: FilterBarProps) {
       commit({ ...stateRef.current, search });
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the timer restarts only when the text changes
   }, [search]);
 
   const active = (state.search ?? '').trim().length > 0 || state.filters.length > 0;
@@ -391,7 +391,7 @@ export function FilterBar(inputProps: FilterBarProps) {
           label={quick.label}
           size="sm"
           selected={sameState(state, quick.state)}
-          onSelectedChange={(next) =>
+          onSelect={(next) =>
             applyState(next ? cloneState(quick.state) : EMPTY_STATE)
           }
         />

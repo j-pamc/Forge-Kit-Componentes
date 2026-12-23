@@ -23,8 +23,8 @@ const rootOf = (label: string) => screen.getByText(label).closest('.fkc-chip') a
 
 describe('Chip — selection (spec sections 4.1 and 4.5)', () => {
   it('selectable chip renders a button with aria-pressed and toggles with Enter and Space', () => {
-    const onSelectedChange = vi.fn();
-    render(<Chip label="Design" defaultSelected={false} onSelectedChange={onSelectedChange} />);
+    const onSelect = vi.fn();
+    render(<Chip label="Design" defaultSelected={false} onSelect={onSelect} />);
 
     const chip = screen.getByRole('button', { name: 'Design' });
     expect(chip.tagName).toBe('BUTTON');
@@ -32,25 +32,25 @@ describe('Chip — selection (spec sections 4.1 and 4.5)', () => {
     expect(chip.getAttribute('aria-pressed')).toBe('false');
 
     fireEvent.keyDown(chip, { key: 'Enter' });
-    expect(onSelectedChange).toHaveBeenLastCalledWith(true);
+    expect(onSelect).toHaveBeenLastCalledWith(true);
     expect(chip.getAttribute('aria-pressed')).toBe('true');
 
     fireEvent.keyDown(chip, { key: ' ' });
-    expect(onSelectedChange).toHaveBeenLastCalledWith(false);
+    expect(onSelect).toHaveBeenLastCalledWith(false);
     expect(chip.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('controlled selected reflects the prop while the callback reports the next state', () => {
-    const onSelectedChange = vi.fn();
+    const onSelect = vi.fn();
     const { rerender } = render(
-      <Chip label="Design" selected={false} onSelectedChange={onSelectedChange} />
+      <Chip label="Design" selected={false} onSelect={onSelect} />
     );
     const chip = screen.getByRole('button', { name: 'Design' });
     fireEvent.click(chip);
-    expect(onSelectedChange).toHaveBeenCalledWith(true);
+    expect(onSelect).toHaveBeenCalledWith(true);
     expect(chip.getAttribute('aria-pressed')).toBe('false');
 
-    rerender(<Chip label="Design" selected onSelectedChange={onSelectedChange} />);
+    rerender(<Chip label="Design" selected onSelect={onSelect} />);
     expect(chip.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -62,15 +62,15 @@ describe('Chip — selection (spec sections 4.1 and 4.5)', () => {
   });
 
   it('keeps the last controlled selection when the chip becomes uncontrolled', () => {
-    const onSelectedChange = vi.fn();
+    const onSelect = vi.fn();
     const { rerender } = render(
-      <Chip label="Design" selected onSelectedChange={onSelectedChange} />
+      <Chip label="Design" selected onSelect={onSelect} />
     );
     expect(screen.getByRole('button', { name: 'Design' }).getAttribute('aria-pressed')).toBe(
       'true'
     );
 
-    rerender(<Chip label="Design" onSelectedChange={onSelectedChange} />);
+    rerender(<Chip label="Design" onSelect={onSelect} />);
     expect(screen.getByRole('button', { name: 'Design' }).getAttribute('aria-pressed')).toBe(
       'true'
     );
@@ -101,20 +101,20 @@ describe('Chip — markup (spec section 4.2)', () => {
   });
 
   it('keeps clicking the remove control from toggling the chip', () => {
-    const onSelectedChange = vi.fn();
+    const onSelect = vi.fn();
     const onRemove = vi.fn();
     render(
       <Chip
         label="Design"
         defaultSelected={false}
-        onSelectedChange={onSelectedChange}
+        onSelect={onSelect}
         onRemove={onRemove}
       />
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Design' }));
     expect(onRemove).toHaveBeenCalledTimes(1);
-    expect(onSelectedChange).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
   });
 });
 
@@ -185,14 +185,14 @@ describe('Chip — attributes and non-colour selection (spec section 4.3)', () =
 
 describe('Chip — disabled (spec section 4.4)', () => {
   it('disables both buttons and sets aria-disabled', () => {
-    const onSelectedChange = vi.fn();
+    const onSelect = vi.fn();
     const onRemove = vi.fn();
     render(
       <Chip
         label="Design"
         defaultSelected
         disabled
-        onSelectedChange={onSelectedChange}
+        onSelect={onSelect}
         onRemove={onRemove}
       />
     );
@@ -208,7 +208,7 @@ describe('Chip — disabled (spec section 4.4)', () => {
     fireEvent.keyDown(chip, { key: 'Enter' });
     fireEvent.keyDown(chip, { key: 'Backspace' });
     fireEvent.click(remove);
-    expect(onSelectedChange).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
     expect(onRemove).not.toHaveBeenCalled();
   });
 

@@ -119,7 +119,7 @@ describe('Drawer (spec sections 2-4)', () => {
 
   it('resizable: pulling the separator left on a right-side (end) drawer grows it by 40', () => {
     const { container } = render(
-      <Drawer open title="T" side="end" size="md" resizable persist>x</Drawer>
+      <Drawer open title="T" side="end" size="md" resizable persist="t">x</Drawer>
     );
     const drawer = drawerOf(container) as HTMLElement;
     const separator = container.querySelector('.fkc-drawer__separator')! as HTMLElement;
@@ -139,7 +139,7 @@ describe('Drawer (spec sections 2-4)', () => {
     expect(releasePointerCapture).toHaveBeenCalledWith(1);
     expect(separator.getAttribute('aria-valuenow')).toBe('520');
     expect(drawer.style.inlineSize).toBe('520px');
-    expect(JSON.parse(localStorage.getItem('fkc-drawer-size')!)).toEqual({ T: 520 });
+    expect(JSON.parse(localStorage.getItem('fkc-drawer-size')!)).toEqual({ t: 520 });
   });
 
   it('top/bottom drawers resize on the vertical axis with a horizontal separator', () => {
@@ -152,20 +152,20 @@ describe('Drawer (spec sections 2-4)', () => {
   });
 
   it('persist stores the resized size and restores it; corrupt data is ignored', () => {
-    const first = render(<Drawer open title="Filters" resizable persist />);
+    const first = render(<Drawer open title="Filters" resizable persist="filters" />);
     const separator = first.container.querySelector('.fkc-drawer__separator')!;
     fireEvent.keyDown(separator, { key: 'End' });
-    expect(JSON.parse(localStorage.getItem('fkc-drawer-size')!)).toEqual({ Filters: 800 });
+    expect(JSON.parse(localStorage.getItem('fkc-drawer-size')!)).toEqual({ filters: 800 });
     cleanup();
 
-    const second = render(<Drawer open title="Filters" resizable persist />);
+    const second = render(<Drawer open title="Filters" resizable persist="filters" />);
     expect(
       second.container.querySelector('.fkc-drawer__separator')!.getAttribute('aria-valuenow')
     ).toBe('800');
     cleanup();
 
     localStorage.setItem('fkc-drawer-size', '{corrupt');
-    const third = render(<Drawer open title="Filters" resizable persist />);
+    const third = render(<Drawer open title="Filters" resizable persist="filters" />);
     expect(
       third.container.querySelector('.fkc-drawer__separator')!.getAttribute('aria-valuenow')
     ).toBe('480'); // default, no throw
@@ -237,9 +237,9 @@ describe('Drawer — audit fixes', () => {
   });
 
   it('renders the default size first and applies the saved size after mount (no hydration mismatch)', () => {
-    localStorage.setItem('fkc-drawer-size', JSON.stringify({ Saved: 480 }));
+    localStorage.setItem('fkc-drawer-size', JSON.stringify({ saved: 480 }));
     const { container } = render(
-      <Drawer open onOpenChange={() => {}} title="Saved" resizable persist>x</Drawer>
+      <Drawer open onOpenChange={() => {}} title="Saved" resizable persist="saved">x</Drawer>
     );
     expect(drawerOf(container).style.inlineSize).toBe('480px');
   });

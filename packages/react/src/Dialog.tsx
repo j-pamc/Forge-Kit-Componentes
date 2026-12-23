@@ -87,8 +87,8 @@ export interface DialogProps
   swipeToClose?: boolean;
   /** Lets the user drag the panel edge to resize it (side placements only). */
   resizable?: boolean;
-  /** Persist the resized size per title in localStorage (spec rule 5). */
-  persist?: boolean;
+  /** Storage key that remembers the resized size in localStorage. */
+  persist?: string;
   /** Alertdialog body; required with `role="alertdialog"` (aria-describedby). */
   message?: ReactNode;
   /** Alertdialog confirm label; defaults to `confirm.ok`. */
@@ -133,24 +133,24 @@ const clamp = (value: number) => Math.min(Math.max(value, MIN), MAX);
 const isRtl = () => typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
 
 /** Restores the persisted size; corrupt/missing data falls back to the default. */
-function restoreSize(title: string | undefined, fallback: number): number {
-  if (!title) return fallback;
+function restoreSize(key: string | undefined, fallback: number): number {
+  if (!key) return fallback;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
-    const stored = Number((JSON.parse(raw) as Record<string, unknown>)[title]);
+    const stored = Number((JSON.parse(raw) as Record<string, unknown>)[key]);
     return Number.isFinite(stored) && stored >= MIN && stored <= MAX ? stored : fallback;
   } catch {
     return fallback;
   }
 }
 
-function persistSize(title: string, value: number): void {
+function persistSize(key: string, value: number): void {
   try {
     let data: Record<string, unknown> = {};
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) data = JSON.parse(raw) as Record<string, unknown>;
-    data[title] = value;
+    data[key] = value;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
     /* storage unavailable or full — resizing still works for the session */
@@ -191,7 +191,7 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
     modal = true,
     swipeToClose = false,
     resizable = false,
-    persist = false,
+    persist,
     message,
     confirmLabel,
     cancelLabel,
@@ -258,10 +258,10 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
   const latestSize = useRef(sizePx);
   useEffect(() => {
     const fallback = DEFAULT_SIZE[size as keyof typeof DEFAULT_SIZE] ?? DEFAULT_SIZE.md;
-    const next = persist ? restoreSize(title, fallback) : fallback;
+    const next = restoreSize(persist, fallback);
     latestSize.current = next;
     setSizePx(next);
-  }, [persist, title, size, placement]);
+  }, [persist, size, placement]);
 
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
@@ -271,7 +271,7 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
     const next = clamp(value);
     latestSize.current = next;
     setSizePx(next);
-    if (persist && title) persistSize(title, next);
+    if (persist) persistSize(persist, next);
   };
 
   // The separator sits on the panel's inner edge, so pulling it away from the

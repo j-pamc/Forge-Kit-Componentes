@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ComponentType } from 'react';
 import Link from 'next/link';
-import { Breadcrumb, Button, Heading, Icon, Scrollspy, Text } from '@forgekc/react';
+import { Alert, Breadcrumb, Button, Heading, Icon, Scrollspy, Text } from '@forgekc/react';
 import '../app/docs-content.css';
 import type { Locale } from '@/lib/locale-utils';
 import { componentSlug, groupOf } from '@/lib/component-list';
@@ -241,6 +241,17 @@ export function ComponentDoc({ locale, member, previous, next }: ComponentDocPro
               </>
             ) : null}
           </Text>
+          {contract?.stability === 'experimental' ? (
+            <Alert
+              variant="inline"
+              tone="warning"
+              title={l('Experimental', 'Experimental')}
+              description={l(
+                'The props and the behaviour of this component may change in any release, without a major version.',
+                'As propriedades e o comportamento deste componente podem mudar em qualquer versão, sem versão principal nova.'
+              )}
+            />
+          ) : null}
           <dl className="site-meta site-meta--import" aria-label="Component import">
             <div>
               <dt>Import</dt>

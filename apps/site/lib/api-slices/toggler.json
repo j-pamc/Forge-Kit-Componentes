@@ -68,7 +68,7 @@
       "name": "Pressed",
       "args": {
         "children": "Bold",
-        "defaultPressed": true
+        "defaultChecked": true
       }
     },
     {
@@ -160,6 +160,20 @@
       "prop": "",
       "values": [
         {
+          "label": "Checked",
+          "args": {
+            "children": "Bold",
+            "checked": true
+          }
+        },
+        {
+          "label": "Default checked",
+          "args": {
+            "children": "Bold",
+            "defaultChecked": true
+          }
+        },
+        {
           "label": "Disabled",
           "args": {
             "children": "Bold",
@@ -171,28 +185,28 @@
   ],
   "props": [
     {
-      "name": "pressed",
+      "name": "checked",
       "kind": "prop",
       "type": "boolean",
       "required": false,
       "default": null,
-      "description": "Controlled pressed state."
+      "description": "Controlled on state, exposed as `aria-pressed`."
     },
     {
-      "name": "defaultPressed",
+      "name": "defaultChecked",
       "kind": "prop",
       "type": "boolean",
       "required": false,
       "default": "false",
-      "description": "Initial pressed state when the component is uncontrolled."
+      "description": "Initial on state when the component is uncontrolled."
     },
     {
-      "name": "onPressedChange",
+      "name": "onChange",
       "kind": "event",
-      "type": "(pressed: boolean) => void",
+      "type": "(checked: boolean) => void",
       "required": false,
       "default": null,
-      "description": "Called with the next pressed state."
+      "description": "Called with the next on state."
     },
     {
       "name": "children",
@@ -284,7 +298,7 @@
     }
   ],
   "extends": [
-    "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'aria-pressed'>",
+    "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'aria-pressed' | 'onChange' | 'defaultChecked'>",
     "TogglerPartsProps"
   ],
   "contract": {

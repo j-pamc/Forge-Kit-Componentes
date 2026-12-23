@@ -329,7 +329,7 @@
       "type": "boolean",
       "required": false,
       "default": "false",
-      "description": "Renders the single child with merged props."
+      "description": "Renders the single child with merged props (router Link)."
     },
     {
       "name": "shortcut",

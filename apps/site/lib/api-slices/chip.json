@@ -3,7 +3,7 @@
   "spec": {
     "purpose": "A compact selectable or removable label (filter chip, choice chip, input chip). ## When to use Use Chip when the user acts on the label: a filter to toggle, a value to remove, or a choice to click. | Question | Chip | Badge | | --- | --- | --- | | Interactive? | Yes — select, remove or click it | No — a static label | | Shows a status or count? | No — it shows a filter or a value | Yes — that is its job | | Selectable or removable? | Yes — toggle or remove it | No | See [Badge](./Badge.md) for a static status or count, often placed on another element.",
     "behavior": [
-      "A selectable chip renders a `button.fkc-chip__toggle` inside the root with `aria-pressed` reflecting `selected`; Enter and Space toggle it and call `onSelectedChange`; a non-selectable chip renders no toggle button. The root element stays a `span` when selectability props arrive after mount.",
+      "A selectable chip renders a `button.fkc-chip__toggle` inside the root with `aria-pressed` reflecting `selected`; Enter and Space toggle it and call `onSelect`; a non-selectable chip renders no toggle button. The root element stays a `span` when selectability props arrive after mount.",
       "With `onRemove` a separate remove button with accessible name `Remove <label>` is rendered. It is a sibling of the toggle, never a child, so no button is nested inside another button. Backspace/Delete on the chip calls `onRemove`; the remove button is in the tab order.",
       "`data-fkc-selected`, `data-fkc-variant` and `data-fkc-size` are set on the root, and `data-fkc-disabled` is added when `disabled` is true; selected is never shown by color alone (a check mark icon and font weight are added).",
       "`disabled` disables the toggle and the remove button and sets `aria-disabled` on both. The root carries `data-fkc-disabled` for the visual state; a plain `span` does not support `aria-disabled`, so the root never claims it.",
@@ -205,7 +205,7 @@
       "description": "Initial selected state when the chip is uncontrolled."
     },
     {
-      "name": "onSelectedChange",
+      "name": "onSelect",
       "kind": "event",
       "type": "(selected: boolean) => void",
       "required": false,
@@ -310,7 +310,7 @@
     }
   ],
   "extends": [
-    "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+    "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onSelect'>",
     "ChipPartsProps"
   ],
   "contract": {

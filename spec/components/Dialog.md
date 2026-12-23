@@ -1,7 +1,7 @@
 # Spec: Dialog and AlertDialog (and the confirm API)
 
 - Tier: A (Núcleo) · configKey: `components.defaults.Dialog` / `components.defaults.AlertDialog`
-- Spec source: APG Dialog (Modal) and Alertdialog patterns; ADR-0006 baseline (native `<dialog>`)
+- Spec source: APG Dialog (Modal) and Alertdialog patterns; native `<dialog>`
 - Status: approved for implementation (2026-11-08)
 - Contracts: `packages/react/src/Dialog/component.json`, `packages/react/src/AlertDialog/component.json`
 - Primitive: P2 LayerStack (dialog stack — A12)
@@ -42,7 +42,7 @@ Attributes: Dialog `data-fkc-size` (xs–xl|fullscreen), `data-fkc-scroll` (insi
 
 ## 3. Props
 
-**Dialog:** `open`, `onOpenChange`, `title`, `placement?` ('center'), `role?` ('dialog'), `size?` (md), `dirty?` (false), `initialFocus?`, `returnFocus?`, `footer?`, `scrollBehavior?` ('inside'), `modal?` (true), `swipeToClose?` (false), `resizable?` (false), `persist?` (false), and — for `role="alertdialog"` — `message`, `confirmLabel?`, `cancelLabel?`, `tone?`, `onConfirm?`, `onCancel?`, `texts?`; `children`.
+**Dialog:** `open`, `onOpenChange`, `title`, `placement?` ('center'), `role?` ('dialog'), `size?` (md), `dirty?` (false), `initialFocus?`, `returnFocus?`, `footer?`, `scrollBehavior?` ('inside'), `modal?` (true), `swipeToClose?` (false), `resizable?` (false), `persist?: string` (storage key), and — for `role="alertdialog"` — `message`, `confirmLabel?`, `cancelLabel?`, `tone?`, `onConfirm?`, `onCancel?`, `texts?`; `children`.
 A dialog without a visible `title` must be named with `aria-label` or `aria-labelledby`; if none of the three is present, one development `console.error` names the component (`[ForgeKC] <Dialog> needs a title, aria-label or aria-labelledby`, T1224). Production is silent.
 **AlertDialog:** `open`, `onOpenChange`, `title?` (→ `confirm.title`), `message` (required), `confirmLabel?` (→ `confirm.ok`), `cancelLabel?` (→ `confirm.cancel`), `tone?` ('neutral' | 'danger'), `onConfirm`, `onCancel`, `initialFocus?` (default = cancel/safe button).
 
@@ -98,7 +98,7 @@ Render closed/open with roles+labels+attrs; showModal fallback sets `open`; clos
   placement="start"
   size="md"
   resizable
-  persist
+  persist="filters"
   swipeToClose
 >
   <Input placeholder="Task id or title" />
@@ -107,7 +107,7 @@ Render closed/open with roles+labels+attrs; showModal fallback sets `open`; clos
 
 `placement` docks the panel to `start`, `end`, `top` or `bottom` (logical CSS, RTL-safe). Side
 placements keep Drawer's size table (`sm`=320, `md`=480, `lg`=640, `xl`=896), the resizable splitter
-(arrow keys, Home/End, pointer drag, 160–800 px, persisted per title), `swipeToClose` and the
+(arrow keys, Home/End, pointer drag, 160–800 px, persisted under the `persist` key), `swipeToClose` and the
 `modal` option.
 
 ### 7.3 Alertdialog (AlertDialog and confirm API)

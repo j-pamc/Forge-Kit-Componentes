@@ -87,7 +87,7 @@ export const componentModes: Record<string, ComponentMode[]> = {
       replaces: ['Toggler'],
       kind: 'part',
       preview: 'toggler',
-      migration: '<Toggler defaultPressed={bold} onPressedChange={setBold}>Bold</Toggler>'
+      migration: '<Toggler defaultChecked={bold} onChange={setBold}>Bold</Toggler>'
     }
   ],
   Carousel: [

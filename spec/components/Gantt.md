@@ -3,7 +3,8 @@
 - Tier: A (Núcleo) · configKey: `components.defaults.Gantt`
 - Spec source: a button that opens a dialog (details of the selected task); WCAG 2.1.1 (keyboard), 2.5.7 (dragging movements) and 1.4.1 (use of color)
 - Status: Notion Timeline look and feel, GN2 (2026-11-27); GN5 (2026-11-27) fixes the working page. Rules 1 to 12 keep the approved contract, rules 13 to 16 are the timeline polish and direct manipulations, rules 17 to 22 are the functional-page fixes.
-- Entry: `@forgekc/react/planning` (ADR-0006), no longer exported from `@forgekc/react`
+- Stability: **experimental** — props and behaviour may change in any release
+- Entry: `@forgekc/react/planning`, no longer exported from `@forgekc/react`
 - Primitives: DragSession (P11) from `@forgekc/behaviors`; Popover and Button for the details
 - Contract: `packages/react/src/Gantt/component.json`
 

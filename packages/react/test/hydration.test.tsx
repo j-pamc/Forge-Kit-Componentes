@@ -64,7 +64,7 @@ describe('hydration', () => {
   it('a stored cookie answer hydrates, then hides the banner', async () => {
     const { container, errors } = await hydrate(
       <CookieBanner storageKey="fkc-consent" categories={[{ id: 'necessary', label: 'Necessary', required: true }]} onConsent={() => {}} />,
-      () => window.localStorage.setItem('fkc-consent', JSON.stringify(['necessary']))
+      () => window.localStorage.setItem('fkc-consent', JSON.stringify({ accepted: ['necessary'], asked: ['necessary'] }))
     );
     expect(messages(errors)).toEqual([]);
     expect(container.querySelector('.fkc-cookie-banner')).toBeNull();

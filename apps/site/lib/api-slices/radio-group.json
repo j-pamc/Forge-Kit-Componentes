@@ -3,7 +3,7 @@
   "spec": {
     "purpose": "A single choice among a few options, with a group label.",
     "behavior": [
-      "**Native by principle**: `type=radio` inputs with a shared `name` — the browser gives a single Tab stop for the group, arrows move **and** select (including RTL), with no code of ours. No roving focus reimplemented.",
+      "**Native by principle** (platform first): `type=radio` inputs with a shared `name` — the browser gives a single Tab stop for the group, arrows move **and** select (including RTL), with no code of ours. No roving focus reimplemented.",
       "`checked` controls the selection; clicking an option emits `onChange(value)`.",
       "`disabled` on the group (disabled fieldset) disables everything; `disabled` on an option disables only that one.",
       "`error` → `aria-invalid` on the fieldset + `data-fkc-invalid` + linked `error` part (the radiogroup announces the group).",

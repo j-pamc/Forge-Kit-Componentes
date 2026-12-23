@@ -1,6 +1,7 @@
 {
   "name": "Pipeline",
   "tier": "C",
+  "stability": "experimental",
   "element": "figure",
   "parts": [
     "root"

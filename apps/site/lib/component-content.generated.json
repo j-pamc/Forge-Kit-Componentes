@@ -148,13 +148,13 @@
       "After mount it writes `data-mode` on `<html>` (the resolved light or dark; `system` follows `prefers-color-scheme`) and the `fkc-mode` cookie (path `/`, one year, `samesite=lax`).",
       "It creates the shortcut engine from `config.shortcuts` (profile, conflict strategy, sequence timeout, disabled, overrides) and attaches it to `window`.",
       "Components read texts through `useForgeKC()`; a text prop wins over a context text, which wins over the built-in default.",
-      "It never navigates: the app stays a single page (ADR-0004).",
+      "It never navigates: the app stays a single page.",
       "With `mode=\"system\"` the provider follows `prefers-color-scheme` while mounted (the listener is removed on unmount), and `manageTheme` is part of the context value."
     ],
     "a11y": [
       "Because the attribute is written after mount, pair it with `ThemeScript` to avoid a flash of the wrong theme."
     ],
-    "words": 200,
+    "words": 199,
     "spec": "spec/components/ForgeKCProvider.md"
   },
   "ThemeScript": {
@@ -389,7 +389,7 @@
       "See [Badge](./Badge.md) for a static status or count, often placed on another element."
     ],
     "behaviour": [
-      "A selectable chip renders a `button.fkc-chip__toggle` inside the root with `aria-pressed` reflecting `selected`; Enter and Space toggle it and call `onSelectedChange`; a non-selectable chip renders no toggle button. The root element stays a `span` when selectability props arrive after mount.",
+      "A selectable chip renders a `button.fkc-chip__toggle` inside the root with `aria-pressed` reflecting `selected`; Enter and Space toggle it and call `onSelect`; a non-selectable chip renders no toggle button. The root element stays a `span` when selectability props arrive after mount.",
       "With `onRemove` a separate remove button with accessible name `Remove <label>` is rendered. It is a sibling of the toggle, never a child, so no button is nested inside another button. Backspace/Delete on the chip calls `onRemove`; the remove button is in the tab order.",
       "`data-fkc-selected`, `data-fkc-variant` and `data-fkc-size` are set on the root, and `data-fkc-disabled` is added when `disabled` is true; selected is never shown by color alone (a check mark icon and font weight are added).",
       "`disabled` disables the toggle and the remove button and sets `aria-disabled` on both. The root carries `data-fkc-disabled` for the visual state; a plain `span` does not support `aria-disabled`, so the root never claims it.",
@@ -500,10 +500,10 @@
   },
   "DatePicker": {
     "purpose": [
-      "Date field for forms: three typeable segments (day, month, year) in the **locale's numeric order**, plus a calendar in a popover. Identity is always the civil ISO day (ADR-0003)."
+      "Date field for forms: three typeable segments (day, month, year) in the **locale's numeric order**, plus a calendar in a popover. Identity is always the civil ISO day."
     ],
     "behaviour": [
-      "**Segments are strict:** digits only, capped (day/month 2, year 4); a year with fewer than 4 digits never completes. **Invalid input is never silently self-corrected** (ADR-0003): the offending segments get `aria-invalid=\"true\"` + the root gets `data-fkc-invalid`, `onChange` is not called.",
+      "**Segments are strict:** digits only, capped (day/month 2, year 4); a year with fewer than 4 digits never completes. **Invalid input is never silently self-corrected**: the offending segments get `aria-invalid=\"true\"` + the root gets `data-fkc-invalid`, `onChange` is not called.",
       "**Auto-advance:** 2 digits typed in day/month and the value in range → focus moves to the next segment; `Backspace` on an empty segment → previous segment; a full valid date (4-digit year) commits on the fly.",
       "**Commit points:** `Enter` (any segment) or completing the last segment → if valid: `onChange(iso)`, segments normalised (zero-padded), error cleared. Empty date + `Enter` → `onChange(null)`.",
       "**`Escape`** on the segments reverts them to the last committed value (the explicit undo of a bad edit).",
@@ -520,7 +520,7 @@
       "Error state announced via `aria-invalid` (no extra copy needed to be visible: red border + `data-fkc-invalid`).",
       "Popover is `role=\"dialog\"` with light focus; focus order: segments → toggle → calendar days (roving, single tab stop)."
     ],
-    "words": 357,
+    "words": 355,
     "spec": "spec/components/DatePicker.md"
   },
   "Dialog": {
@@ -719,7 +719,7 @@
       "Every named native control joins automatically (`new FormData(form)`); custom controls join through `useFormField`."
     ],
     "behaviour": [
-      "**Submission always calls `preventDefault`** — SPA by principle: no submit reloads the page (ADR-0004, rule 3).",
+      "**Submission always calls `preventDefault`** — SPA by principle: no submit reloads the page.",
       "**Values are collected on submit** (see section 3) and passed to `validate(values)` and `onSubmit(values, helpers)`. The old `onSubmit()` shape remains valid: extra arguments are ignored by a zero-argument handler.",
       "**`validate(values)`** returns `{ [name]: message }`. Non-empty messages mark the matching FormField/custom field invalid, block the submit, open the summary and focus the first invalid field. Returning nothing clears previous validation errors.",
       "**With registered errors** (FormField fields with `error`, or errors set by `validate`/`setError`): `onSubmit` does **not** run; focus goes to the first invalid field; the summary appears (`role=alert`, focusable), with links that focus the field.",
@@ -737,7 +737,7 @@
       "Focus visible and never hidden (2.4.11).",
       "No loose strings: `form.errorSummary`, `form.required` (FormField) in messages.en.json."
     ],
-    "words": 356,
+    "words": 353,
     "spec": "spec/components/Form.md"
   },
   "FormField": {
@@ -1822,9 +1822,9 @@
     "behaviour": [
       "Renders `role=\"region\"` with `aria-label` from the title, plus Accept all, Reject all and Customize buttons sharing one class (same size and visual weight). Optional categories start unchecked.",
       "Customize reveals a fieldset of checkboxes: required categories are checked and disabled, optional ones start unchecked. Save calls `onConsent` with the checked ids and always includes the required ones.",
-      "The accepted ids are stored as JSON under `storageKey`. The answer is read in an effect (so server and first client render match) and the banner renders nothing once an answer exists. `localStorage` failures are swallowed.",
+      "The accepted ids and every id that was asked about are stored as JSON (`{ accepted, asked }`) under `storageKey`. A returning visitor does not see the banner; `onConsent` is called once after mount with the stored choice, limited to the current categories and with the required ones. An optional category that was not asked about shows the banner again, with the earlier choices ticked. The answer is read in an effect (so server and first client render match) and the banner renders nothing once an answer exists. `localStorage` failures are swallowed.",
       "No focus trap, backdrop or automatic focus. The region is not given a tabindex, so its place in the tab order follows its DOM position — first only when the consumer renders it first, as with `position=\"top\"`.",
-      "Only a stored JSON array counts as an answer (an empty or truncated value shows the banner again), and changing `storageKey` re-reads the answer. The region name defaults to the title and a consumer `aria-label` wins. Ticks of categories that were removed are forgotten. The Customize button points to the categories fieldset with `aria-controls` while it is open.",
+      "Only a stored `{ accepted, asked }` pair of id lists counts as an answer (any other value shows the banner again), and changing `storageKey` re-reads the answer. The region name defaults to the title and a consumer `aria-label` wins. Ticks of categories that were removed are forgotten. The Customize button points to the categories fieldset with `aria-controls` while it is open.",
       "The banner is centred with a gutter on both sides, never taller than the viewport (it scrolls inside), wraps long words and keeps visible borders and focus rings in forced-colors mode."
     ],
     "a11y": [
@@ -1833,7 +1833,7 @@
       "Focus stays on the page: no modal dialog, inert content, focus sentinel or forced focus, and the page remains scrollable and operable.",
       "Focus rings and hit areas use the shared tokens."
     ],
-    "words": 305,
+    "words": 365,
     "spec": "spec/components/CookieBanner.md"
   },
   "FilterBar": {
@@ -1921,7 +1921,7 @@
       "A single choice among a few options, with a group label."
     ],
     "behaviour": [
-      "**Native by principle** (platform first, ADR-0001): `type=radio` inputs with a shared `name` — the browser gives a single Tab stop for the group, arrows move **and** select (including RTL), with no code of ours. No roving focus reimplemented.",
+      "**Native by principle** (platform first): `type=radio` inputs with a shared `name` — the browser gives a single Tab stop for the group, arrows move **and** select (including RTL), with no code of ours. No roving focus reimplemented.",
       "`checked` controls the selection; clicking an option emits `onChange(value)`.",
       "`disabled` on the group (disabled fieldset) disables everything; `disabled` on an option disables only that one.",
       "`error` → `aria-invalid` on the fieldset + `data-fkc-invalid` + linked `error` part (the radiogroup announces the group).",
@@ -1934,7 +1934,7 @@
       "State never color alone: the center mark grows + text weight.",
       "Checked/white contrast validated in T2.8; target ≥ 24px (2.5.8)."
     ],
-    "words": 192,
+    "words": 191,
     "spec": "spec/components/RadioGroup.md"
   },
   "ScrollArea": {
@@ -1962,7 +1962,7 @@
       "`segmented` is a `role=\"radiogroup\"` of icon-only library Buttons with `role=\"radio\"` and `aria-checked`; sun = light, moon = dark, monitor = system. Arrows (with RTL reversal), Home and End move focus and the selection like native radios. A decorative `.fkc-theme-switcher__indicator` slides behind the active segment and its `data-fkc-index` (also `data-fkc-active-index` on the root) follows the active value. `showLabels` renders the registry text beside each icon.",
       "`toggle` is one library Button with two stacked icons: a click flips light ↔ dark (rotating the active icon in and fading the other out), while a long press (500 ms) or right-click opens a small library DropdownMenu with a System radio item.",
       "`menu` is a library Button showing the current mode's icon; it opens the library DropdownMenu with Light, Dark and System as radio items. Contrast and density, when supplied, appear as additional segmented radiogroups inside the variant; selecting an option calls `onContrastChange` / `onDensityChange`.",
-      "Choosing a mode sets `data-mode` on the `html` element to `light` or `dark`; `system` resolves through `prefers-color-scheme` and follows changes. With `persist` it also writes the `fkc-mode` cookie with `path=/` and `samesite=lax`.",
+      "Choosing a mode sets `data-mode` on the `html` element to `light` or `dark`; `system` resolves through `prefers-color-scheme` and follows changes. It also writes the `fkc-mode` cookie with `path=/` and `samesite=lax`. With `applyToPage={false}` it does neither and only calls `onChange`.",
       "The applied `data-mode` is read in an effect, so the server and the first client output match.",
       "Mode names, axis names and the next-mode label come from the message registry (`themeSwitcher.*`); a caller `aria-label` names the group in place of the default.",
       "Only library Button/Icon/DropdownMenu primitives are used — no raw native buttons — and all styling uses design tokens. Motion uses `--fkc-ease-spring` and is disabled under `prefers-reduced-motion: reduce`.",
@@ -1972,7 +1972,7 @@
     "a11y": [
       "The segmented control and each optional axis expose named radiogroups with roving focus and arrow-key selection; the indicator is `aria-hidden`. Every icon-only segment, toggle and menu trigger has an accessible name from the registry, and tooltips may name segments as well. The toggle names the next mode in its accessible name. The choice never relies on color alone: the selected mode is announced through `aria-checked` or `menuitemradio`."
     ],
-    "words": 464,
+    "words": 471,
     "spec": "spec/components/ThemeSwitcher.md"
   }
 }

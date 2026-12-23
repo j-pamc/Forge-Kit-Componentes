@@ -58,8 +58,8 @@ export interface ThemeSwitcherProps
   onDensityChange?: (density: ThemeDensity) => void;
   /** Accessible name of the group or toggle. */
   label?: string;
-  /** Writes data-mode and the fkc-mode cookie when true. */
-  persist?: boolean;
+  /** Applies the mode to the page and remembers it in the fkc-mode cookie; `false` leaves both to the app. */
+  applyToPage?: boolean;
   /** Control height and text token. */
   size?: ThemeSwitcherSize;
   /** Animate the page theme change; set to false for an instant switch. */
@@ -201,7 +201,7 @@ export const ThemeSwitcher = forwardRef<HTMLDivElement, ThemeSwitcherProps>(func
     defaultDensity = 'comfortable',
     onDensityChange,
     label,
-    persist = true,
+    applyToPage = true,
     size = 'md',
     animation = true,
     // Consumed by useParts; kept out of the DOM rest props.
@@ -248,7 +248,7 @@ export const ThemeSwitcher = forwardRef<HTMLDivElement, ThemeSwitcherProps>(func
   }, [controlled]);
 
   useEffect(() => {
-    if (!persist || typeof document === 'undefined') return;
+    if (!applyToPage || typeof document === 'undefined') return;
     const root = document.documentElement;
     const stopFade = () => {
       if (fadeTimer.current !== null) {
@@ -311,7 +311,7 @@ export const ThemeSwitcher = forwardRef<HTMLDivElement, ThemeSwitcherProps>(func
       else media.removeListener?.(onChangeMedia);
       stopFade();
     };
-  }, [current, persist, animation]);
+  }, [current, applyToPage, animation]);
 
   const clearPress = useCallback(() => {
     if (pressTimer.current) {

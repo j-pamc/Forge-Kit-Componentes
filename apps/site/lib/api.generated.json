@@ -2813,7 +2813,7 @@
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Renders the single child with merged props."
+        "description": "Renders the single child with merged props (router Link)."
       },
       {
         "name": "shortcut",
@@ -6730,7 +6730,7 @@
     "spec": {
       "purpose": "A compact selectable or removable label (filter chip, choice chip, input chip). ## When to use Use Chip when the user acts on the label: a filter to toggle, a value to remove, or a choice to click. | Question | Chip | Badge | | --- | --- | --- | | Interactive? | Yes — select, remove or click it | No — a static label | | Shows a status or count? | No — it shows a filter or a value | Yes — that is its job | | Selectable or removable? | Yes — toggle or remove it | No | See [Badge](./Badge.md) for a static status or count, often placed on another element.",
       "behavior": [
-        "A selectable chip renders a `button.fkc-chip__toggle` inside the root with `aria-pressed` reflecting `selected`; Enter and Space toggle it and call `onSelectedChange`; a non-selectable chip renders no toggle button. The root element stays a `span` when selectability props arrive after mount.",
+        "A selectable chip renders a `button.fkc-chip__toggle` inside the root with `aria-pressed` reflecting `selected`; Enter and Space toggle it and call `onSelect`; a non-selectable chip renders no toggle button. The root element stays a `span` when selectability props arrive after mount.",
         "With `onRemove` a separate remove button with accessible name `Remove <label>` is rendered. It is a sibling of the toggle, never a child, so no button is nested inside another button. Backspace/Delete on the chip calls `onRemove`; the remove button is in the tab order.",
         "`data-fkc-selected`, `data-fkc-variant` and `data-fkc-size` are set on the root, and `data-fkc-disabled` is added when `disabled` is true; selected is never shown by color alone (a check mark icon and font weight are added).",
         "`disabled` disables the toggle and the remove button and sets `aria-disabled` on both. The root carries `data-fkc-disabled` for the visual state; a plain `span` does not support `aria-disabled`, so the root never claims it.",
@@ -6932,7 +6932,7 @@
         "description": "Initial selected state when the chip is uncontrolled."
       },
       {
-        "name": "onSelectedChange",
+        "name": "onSelect",
         "kind": "event",
         "type": "(selected: boolean) => void",
         "required": false,
@@ -7037,7 +7037,7 @@
       }
     ],
     "extends": [
-      "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+      "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onSelect'>",
       "ChipPartsProps"
     ],
     "contract": {
@@ -9468,9 +9468,9 @@
       "behavior": [
         "Renders `role=\"region\"` with `aria-label` from the title, plus Accept all, Reject all and Customize buttons sharing one class (same size and visual weight). Optional categories start unchecked.",
         "Customize reveals a fieldset of checkboxes: required categories are checked and disabled, optional ones start unchecked. Save calls `onConsent` with the checked ids and always includes the required ones.",
-        "The accepted ids are stored as JSON under `storageKey`. The answer is read in an effect (so server and first client render match) and the banner renders nothing once an answer exists. `localStorage` failures are swallowed.",
+        "The accepted ids and every id that was asked about are stored as JSON (`{ accepted, asked }`) under `storageKey`. A returning visitor does not see the banner; `onConsent` is called once after mount with the stored choice, limited to the current categories and with the required ones. An optional category that was not asked about shows the banner again, with the earlier choices ticked. The answer is read in an effect (so server and first client render match) and the banner renders nothing once an answer exists. `localStorage` failures are swallowed.",
         "No focus trap, backdrop or automatic focus. The region is not given a tabindex, so its place in the tab order follows its DOM position — first only when the consumer renders it first, as with `position=\"top\"`.",
-        "Only a stored JSON array counts as an answer (an empty or truncated value shows the banner again), and changing `storageKey` re-reads the answer. The region name defaults to the title and a consumer `aria-label` wins. Ticks of categories that were removed are forgotten. The Customize button points to the categories fieldset with `aria-controls` while it is open.",
+        "Only a stored `{ accepted, asked }` pair of id lists counts as an answer (any other value shows the banner again), and changing `storageKey` re-reads the answer. The region name defaults to the title and a consumer `aria-label` wins. Ticks of categories that were removed are forgotten. The Customize button points to the categories fieldset with `aria-controls` while it is open.",
         "The banner is centred with a gutter on both sides, never taller than the viewport (it scrolls inside), wraps long words and keeps visible borders and focus rings in forced-colors mode."
       ],
       "a11y": [
@@ -9814,7 +9814,7 @@
         "type": "(accepted: string[]) => void",
         "required": true,
         "default": null,
-        "description": "Called with the accepted category ids after a choice."
+        "description": "Called with the accepted category ids after a choice, and on mount when a returning visitor already chose."
       },
       {
         "name": "storageKey",
@@ -12349,7 +12349,7 @@
           "children": "Narrow the task list.",
           "swipeToClose": true,
           "resizable": true,
-          "persist": true
+          "persist": "filters"
         }
       },
       {
@@ -12646,10 +12646,10 @@
       {
         "name": "persist",
         "kind": "prop",
-        "type": "boolean",
+        "type": "string",
         "required": false,
-        "default": "false",
-        "description": "Persist the resized size per title in localStorage."
+        "default": null,
+        "description": "Storage key that remembers the resized size in localStorage."
       },
       {
         "name": "message",
@@ -13137,7 +13137,7 @@
         "**Scroll lock:** while the state is `open` or `closing`, the page cannot scroll and `scrollbar-gutter: stable` reserves the scrollbar space; engines without support get an inline padding fallback measured before the lock. The value is removed when the drawer closes.",
         "**Look:** header with title, optional description and an always available close button; the body is the only scrolling region; the footer is sticky below it for actions. `sm|md|lg|full` size the docked axis. Only the inner corners are rounded, and the panel uses the shadow token.",
         "**Resizable:** with `resizable`, a `role=\"separator\"` renders with `aria-valuenow` (px), `aria-orientation` (vertical for side drawers, horizontal for top/bottom) and `tabindex=\"0\"`; Arrow keys resize by 16px steps (Left/Right for side — swapped in RTL —, Up/Down for top/bottom), clamped to 160px…800px; `Home`/`End` jump to the min/max.",
-        "**persist:** the resized size is stored under `fkc-drawer-size` in `localStorage` and restored on mount (per drawer `title`, so two drawers don't fight); missing/corrupt data is ignored (never throws).",
+        "**persist:** the resized size is stored under `fkc-drawer-size` in `localStorage` and restored on mount (one entry per `persist` key, so two drawers don't fight); missing/corrupt data is ignored (never throws).",
         "**swipeToClose:** pointer drag from the drawer past 40px towards its closing edge closes it (`data-fkc-state=\"dragging\"` while the threshold is being approached); works for all four sides with the RTL flip.",
         "**No loose strings:** the only built-in copy is `dialog.close`; titles, descriptions and action labels come from the consumer.",
         "A resizable drawer sizes the axis it docks on and re-seeds when `size`, `side` or `title` change; the saved size is applied after mount so server and client markup match. A press inside a field or a button never starts a swipe, and dragging back under the minimum drops the dragging state."
@@ -13423,10 +13423,10 @@
       {
         "name": "persist",
         "kind": "prop",
-        "type": "boolean",
+        "type": "string",
         "required": false,
-        "default": "false",
-        "description": "Persist the resized size per title in localStorage."
+        "default": null,
+        "description": "Storage key that remembers the resized size in localStorage."
       },
       {
         "name": "initialFocus",
@@ -37032,7 +37032,7 @@
     "spec": {
       "purpose": "A single choice among a few options, with a group label.",
       "behavior": [
-        "**Native by principle**: `type=radio` inputs with a shared `name` — the browser gives a single Tab stop for the group, arrows move **and** select (including RTL), with no code of ours. No roving focus reimplemented.",
+        "**Native by principle** (platform first): `type=radio` inputs with a shared `name` — the browser gives a single Tab stop for the group, arrows move **and** select (including RTL), with no code of ours. No roving focus reimplemented.",
         "`checked` controls the selection; clicking an option emits `onChange(value)`.",
         "`disabled` on the group (disabled fieldset) disables everything; `disabled` on an option disables only that one.",
         "`error` → `aria-invalid` on the fieldset + `data-fkc-invalid` + linked `error` part (the radiogroup announces the group).",
@@ -48528,7 +48528,7 @@
         "`segmented` is a `role=\"radiogroup\"` of icon-only library Buttons with `role=\"radio\"` and `aria-checked`; sun = light, moon = dark, monitor = system. Arrows (with RTL reversal), Home and End move focus and the selection like native radios. A decorative `.fkc-theme-switcher__indicator` slides behind the active segment and its `data-fkc-index` (also `data-fkc-active-index` on the root) follows the active value. `showLabels` renders the registry text beside each icon.",
         "`toggle` is one library Button with two stacked icons: a click flips light ↔ dark (rotating the active icon in and fading the other out), while a long press (500 ms) or right-click opens a small library DropdownMenu with a System radio item.",
         "`menu` is a library Button showing the current mode's icon; it opens the library DropdownMenu with Light, Dark and System as radio items. Contrast and density, when supplied, appear as additional segmented radiogroups inside the variant; selecting an option calls `onContrastChange` / `onDensityChange`.",
-        "Choosing a mode sets `data-mode` on the `html` element to `light` or `dark`; `system` resolves through `prefers-color-scheme` and follows changes. With `persist` it also writes the `fkc-mode` cookie with `path=/` and `samesite=lax`.",
+        "Choosing a mode sets `data-mode` on the `html` element to `light` or `dark`; `system` resolves through `prefers-color-scheme` and follows changes. It also writes the `fkc-mode` cookie with `path=/` and `samesite=lax`. With `applyToPage={false}` it does neither and only calls `onChange`.",
         "The applied `data-mode` is read in an effect, so the server and the first client output match.",
         "Mode names, axis names and the next-mode label come from the message registry (`themeSwitcher.*`); a caller `aria-label` names the group in place of the default.",
         "Only library Button/Icon/DropdownMenu primitives are used — no raw native buttons — and all styling uses design tokens. Motion uses `--fkc-ease-spring` and is disabled under `prefers-reduced-motion: reduce`.",
@@ -48653,7 +48653,7 @@
         "name": "WithoutPersistence",
         "args": {
           "label": "Color mode",
-          "persist": false,
+          "applyToPage": false,
           "variant": "toggle",
           "defaultValue": "system"
         }
@@ -48970,12 +48970,12 @@
         "description": "Accessible name of the group or toggle."
       },
       {
-        "name": "persist",
+        "name": "applyToPage",
         "kind": "prop",
         "type": "boolean",
         "required": false,
         "default": "true",
-        "description": "Writes data-mode and the fkc-mode cookie when true."
+        "description": "Applies the mode to the page and remembers it in the fkc-mode cookie; `false` leaves both to the app."
       },
       {
         "name": "size",
@@ -50345,7 +50345,7 @@
         "name": "Pressed",
         "args": {
           "children": "Bold",
-          "defaultPressed": true
+          "defaultChecked": true
         }
       },
       {
@@ -50437,6 +50437,20 @@
         "prop": "",
         "values": [
           {
+            "label": "Checked",
+            "args": {
+              "children": "Bold",
+              "checked": true
+            }
+          },
+          {
+            "label": "Default checked",
+            "args": {
+              "children": "Bold",
+              "defaultChecked": true
+            }
+          },
+          {
             "label": "Disabled",
             "args": {
               "children": "Bold",
@@ -50448,28 +50462,28 @@
     ],
     "props": [
       {
-        "name": "pressed",
+        "name": "checked",
         "kind": "prop",
         "type": "boolean",
         "required": false,
         "default": null,
-        "description": "Controlled pressed state."
+        "description": "Controlled on state, exposed as `aria-pressed`."
       },
       {
-        "name": "defaultPressed",
+        "name": "defaultChecked",
         "kind": "prop",
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Initial pressed state when the component is uncontrolled."
+        "description": "Initial on state when the component is uncontrolled."
       },
       {
-        "name": "onPressedChange",
+        "name": "onChange",
         "kind": "event",
-        "type": "(pressed: boolean) => void",
+        "type": "(checked: boolean) => void",
         "required": false,
         "default": null,
-        "description": "Called with the next pressed state."
+        "description": "Called with the next on state."
       },
       {
         "name": "children",
@@ -50561,7 +50575,7 @@
       }
     ],
     "extends": [
-      "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'aria-pressed'>",
+      "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'aria-pressed' | 'onChange' | 'defaultChecked'>",
       "TogglerPartsProps"
     ],
     "contract": {

@@ -6,7 +6,7 @@
       "`segmented` is a `role=\"radiogroup\"` of icon-only library Buttons with `role=\"radio\"` and `aria-checked`; sun = light, moon = dark, monitor = system. Arrows (with RTL reversal), Home and End move focus and the selection like native radios. A decorative `.fkc-theme-switcher__indicator` slides behind the active segment and its `data-fkc-index` (also `data-fkc-active-index` on the root) follows the active value. `showLabels` renders the registry text beside each icon.",
       "`toggle` is one library Button with two stacked icons: a click flips light ↔ dark (rotating the active icon in and fading the other out), while a long press (500 ms) or right-click opens a small library DropdownMenu with a System radio item.",
       "`menu` is a library Button showing the current mode's icon; it opens the library DropdownMenu with Light, Dark and System as radio items. Contrast and density, when supplied, appear as additional segmented radiogroups inside the variant; selecting an option calls `onContrastChange` / `onDensityChange`.",
-      "Choosing a mode sets `data-mode` on the `html` element to `light` or `dark`; `system` resolves through `prefers-color-scheme` and follows changes. With `persist` it also writes the `fkc-mode` cookie with `path=/` and `samesite=lax`.",
+      "Choosing a mode sets `data-mode` on the `html` element to `light` or `dark`; `system` resolves through `prefers-color-scheme` and follows changes. It also writes the `fkc-mode` cookie with `path=/` and `samesite=lax`. With `applyToPage={false}` it does neither and only calls `onChange`.",
       "The applied `data-mode` is read in an effect, so the server and the first client output match.",
       "Mode names, axis names and the next-mode label come from the message registry (`themeSwitcher.*`); a caller `aria-label` names the group in place of the default.",
       "Only library Button/Icon/DropdownMenu primitives are used — no raw native buttons — and all styling uses design tokens. Motion uses `--fkc-ease-spring` and is disabled under `prefers-reduced-motion: reduce`.",
@@ -131,7 +131,7 @@
       "name": "WithoutPersistence",
       "args": {
         "label": "Color mode",
-        "persist": false,
+        "applyToPage": false,
         "variant": "toggle",
         "defaultValue": "system"
       }
@@ -448,12 +448,12 @@
       "description": "Accessible name of the group or toggle."
     },
     {
-      "name": "persist",
+      "name": "applyToPage",
       "kind": "prop",
       "type": "boolean",
       "required": false,
       "default": "true",
-      "description": "Writes data-mode and the fkc-mode cookie when true."
+      "description": "Applies the mode to the page and remembers it in the fkc-mode cookie; `false` leaves both to the app."
     },
     {
       "name": "size",

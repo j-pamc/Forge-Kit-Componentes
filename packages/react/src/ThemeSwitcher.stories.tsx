@@ -24,7 +24,7 @@ export const LightAndDarkOnly: Story = {
   args: { modes: ['light', 'dark'], defaultValue: 'light' }
 };
 export const WithoutPersistence: Story = {
-  args: { persist: false, variant: 'toggle', defaultValue: 'system' }
+  args: { applyToPage: false, variant: 'toggle', defaultValue: 'system' }
 };
 export const WithoutAnimation: Story = { args: { animation: false } };
 export const ToggleWithoutAnimation: Story = {

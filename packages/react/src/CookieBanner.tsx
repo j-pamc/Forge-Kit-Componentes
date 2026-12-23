@@ -47,7 +47,7 @@ export interface CookieBannerProps
     CookieBannerPartsProps {
   /** Categories offered in the customise view. */
   categories: CookieBannerCategory[];
-  /** Called with the accepted category ids after a choice. */
+  /** Called with the accepted category ids after a choice, and on mount when a returning visitor already chose. */
   onConsent: (accepted: string[]) => void;
   /** localStorage key that remembers the answer (default `fkc-consent`). */
   storageKey?: string;
@@ -72,16 +72,25 @@ const STORAGE_DEFAULT = 'fkc-consent';
 
 type ActionTextKey = 'acceptAll' | 'rejectAll' | 'customize' | 'save';
 
-/** Reads the stored answer; only a list of ids counts. Safe during SSR. */
-const readAnswered = (storageKey: string): boolean => {
-  if (typeof window === 'undefined') return false;
+/** What is stored: the accepted ids and every id the visitor was asked about, so a new category is asked again. */
+interface Answer {
+  accepted: string[];
+  asked: string[];
+}
+
+const isIdList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((id) => typeof id === 'string');
+
+/** Reads the stored answer; a truncated, empty or foreign value is not an answer. Safe during SSR. */
+const readAnswer = (storageKey: string): Answer | null => {
+  if (typeof window === 'undefined') return null;
   try {
-    const stored = window.localStorage.getItem(storageKey);
-    if (stored === null) return false;
-    // A truncated or empty value is not an answer: show the banner again.
-    return Array.isArray(JSON.parse(stored));
+    const stored = JSON.parse(window.localStorage.getItem(storageKey) ?? 'null') as Partial<Answer> | null;
+    return stored && isIdList(stored.accepted) && isIdList(stored.asked)
+      ? { accepted: stored.accepted, asked: stored.asked }
+      : null;
   } catch {
-    return false;
+    return null;
   }
 };
 
@@ -124,13 +133,30 @@ export const CookieBanner = forwardRef<HTMLDivElement, CookieBannerProps>(functi
   // A returning visitor never sees the banner flash on a client mount. The server has no
   // storage, so SSR renders the banner and hydration keeps it until the effect below reads storage.
   const hydrating = useHydrating();
-  const [answered, setAnswered] = useState(() => !hydrating && readAnswered(storageKey));
+  const [answer, setAnswer] = useState(() => (hydrating ? null : readAnswer(storageKey)));
+  // A category added after the answer needs its own: the banner comes back with the earlier choices ticked.
+  const answered =
+    answer !== null && categories.every((category) => category.required || answer.asked.includes(category.id));
   const [customizing, setCustomizing] = useState(false);
   const [optional, setOptional] = useState<Record<string, boolean>>({});
+  const latest = useRef({ categories, onConsent });
+  latest.current = { categories, onConsent };
+  /** The key whose answer the app already has: one report per key, in StrictMode too. */
+  const reportedKey = useRef<string | null>(null);
 
-  // A different storage key is a different question: read it again.
+  // A different storage key is a different question: read it again, and tell the app what was chosen before.
   useEffect(() => {
-    setAnswered(readAnswered(storageKey));
+    const stored = readAnswer(storageKey);
+    setAnswer(stored);
+    if (!stored) return;
+    setOptional(Object.fromEntries(stored.accepted.map((id) => [id, true])));
+    if (reportedKey.current === storageKey) return;
+    reportedKey.current = storageKey;
+    latest.current.onConsent?.(
+      latest.current.categories
+        .filter((category) => category.required || stored.accepted.includes(category.id))
+        .map((category) => category.id)
+    );
   }, [storageKey]);
 
   // Ticks of categories that no longer exist must not come back when an id is added again.
@@ -151,12 +177,14 @@ export const CookieBanner = forwardRef<HTMLDivElement, CookieBannerProps>(functi
   const actionText = (key: ActionTextKey) => texts?.[key] ?? textOf(key);
 
   const persist = (accepted: string[]) => {
+    const next: Answer = { accepted, asked: categories.map((category) => category.id) };
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(accepted));
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
       /* storage unavailable — the answer only lasts for this mount */
     }
-    setAnswered(true);
+    setAnswer(next);
+    reportedKey.current = storageKey;
     onConsent?.(accepted);
   };
 

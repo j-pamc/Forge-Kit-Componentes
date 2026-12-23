@@ -1,6 +1,7 @@
 {
   "name": "Flow",
   "tier": "C",
+  "stability": "experimental",
   "element": "div",
   "parts": [
     "root"

@@ -22,7 +22,7 @@ Parts: `root`, `label`. Attributes: `data-fkc-pressed`, `data-fkc-variant`, `dat
 
 ## 3. Props
 
-`pressed?: boolean` · `defaultPressed?: boolean` · `onPressedChange?: (pressed: boolean) => void` ·
+`checked?: boolean` · `defaultChecked?: boolean` · `onChange?: (checked: boolean) => void` ·
 `children?: ReactNode` (label or icon) · `label?: string` (accessible name when children are only an icon) ·
 `variant?: 'outline' | 'ghost' | 'filled'` (outline) · `size?: 'sm' | 'md' | 'lg'` (md) · `disabled?: boolean`.
 
