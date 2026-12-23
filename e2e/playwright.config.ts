@@ -11,13 +11,13 @@ export default defineConfig({
   fullyParallel: true,
   // Chromium on Windows stalls the overlay axe run with the default CPU count.
   workers: 2,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  reporter: process.env.CI ? [['list'], ['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://localhost:3100'
   },
-  // TASK-066: one baseline folder per browser project, so Chromium and WebKit can
-  // both keep screenshots without overwriting each other.
-  snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{testFilePath}/{arg}{ext}',
+  // TASK-066: one baseline folder per browser project and system (chromium-win32, chromium-linux): each
+  // system draws text with other fonts and smoothing, so one set cannot serve both. CI compares the Linux set.
+  snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}-{platform}/{testFilePath}/{arg}{ext}',
   webServer: [
     {
       command: 'pnpm --filter @forgekc/demo-next start',

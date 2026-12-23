@@ -36,7 +36,8 @@ for (const name of pages) {
 }
 
 test('a functional component is shown once, working, and not once per view (Scheduler)', async ({ page }) => {
-  await page.goto(`${SITE}/docs/components/scheduler`);
+  // The view buttons need JavaScript: a click before hydration changes nothing.
+  await page.goto(`${SITE}/docs/components/scheduler`, { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { name: /view options/i })).toHaveCount(0);
   const scheduler = page.locator('.site-preview .fkc-scheduler').first();
   await expect(scheduler).toBeVisible();

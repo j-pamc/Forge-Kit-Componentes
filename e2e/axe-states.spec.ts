@@ -33,6 +33,9 @@ test('overlay states: axe clean with Dialog, Drawer, Menu and Toast open', async
   await page.waitForTimeout(300); // drawer enter transition
   await expectAxeClean(page);
   await page.keyboard.press('Escape');
+  // Playwright's Firefox crashes when the drawer is queried right after an axe run while it closes; it does
+  // not crash without axe, so users are not affected.
+  await page.waitForTimeout(500); // drawer exit transition
   await expect(page.getByRole('dialog', { name: 'Filters' })).toBeHidden();
 
   await page.getByRole('button', { name: 'Actions', exact: true }).click();
