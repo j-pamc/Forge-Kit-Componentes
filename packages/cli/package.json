@@ -32,7 +32,7 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node ../../scripts/add-js-extensions.mjs dist",
+    "build": "node ../../scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ../../scripts/add-js-extensions.mjs dist",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

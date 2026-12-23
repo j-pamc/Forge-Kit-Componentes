@@ -24,7 +24,7 @@
     "check:generated": "node scripts/check-generated.mjs",
     "changeset": "changeset",
     "changeset:status": "changeset status --verbose",
-    "version-packages": "changeset version",
+    "version-packages": "changeset version && node scripts/gen-templates.mjs",
     "release": "changeset publish",
     "test:scripts": "vitest run test/release.test.ts test/notices.test.ts test/snippet-scan.test.ts test/budget.test.ts",
     "test:dotnet": "dotnet test dotnet/ForgeKC.Core.Tests/ForgeKC.Core.Tests.csproj --configuration Release",
