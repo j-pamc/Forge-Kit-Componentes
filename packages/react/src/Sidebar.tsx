@@ -45,6 +45,7 @@ import {
   type SidebarItem,
   SidebarProps as SidebarBaseProps
 } from './Sidebar/types';
+import { SafeLink } from './shared/safe-link';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
 import { useComponentShortcuts, type ComponentShortcutsProp } from './shared/shortcuts';
@@ -445,7 +446,8 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
 
     if (item.href && !disabled) {
       return (
-        <LinkTag
+        <SafeLink
+          as={LinkTag}
           className="fkc-sidebar__link"
           href={item.href}
           aria-current={active ? 'page' : undefined}
@@ -453,7 +455,7 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
           onClick={onNavigate}
         >
           {content}
-        </LinkTag>
+        </SafeLink>
       );
     }
     return (

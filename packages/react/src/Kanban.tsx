@@ -24,6 +24,7 @@ import {
   type FilterState
 } from '@forgekc/behaviors';
 import { useForgeKC } from './context';
+import { SafeLink } from './shared/safe-link';
 import { colorStyle, useContrastWarning } from './color-props';
 import { Icon } from './Icon';
 import { formatISODateIntl, isValidISODate, messagesFor } from '@forgekc/core';
@@ -750,10 +751,10 @@ export const Kanban = forwardRef<HTMLDivElement, KanbanProps>(function Kanban(in
         onKeyDown={(event) => handleCardKeyDown(event, card)}
       >
         {card.href ? (
-          <a className="fkc-kanban__content" href={card.href} onClick={() => onOpen?.(card.id)}>
+          <SafeLink className="fkc-kanban__content" href={card.href} onClick={() => onOpen?.(card.id)}>
             {body}
             {metaOf(card)}
-          </a>
+          </SafeLink>
         ) : onOpen ? (
           <button type="button" className="fkc-kanban__content" onClick={() => onOpen(card.id)}>
             {body}

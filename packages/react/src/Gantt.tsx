@@ -31,6 +31,7 @@ import {
   weekdayIndex
 } from '@forgekc/core';
 import { useForgeKC } from './context';
+import { SafeLink } from './shared/safe-link';
 import { colorStyle, useContrastWarning } from './color-props';
 import { isRtl } from './dir';
 import { Button } from './Button';
@@ -1283,9 +1284,9 @@ export const Gantt = forwardRef<HTMLDivElement, GanttProps>(function Gantt(input
         ) : null}
         {task.href ? (
           <Button asChild size="sm" className="fkc-gantt__open">
-            <a href={task.href} onClick={close}>
+            <SafeLink href={task.href} onClick={close}>
               {textOf('open')}
-            </a>
+            </SafeLink>
           </Button>
         ) : onOpen ? (
           <Button

@@ -11,6 +11,7 @@ import {
   type HTMLAttributes
 } from 'react';
 import { useForgeKC } from './context';
+import { SafeLink } from './shared/safe-link';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
 import { Icon } from './Icon';
@@ -265,7 +266,7 @@ export const NotificationCenter = forwardRef<HTMLElement, NotificationCenterProp
                       data-fkc-unread={unread ? '' : undefined}
                     >
                       {item.href ? (
-                        <a
+                        <SafeLink
                           className={part('content').className}
                           href={item.href}
                           onClick={(event) => {
@@ -275,7 +276,7 @@ export const NotificationCenter = forwardRef<HTMLElement, NotificationCenterProp
                           }}
                         >
                           {content}
-                        </a>
+                        </SafeLink>
                       ) : (
                         <button
                           type="button"

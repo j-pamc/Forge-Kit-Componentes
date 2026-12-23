@@ -14,6 +14,7 @@ import { Icon } from './Icon';
 import { messagesFor } from '@forgekc/core';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
 import { useContainerWidth } from './Nav/use-container-width';
+import { SafeLink } from './shared/safe-link';
 import { colorStyle } from './color-props';
 
 export interface BreadcrumbItem {
@@ -361,14 +362,15 @@ export function Breadcrumb(inputProps: BreadcrumbProps) {
                   {content}
                 </span>
               ) : entry.href ? (
-                <LinkTag
+                <SafeLink
+                  as={LinkTag}
                   className={link.className}
                   style={link.style}
                   href={entry.href}
                   title={title}
                 >
                   {content}
-                </LinkTag>
+                </SafeLink>
               ) : entry.onClick ? (
                 <button
                   type="button"
@@ -415,14 +417,15 @@ export function Breadcrumb(inputProps: BreadcrumbProps) {
                 role="none"
               >
                 {entry.href ? (
-                  <LinkTag
+                  <SafeLink
+                    as={LinkTag}
                     className={link.className}
                     role="menuitem"
                     href={entry.href}
                     title={title}
                   >
                     {content}
-                  </LinkTag>
+                  </SafeLink>
                 ) : entry.onClick ? (
                   <button
                     type="button"

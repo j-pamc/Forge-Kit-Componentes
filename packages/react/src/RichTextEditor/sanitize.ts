@@ -8,6 +8,7 @@
  */
 
 import { isImageAlign, isImageSize, isSafeImageSrc } from './image';
+import { isSafeLinkUrl } from '../shared/sanitize';
 
 /** Attributes per tag kept by the sanitizer. */
 export type RichTextEditorAttributes = Record<string, string[]>;
@@ -70,8 +71,6 @@ const DROP_WITH_CONTENT = new Set([
 ]);
 
 const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
-const HAS_SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-const SAFE_LINK_SCHEME = /^(?:https?|mailto):/i;
 const TASK_CHECKBOX_ATTRIBUTES = new Set([
   'data-task-checkbox',
   'contenteditable',
@@ -107,12 +106,6 @@ const parseHtml = (html: string): HTMLTemplateElement | null => {
   if (typeof DOMParser === 'undefined') return null;
   const doc = new DOMParser().parseFromString(`<template>${html}</template>`, 'text/html');
   return doc.querySelector('template');
-};
-
-const isSafeLinkUrl = (value: string): boolean => {
-  const compact = value.replace(/[\u0000-\u0020]/g, '');
-  if (!HAS_SCHEME.test(compact)) return true;
-  return SAFE_LINK_SCHEME.test(compact);
 };
 
 const textAlignOf = (style: string | null): string | null => {

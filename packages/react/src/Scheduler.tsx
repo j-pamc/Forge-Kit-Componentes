@@ -18,6 +18,7 @@ import { applyFilters, type FilterField, type FilterState } from '@forgekc/behav
 import { useForgeKC } from './context';
 import { firstDayOfWeekFor } from './date-field';
 import { colorStyle, useContrastWarning } from './color-props';
+import { componentHref } from './shared/sanitize';
 import { isRtl } from './dir';
 import { Icon } from './Icon';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
@@ -662,7 +663,10 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
   const openEvent = (item: SchedulerEvent) => {
     setSelectedId(item.id);
     if (onOpen) onOpen(item.id);
-    else if (item.href && typeof window !== 'undefined') window.location.assign(item.href);
+    else {
+      const target = componentHref(item.href);
+      if (target && typeof window !== 'undefined') window.location.assign(target);
+    }
   };
 
   const handleEventKey = (event: ReactKeyboardEvent<HTMLElement>, item: SchedulerEvent): boolean => {

@@ -16,6 +16,7 @@ import { messagesFor } from '@forgekc/core';
 import { useForgeKC } from './context';
 import { useContainerWidth } from './Nav/use-container-width';
 import { useDefaults, useParts, withTooltip, type PartsProps } from './shared/contract';
+import { SafeLink } from './shared/safe-link';
 import { colorStyle } from './color-props';
 
 export type NavOrientation = 'horizontal' | 'vertical';
@@ -178,7 +179,8 @@ export const Nav = forwardRef<HTMLElement, NavProps>(function Nav(inputProps, re
     }
     if (item.href !== undefined) {
       return (
-        <LinkComponent
+        <SafeLink
+          as={LinkComponent}
           {...part('link')}
           role={role}
           href={item.href}
@@ -186,7 +188,7 @@ export const Nav = forwardRef<HTMLElement, NavProps>(function Nav(inputProps, re
           aria-current={current ? 'page' : undefined}
         >
           {item.label}
-        </LinkComponent>
+        </SafeLink>
       );
     }
     return (

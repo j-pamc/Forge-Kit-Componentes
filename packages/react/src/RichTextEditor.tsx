@@ -61,6 +61,7 @@ import { htmlToMarkdown } from './RichTextEditor/markdown';
 import { pasteToHtml, RTE_CLIPBOARD_ATTRIBUTE } from './RichTextEditor/paste';
 import { compactHtml, formatHtml } from './RichTextEditor/source';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
+import { isAbsoluteLinkUrl } from './shared/sanitize';
 import { useComponentShortcuts, type ComponentShortcutsProp } from './shared/shortcuts';
 import {
   addRowAfter,
@@ -300,18 +301,9 @@ const SWATCHES = ['#1C1917', '#7A726A', '#B91C1C', '#AB5107', '#A16207', '#15803
 
 const CHANGE_DEBOUNCE = 150;
 const CLIPBOARD_HINT_MS = 4000;
-const HAS_SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-const SAFE_LINK_SCHEME = /^(?:https?|mailto):/i;
 
 const isCommandId = (name: string): name is CommandId =>
   Object.prototype.hasOwnProperty.call(COMMANDS, name);
-
-const isSafeLinkUrl = (value: string): boolean => {
-  const trimmed = value.trim();
-  if (!trimmed) return false;
-  if (!HAS_SCHEME.test(trimmed)) return false;
-  return SAFE_LINK_SCHEME.test(trimmed);
-};
 
 const IMAGE_UPLOAD_WARNING =
   '[ForgeKC] <RichTextEditor> inserted an image without `onImageUpload`; ' +
@@ -955,7 +947,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
 
     const applyLink = () => {
       const url = linkUrl.trim();
-      if (!isSafeLinkUrl(url)) return;
+      if (!isAbsoluteLinkUrl(url)) return;
       const editable = findEditable();
       if (!editable) return;
       editable.focus();
@@ -1756,14 +1748,14 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
           type="url"
           value={linkUrl}
           onChange={setLinkUrl}
-          error={linkUrl.trim() && !isSafeLinkUrl(linkUrl) ? textOf('invalidLink') : undefined}
+          error={linkUrl.trim() && !isAbsoluteLinkUrl(linkUrl) ? textOf('invalidLink') : undefined}
         />
         <Input label={textOf('linkText')} value={linkText} onChange={setLinkText} />
         <div className="fkc-rich-text-editor__link-actions">
           <Button type="button" variant="ghost" size="sm" onClick={() => setLinkOpen(false)}>
             {textOf('cancel')}
           </Button>
-          <Button type="submit" size="sm" disabled={!isSafeLinkUrl(linkUrl)}>
+          <Button type="submit" size="sm" disabled={!isAbsoluteLinkUrl(linkUrl)}>
             {textOf('insert')}
           </Button>
         </div>

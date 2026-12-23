@@ -13,6 +13,7 @@ import {
   type ReactNode
 } from 'react';
 import { createDragSession, type DragSession, type Point } from '@forgekc/behaviors';
+import { SafeLink } from './shared/safe-link';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useForgeKC } from './context';
 import { messagesFor } from '@forgekc/core';
@@ -432,7 +433,7 @@ export const ListGroup = forwardRef<HTMLUListElement, ListGroupProps>(function L
             ? (event: MouseEvent<HTMLAnchorElement>) => event.preventDefault()
             : undefined;
           control = (
-            <a
+            <SafeLink
               href={item.href}
               className={link.className}
               style={link.style}
@@ -443,7 +444,7 @@ export const ListGroup = forwardRef<HTMLUListElement, ListGroupProps>(function L
               onKeyDown={(event) => handleKeyDown(event, item)}
             >
               {itemContent}
-            </a>
+            </SafeLink>
           );
         } else if (onSelect) {
           control = (

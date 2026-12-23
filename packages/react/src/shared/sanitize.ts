@@ -1,22 +1,33 @@
 /**
- * Link sanitation shared by the Text HTML and Markdown renderers.
+ * The one URL rule of the library.
  *
- * The allow-list is deliberately small: http(s), mailto and relative URLs.
+ * Rendered content (Text, RichTextEditor) accepts http(s), mailto and relative URLs. Links the app
+ * passes as a prop (`Link`, `Nav` items, cards) also accept `tel:` and `sms:`.
  * Control characters and whitespace are removed before looking for a scheme so
  * `java\nscript:` cannot slip through.
  */
 
 const HAS_SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-const SAFE_LINK_SCHEME = /^(?:https?|mailto):/i;
+const CONTENT_SCHEME = /^(?:https?|mailto):/i;
+const COMPONENT_SCHEME = /^(?:https?|mailto|tel|sms):/i;
 
-/** True when a URL is http(s), mailto or relative. */
-export function isSafeLinkUrl(value: string): boolean {
+function isAllowedUrl(value: string, schemes: RegExp): boolean {
   // Whitespace, C0 controls and a BOM are removed before the scheme check so
   // `java\nscript:` and `\uFEFFjavascript:` cannot pass as relative URLs.
   const compact = value.replace(/[\s\u0000-\u001f\u007f\ufeff]/g, '');
   if (!compact) return false;
   if (!HAS_SCHEME.test(compact)) return true;
-  return SAFE_LINK_SCHEME.test(compact);
+  return schemes.test(compact);
+}
+
+/** True when a URL found in content is http(s), mailto or relative. */
+export function isSafeLinkUrl(value: string): boolean {
+  return isAllowedUrl(value, CONTENT_SCHEME);
+}
+
+/** True for a safe URL that names its scheme, the only kind a person can type in the link dialog. */
+export function isAbsoluteLinkUrl(value: string): boolean {
+  return HAS_SCHEME.test(value.trim()) && isSafeLinkUrl(value);
 }
 
 /**
@@ -24,7 +35,20 @@ export function isSafeLinkUrl(value: string): boolean {
  * Use this for consumer-supplied URLs (`Link.href`, `Image` logo link).
  */
 export function safeHref(value: string): string | undefined {
-  return isSafeLinkUrl(value) ? value : undefined;
+  return isAllowedUrl(value, COMPONENT_SCHEME) ? value : undefined;
+}
+
+/**
+ * `safeHref` for an optional prop: an absent or empty href stays as it is, and a dropped one is
+ * reported in development.
+ */
+export function componentHref(value: string | undefined): string | undefined {
+  if (value === undefined || value === '') return value;
+  const safe = safeHref(String(value)) === undefined ? undefined : value;
+  if (safe === undefined && process.env.NODE_ENV !== 'production') {
+    console.error(`[ForgeKC] dropped an unsafe href: ${value}`);
+  }
+  return safe;
 }
 
 export interface SafeLinkAttributes {

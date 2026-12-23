@@ -19,6 +19,7 @@ A styled anchor with safe external behavior and a router-friendly `asChild` mode
 2. `asChild` clones its single child element and merges `href`, `fkc-link` and the child class; the external attributes apply too.
 3. `asChild` without exactly one element child renders nothing and logs an error outside production.
 4. `asChild` merges the wrapper `className` with the child's; a child that is not a single element degrades to a plain anchor instead of rendering nothing; long URLs wrap.
+5. `href` accepts `http(s)`, `mailto`, `tel`, `sms` and relative URLs. Any other scheme (`javascript:`, `data:`) loses its `href` and logs an error outside production. Every component that renders links from data (Nav, Navbar, Sidebar, Breadcrumb, ListGroup, Kanban, Gantt, Scheduler, NotificationCenter) applies the same rule.
 
 ## 4. A11y
 

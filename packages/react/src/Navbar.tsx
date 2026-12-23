@@ -11,6 +11,7 @@ import {
   type ReactNode
 } from 'react';
 import { messagesFor } from '@forgekc/core';
+import { SafeLink } from './shared/safe-link';
 import { colorStyle, useContrastWarning } from './color-props';
 import { Drawer } from './Drawer';
 import { useContainerWidth, useMediaQuery } from './Nav/use-container-width';
@@ -189,7 +190,8 @@ export function Navbar(inputProps: NavbarProps) {
     const current = item.current ? 'page' : undefined;
     if (item.href) {
       return (
-        <LinkTag
+        <SafeLink
+          as={LinkTag}
           key={item.id}
           {...part('link')}
           role={role}
@@ -198,7 +200,7 @@ export function Navbar(inputProps: NavbarProps) {
           onClick={onNavigate}
         >
           {item.label}
-        </LinkTag>
+        </SafeLink>
       );
     }
     return (
@@ -264,9 +266,9 @@ export function Navbar(inputProps: NavbarProps) {
         >
           <div {...part('inner')}>
             {brand ? (
-              <LinkTag {...part('brand')} href={brandHref}>
+              <SafeLink as={LinkTag} {...part('brand')} href={brandHref}>
                 {brand}
-              </LinkTag>
+              </SafeLink>
             ) : null}
             {items.length > 0 ? (
               <nav {...part('nav')} aria-label={label} ref={navRef}>
