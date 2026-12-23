@@ -470,13 +470,17 @@ const RESIZE_STEP = 16;
 type ResizeKeyEvent = KeyboardEvent<HTMLElement>;
 type ResizePointerEvent = ReactPointerEvent<HTMLElement>;
 
+/** Built once: `localeCompare` with options creates a collator for every comparison. */
+let collator: Intl.Collator | undefined;
+
 function defaultCompare(a: unknown, b: unknown): number {
   if (a == null && b == null) return 0;
   if (a == null) return 1;
   if (b == null) return -1;
   if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
   if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+  collator ??= new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  return collator.compare(String(a), String(b));
 }
 
 // Filter bar fields ---------------------------------------------------------------------------

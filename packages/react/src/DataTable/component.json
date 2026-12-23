@@ -132,6 +132,7 @@
     "datatable.rowSaved",
     "datatable.rowCanceled",
     "datatable.editFailed",
+    "datatable.requestFailed",
     "datatable.sortNone",
     "datatable.sortAscending",
     "datatable.sortDescending",

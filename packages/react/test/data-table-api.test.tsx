@@ -126,6 +126,19 @@ describe('DataTable data as a loader', () => {
     await waitFor(() => expect(bodyRows(container)).toHaveLength(3));
   });
 
+  it.each([
+    ['throws before returning a promise', (): never => { throw new Error('Not ready'); }, 'Not ready'],
+    ['returns nothing', (): unknown => undefined, 'The request failed'],
+    ['resolves without rows', (): unknown => Promise.resolve({}), 'The request failed']
+  ] as const)('ends in the error state when the loader %s, and Retry works', async (_name, bad, message) => {
+    const load = vi.fn().mockImplementationOnce(bad).mockResolvedValue({ rows: ALL.slice(0, 3), total: 3 });
+    const { container } = render(<DataTable columns={columns} data={load as unknown as DataTableLoader<Person>} getRowId={(row) => row.id} />);
+    const retry = await screen.findByRole('button', { name: /retry/i });
+    expect(screen.getAllByText(message).length).toBeGreaterThan(0);
+    fireEvent.click(retry);
+    await waitFor(() => expect(bodyRows(container)).toHaveLength(3));
+  });
+
   it('aborts the previous request when a new query replaces it', async () => {
     const signals: AbortSignal[] = [];
     const load: DataTableLoader<Person> = (_query, { signal }) => {

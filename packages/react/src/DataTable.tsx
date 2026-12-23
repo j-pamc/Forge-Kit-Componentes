@@ -589,7 +589,12 @@ export function DataTable<T>(inputProps: DataTableProps<T>) {
     const timer = window.setTimeout(() => {
       const requested = queryRef.current;
       const cursor = requested.page > 1 ? cursors.current.get(requested.page) : undefined;
-      load(cursor === undefined ? requested : { ...requested, cursor }, { signal: controller.signal }).then(
+      // Called inside a promise, so a loader that throws, or resolves to something else, also ends in the error state.
+      new Promise<DataTablePage<T>>((resolve) =>
+        resolve(load(cursor === undefined ? requested : { ...requested, cursor }, { signal: controller.signal }))
+      )
+        .then((result) => (Array.isArray(result?.rows) ? result : Promise.reject(null)))
+        .then(
         (result) => {
           if (controller.signal.aborted) return;
           for (const row of result.rows) seen.current.set(getRowId(row), row);

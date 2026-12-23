@@ -92,6 +92,7 @@ export const ptAO: Record<MessageKey, string> = {
   'datatable.rowSaved': 'Linha guardada',
   'datatable.rowCanceled': 'Edição cancelada',
   'datatable.editFailed': 'Não foi possível guardar',
+  'datatable.requestFailed': 'O pedido falhou',
   'datatable.sortNone': 'Nenhuma',
   'datatable.sortAscending': 'Ordenar por ordem crescente',
   'datatable.sortDescending': 'Ordenar por ordem decrescente',

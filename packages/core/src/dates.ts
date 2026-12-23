@@ -175,6 +175,21 @@ export function todayISO(now: Date = new Date()): ISODate {
   });
 }
 
+/** Creating a formatter costs far more than using one, and a calendar formats hundreds of days per render. */
+const formatters = new Map<string, Intl.DateTimeFormat>();
+const MAX_FORMATTERS = 100;
+
+function formatterFor(locale: string | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = JSON.stringify([locale, options]);
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    if (formatters.size >= MAX_FORMATTERS) formatters.clear();
+    formatter = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options });
+    formatters.set(key, formatter);
+  }
+  return formatter;
+}
+
 /**
  * Formatting via Intl (ADR-0003 rule 3) with `timeZone: 'UTC'` pinned so the
  * civil day never shifts with the host timezone (spec rule 15).
@@ -185,5 +200,5 @@ export function formatISODateIntl(
 ): string {
   const { locale, ...formatterOptions } = options;
   const date = mustParse(iso);
-  return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...formatterOptions }).format(date);
+  return formatterFor(locale, formatterOptions).format(date);
 }

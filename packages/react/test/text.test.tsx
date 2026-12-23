@@ -142,6 +142,17 @@ describe('Text — Markdown', () => {
     expect(container.textContent).toContain('line two');
   });
 
+  it.each(['snake_case_name', '2*3*4', '2 * 3 * 4', 'a _ b _ c'])('keeps %s as written', (source) => {
+    const { container } = render(<Text markdown={source} />);
+    expect(container.querySelector('em')).toBeNull();
+    expect(container.textContent).toBe(source);
+  });
+
+  it('still emphasises whole words next to punctuation, with a marker inside', () => {
+    const { container } = render(<Text markdown={'(_snake_case_), *one two*.'} />);
+    expect([...container.querySelectorAll('em')].map((em) => em.textContent)).toEqual(['snake_case', 'one two']);
+  });
+
   it('drops unsafe Markdown links and keeps the label', () => {
     const { container } = render(<Text markdown={'[bad](javascript:alert(1)) [good](https://example.com)'} />);
 

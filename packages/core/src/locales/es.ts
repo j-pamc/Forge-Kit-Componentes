@@ -92,6 +92,7 @@ export const es: Record<MessageKey, string> = {
   'datatable.rowSaved': 'Fila guardada',
   'datatable.rowCanceled': 'Edición cancelada',
   'datatable.editFailed': 'No se pudo guardar',
+  'datatable.requestFailed': 'La solicitud falló',
   'datatable.sortNone': 'Ninguno',
   'datatable.sortAscending': 'Ordenar de forma ascendente',
   'datatable.sortDescending': 'Ordenar de forma descendente',

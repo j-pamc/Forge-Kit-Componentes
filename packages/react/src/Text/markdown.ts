@@ -19,6 +19,22 @@ const isBlockStart = (line: string): boolean => {
   );
 };
 
+const isWord = (char: string | undefined): boolean => char !== undefined && /[\p{L}\p{N}]/u.test(char);
+const isSpace = (char: string | undefined): boolean => char === undefined || /\s/.test(char);
+
+/**
+ * End of the emphasis opened at `start`, or -1. A marker next to a space does not open or close, and one
+ * inside a word is plain text, so `snake_case_name` and `2*3*4` stay as written.
+ */
+function emphasisEnd(text: string, start: number): number {
+  const marker = text[start]!;
+  if (isWord(text[start - 1]) || isSpace(text[start + 1])) return -1;
+  for (let end = text.indexOf(marker, start + 2); end !== -1; end = text.indexOf(marker, end + 1)) {
+    if (!isSpace(text[end - 1]) && !isWord(text[end + 1])) return end;
+  }
+  return -1;
+}
+
 /**
  * Inline Markdown: **bold**, *italic* / _italic_, ~~strike~~, `code` and
  * [links](url). Link labels are parsed recursively; unsafe URLs keep the label
@@ -117,8 +133,8 @@ function parseInline(text: string, context: InlineContext): ReactNode[] {
     }
 
     if (char === '*' || char === '_') {
-      const end = text.indexOf(char, index + 1);
-      if (end > index + 1) {
+      const end = emphasisEnd(text, index);
+      if (end !== -1) {
         flush();
         output.push(
           createElement(

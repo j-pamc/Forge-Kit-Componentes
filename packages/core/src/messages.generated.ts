@@ -90,6 +90,7 @@ export const defaultMessages = {
   "datatable.rowSaved": "Row saved",
   "datatable.rowCanceled": "Edit canceled",
   "datatable.editFailed": "Could not save",
+  "datatable.requestFailed": "The request failed",
   "datatable.sortNone": "None",
   "datatable.sortAscending": "Sort ascending",
   "datatable.sortDescending": "Sort descending",

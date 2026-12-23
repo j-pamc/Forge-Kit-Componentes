@@ -92,6 +92,7 @@ export const fr: Record<MessageKey, string> = {
   'datatable.rowSaved': 'Ligne enregistrée',
   'datatable.rowCanceled': 'Modification annulée',
   'datatable.editFailed': "Échec de l'enregistrement",
+  'datatable.requestFailed': 'La requête a échoué',
   'datatable.sortNone': 'Aucun',
   'datatable.sortAscending': 'Trier par ordre croissant',
   'datatable.sortDescending': 'Trier par ordre décroissant',

@@ -234,6 +234,14 @@
 
     .fkc-app-shell[data-fkc-drawer] .fkc-app-shell__toggle {
       display: inline-flex;
+      flex: none;
+      margin-inline-start: var(--fkc-space-4);
+    }
+
+    /* The bar beside the toggle takes the rest of the row. */
+    .fkc-app-shell[data-fkc-drawer] .fkc-app-shell__toggle + * {
+      flex: 1;
+      min-inline-size: 0;
     }
 
     .fkc-app-shell[data-fkc-drawer] .fkc-app-shell__body {
