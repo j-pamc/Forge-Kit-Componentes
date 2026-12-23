@@ -15,7 +15,7 @@ Shows a value as text that turns into an input when activated, so it can be edit
 
 ## 3. Behaviour (testable rules)
 
-1. Display mode is a button showing the value (or the placeholder) with the accessible name `Edit <label>`; click, Enter or F2 enter edit mode and focus the input with the text selected.
+1. Display mode is a button showing the value (or the placeholder) with the accessible name `<value>, Edit <label>`; click, Enter or F2 enter edit mode and focus the input with the text selected.
 2. In edit mode Enter (Ctrl+Enter when multiline) confirms: `validate` runs, a rejection keeps edit mode and shows the reason with the error convention; Escape cancels and restores the previous value and calls `onCancel`; blur confirms, or cancels when `saveOnBlur={false}`. A rejection on blur keeps the editor open and returns focus to the field when focus did not move to another control.
 3. Mode changes are announced through a polite live region, using the `inplaceEdit.editing`, `inplaceEdit.saved` and `inplaceEdit.canceled` texts; focus returns to the display button after confirm or cancel.
 4. IME composition must not confirm or cancel.
@@ -25,7 +25,7 @@ Shows a value as text that turns into an input when activated, so it can be edit
 
 ## 4. A11y
 
-The display is a native button named `Edit <label>`, so it is keyboard operable and announces its purpose. The editor is a labelled textbox (or textarea when multiline) with the same accessible name and `aria-invalid` plus `aria-describedby` when rejected. Errors are shown in text and with the danger border, never by colour alone. The polite status region announces entering, saving and canceling, and focus returns to the display button after either outcome. IME composition is ignored until it ends.
+The display is a native button named `<value>, Edit <label>` (the visible text comes first, WCAG 2.5.3), so it is keyboard operable and announces its purpose. The editor is a labelled textbox (or textarea when multiline) with the same accessible name and `aria-invalid` plus `aria-describedby` when rejected. Errors are shown in text and with the danger border, never by colour alone. The polite status region announces entering, saving and canceling, and focus returns to the display button after either outcome. IME composition is ignored until it ends.
 
 ## 5. Provenance
 

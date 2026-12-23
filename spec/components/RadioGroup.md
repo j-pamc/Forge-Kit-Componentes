@@ -12,7 +12,7 @@ A single choice among a few options, with a group label.
 ## 2. DOM structure
 
 ```html
-<fieldset class="fkc-radio-group" data-fkc-invalid data-fkc-disabled data-fkc-size="md">
+<fieldset class="fkc-radio-group" role="radiogroup" data-fkc-invalid data-fkc-disabled data-fkc-size="md">
   <legend class="fkc-radio-group__legend">Plan</legend>
   <label class="fkc-radio-group__option">
     <input class="fkc-radio-group__field" type="radio" name="…" value="basic">
@@ -44,7 +44,7 @@ Parts: `root`, `legend`, `option`, `field`, `mark`, `label`, `error`. Attributes
 3. `disabled` on the group (disabled fieldset) disables everything; `disabled` on an option disables only that one.
 4. `error` → `aria-invalid` on the fieldset + `data-fkc-invalid` + linked `error` part (the radiogroup announces the group).
 5. A caller `aria-describedby` is kept next to the generated ids; an option disabled on its own looks disabled; unchecked options have a hover border; the mark border uses the stroke token.
-6. `required` adds the shared `RequiredMark` (visible asterisk plus the hidden "(required)" word) and `aria-required` to the fieldset. The fieldset provides the group semantics natively, so no redundant `role="radiogroup"` is set.
+6. `required` adds the shared `RequiredMark` (visible asterisk plus the hidden "(required)" word) and `aria-required` to the fieldset. The fieldset has `role="radiogroup"`, because ARIA does not allow `aria-required` on its native group role.
 7. `label` and each option `label` accept a `ReactNode`, like the Checkbox label.
 
 ## 5. A11y
@@ -55,7 +55,7 @@ Parts: `root`, `legend`, `option`, `field`, `mark`, `label`, `error`. Attributes
 
 ## 6. Required tests
 
-Shared name, controlled/uncontrolled, `onChange(value)`, correct selection, option/group disabled, error/aria, legend (`ReactNode`), `RequiredMark`, no explicit `role`, forwarded ref to the fieldset.
+Shared name, controlled/uncontrolled, `onChange(value)`, correct selection, option/group disabled, error/aria, legend (`ReactNode`), `RequiredMark`, `role="radiogroup"`, forwarded ref to the fieldset.
 
 ## 7. Standalone `Radio`
 

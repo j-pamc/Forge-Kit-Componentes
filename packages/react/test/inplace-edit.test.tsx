@@ -9,7 +9,7 @@ import { ForgeKCProvider, InplaceEdit } from '../src';
 
 afterEach(cleanup);
 
-const display = () => screen.getByRole('button', { name: 'Edit Project name' });
+const display = () => screen.getByRole('button', { name: /Edit Project name$/ });
 
 describe('InplaceEdit — display mode (spec section 3.1)', () => {
   it('shows the value in a button named Edit <label>', () => {
@@ -323,7 +323,7 @@ describe('InplaceEdit — announcements and IME (spec sections 3.3 and 3.4)', ()
         <InplaceEdit label="Project name" defaultValue="Apollo" />
       </ForgeKCProvider>
     );
-    expect(screen.getByRole('button', { name: 'Change Project name' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Change Project name$/ })).toBeTruthy();
   });
 });
 
@@ -434,6 +434,6 @@ describe('InplaceEdit — customization contract', () => {
     const root = container.firstElementChild as HTMLElement;
     expect(root.className).toBe('');
     expect(root.hasAttribute('data-fkc-editing')).toBe(false);
-    expect(display().getAttribute('aria-label')).toBe('Edit Project name');
+    expect(display().getAttribute('aria-label')).toBe('Apollo, Edit Project name');
   });
 });

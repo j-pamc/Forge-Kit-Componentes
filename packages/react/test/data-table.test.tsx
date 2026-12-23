@@ -159,7 +159,7 @@ describe('T7.3 — filters', () => {
   ];
 
   const addFilter = (name: string) => {
-    fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Filter/ }));
     fireEvent.click(
       within(screen.getByRole('menu', { name: 'Fields' })).getByRole('menuitem', { name })
     );

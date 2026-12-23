@@ -452,6 +452,15 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(inputPro
     style: colorStyle('tabs', color, background)
   });
 
+  // A tablist may own only tabs (ARIA 1.2). With close buttons beside the tabs, the strip is a plain
+  // box and a sibling tablist owns the tabs by id, so the buttons stay reachable outside the list.
+  const hasCloseButtons = Boolean(onClose) && items.some((item) => item.closable);
+  const tablistProps = {
+    role: 'tablist',
+    'aria-orientation': orientation,
+    'aria-label': label ?? (documentVariant ? textOf('label') : undefined)
+  };
+
   return (
     <div
       {...rest}
@@ -481,14 +490,19 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(inputPro
             <Icon name="chevron-left" size="sm" directional />
           </button>
         ) : null}
+        {hasCloseButtons ? (
+          <div
+            {...tablistProps}
+            className="fkc-visually-hidden"
+            aria-owns={items.map((item) => `${reactId}-tab-${item.id}`).join(' ')}
+          />
+        ) : null}
         <div
           ref={listRef}
           {...part('list', {
             className: documentVariant ? 'fkc-workspace-tabs__strip' : undefined
           })}
-          role="tablist"
-          aria-orientation={orientation}
-          aria-label={label ?? (documentVariant ? textOf('label') : undefined)}
+          {...(hasCloseButtons ? null : tablistProps)}
           onKeyDown={onKeyDown}
         >
           {items.map((item, index) => {

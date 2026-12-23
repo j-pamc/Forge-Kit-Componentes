@@ -192,7 +192,18 @@
     font-size: var(--fkc-text-sm);
   }
 
+  .fkc-transfer-list__list[data-fkc-empty] {
+    overflow: visible;
+  }
+
+  .fkc-transfer-list__listbox {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .fkc-transfer-list__empty {
+    margin: 0;
     padding-inline: var(--fkc-transfer-list-option-padding-x, var(--_option-padding-x));
     padding-block: var(--fkc-transfer-list-option-padding-y, var(--_option-padding-y));
     color: var(--fkc-color-text-muted);

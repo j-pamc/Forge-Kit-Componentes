@@ -1019,7 +1019,7 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
           openEvent(item);
         }}
       >
-        <span className="fkc-scheduler__eventTitle">{item.title}</span>
+        <span className="fkc-scheduler__eventTitle">{item.title}</span>{' '}
         {position !== 'month' ? <span className="fkc-scheduler__eventTime">{time}</span> : null}
         {position === 'grid' ? (
           <span
@@ -1266,14 +1266,17 @@ export const Scheduler = forwardRef<HTMLDivElement, SchedulerProps>(function Sch
                   data-fkc-day={day}
                   data-fkc-minutes={startMinutes}
                   data-fkc-outside={outside ? '' : undefined}
-                  aria-label={dayTitle}
                   onClick={(event) => {
                     const target = event.target as HTMLElement;
                     if (target.closest('button, [data-fkc-popover]')) return;
                     if (list.length > 0) openDayList(day, event.currentTarget);
                   }}
                 >
-                  <span className="fkc-scheduler__dayNumber">{parsed?.day}</span>
+                  {/* The cell is named by its content: the full date, then its events. */}
+                  <span className="fkc-scheduler__dayNumber" aria-hidden="true">
+                    {parsed?.day}
+                  </span>
+                  <span className="fkc-visually-hidden">{dayTitle}</span>
                   {visible.map((item) => renderEventButton(item, undefined, 'month'))}
                   {hidden > 0 ? (
                     <button

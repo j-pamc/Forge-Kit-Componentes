@@ -142,7 +142,7 @@ describe('FilterBar — chips presets and field search', () => {
     );
 
     expect(document.querySelector('.fkc-filter-bar__badge')?.textContent).toBe('1');
-    fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filter 1' }));
     const search = screen.getByRole('searchbox', { name: 'Search fields' });
     fireEvent.change(search, { target: { value: 'age' } });
 

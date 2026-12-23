@@ -27,7 +27,7 @@ export const Realistic: Story = {
     size: 'lg',
     shape: 'square',
     color: '#ffffff',
-    background: '#7A8B3A'
+    background: '#5F6D2B'
   }
 };
 export const Group: Story = {

@@ -284,7 +284,8 @@ export const InplaceEdit = forwardRef<HTMLDivElement, InplaceEditProps>(function
           className={part('display').className}
           style={part('display').style}
           disabled={disabled}
-          aria-label={textOf('edit').replace('{label}', label)}
+          // The visible value comes first, so voice control can use what is on screen (WCAG 2.5.3).
+          aria-label={[displayText, textOf('edit').replace('{label}', label)].filter(Boolean).join(', ')}
           aria-invalid={invalid ? true : undefined}
           aria-describedby={shownError ? errorId : undefined}
           onClick={startEditing}

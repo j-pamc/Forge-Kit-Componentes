@@ -431,6 +431,18 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
     const selectableIds = movableIn(visible).map((item) => item.id);
     const anySelected = selectableIds.some((id) => selection.has(id));
     const allSelected = selectableIds.length > 0 && selectableIds.every((id) => selection.has(id));
+    const listboxProps = {
+      id: listId,
+      role: 'listbox',
+      tabIndex: -1,
+      ref: (node: HTMLUListElement | null) => {
+        listRefs.current[listName] = node;
+      },
+      'aria-multiselectable': true,
+      'aria-required': required && listName === 'chosen' ? true : undefined,
+      'aria-labelledby': headingId
+    } as const;
+
     return (
       <div
         className={part('column').className}
@@ -474,75 +486,73 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(functi
             onChange={(value) => setQueries((previous) => ({ ...previous, [listName]: value }))}
           />
         ) : null}
-        <ul
-          className={part('list').className}
-          id={listId}
-          role="listbox"
-          tabIndex={-1}
-          ref={(node) => {
-            listRefs.current[listName] = node;
-          }}
-          aria-multiselectable="true"
-          aria-required={required && listName === 'chosen' ? true : undefined}
-          aria-labelledby={headingId}
-        >
-          {visible.length === 0 ? (
-            <li className="fkc-transfer-list__empty" role="presentation">
+        {visible.length === 0 ? (
+          // A listbox may hold only options, so the message sits beside it and describes it.
+          <div className={part('list').className} data-fkc-empty="">
+            <ul
+              className="fkc-transfer-list__listbox"
+              {...listboxProps}
+              aria-describedby={`${listId}-empty`}
+            />
+            <p className="fkc-transfer-list__empty" id={`${listId}-empty`}>
               {textOf('empty')}
-            </li>
-          ) : null}
-          {visible.map((item) => {
-            const blocked = disabled || item.disabled;
-            const selected = !blocked && selection.has(item.id);
-            return (
-              <li
-                key={item.id}
-                className={part('option').className}
-                role="option"
-                aria-label={item.label}
-                aria-selected={selected}
-                aria-disabled={blocked || undefined}
-                data-fkc-selected={selected ? '' : undefined}
-                data-fkc-disabled={blocked ? '' : undefined}
-                data-fkc-dragging={
-                  dragging && dragRef.current?.ids.includes(item.id) ? '' : undefined
-                }
-                tabIndex={blocked || item.id !== tabbable ? -1 : 0}
-                onPointerDown={(event) => handlePointerDown(event, listName, item)}
-                onClick={(event) => handleOptionClick(event, listName, item, visible)}
-                onFocus={() => setActive((previous) => ({ ...previous, [listName]: item.id }))}
-                onKeyDown={(event) => handleOptionKeyDown(event, listName, item)}
-              >
-                {/* The option carries the state (aria-selected); the box only mirrors it, so it stays
-                    out of the accessibility tree and of the tab order (no control inside a control). */}
-                <span className="fkc-transfer-list__option-mark" aria-hidden="true" inert>
-                  <Checkbox
-                    className="fkc-transfer-list__option-check"
-                    size="sm"
-                    checked={selected}
-                    disabled={blocked}
-                    tabIndex={-1}
-                    aria-label={item.label}
-                    onChange={() => undefined}
-                  />
-                </span>
-                {item.icon ? (
-                  <span className="fkc-transfer-list__option-icon" aria-hidden="true">
-                    {item.icon}
+            </p>
+          </div>
+        ) : (
+          <ul className={part('list').className} {...listboxProps}>
+            {visible.map((item) => {
+              const blocked = disabled || item.disabled;
+              const selected = !blocked && selection.has(item.id);
+              return (
+                <li
+                  key={item.id}
+                  className={part('option').className}
+                  role="option"
+                  aria-selected={selected}
+                  aria-disabled={blocked || undefined}
+                  data-fkc-selected={selected ? '' : undefined}
+                  data-fkc-disabled={blocked ? '' : undefined}
+                  data-fkc-dragging={
+                    dragging && dragRef.current?.ids.includes(item.id) ? '' : undefined
+                  }
+                  tabIndex={blocked || item.id !== tabbable ? -1 : 0}
+                  onPointerDown={(event) => handlePointerDown(event, listName, item)}
+                  onClick={(event) => handleOptionClick(event, listName, item, visible)}
+                  onFocus={() => setActive((previous) => ({ ...previous, [listName]: item.id }))}
+                  onKeyDown={(event) => handleOptionKeyDown(event, listName, item)}
+                >
+                  {/* The option carries the state (aria-selected); the box only mirrors it, so it stays
+                      out of the accessibility tree and of the tab order (no control inside a control). */}
+                  <span className="fkc-transfer-list__option-mark" aria-hidden="true" inert>
+                    <Checkbox
+                      className="fkc-transfer-list__option-check"
+                      size="sm"
+                      checked={selected}
+                      disabled={blocked}
+                      tabIndex={-1}
+                      aria-label={item.label}
+                      onChange={() => undefined}
+                    />
                   </span>
-                ) : null}
-                <span className="fkc-transfer-list__option-text">
-                  <span className="fkc-transfer-list__option-label">{item.label}</span>
-                  {item.description ? (
-                    <span className="fkc-transfer-list__option-description">
-                      {item.description}
+                  {item.icon ? (
+                    <span className="fkc-transfer-list__option-icon" aria-hidden="true">
+                      {item.icon}
                     </span>
                   ) : null}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+                  <span className="fkc-transfer-list__option-text">
+                    <span className="fkc-transfer-list__option-label">{item.label}</span>
+                    {item.description ? ' ' : null}
+                    {item.description ? (
+                      <span className="fkc-transfer-list__option-description">
+                        {item.description}
+                      </span>
+                    ) : null}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     );
   };

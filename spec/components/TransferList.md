@@ -31,7 +31,7 @@ Two lists that move items between an available pane and a chosen pane with expli
 
 ## 4. A11y
 
-The group is named by `label`; each listbox is named by its visible heading. Options expose `aria-selected`, `aria-disabled` and a roving `tabIndex`, so one Tab stop enters a list and the arrow keys move inside it. Disabled items are skipped by selection and by the move-all buttons. A visually hidden `role="status"` region announces how many items moved, keeping focus on the button that caused the change.
+The group is named by `label`; each listbox is named by its visible heading. Options are named by their label and description, and expose `aria-selected`, `aria-disabled` and a roving `tabIndex`, so one Tab stop enters a list and the arrow keys move inside it. The empty message sits beside the listbox and describes it. Disabled items are skipped by selection and by the move-all buttons. A visually hidden `role="status"` region announces how many items moved, keeping focus on the button that caused the change.
 
 ## 5. Provenance
 

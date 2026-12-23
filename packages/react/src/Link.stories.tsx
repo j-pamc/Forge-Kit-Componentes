@@ -35,7 +35,7 @@ export const Mailto: Story = {
 };
 
 /** An empty label still keeps the destination. */
-export const Empty: Story = { args: { children: '' } };
+export const Empty: Story = { args: { children: '', 'aria-label': 'Documentation' } };
 
 /** A long path to a CRM record. */
 export const Realistic: Story = {

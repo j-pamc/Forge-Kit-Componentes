@@ -209,7 +209,7 @@ function FilterChip({
             className="fkc-filter-bar__chip-edit"
             aria-label={`${texts.edit ?? ''} ${label}${operator ? ` ${operator}` : ''}`}
           >
-            <span className="fkc-filter-bar__chip-label">{label}</span>
+            <span className="fkc-filter-bar__chip-label">{label}</span>{' '}
             {operator ? <span>{operator}</span> : null}
             <Icon name="chevron-down" size="sm" />
           </button>
@@ -500,11 +500,13 @@ export function FilterBar(inputProps: FilterBarProps) {
                   variant="ghost"
                   size="sm"
                   icon={<Icon name="filter" size="sm" />}
-                  aria-label={t('add')}
+                  aria-label={
+                    state.filters.length > 0 ? `${t('add')} ${state.filters.length}` : t('add')
+                  }
                   title={t('add')}
                   disabled={available.length === 0}
                 >
-                  <span className="fkc-data-table__btn-label">{t('add')}</span>
+                  <span className="fkc-data-table__btn-label">{t('add')}</span>{' '}
                   {state.filters.length > 0 ? (
                     <span className="fkc-filter-bar__badge">{state.filters.length}</span>
                   ) : null}

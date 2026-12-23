@@ -113,6 +113,17 @@ const markTaskList = (list: HTMLElement): void => {
   }
 };
 
+/**
+ * Names every task checkbox after its text (`fallback` while the item is empty). The names live only
+ * in the rendered DOM: the sanitizer drops them, so the saved HTML does not carry a stale copy.
+ */
+export const nameTaskCheckboxes = (root: ParentNode, fallback: string): void => {
+  for (const checkbox of Array.from(root.querySelectorAll('[data-task-checkbox]'))) {
+    const name = checkbox.closest('li')?.textContent?.replace(/\s+/g, ' ').trim() || fallback;
+    if (checkbox.getAttribute('aria-label') !== name) checkbox.setAttribute('aria-label', name);
+  }
+};
+
 /** Removes the task-list markers, leaving a regular bullet list. */
 const unmarkTaskList = (list: HTMLElement): void => {
   for (const item of Array.from(list.querySelectorAll('li'))) {

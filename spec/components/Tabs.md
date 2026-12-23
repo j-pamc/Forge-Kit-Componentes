@@ -56,6 +56,7 @@ Attributes: `data-fkc-variant` (line|pill|enclosed|document), `data-fkc-orientat
 - `role="tablist"/"tab"/"tabpanel"` with `aria-selected`, `aria-controls`/`aria-labelledby`, `aria-orientation`.
 - Panel is focusable (tabindex 0) so its content is reachable right after the tablist.
 - Selection never relies on colour alone: `aria-selected` + `data-fkc-state`.
+- A tablist owns only tabs: with close buttons, the tablist is a hidden sibling that owns the tabs through `aria-owns`, and the buttons stay outside it.
 - Close and add controls have accessible names from the text registry; the unsaved marker is text plus a dot.
 - Reordering is keyboard reachable; pointer drag is never the only path. The reorder announcement is polite.
 

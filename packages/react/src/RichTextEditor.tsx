@@ -51,6 +51,7 @@ import {
 } from './RichTextEditor/image';
 import {
   insertTaskItemAfter,
+  nameTaskCheckboxes,
   readSelectionState,
   run,
   selectionElement,
@@ -589,12 +590,6 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
       setEmpty(!hasContent(sanitized));
     }, [sanitized]);
 
-    const readOnlyContent = useMemo(() => {
-      if (!readOnly) return null;
-      if (!mounted || typeof DOMParser === 'undefined') return sanitized;
-      const template = parseHtml(sanitized);
-      return template ? nodesToReact(template.content.childNodes, 'rte') : null;
-    }, [readOnly, mounted, sanitized]);
 
     const message = typeof error === 'string' ? error : undefined;
     const invalid = error === true || Boolean(message);
@@ -607,6 +602,15 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
       (DEFAULT_TEXTS as Record<string, string>)[key] ??
       (LOCAL_TEXTS as Record<string, string>)[key] ??
       key;
+    const taskName = textOf('taskList');
+    const readOnlyContent = useMemo(() => {
+      if (!readOnly) return null;
+      if (!mounted || typeof DOMParser === 'undefined') return sanitized;
+      const template = parseHtml(sanitized);
+      if (!template) return null;
+      nameTaskCheckboxes(template.content, taskName);
+      return nodesToReact(template.content.childNodes, 'rte');
+    }, [readOnly, mounted, sanitized, taskName]);
     const placeholderText = placeholder ?? textOf('placeholder');
     const platform = currentPlatform();
     const modShortcut = (key: string) =>
@@ -641,6 +645,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
     const emitFromDom = (node?: HTMLElement | null) => {
       const editable = node ?? findEditable();
       if (!editable) return;
+      nameTaskCheckboxes(editable, taskName);
       const clean = sanitizeHtml(editable.innerHTML, { allowedTags, allowedAttributes });
       domHtmlRef.current = editable.innerHTML;
       lastEmittedRef.current = clean;
@@ -671,6 +676,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
 
       if (!initialisedRef.current) {
         editable.innerHTML = sanitized;
+        nameTaskCheckboxes(editable, taskName);
         domHtmlRef.current = sanitized;
         lastEmittedRef.current = sanitized;
         initialisedRef.current = true;
@@ -680,10 +686,11 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
 
       if (sanitized === lastEmittedRef.current || sanitized === domHtmlRef.current) return;
       editable.innerHTML = sanitized;
+      nameTaskCheckboxes(editable, taskName);
       domHtmlRef.current = sanitized;
       lastEmittedRef.current = sanitized;
       setEmpty(!hasContent(sanitized));
-    }, [mounted, readOnly, renderEditor, sourceMode, sanitized]);
+    }, [mounted, readOnly, renderEditor, sourceMode, sanitized, taskName]);
 
     // Prefer semantic tags and paragraphs; the sanitizer and the saved HTML then stay stable.
     useEffect(() => {

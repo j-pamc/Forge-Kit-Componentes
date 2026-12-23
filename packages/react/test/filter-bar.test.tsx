@@ -63,7 +63,7 @@ describe('FilterBar — adding filters', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filter 1' }));
     const menu = screen.getByRole('menu');
     expect(within(menu).queryByRole('menuitem', { name: 'Status' })).toBeNull();
     expect(within(menu).getByRole('menuitem', { name: 'Name' })).toBeTruthy();

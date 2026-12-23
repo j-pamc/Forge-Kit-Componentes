@@ -67,8 +67,8 @@ describe('RadioGroup — customization contract', () => {
     );
     const group = container.querySelector('fieldset')!;
     expect(group.className).toBe('app');
-    // A fieldset already groups its controls; an explicit role is redundant.
-    expect(group.hasAttribute('role')).toBe(false);
+    // aria-required is not allowed on the implicit group role of a fieldset.
+    expect(group.getAttribute('role')).toBe('radiogroup');
     expect(group.getAttribute('aria-invalid')).toBe('true');
     expect(group.dataset['fkcSize']).toBe('md');
     expect(container.querySelector('.fkc-radio-group__mark')).toBeNull();

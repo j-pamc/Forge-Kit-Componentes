@@ -79,7 +79,7 @@ The element is cloned with `value={filters}`, `onChange` (wired to `onFiltersCha
 
 ## 6. A11y
 
-The grid follows the WAI-ARIA Grid pattern with row, columnheader, rowheader and gridcell roles. The agenda list is the full keyboard and screen-reader alternative. Enter and Alt+Arrow cover every pointer gesture, moves are announced through `role="status"`, focus is visible with `--fkc-focus-ring`, and no event relies on colour alone. The month day popover is a labelled non-modal dialog: opening it focuses the close button, Escape returns focus to the `+n more` trigger, and every listed event is a button with its time and title in its accessible name.
+The grid follows the WAI-ARIA Grid pattern with row, columnheader, rowheader and gridcell roles. A month day is named by its full date and its events. An event `href` follows the same URL rule as `Link`. The agenda list is the full keyboard and screen-reader alternative. Enter and Alt+Arrow cover every pointer gesture, moves are announced through `role="status"`, focus is visible with `--fkc-focus-ring`, and no event relies on colour alone. The month day popover is a labelled non-modal dialog: opening it focuses the close button, Escape returns focus to the `+n more` trigger, and every listed event is a button with its time and title in its accessible name.
 
 ## 7. Required tests
 

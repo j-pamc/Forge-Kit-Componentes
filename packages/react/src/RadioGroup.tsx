@@ -124,6 +124,8 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
 
   return withTooltip(
     <fieldset
+      // A fieldset is a plain group, which cannot be required; radiogroup can.
+      role="radiogroup"
       {...rest}
       ref={setRootRef}
       className={root.className}
