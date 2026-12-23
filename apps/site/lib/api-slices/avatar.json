@@ -125,7 +125,7 @@
         "size": "lg",
         "shape": "square",
         "color": "#ffffff",
-        "background": "#7A8B3A"
+        "background": "#5F6D2B"
       }
     }
   ],
@@ -312,7 +312,7 @@
     {
       "name": "tooltip",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "type": "TooltipProp",
       "required": false,
       "default": null,
       "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."

@@ -417,7 +417,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -793,7 +793,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | AlertPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | AlertPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -809,7 +809,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -1212,7 +1212,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -1397,7 +1397,7 @@
           "size": "lg",
           "shape": "square",
           "color": "#ffffff",
-          "background": "#7A8B3A"
+          "background": "#5F6D2B"
         }
       }
     ],
@@ -1584,7 +1584,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -2014,7 +2014,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | BadgePart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | BadgePart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -2030,7 +2030,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -2413,7 +2413,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | BreadcrumbPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | BreadcrumbPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -2429,7 +2429,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -2882,7 +2882,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -3053,7 +3053,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -3069,7 +3069,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -3451,7 +3451,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -4095,7 +4095,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -5503,7 +5503,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -5959,7 +5959,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | CheckboxPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | CheckboxPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -5975,7 +5975,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -6663,7 +6663,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | 'legend', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | 'legend', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -6679,7 +6679,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -7014,7 +7014,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | ChipPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | ChipPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -7030,7 +7030,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -7261,7 +7261,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'icon' | 'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'icon' | 'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -7277,7 +7277,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -7740,7 +7740,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -7974,7 +7974,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | CollapsePart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | CollapsePart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -7990,7 +7990,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -8587,7 +8587,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -9114,7 +9114,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | CommandPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | CommandPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -9130,7 +9130,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -9400,7 +9400,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -9416,7 +9416,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -9883,7 +9883,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | CookieBannerPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | CookieBannerPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -9899,7 +9899,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -10187,7 +10187,7 @@
       {
         "name": "style",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties",
+        "type": "CSSProperties",
         "required": false,
         "default": null,
         "description": "Inline styles for the root element."
@@ -10203,7 +10203,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | DataTablePart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | DataTablePart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -10219,7 +10219,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -10291,7 +10291,7 @@
       {
         "name": "filterBar",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/DataTableEngine').DataTableFilterBar",
+        "type": "DataTableFilterBar",
         "required": false,
         "default": null,
         "description": "The always-visible filter bar above the table; `true` by default. An object adds one-click `quickFilters`, `saved` filters and restricts the offered `fields` to column ids. `false` hides the bar."
@@ -10435,7 +10435,7 @@
       {
         "name": "view",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/DataTableEngine').DataTableView",
+        "type": "DataTableView",
         "required": false,
         "default": null,
         "description": "Layout to render: responsive `auto` (default), forced `table`, compact `list` or `cards`."
@@ -11171,7 +11171,7 @@
       {
         "name": "shortcuts",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/index').ComponentShortcutsProp",
+        "type": "ComponentShortcutsProp",
         "required": false,
         "default": null,
         "description": "Per-instance shortcut overrides keyed by action (`today` in the calendar); `false` disables one."
@@ -11195,7 +11195,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | DatePickerPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | DatePickerPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -11211,7 +11211,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -12717,7 +12717,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | DialogPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | DialogPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -12733,7 +12733,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -13066,7 +13066,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | 'label', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | 'label', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -13082,7 +13082,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -13534,7 +13534,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -13806,7 +13806,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | EmptyStatePart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | EmptyStatePart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -13822,7 +13822,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -14042,7 +14042,7 @@
       {
         "name": "style",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties",
+        "type": "CSSProperties",
         "required": false,
         "default": null,
         "description": "Inline styles for the root element."
@@ -14058,7 +14058,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | ErrorBoundaryPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | ErrorBoundaryPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -14074,7 +14074,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -14169,7 +14169,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | FieldGroupPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | FieldGroupPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -14185,7 +14185,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -16273,7 +16273,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | FileExplorerPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | FileExplorerPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -16289,7 +16289,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -16843,7 +16843,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | FileUploadPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | FileUploadPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -16859,7 +16859,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -18151,7 +18151,7 @@
       {
         "name": "style",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties",
+        "type": "CSSProperties",
         "required": false,
         "default": null,
         "description": "Inline styles for the root element."
@@ -18167,7 +18167,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | FilterBarPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | FilterBarPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -18183,7 +18183,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -19084,6 +19084,168 @@
         ]
       },
       {
+        "group": "Direction",
+        "prop": "direction",
+        "values": [
+          {
+            "label": "down",
+            "args": {
+              "label": "Expense approval",
+              "defaultValue": {
+                "version": 1,
+                "notation": "flowchart",
+                "name": "Expense approval",
+                "nodes": [
+                  {
+                    "id": "start",
+                    "kind": "start",
+                    "label": "Receipt received"
+                  },
+                  {
+                    "id": "check",
+                    "kind": "process",
+                    "label": "Check the receipt"
+                  },
+                  {
+                    "id": "ok",
+                    "kind": "decision",
+                    "label": "Valid?"
+                  },
+                  {
+                    "id": "pay",
+                    "kind": "io",
+                    "label": "Send the payment"
+                  },
+                  {
+                    "id": "reject",
+                    "kind": "process",
+                    "label": "Ask for a new receipt"
+                  },
+                  {
+                    "id": "end",
+                    "kind": "end",
+                    "label": "Done"
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "e1",
+                    "from": "start",
+                    "to": "check"
+                  },
+                  {
+                    "id": "e2",
+                    "from": "check",
+                    "to": "ok"
+                  },
+                  {
+                    "id": "e3",
+                    "from": "ok",
+                    "to": "pay",
+                    "label": "yes"
+                  },
+                  {
+                    "id": "e4",
+                    "from": "ok",
+                    "to": "reject",
+                    "label": "no"
+                  },
+                  {
+                    "id": "e5",
+                    "from": "pay",
+                    "to": "end"
+                  },
+                  {
+                    "id": "e6",
+                    "from": "reject",
+                    "to": "check"
+                  }
+                ]
+              },
+              "direction": "down"
+            }
+          },
+          {
+            "label": "right",
+            "args": {
+              "label": "Expense approval",
+              "defaultValue": {
+                "version": 1,
+                "notation": "flowchart",
+                "name": "Expense approval",
+                "nodes": [
+                  {
+                    "id": "start",
+                    "kind": "start",
+                    "label": "Receipt received"
+                  },
+                  {
+                    "id": "check",
+                    "kind": "process",
+                    "label": "Check the receipt"
+                  },
+                  {
+                    "id": "ok",
+                    "kind": "decision",
+                    "label": "Valid?"
+                  },
+                  {
+                    "id": "pay",
+                    "kind": "io",
+                    "label": "Send the payment"
+                  },
+                  {
+                    "id": "reject",
+                    "kind": "process",
+                    "label": "Ask for a new receipt"
+                  },
+                  {
+                    "id": "end",
+                    "kind": "end",
+                    "label": "Done"
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "e1",
+                    "from": "start",
+                    "to": "check"
+                  },
+                  {
+                    "id": "e2",
+                    "from": "check",
+                    "to": "ok"
+                  },
+                  {
+                    "id": "e3",
+                    "from": "ok",
+                    "to": "pay",
+                    "label": "yes"
+                  },
+                  {
+                    "id": "e4",
+                    "from": "ok",
+                    "to": "reject",
+                    "label": "no"
+                  },
+                  {
+                    "id": "e5",
+                    "from": "pay",
+                    "to": "end"
+                  },
+                  {
+                    "id": "e6",
+                    "from": "reject",
+                    "to": "check"
+                  }
+                ]
+              },
+              "direction": "right"
+            }
+          }
+        ]
+      },
+      {
         "group": "States",
         "prop": "",
         "values": [
@@ -19348,7 +19510,7 @@
       {
         "name": "direction",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramDirection",
+        "type": "DiagramDirection",
         "required": false,
         "default": null,
         "description": "Main axis: down or right (default down)."
@@ -19380,7 +19542,7 @@
       {
         "name": "export",
         "kind": "prop",
-        "type": "boolean | import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramExportFormat[]",
+        "type": "boolean | DiagramExportFormat[]",
         "required": false,
         "default": null,
         "description": "Download buttons: true for SVG, PNG and JSON, or a list of formats (default false)."
@@ -19388,7 +19550,7 @@
       {
         "name": "exportable",
         "kind": "prop",
-        "type": "ComponentType<import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram/export').DiagramExportProps>",
+        "type": "ComponentType<DiagramExportProps>",
         "required": false,
         "default": null,
         "description": "Supplies the toolbar for `export`; pass `DiagramExporter` from `Diagram/export` to enable downloads."
@@ -19396,7 +19558,7 @@
       {
         "name": "texts",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramTexts",
+        "type": "DiagramTexts",
         "required": false,
         "default": null,
         "description": "Overrides for the built-in texts."
@@ -19412,7 +19574,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -19428,7 +19590,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -20129,7 +20291,7 @@
       {
         "name": "style",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties",
+        "type": "CSSProperties",
         "required": false,
         "default": null,
         "description": "Inline styles for the root element."
@@ -20145,7 +20307,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | 'summary', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | 'summary', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -20161,7 +20323,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -20490,7 +20652,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | FormFieldPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | FormFieldPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -20506,7 +20668,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -24184,7 +24346,7 @@
       {
         "name": "filterBar",
         "kind": "slot",
-        "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
+        "type": "ReactElement<FilterBarProps, string | JSXElementConstructor<any>>",
         "required": false,
         "default": null,
         "description": "A `<FilterBar fields={…} />` element rendered under the toolbar; cloned with `value`, `onChange` and `count`, and the tasks are filtered by it."
@@ -24384,7 +24546,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -24746,7 +24908,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -24897,7 +25059,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -25122,7 +25284,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -25138,7 +25300,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -25875,7 +26037,7 @@
       {
         "name": "export",
         "kind": "prop",
-        "type": "boolean | import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramExportFormat[]",
+        "type": "boolean | DiagramExportFormat[]",
         "required": false,
         "default": null,
         "description": "Download buttons: true for SVG, PNG and JSON, or a list of formats (default false)."
@@ -25883,7 +26045,7 @@
       {
         "name": "exportable",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').ComponentType<import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram/export').DiagramExportProps>",
+        "type": "ComponentType<DiagramExportProps>",
         "required": false,
         "default": null,
         "description": "Supplies the toolbar for `export`; pass `DiagramExporter` from `Diagram/export` to enable downloads."
@@ -25891,7 +26053,7 @@
       {
         "name": "texts",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramTexts",
+        "type": "DiagramTexts",
         "required": false,
         "default": null,
         "description": "Overrides for the built-in texts."
@@ -25907,7 +26069,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -25923,7 +26085,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -26168,7 +26330,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -26692,7 +26854,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -26763,7 +26925,7 @@
     "spec": {
       "purpose": "Shows a value as text that turns into an input when activated, so it can be edited in place.",
       "behavior": [
-        "Display mode is a button showing the value (or the placeholder) with the accessible name `Edit <label>`; click, Enter or F2 enter edit mode and focus the input with the text selected.",
+        "Display mode is a button showing the value (or the placeholder) with the accessible name `<value>, Edit <label>`; click, Enter or F2 enter edit mode and focus the input with the text selected.",
         "In edit mode Enter (Ctrl+Enter when multiline) confirms: `validate` runs, a rejection keeps edit mode and shows the reason with the error convention; Escape cancels and restores the previous value and calls `onCancel`; blur confirms, or cancels when `saveOnBlur={false}`. A rejection on blur keeps the editor open and returns focus to the field when focus did not move to another control.",
         "Mode changes are announced through a polite live region, using the `inplaceEdit.editing`, `inplaceEdit.saved` and `inplaceEdit.canceled` texts; focus returns to the display button after confirm or cancel.",
         "IME composition must not confirm or cancel.",
@@ -26772,7 +26934,7 @@
         "The editor is the library Input/Textarea and keeps the display's font, padding, stroke and minimum size, so switching modes does not shift the layout. A controlled `value` change while editing updates the draft."
       ],
       "a11y": [
-        "The display is a native button named `Edit <label>`, so it is keyboard operable and announces its purpose.",
+        "The display is a native button named `<value>, Edit <label>` (the visible text comes first, WCAG 2.5.3), so it is keyboard operable and announces its purpose.",
         "The editor is a labelled textbox (or textarea when multiline) with the same accessible name and `aria-invalid` plus `aria-describedby` when rejected.",
         "Errors are shown in text and with the danger border, never by colour alone.",
         "The polite status region announces entering, saving and canceling, and focus returns to the display button after either outcome.",
@@ -27063,7 +27225,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | InplaceEditPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | InplaceEditPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -27079,7 +27241,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -27832,7 +27994,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | InputPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | InputPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -27848,7 +28010,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -28916,7 +29078,7 @@
       {
         "name": "filterBar",
         "kind": "slot",
-        "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
+        "type": "ReactElement<FilterBarProps, string | JSXElementConstructor<any>>",
         "required": false,
         "default": null,
         "description": "A `<FilterBar fields={…} />` element rendered above the board; cloned with `value`, `onChange` and `count`."
@@ -29084,7 +29246,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -29406,7 +29568,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -29422,7 +29584,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -29537,7 +29699,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -29553,7 +29715,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -29594,7 +29756,8 @@
         "`external` adds `target=\"_blank\"`, `rel=\"noopener noreferrer\"` and `data-fkc-external`.",
         "`asChild` clones its single child element and merges `href`, `fkc-link` and the child class; the external attributes apply too.",
         "`asChild` without exactly one element child renders nothing and logs an error outside production.",
-        "`asChild` merges the wrapper `className` with the child's; a child that is not a single element degrades to a plain anchor instead of rendering nothing; long URLs wrap."
+        "`asChild` merges the wrapper `className` with the child's; a child that is not a single element degrades to a plain anchor instead of rendering nothing; long URLs wrap.",
+        "`href` accepts `http(s)`, `mailto`, `tel`, `sms` and relative URLs. Any other scheme (`javascript:`, `data:`) loses its `href` and logs an error outside production. Every component that renders links from data (Nav, Navbar, Sidebar, Breadcrumb, ListGroup, Kanban, Gantt, Scheduler, NotificationCenter) applies the same rule."
       ],
       "a11y": [
         "Native link semantics and keyboard behavior; the link text must describe the destination.",
@@ -29645,7 +29808,8 @@
         "name": "Empty",
         "args": {
           "href": "/docs",
-          "children": ""
+          "children": "",
+          "aria-label": "Documentation"
         }
       },
       {
@@ -29723,7 +29887,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | 'external', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | 'external', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -29739,7 +29903,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -30375,7 +30539,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | ListGroupPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | ListGroupPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -30391,7 +30555,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -30596,7 +30760,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -30612,7 +30776,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -31067,7 +31231,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | MenuPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | MenuPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -31083,7 +31247,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -31884,7 +32048,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | MenubarPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | MenubarPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -31900,7 +32064,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -32428,7 +32592,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | NavPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | NavPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -32444,7 +32608,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -33147,7 +33311,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -33625,7 +33789,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -34197,7 +34361,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | NumberInputPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | NumberInputPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -34213,7 +34377,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -34686,7 +34850,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | OTPInputPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | OTPInputPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -34702,7 +34866,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -35050,7 +35214,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | PaginationPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | PaginationPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -35066,7 +35230,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -35813,7 +35977,7 @@
       {
         "name": "export",
         "kind": "prop",
-        "type": "boolean | import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramExportFormat[]",
+        "type": "boolean | DiagramExportFormat[]",
         "required": false,
         "default": null,
         "description": "Download buttons: true for SVG, PNG and JSON, or a list of formats (default false)."
@@ -35821,7 +35985,7 @@
       {
         "name": "exportable",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').ComponentType<import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram/export').DiagramExportProps>",
+        "type": "ComponentType<DiagramExportProps>",
         "required": false,
         "default": null,
         "description": "Supplies the toolbar for `export`; pass `DiagramExporter` from `Diagram/export` to enable downloads."
@@ -35829,7 +35993,7 @@
       {
         "name": "texts",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramTexts",
+        "type": "DiagramTexts",
         "required": false,
         "default": null,
         "description": "Overrides for the built-in texts."
@@ -35845,7 +36009,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -35861,7 +36025,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -36021,7 +36185,7 @@
       {
         "name": "trigger",
         "kind": "slot",
-        "type": "ReactElement<unknown, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
         "required": true,
         "default": null,
         "description": "Element that opens the popover."
@@ -36149,7 +36313,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -36617,7 +36781,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | ProgressPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | ProgressPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -36633,7 +36797,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -36834,7 +36998,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | RadioPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | RadioPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -36850,7 +37014,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -36872,7 +37036,7 @@
         "`disabled` on the group (disabled fieldset) disables everything; `disabled` on an option disables only that one.",
         "`error` → `aria-invalid` on the fieldset + `data-fkc-invalid` + linked `error` part (the radiogroup announces the group).",
         "A caller `aria-describedby` is kept next to the generated ids; an option disabled on its own looks disabled; unchecked options have a hover border; the mark border uses the stroke token.",
-        "`required` adds the shared `RequiredMark` (visible asterisk plus the hidden \"(required)\" word) and `aria-required` to the fieldset. The fieldset provides the group semantics natively, so no redundant `role=\"radiogroup\"` is set.",
+        "`required` adds the shared `RequiredMark` (visible asterisk plus the hidden \"(required)\" word) and `aria-required` to the fieldset. The fieldset has `role=\"radiogroup\"`, because ARIA does not allow `aria-required` on its native group role.",
         "`label` and each option `label` accept a `ReactNode`, like the Checkbox label."
       ],
       "a11y": [
@@ -37500,7 +37664,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | RadioGroupPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | RadioGroupPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -37516,7 +37680,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -37939,7 +38103,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | RatingPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | RatingPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -37955,7 +38119,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -38319,7 +38483,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -38787,7 +38951,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -38902,6 +39066,8 @@
       ],
       "a11y": [
         "The grid follows the WAI-ARIA Grid pattern with row, columnheader, rowheader and gridcell roles.",
+        "A month day is named by its full date and its events.",
+        "An event `href` follows the same URL rule as `Link`.",
         "The agenda list is the full keyboard and screen-reader alternative.",
         "Enter and Alt+Arrow cover every pointer gesture, moves are announced through `role=\"status\"`, focus is visible with `--fkc-focus-ring`, and no event relies on colour alone.",
         "The month day popover is a labelled non-modal dialog: opening it focuses the close button, Escape returns focus to the `+n more` trigger, and every listed event is a button with its time and title in its accessible name."
@@ -39635,7 +39801,7 @@
       {
         "name": "filterBar",
         "kind": "slot",
-        "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
+        "type": "ReactElement<FilterBarProps, string | JSXElementConstructor<any>>",
         "required": false,
         "default": null,
         "description": "A `<FilterBar fields={…} />` element rendered above the views; cloned with `value`, `onChange` and `count`."
@@ -39875,7 +40041,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -40196,7 +40362,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -40212,7 +40378,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -40682,7 +40848,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | ScrollspyPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | ScrollspyPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -40698,7 +40864,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -42059,7 +42225,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | SessionTimeoutPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | SessionTimeoutPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -42075,7 +42241,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -42396,7 +42562,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | ShortcutPanelPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | ShortcutPanelPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -42412,7 +42578,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -44094,7 +44260,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -44193,7 +44359,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -44209,7 +44375,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -44734,7 +44900,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -44898,7 +45064,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -44914,7 +45080,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -45100,7 +45266,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | SplitButtonPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | SplitButtonPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -45116,7 +45282,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -45383,7 +45549,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -45938,7 +46104,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | StepperPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | StepperPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -45954,7 +46120,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -46372,7 +46538,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | SwitchPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | SwitchPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -46388,7 +46554,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -46471,6 +46637,7 @@
         "`role=\"tablist\"/\"tab\"/\"tabpanel\"` with `aria-selected`, `aria-controls`/`aria-labelledby`, `aria-orientation`.",
         "Panel is focusable (tabindex 0) so its content is reachable right after the tablist.",
         "Selection never relies on colour alone: `aria-selected` + `data-fkc-state`.",
+        "A tablist owns only tabs: with close buttons, the tablist is a hidden sibling that owns the tabs through `aria-owns`, and the buttons stay outside it.",
         "Close and add controls have accessible names from the text registry; the unsaved marker is text plus a dot.",
         "Reordering is keyboard reachable; pointer drag is never the only path. The reorder announcement is polite."
       ]
@@ -47225,7 +47392,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -47797,7 +47964,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | TagsInputPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | TagsInputPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -47813,7 +47980,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -48158,7 +48325,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -48774,7 +48941,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -49306,7 +49473,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | TimePickerPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | TimePickerPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -49322,7 +49489,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -49775,7 +49942,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | TimelinePart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | TimelinePart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -49791,7 +49958,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -50276,7 +50443,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | 'label', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | 'label', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -50292,7 +50459,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -50590,7 +50757,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | ToolbarPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | ToolbarPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -50606,7 +50773,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -50706,7 +50873,7 @@
       {
         "name": "trigger",
         "kind": "slot",
-        "type": "ReactElement<unknown, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
         "required": true,
         "default": null,
         "description": "Element described by the tooltip."
@@ -50778,7 +50945,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -50841,7 +51008,8 @@
       "a11y": [
         "The group is named by `label`;",
         "each listbox is named by its visible heading.",
-        "Options expose `aria-selected`, `aria-disabled` and a roving `tabIndex`, so one Tab stop enters a list and the arrow keys move inside it.",
+        "Options are named by their label and description, and expose `aria-selected`, `aria-disabled` and a roving `tabIndex`, so one Tab stop enters a list and the arrow keys move inside it.",
+        "The empty message sits beside the listbox and describes it.",
         "Disabled items are skipped by selection and by the move-all buttons.",
         "A visually hidden `role=\"status\"` region announces how many items moved, keeping focus on the button that caused the change."
       ]
@@ -50861,6 +51029,7 @@
         "fkc-transfer-list__grid",
         "fkc-transfer-list__header",
         "fkc-transfer-list__list",
+        "fkc-transfer-list__listbox",
         "fkc-transfer-list__live",
         "fkc-transfer-list__option",
         "fkc-transfer-list__option-check",
@@ -50907,6 +51076,7 @@
         "data-fkc-disabled",
         "data-fkc-dragging",
         "data-fkc-drop",
+        "data-fkc-empty",
         "data-fkc-selected",
         "data-fkc-size=sm"
       ]
@@ -52208,7 +52378,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -52913,7 +53083,7 @@
       {
         "name": "filterBar",
         "kind": "slot",
-        "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
+        "type": "ReactElement<FilterBarProps, string | JSXElementConstructor<any>>",
         "required": false,
         "default": null,
         "description": "A `<FilterBar fields={…} />` element rendered above the treegrid; cloned with `value`, `onChange` and `count`."
@@ -53097,7 +53267,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -53260,7 +53430,7 @@
       {
         "name": "filterBar",
         "kind": "slot",
-        "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
+        "type": "ReactElement<FilterBarProps, string | JSXElementConstructor<any>>",
         "required": false,
         "default": null,
         "description": "A `<FilterBar fields={…} />` element rendered above the list; cloned with `value`, `onChange` and `count`."
@@ -53356,7 +53526,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root' | VirtualListPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root' | VirtualListPart, CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -53372,7 +53542,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -53459,7 +53629,7 @@
       {
         "name": "styles",
         "kind": "prop",
-        "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+        "type": "Partial<Record<'root', CSSProperties>>",
         "required": false,
         "default": null,
         "description": "Per-part inline styles; `root` targets the root element."
@@ -53475,7 +53645,7 @@
       {
         "name": "tooltip",
         "kind": "prop",
-        "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+        "type": "TooltipProp",
         "required": false,
         "default": null,
         "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."

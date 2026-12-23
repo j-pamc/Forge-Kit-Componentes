@@ -72,6 +72,8 @@ export function createTsReader(srcDir) {
             // The docs and the naming test use single-quoted literal unions.
             type: checker
               .typeToString(propType, statement, ts.TypeFormatFlags.NoTruncation)
+              // A type of another module prints as import("C:/…/file").Name: keep only the name.
+              .replace(/\bimport\("[^"]*"\)\./g, '')
               .replace(/"/g, "'"),
             optional: Boolean(symbol.flags & ts.SymbolFlags.Optional),
             doc: ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim()

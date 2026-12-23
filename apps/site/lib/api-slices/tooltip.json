@@ -48,7 +48,7 @@
     {
       "name": "trigger",
       "kind": "slot",
-      "type": "ReactElement<unknown, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
+      "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
       "required": true,
       "default": null,
       "description": "Element described by the tooltip."
@@ -120,7 +120,7 @@
     {
       "name": "tooltip",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "type": "TooltipProp",
       "required": false,
       "default": null,
       "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."

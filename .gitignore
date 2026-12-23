@@ -6,6 +6,7 @@ dist/
 *.tsbuildinfo
 .DS_Store
 coverage/
+.vitest/
 .forgekc/backups/
 playwright-report/
 test-results/

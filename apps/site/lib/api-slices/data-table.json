@@ -219,7 +219,7 @@
     {
       "name": "style",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties",
+      "type": "CSSProperties",
       "required": false,
       "default": null,
       "description": "Inline styles for the root element."
@@ -235,7 +235,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<'root' | DataTablePart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "type": "Partial<Record<'root' | DataTablePart, CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles; `root` targets the root element."
@@ -251,7 +251,7 @@
     {
       "name": "tooltip",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "type": "TooltipProp",
       "required": false,
       "default": null,
       "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
@@ -323,7 +323,7 @@
     {
       "name": "filterBar",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/DataTableEngine').DataTableFilterBar",
+      "type": "DataTableFilterBar",
       "required": false,
       "default": null,
       "description": "The always-visible filter bar above the table; `true` by default. An object adds one-click `quickFilters`, `saved` filters and restricts the offered `fields` to column ids. `false` hides the bar."
@@ -467,7 +467,7 @@
     {
       "name": "view",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/DataTableEngine').DataTableView",
+      "type": "DataTableView",
       "required": false,
       "default": null,
       "description": "Layout to render: responsive `auto` (default), forced `table`, compact `list` or `cards`."

@@ -987,7 +987,7 @@
     {
       "name": "filterBar",
       "kind": "slot",
-      "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
+      "type": "ReactElement<FilterBarProps, string | JSXElementConstructor<any>>",
       "required": false,
       "default": null,
       "description": "A `<FilterBar fields={…} />` element rendered above the board; cloned with `value`, `onChange` and `count`."
@@ -1155,7 +1155,7 @@
     {
       "name": "tooltip",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "type": "TooltipProp",
       "required": false,
       "default": null,
       "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."

@@ -286,7 +286,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<'root' | FormFieldPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "type": "Partial<Record<'root' | FormFieldPart, CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles; `root` targets the root element."
@@ -302,7 +302,7 @@
     {
       "name": "tooltip",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "type": "TooltipProp",
       "required": false,
       "default": null,
       "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."

@@ -8,7 +8,7 @@
       "`disabled` on the group (disabled fieldset) disables everything; `disabled` on an option disables only that one.",
       "`error` → `aria-invalid` on the fieldset + `data-fkc-invalid` + linked `error` part (the radiogroup announces the group).",
       "A caller `aria-describedby` is kept next to the generated ids; an option disabled on its own looks disabled; unchecked options have a hover border; the mark border uses the stroke token.",
-      "`required` adds the shared `RequiredMark` (visible asterisk plus the hidden \"(required)\" word) and `aria-required` to the fieldset. The fieldset provides the group semantics natively, so no redundant `role=\"radiogroup\"` is set.",
+      "`required` adds the shared `RequiredMark` (visible asterisk plus the hidden \"(required)\" word) and `aria-required` to the fieldset. The fieldset has `role=\"radiogroup\"`, because ARIA does not allow `aria-required` on its native group role.",
       "`label` and each option `label` accept a `ReactNode`, like the Checkbox label."
     ],
     "a11y": [
@@ -636,7 +636,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<'root' | RadioGroupPart, import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "type": "Partial<Record<'root' | RadioGroupPart, CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles; `root` targets the root element."
@@ -652,7 +652,7 @@
     {
       "name": "tooltip",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "type": "TooltipProp",
       "required": false,
       "default": null,
       "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."

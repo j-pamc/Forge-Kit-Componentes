@@ -12,7 +12,8 @@
     "a11y": [
       "The group is named by `label`;",
       "each listbox is named by its visible heading.",
-      "Options expose `aria-selected`, `aria-disabled` and a roving `tabIndex`, so one Tab stop enters a list and the arrow keys move inside it.",
+      "Options are named by their label and description, and expose `aria-selected`, `aria-disabled` and a roving `tabIndex`, so one Tab stop enters a list and the arrow keys move inside it.",
+      "The empty message sits beside the listbox and describes it.",
       "Disabled items are skipped by selection and by the move-all buttons.",
       "A visually hidden `role=\"status\"` region announces how many items moved, keeping focus on the button that caused the change."
     ]
@@ -32,6 +33,7 @@
       "fkc-transfer-list__grid",
       "fkc-transfer-list__header",
       "fkc-transfer-list__list",
+      "fkc-transfer-list__listbox",
       "fkc-transfer-list__live",
       "fkc-transfer-list__option",
       "fkc-transfer-list__option-check",
@@ -78,6 +80,7 @@
       "data-fkc-disabled",
       "data-fkc-dragging",
       "data-fkc-drop",
+      "data-fkc-empty",
       "data-fkc-selected",
       "data-fkc-size=sm"
     ]
@@ -1379,7 +1382,7 @@
     {
       "name": "tooltip",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "type": "TooltipProp",
       "required": false,
       "default": null,
       "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."

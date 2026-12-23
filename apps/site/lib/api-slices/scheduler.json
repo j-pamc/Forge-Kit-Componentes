@@ -15,6 +15,8 @@
     ],
     "a11y": [
       "The grid follows the WAI-ARIA Grid pattern with row, columnheader, rowheader and gridcell roles.",
+      "A month day is named by its full date and its events.",
+      "An event `href` follows the same URL rule as `Link`.",
       "The agenda list is the full keyboard and screen-reader alternative.",
       "Enter and Alt+Arrow cover every pointer gesture, moves are announced through `role=\"status\"`, focus is visible with `--fkc-focus-ring`, and no event relies on colour alone.",
       "The month day popover is a labelled non-modal dialog: opening it focuses the close button, Escape returns focus to the `+n more` trigger, and every listed event is a button with its time and title in its accessible name."
@@ -748,7 +750,7 @@
     {
       "name": "filterBar",
       "kind": "slot",
-      "type": "ReactElement<FilterBarProps, string | import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').JSXElementConstructor<any>>",
+      "type": "ReactElement<FilterBarProps, string | JSXElementConstructor<any>>",
       "required": false,
       "default": null,
       "description": "A `<FilterBar fields={…} />` element rendered above the views; cloned with `value`, `onChange` and `count`."
@@ -988,7 +990,7 @@
     {
       "name": "tooltip",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "type": "TooltipProp",
       "required": false,
       "default": null,
       "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."

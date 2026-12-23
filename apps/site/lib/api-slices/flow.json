@@ -804,6 +804,168 @@
       ]
     },
     {
+      "group": "Direction",
+      "prop": "direction",
+      "values": [
+        {
+          "label": "down",
+          "args": {
+            "label": "Expense approval",
+            "defaultValue": {
+              "version": 1,
+              "notation": "flowchart",
+              "name": "Expense approval",
+              "nodes": [
+                {
+                  "id": "start",
+                  "kind": "start",
+                  "label": "Receipt received"
+                },
+                {
+                  "id": "check",
+                  "kind": "process",
+                  "label": "Check the receipt"
+                },
+                {
+                  "id": "ok",
+                  "kind": "decision",
+                  "label": "Valid?"
+                },
+                {
+                  "id": "pay",
+                  "kind": "io",
+                  "label": "Send the payment"
+                },
+                {
+                  "id": "reject",
+                  "kind": "process",
+                  "label": "Ask for a new receipt"
+                },
+                {
+                  "id": "end",
+                  "kind": "end",
+                  "label": "Done"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e1",
+                  "from": "start",
+                  "to": "check"
+                },
+                {
+                  "id": "e2",
+                  "from": "check",
+                  "to": "ok"
+                },
+                {
+                  "id": "e3",
+                  "from": "ok",
+                  "to": "pay",
+                  "label": "yes"
+                },
+                {
+                  "id": "e4",
+                  "from": "ok",
+                  "to": "reject",
+                  "label": "no"
+                },
+                {
+                  "id": "e5",
+                  "from": "pay",
+                  "to": "end"
+                },
+                {
+                  "id": "e6",
+                  "from": "reject",
+                  "to": "check"
+                }
+              ]
+            },
+            "direction": "down"
+          }
+        },
+        {
+          "label": "right",
+          "args": {
+            "label": "Expense approval",
+            "defaultValue": {
+              "version": 1,
+              "notation": "flowchart",
+              "name": "Expense approval",
+              "nodes": [
+                {
+                  "id": "start",
+                  "kind": "start",
+                  "label": "Receipt received"
+                },
+                {
+                  "id": "check",
+                  "kind": "process",
+                  "label": "Check the receipt"
+                },
+                {
+                  "id": "ok",
+                  "kind": "decision",
+                  "label": "Valid?"
+                },
+                {
+                  "id": "pay",
+                  "kind": "io",
+                  "label": "Send the payment"
+                },
+                {
+                  "id": "reject",
+                  "kind": "process",
+                  "label": "Ask for a new receipt"
+                },
+                {
+                  "id": "end",
+                  "kind": "end",
+                  "label": "Done"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e1",
+                  "from": "start",
+                  "to": "check"
+                },
+                {
+                  "id": "e2",
+                  "from": "check",
+                  "to": "ok"
+                },
+                {
+                  "id": "e3",
+                  "from": "ok",
+                  "to": "pay",
+                  "label": "yes"
+                },
+                {
+                  "id": "e4",
+                  "from": "ok",
+                  "to": "reject",
+                  "label": "no"
+                },
+                {
+                  "id": "e5",
+                  "from": "pay",
+                  "to": "end"
+                },
+                {
+                  "id": "e6",
+                  "from": "reject",
+                  "to": "check"
+                }
+              ]
+            },
+            "direction": "right"
+          }
+        }
+      ]
+    },
+    {
       "group": "States",
       "prop": "",
       "values": [
@@ -1068,7 +1230,7 @@
     {
       "name": "direction",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramDirection",
+      "type": "DiagramDirection",
       "required": false,
       "default": null,
       "description": "Main axis: down or right (default down)."
@@ -1100,7 +1262,7 @@
     {
       "name": "export",
       "kind": "prop",
-      "type": "boolean | import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramExportFormat[]",
+      "type": "boolean | DiagramExportFormat[]",
       "required": false,
       "default": null,
       "description": "Download buttons: true for SVG, PNG and JSON, or a list of formats (default false)."
@@ -1108,7 +1270,7 @@
     {
       "name": "exportable",
       "kind": "prop",
-      "type": "ComponentType<import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram/export').DiagramExportProps>",
+      "type": "ComponentType<DiagramExportProps>",
       "required": false,
       "default": null,
       "description": "Supplies the toolbar for `export`; pass `DiagramExporter` from `Diagram/export` to enable downloads."
@@ -1116,7 +1278,7 @@
     {
       "name": "texts",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramTexts",
+      "type": "DiagramTexts",
       "required": false,
       "default": null,
       "description": "Overrides for the built-in texts."
@@ -1132,7 +1294,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "type": "Partial<Record<'root', CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles; `root` targets the root element."
@@ -1148,7 +1310,7 @@
     {
       "name": "tooltip",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "type": "TooltipProp",
       "required": false,
       "default": null,
       "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."

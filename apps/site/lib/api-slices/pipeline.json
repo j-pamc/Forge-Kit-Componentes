@@ -694,7 +694,7 @@
     {
       "name": "export",
       "kind": "prop",
-      "type": "boolean | import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramExportFormat[]",
+      "type": "boolean | DiagramExportFormat[]",
       "required": false,
       "default": null,
       "description": "Download buttons: true for SVG, PNG and JSON, or a list of formats (default false)."
@@ -702,7 +702,7 @@
     {
       "name": "exportable",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').ComponentType<import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram/export').DiagramExportProps>",
+      "type": "ComponentType<DiagramExportProps>",
       "required": false,
       "default": null,
       "description": "Supplies the toolbar for `export`; pass `DiagramExporter` from `Diagram/export` to enable downloads."
@@ -710,7 +710,7 @@
     {
       "name": "texts",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/Diagram').DiagramTexts",
+      "type": "DiagramTexts",
       "required": false,
       "default": null,
       "description": "Overrides for the built-in texts."
@@ -726,7 +726,7 @@
     {
       "name": "styles",
       "kind": "prop",
-      "type": "Partial<Record<'root', import('C:/Users/jpatr/Documents/Github/ForgeKit/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react/index').CSSProperties>>",
+      "type": "Partial<Record<'root', CSSProperties>>",
       "required": false,
       "default": null,
       "description": "Per-part inline styles; `root` targets the root element."
@@ -742,7 +742,7 @@
     {
       "name": "tooltip",
       "kind": "prop",
-      "type": "import('C:/Users/jpatr/Documents/Github/ForgeKit/packages/react/src/shared/contract').TooltipProp",
+      "type": "TooltipProp",
       "required": false,
       "default": null,
       "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
