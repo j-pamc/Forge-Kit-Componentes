@@ -45,6 +45,7 @@ import {
   type SidebarItem,
   SidebarProps as SidebarBaseProps
 } from './Sidebar/types';
+import { useIsomorphicLayoutEffect } from './shared/layout-effect';
 import { SafeLink } from './shared/safe-link';
 import { colorStyle, useContrastWarning } from './color-props';
 import { useDefaults, useParts, type PartsProps } from './shared/contract';
@@ -167,6 +168,9 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
   const branchesRef = useRef(branches);
   branchesRef.current = branches;
   const pendingScroll = useRef<number | null>(null);
+  // The active item already brought into view, and whether the first reveal was decided.
+  const revealedFor = useRef<string | null>(null);
+  const revealStarted = useRef(false);
   const [belowBreakpoint, setBelowBreakpoint] = useState(false);
   const navId = useId();
   const mobileNavId = useId();
@@ -254,18 +258,20 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
   const scroller = () =>
     rootRef.current?.querySelector<HTMLElement>(':scope > .fkc-sidebar__nav') ?? rootRef.current;
 
+  // These four effects run before paint: a later scroll would move a link under the pointer.
   // Applied on the render after the restored branches, so a taller tree does not clamp it.
   // Declared before the restore effect so that it skips the mount commit.
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const target = scroller();
     if (!target || pendingScroll.current === null) return;
     target.scrollTop = pendingScroll.current;
     pendingScroll.current = null;
+    revealedFor.current = null;
   });
 
   // Restore after mount (keeps SSR and the first client render identical). The collapsed
   // value stays a plain boolean string for backwards compatibility with existing consumers.
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!storageKey || isControlled) return;
     try {
       const stored = window.localStorage.getItem(storageKey);
@@ -278,7 +284,8 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
       | Record<string, boolean>
       | null;
     if (savedOpen) setBranches((prev) => ({ ...savedOpen, ...prev }));
-    if (typeof session?.scroll === 'number') pendingScroll.current = session.scroll;
+    // A reader who scrolled the server-rendered tree before hydration keeps their position.
+    if (typeof session?.scroll === 'number' && !scroller()?.scrollTop) pendingScroll.current = session.scroll;
   }, [storageKey, branchesKey, sessionKey, isControlled]);
 
   const saveScroll = (top: number) => {
@@ -291,7 +298,7 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
   };
 
   // An active item is always reachable, even if the reader collapsed its branches earlier.
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (activeKeys.length === 0) return;
     setBranches((prev) => {
       let next = prev;
@@ -323,8 +330,23 @@ const SidebarBase = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar(
     activeElement?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, []);
 
-  useEffect(() => {
-    if (!filtering) revealActive();
+  // Once per active item: opening another branch, or scrolling before hydration, must not pull the
+  // tree back under the pointer. `branches` is a dependency because the item may still be hidden.
+  useIsomorphicLayoutEffect(() => {
+    if (filtering) {
+      revealedFor.current = null;
+      return;
+    }
+    const target = `${activeHref ?? ''}|${activeKey}`;
+    if (!revealStarted.current) {
+      revealStarted.current = true;
+      if (scroller()?.scrollTop) revealedFor.current = target;
+    }
+    if (revealedFor.current === target) return;
+    revealActive();
+    if (activeKeys.every(isBranchOpen)) revealedFor.current = target;
+    // activeKey is the stable fingerprint of activeKeys; isBranchOpen reads `branches`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeHref, activeKey, branches, filtering, revealActive]);
 
   // A breakpoint can turn the tree into a drawer independently of the CSS 48rem rule.

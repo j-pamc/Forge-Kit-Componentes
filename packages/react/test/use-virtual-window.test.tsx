@@ -56,4 +56,24 @@ describe('useVirtualWindow', () => {
 
     expect(result.current.end).toBe(10); // 320 / 32
   });
+
+  it('measures the row from its style, not from a rect scaled by the opening animation', () => {
+    const listRef = createRef<HTMLElement>();
+    const list = listWithHeight(() => 320);
+    const row = document.createElement('div');
+    row.setAttribute('role', 'option');
+    row.style.cssText = 'box-sizing: border-box; height: 32px';
+    row.getBoundingClientRect = () => ({ height: 31.6 }) as DOMRect;
+    list.append(row);
+    document.body.append(list);
+    listRef.current = list;
+
+    const { result } = renderHook(() =>
+      useVirtualWindow({ count: 5000, enabled: true, listRef, estimate: 40, overscan: 0 })
+    );
+    act(() => result.current.scrollToIndex(59));
+
+    expect(list.scrollTop).toBe(60 * 32 - 320);
+    list.remove();
+  });
 });

@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { renderToString } from 'react-dom/server';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import { Sidebar } from '../src';
 
@@ -77,5 +78,31 @@ describe('Sidebar state across navigations', () => {
 
     expect(groupSummary(1).getAttribute('aria-expanded')).toBe('true');
     expect(sidebarScroller().scrollTop).toBe(64);
+  });
+
+  it('does not pull the tree back to the active item when the reader moved it', () => {
+    const reveal = vi.fn();
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: reveal });
+    try {
+      // Scrolled in the server HTML, before React hydrates it.
+      const view = <Sidebar groups={groups} activeHref="/" defaultGroupOpen={false} />;
+      const container = document.createElement('div');
+      document.body.append(container);
+      container.innerHTML = renderToString(view);
+      sidebarScroller().scrollTop = 300;
+      const hydrated = render(view, { container, hydrate: true });
+      expect(reveal).not.toHaveBeenCalled();
+      hydrated.unmount();
+      container.remove();
+
+      // Opening another group after the active item was shown.
+      render(view);
+      expect(reveal).toHaveBeenCalled();
+      reveal.mockClear();
+      fireEvent.click(groupSummary(1));
+      expect(reveal).not.toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    }
   });
 });

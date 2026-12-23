@@ -26,6 +26,23 @@ export interface VirtualWindow {
   scrollToIndex: (index: number) => void;
 }
 
+/**
+ * Row height plus the gap below it (cards are spaced with margin, table rows have none). It reads the
+ * used style, not the client rect: a rect is scaled while the popup plays its opening animation, and
+ * a fraction of a pixel per row moves a long list by several rows.
+ */
+function rowPitch(row: HTMLElement): number {
+  const style = getComputedStyle(row);
+  const px = (value: string) => Number.parseFloat(value) || 0;
+  const used = px(style.height);
+  const edges =
+    style.boxSizing === 'border-box'
+      ? 0
+      : px(style.paddingBlockStart) + px(style.paddingBlockEnd) + px(style.borderBlockStartWidth) + px(style.borderBlockEndWidth);
+  const height = used > 0 ? used + edges : row.getBoundingClientRect().height;
+  return height > 0 ? height + px(style.marginBlockEnd) : 0;
+}
+
 /** Fixed-height windowing for option lists (R6): only the visible rows are in the DOM. */
 export function useVirtualWindow({
   count,
@@ -50,10 +67,8 @@ export function useVirtualWindow({
     const paddingTop = Number.parseFloat(getComputedStyle(node).paddingBlockStart) || 0;
     if (Math.abs(paddingTop - padTop) > 0.5) setPadTop(paddingTop);
     const first = node.querySelector<HTMLElement>(rowSelector);
-    // Row pitch = height + the gap below it (cards are spaced with margin, table rows have none).
-    const gap = first ? Number.parseFloat(getComputedStyle(first).marginBlockEnd) || 0 : 0;
-    const height = first ? first.getBoundingClientRect().height + gap : 0;
-    if (height > 0 && Math.abs(height - rowHeight) > 0.5) setRowHeight(height);
+    const height = first ? rowPitch(first) : 0;
+    if (height > 0 && Math.abs(height - rowHeight) > 0.05) setRowHeight(height);
   });
 
   // The viewport changes on window/container resize, not only on scroll.
