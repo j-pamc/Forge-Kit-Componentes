@@ -32,7 +32,8 @@ test('the parameter in the link selects the system on load', async ({ page }) =>
 });
 
 test('version control says there is no stable release yet', async ({ page }) => {
-  await page.goto(`${SITE}/docs`);
+  // The button needs JavaScript: a click before hydration opens nothing.
+  await page.goto(`${SITE}/docs`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Version' }).click();
   await expect(page.getByRole('menuitemradio', { name: /latest \(in development\)/ })).toBeChecked();
   await expect(page.getByRole('menuitem', { name: 'No stable release yet' })).toBeDisabled();

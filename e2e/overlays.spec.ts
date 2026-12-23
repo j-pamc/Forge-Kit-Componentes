@@ -63,6 +63,11 @@ test('Select list inside Drawer stays inside the viewport on a short, narrow scr
   await drawer.locator('.fkc-select__trigger').click();
   const list = drawer.getByRole('listbox');
   await expect(list).toBeVisible();
+  // Measured once the opening animation, which moves and scales the list, has finished.
+  await list.evaluate(async (node) => {
+    const running = document.getAnimations().filter((a) => a.effect instanceof KeyframeEffect && a.effect.target?.contains(node));
+    await Promise.allSettled(running.map((animation) => animation.finished));
+  });
   const box = (await list.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(-1);
   expect(box.x + box.width).toBeLessThanOrEqual(361);

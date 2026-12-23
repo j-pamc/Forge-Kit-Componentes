@@ -17,9 +17,12 @@ for (const name of withExamples) {
     await expect(cards.first()).toBeVisible();
     expect(await cards.count()).toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-    const results = await new AxeBuilder({ page }).include('main').exclude('[data-fkc-color="disabled"], [data-fkc-disabled], [aria-disabled="true"]') // WCAG 1.4.3 exempts inactive components
-      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} ${v.nodes[0]?.target.join(" ")} ${v.nodes[0]?.html.slice(0, 160)}`)).toEqual([]);
+    // Before hydration a scrolling region has no tab stop yet, so the check repeats until the page settles.
+    await expect(async () => {
+      const results = await new AxeBuilder({ page }).include('main').exclude('[data-fkc-color="disabled"], [data-fkc-disabled], [aria-disabled="true"]') // WCAG 1.4.3 exempts inactive components
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} ${v.nodes[0]?.target.join(" ")} ${v.nodes[0]?.html.slice(0, 160)}`)).toEqual([]);
+    }).toPass({ timeout: 15_000 });
   });
 }
 
