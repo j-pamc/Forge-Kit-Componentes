@@ -76,3 +76,29 @@ test('visual: the translated install guide', async ({ page, browserName }) => {
     maxDiffPixelRatio: 0.01
   });
 });
+
+test('visual: the live card of the home page', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'visual baselines are Chromium-only');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(SITE, { waitUntil: 'networkidle' });
+  const card = page.locator('.landing-hero-card').first();
+  await expect(card).toBeVisible();
+  await expect(card).toHaveScreenshot('guides/landing-card-1440.png', {
+    animations: 'disabled',
+    caret: 'hide',
+    maxDiffPixelRatio: 0.01
+  });
+});
+
+test('visual: the demo workspace header on a phone', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'visual baselines are Chromium-only');
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/workspace', { waitUntil: 'networkidle' });
+  const header = page.locator('.fkc-app-shell__header');
+  await expect(header).toBeVisible();
+  await expect(header).toHaveScreenshot('guides/demo-header-390.png', {
+    animations: 'disabled',
+    caret: 'hide',
+    maxDiffPixelRatio: 0.01
+  });
+});

@@ -47,9 +47,13 @@ export function createTsReader(srcDir) {
     const wanted = `${component}Props`;
     let result = { props: [], extends: [] };
 
-    for (const file of files) {
-      const base = path.basename(file).replace(/\.(ts|tsx)$/, '');
-      if (base !== component && base !== 'types') continue;
+    // The component's own file first: `Select/types.ts` also declares a `SelectProps`, without the parts.
+    const baseOf = (file) => path.basename(file).replace(/\.(ts|tsx)$/, '');
+    const candidates = [
+      ...files.filter((file) => baseOf(file) === component),
+      ...files.filter((file) => baseOf(file) === 'types')
+    ];
+    for (const file of candidates) {
       const source = program.getSourceFile(file);
       if (!source) continue;
       for (const statement of source.statements) {

@@ -978,7 +978,7 @@
       "type": "string",
       "required": false,
       "default": null,
-      "description": "Applied to the root; `data-*`, `id` and other attributes also land on the root."
+      "description": "Applied to the root; `data-*`, `id` and other attributes also land on the root. Extra class names for the root element."
     },
     {
       "name": "style",
@@ -986,7 +986,7 @@
       "type": "CSSProperties",
       "required": false,
       "default": null,
-      "description": ""
+      "description": "Inline styles for the root element."
     },
     {
       "name": "id",
@@ -1027,6 +1027,54 @@
       "required": false,
       "default": "3",
       "description": "Chips shown before the `+N` overflow chip in multiple mode (default 3)."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | SelectPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | SelectPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
+    },
+    {
+      "name": "color",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Text color for the trigger value: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface color for the trigger: a token name (`--my-token`), `var(--my-token)` or any CSS color."
     }
   ],
   "extends": [],

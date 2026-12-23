@@ -208,6 +208,18 @@
   background: var(--fkc-color-surface);
 }
 
+.landing-hero-card__head,
+.landing-hero-card__identity,
+.landing-hero-card__identity > span,
+.landing-hero-card__task,
+.landing-hero-card__toolbar,
+.landing-hero-card__foot,
+.landing-hero-card__spark {
+  display: flex;
+  align-items: center;
+  gap: var(--fkc-space-2);
+}
+
 .landing-hero-card__head {
   justify-content: space-between;
   flex-wrap: wrap;

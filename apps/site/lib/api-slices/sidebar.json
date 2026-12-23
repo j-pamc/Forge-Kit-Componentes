@@ -1120,7 +1120,7 @@
       "type": "string",
       "required": false,
       "default": null,
-      "description": "root"
+      "description": "Extra class names for the root element."
     },
     {
       "name": "filter",
@@ -1217,11 +1217,57 @@
       "required": false,
       "default": "true",
       "description": "Stick to the top of the scrolling container and scroll the tree itself."
+    },
+    {
+      "name": "classNames",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | SidebarPart, string>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part class names; `root` targets the root element."
+    },
+    {
+      "name": "styles",
+      "kind": "prop",
+      "type": "Partial<Record<'root' | SidebarPart, CSSProperties>>",
+      "required": false,
+      "default": null,
+      "description": "Per-part inline styles; `root` targets the root element."
+    },
+    {
+      "name": "unstyled",
+      "kind": "prop",
+      "type": "boolean",
+      "required": false,
+      "default": null,
+      "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+    },
+    {
+      "name": "tooltip",
+      "kind": "prop",
+      "type": "TooltipProp",
+      "required": false,
+      "default": null,
+      "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
+    },
+    {
+      "name": "shortcuts",
+      "kind": "prop",
+      "type": "ComponentShortcutsProp",
+      "required": false,
+      "default": null,
+      "description": "Per-instance shortcut keys; `toggle` (default Mod+\\) collapses the sidebar, `false` disables it."
+    },
+    {
+      "name": "background",
+      "kind": "prop",
+      "type": "string",
+      "required": false,
+      "default": null,
+      "description": "Surface colour, token name or CSS colour; feeds `--fkc-sidebar-bg`."
     }
   ],
-  "extends": [
-    "Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'>"
-  ],
+  "extends": [],
   "contract": {
     "tier": "A",
     "element": "nav",

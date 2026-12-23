@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import type { ExampleArgs } from '@/lib/example-code';
 import type { ComponentMode } from '@/lib/component-modes';
 
@@ -19,10 +19,16 @@ export interface ModePreviewProps {
   args?: ExampleArgs;
 }
 
+/** Example links point at pages of an imaginary app: following one would leave the docs for a 404. */
+function keepExampleLinks(event: MouseEvent) {
+  const href = (event.target as Element).closest?.('a[href]')?.getAttribute('href');
+  if (href?.startsWith('/')) event.preventDefault();
+}
+
 /** The surface every live preview is drawn on. */
 export function Preview({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div className={`site-preview site-preview--${name.toLowerCase()}`}>
+    <div className={`site-preview site-preview--${name.toLowerCase()}`} onClickCapture={keepExampleLinks}>
       <div className="site-preview__surface">{children}</div>
     </div>
   );

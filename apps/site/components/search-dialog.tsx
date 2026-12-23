@@ -6,6 +6,7 @@ import { Command, type CommandItem } from '@forgekc/react';
 import { docsNav } from '@/lib/docs';
 import { componentGroups, componentSlug, pageLabel, pagesOfGroup } from '@/lib/catalog';
 import { basePath, type Locale } from '@/lib/locale-utils';
+import { searchSynonyms } from '@/lib/search-synonyms';
 import type { SearchCopy } from './site-search';
 
 /**
@@ -33,7 +34,7 @@ export default function SearchDialog({
         id: `page:${item.slug}`,
         label: item.label,
         group: copy.pages,
-        keywords: [item.slug, docs],
+        keywords: [item.slug, docs, ...(searchSynonyms[item.slug] ?? [])],
         onSelect: () => router.push(href)
       };
     });
@@ -42,7 +43,7 @@ export default function SearchDialog({
         id: `component:${name}`,
         label: pageLabel(name),
         group: 'Components',
-        keywords: [componentSlug(name), group.title, pageLabel(name)],
+        keywords: [componentSlug(name), group.title, pageLabel(name), ...(searchSynonyms[name] ?? [])],
         onSelect: () => router.push(`${docs}/components/${componentSlug(name)}`)
       }))
     );

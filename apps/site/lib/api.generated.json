@@ -9979,7 +9979,7 @@
         "**Empty:** zero rows renders one cell with `colspan` equal to the column count and the empty message; no pagination.",
         "**Controlled paths:** `sort`/`page`/`pageSize` props win; callbacks report every requested change but never mutate the prop.",
         "**No hidden data:** the component never truncates a cell or removes rows; horizontal overflow is the wrapper's scroll.",
-        "**Loader:** with a function in `data`, the rows it returns are the current page and are neither sorted nor sliced; `total` drives pages and `aria-rowcount`; each page, page size, sort, filter or search change calls the loader with the query and a new `AbortSignal` and aborts the previous one (typing in a filter waits 250 ms); unmount aborts the last one. A rejected loader shows the error state with the message, and Retry runs it again. `ref.reload()` runs it with the current query.",
+        "**Loader:** with a function in `data`, the rows it returns are the current page and are neither sorted nor sliced; `total` drives pages and `aria-rowcount`; each page, page size, sort, filter or search change calls the loader with the query and a new `AbortSignal` and aborts the previous one (typing in a filter waits 250 ms); unmount aborts the last one. A rejected loader shows the error state with the message, and Retry runs it again; so does a loader that throws, and one that does not resolve to `{ rows }` shows the generic message. `ref.reload()` runs it with the current query.",
         "**Loading:** while the loader runs, the table sets `aria-busy` and `data-fkc-loading`; an empty loading page shows the `datatable.loading` row instead of the empty message.",
         "**Global search:** the FilterBar search replaces the old toolbar input; it matches the text and select fields (case and accent insensitive), debounces by 200 ms, applies before sorting and pagination, resets to page 1 and reports through `onQueryChange` in server mode.",
         "**Column filters:** the FilterBar renders active filters as editable chips and adds fields from a named Fields menu. Each `filterable` column becomes a field whose type comes from `filterType`, `options` or, when omitted, from the values (number, date, boolean, select for up to 20 distinct values, otherwise text). Filters combine with AND and with the search; `Clear all` clears the filters, the search and the sort, and the result count (`n results`) is shown in the active row, or in the bar while nothing is active.",
@@ -10600,6 +10600,7 @@
         "datatable.rowSaved",
         "datatable.rowCanceled",
         "datatable.editFailed",
+        "datatable.requestFailed",
         "datatable.sortNone",
         "datatable.sortAscending",
         "datatable.sortDescending",
@@ -41905,7 +41906,7 @@
         "type": "string",
         "required": false,
         "default": null,
-        "description": "Applied to the root; `data-*`, `id` and other attributes also land on the root."
+        "description": "Applied to the root; `data-*`, `id` and other attributes also land on the root. Extra class names for the root element."
       },
       {
         "name": "style",
@@ -41913,7 +41914,7 @@
         "type": "CSSProperties",
         "required": false,
         "default": null,
-        "description": ""
+        "description": "Inline styles for the root element."
       },
       {
         "name": "id",
@@ -41954,6 +41955,54 @@
         "required": false,
         "default": "3",
         "description": "Chips shown before the `+N` overflow chip in multiple mode (default 3)."
+      },
+      {
+        "name": "classNames",
+        "kind": "prop",
+        "type": "Partial<Record<'root' | SelectPart, string>>",
+        "required": false,
+        "default": null,
+        "description": "Per-part class names; `root` targets the root element."
+      },
+      {
+        "name": "styles",
+        "kind": "prop",
+        "type": "Partial<Record<'root' | SelectPart, CSSProperties>>",
+        "required": false,
+        "default": null,
+        "description": "Per-part inline styles; `root` targets the root element."
+      },
+      {
+        "name": "unstyled",
+        "kind": "prop",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+      },
+      {
+        "name": "tooltip",
+        "kind": "prop",
+        "type": "TooltipProp",
+        "required": false,
+        "default": null,
+        "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
+      },
+      {
+        "name": "color",
+        "kind": "prop",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Text color for the trigger value: a token name (`--my-token`), `var(--my-token)` or any CSS color."
+      },
+      {
+        "name": "background",
+        "kind": "prop",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Surface color for the trigger: a token name (`--my-token`), `var(--my-token)` or any CSS color."
       }
     ],
     "extends": [],
@@ -43767,7 +43816,7 @@
         "type": "string",
         "required": false,
         "default": null,
-        "description": "root"
+        "description": "Extra class names for the root element."
       },
       {
         "name": "filter",
@@ -43864,11 +43913,57 @@
         "required": false,
         "default": "true",
         "description": "Stick to the top of the scrolling container and scroll the tree itself."
+      },
+      {
+        "name": "classNames",
+        "kind": "prop",
+        "type": "Partial<Record<'root' | SidebarPart, string>>",
+        "required": false,
+        "default": null,
+        "description": "Per-part class names; `root` targets the root element."
+      },
+      {
+        "name": "styles",
+        "kind": "prop",
+        "type": "Partial<Record<'root' | SidebarPart, CSSProperties>>",
+        "required": false,
+        "default": null,
+        "description": "Per-part inline styles; `root` targets the root element."
+      },
+      {
+        "name": "unstyled",
+        "kind": "prop",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Drops the `fkc-*` classes while keeping the data attributes and ARIA."
+      },
+      {
+        "name": "tooltip",
+        "kind": "prop",
+        "type": "TooltipProp",
+        "required": false,
+        "default": null,
+        "description": "A tip shown on hover or focus; plain content or `{ content, placement, delay, disabled }`."
+      },
+      {
+        "name": "shortcuts",
+        "kind": "prop",
+        "type": "ComponentShortcutsProp",
+        "required": false,
+        "default": null,
+        "description": "Per-instance shortcut keys; `toggle` (default Mod+\\) collapses the sidebar, `false` disables it."
+      },
+      {
+        "name": "background",
+        "kind": "prop",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Surface colour, token name or CSS colour; feeds `--fkc-sidebar-bg`."
       }
     ],
-    "extends": [
-      "Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'>"
-    ],
+    "extends": [],
     "contract": {
       "tier": "A",
       "element": "nav",
@@ -48072,7 +48167,7 @@
         "`html` renders only `b`, `strong`, `i`, `em`, `u`, `s`, `del`, `mark`, `code`, `kbd`, `a`, `br`, `sub`, `sup`, `small` and `span`. Other elements are unwrapped and their text kept; `script`, `style`, `iframe`, `object`, `embed`, `template`, `noscript`, `textarea` and `title` are removed with their content.",
         "HTML attributes other than `href`, `target` and `title` are dropped, including every `on*` handler. Links accept `http(s)`, `mailto` and relative URLs; `javascript:` and other schemes lose the anchor and keep the label. `target=\"_blank\"` always adds `rel=\"noopener noreferrer\"`.",
         "The browser parses HTML with `DOMParser`; the server uses a small tokenizer. Both build React elements directly — never unsanitized `dangerouslySetInnerHTML`.",
-        "`markdown` supports inline `**bold**`, `*italic*` / `_italic_`, `~~strike~~`, `` `code` `` and `[label](url)` with the same link rules. Blocks are paragraphs (blank line), `- ` / `* ` bullets, `1. ` ordered lists, `> ` quotes and `#`–`###` headings rendered with the library Heading. Two trailing spaces become a line break.",
+        "`markdown` supports inline `**bold**`, `*italic*` / `_italic_`, `~~strike~~`, `` `code` `` and `[label](url)` with the same link rules. An emphasis marker inside a word or next to a space is plain text, so `snake_case_name` and `2*3*4` stay as written. Blocks are paragraphs (blank line), `- ` / `* ` bullets, `1. ` ordered lists, `> ` quotes and `#`–`###` headings rendered with the library Heading. Two trailing spaces become a line break.",
         "`- [ ]` and `- [x]` task items render as read-only checkmarks (`input[type=checkbox]` disabled) and expose `data-fkc-task` / `data-fkc-checked` on the item.",
         "Block content from `html`/`markdown` renders a `div.fkc-text--prose` (even when `as` is `p` or `span`); inline content keeps the `as` element. Prose spacing, list indentation, quote border, code background and mark colour live in `typography.css`.",
         "`html` and `markdown` win over `children`. A development warning is emitted when both rich props are given or when either is given alongside `children`; `html` wins over `markdown`."

@@ -68,7 +68,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
   return (
     <AppShell
       stickyHeader
-      header={<DemoNavbar />}
+      navbar={<DemoNavbar />}
       sidebar={inWorkspace ? sidebar : undefined}
       className={pathname.startsWith('/workspace/tasks') ? 'demo-shell--fill' : undefined}
     >
