@@ -377,6 +377,11 @@
     color: var(--fkc-color-text-disabled);
   }
 
+  /* The label still names the control, so it stays readable. */
+  .fkc-color-picker[data-fkc-disabled] .fkc-color-picker__label {
+    color: var(--fkc-color-text-muted);
+  }
+
   .fkc-color-picker[data-fkc-disabled] .fkc-color-picker__trigger,
   .fkc-color-picker[data-fkc-disabled] .fkc-color-picker__swatch,
   .fkc-color-picker[data-fkc-disabled] .fkc-color-picker__strip,

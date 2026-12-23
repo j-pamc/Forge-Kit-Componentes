@@ -35,8 +35,9 @@
     --_thumb-size: var(--fkc-size-24);
   }
 
+  /* The label still says what the control is, so it stays readable; only the thumb is dimmed. */
   .fkc-slider[data-fkc-disabled] {
-    color: var(--fkc-color-text-disabled);
+    color: var(--fkc-color-text-muted);
     cursor: not-allowed;
   }
 
@@ -74,8 +75,9 @@
   }
 
   /* The numeric field sits beside the track; the label, value and messages span both columns. */
+  /* The track keeps a usable length when the box shrinks to its content. */
   .fkc-slider[data-fkc-input] {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(calc(var(--fkc-slider-length, var(--_length)) / 2), 1fr) auto;
     align-items: center;
   }
 
@@ -95,6 +97,7 @@
   }
 
   .fkc-slider[data-fkc-input][data-fkc-orientation="vertical"] {
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
   }
 

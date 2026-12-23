@@ -102,9 +102,15 @@
     border-radius: var(--fkc-chip-radius, var(--_radius));
   }
 
+  /* Dimmed but readable: the text of a disabled chip is still information. */
   .fkc-chip[data-fkc-disabled="true"] {
-    color: var(--fkc-color-text-disabled);
+    color: var(--fkc-color-text-muted);
     cursor: not-allowed;
+  }
+
+  .fkc-chip[data-fkc-disabled="true"][data-fkc-selected="true"] {
+    --_bg: var(--fkc-color-secondary);
+    --_border: var(--fkc-color-border-strong);
   }
 
   .fkc-chip[data-fkc-disabled="true"] .fkc-chip__toggle,

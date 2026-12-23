@@ -289,7 +289,7 @@
     padding-inline: 1px;
     border-radius: 2px;
     background: var(--fkc-color-primary);
-    color: var(--fkc-color-surface);
+    color: var(--fkc-color-on-primary);
   }
 
   .fkc-sidebar__group-summary {

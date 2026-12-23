@@ -314,7 +314,7 @@
   .fkc-scheduler__chip {
     position: static;
     display: block;
-    min-block-size: var(--fkc-size-20);
+    min-block-size: var(--fkc-size-24);
     padding: 0 var(--fkc-space-1);
     overflow: hidden;
     border: 0;
