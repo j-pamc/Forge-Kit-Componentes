@@ -43,6 +43,9 @@ export default defineConfig({
       ? [
           {
             name: 'firefox',
+            // Playwright's Firefox sometimes crashes inside an axe run ("Page crashed"). One more try in CI; a test
+            // that needs it is listed as flaky, and a real failure still fails twice.
+            retries: process.env.CI ? 1 : 0,
             use: {
               browserName: 'firefox' as const,
               launchOptions: process.env.FKC_FIREFOX_PATH ? { executablePath: process.env.FKC_FIREFOX_PATH } : {}

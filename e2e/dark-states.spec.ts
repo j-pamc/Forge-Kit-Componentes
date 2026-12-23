@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { animationsSettled } from './settled';
 
 /**
  * Dark mode with overlays open: the surface, the backdrop and the status colours
@@ -13,6 +14,7 @@ async function dark(page: Page) {
 }
 
 async function expectAxeClean(page: Page) {
+  await animationsSettled(page);
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(
     results.violations.map((violation) => ({

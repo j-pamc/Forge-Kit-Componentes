@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { animationsSettled } from './settled';
 
 /**
  * G3 evidence — axe must stay clean in the *open* overlay states, not only on
@@ -8,6 +9,7 @@ import AxeBuilder from '@axe-core/playwright';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function expectAxeClean(page: Page) {
+  await animationsSettled(page);
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(
     results.violations.map((violation) => ({

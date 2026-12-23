@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { animationsSettled } from './settled';
 import { pages, slug } from './catalog';
 
 /**
@@ -14,6 +15,7 @@ for (const name of pages) {
     await page.goto(`${SITE}/docs/components/${slug(name)}`, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.documentElement.setAttribute('data-mode', 'dark'));
     await page.waitForTimeout(350);
+    await animationsSettled(page);
     const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
     expect(
       results.violations.map((violation) => ({

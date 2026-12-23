@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { animationsSettled } from './settled';
 
 /**
  * Dark mode is not only the component pages. The site chrome, the guides, the demo
@@ -34,6 +35,7 @@ async function darkAxe(page, url: string) {
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.documentElement.setAttribute('data-mode', 'dark'));
   await page.waitForTimeout(350);
+  await animationsSettled(page);
   const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(
     results.violations.map((violation) => ({

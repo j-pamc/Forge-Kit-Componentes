@@ -36,13 +36,15 @@ for (const name of pages) {
 }
 
 test('a functional component is shown once, working, and not once per view (Scheduler)', async ({ page }) => {
-  // The view buttons need JavaScript: a click before hydration changes nothing.
   await page.goto(`${SITE}/docs/components/scheduler`, { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { name: /view options/i })).toHaveCount(0);
   const scheduler = page.locator('.site-preview .fkc-scheduler').first();
   await expect(scheduler).toBeVisible();
-  await scheduler.locator('[data-fkc-view-option="month"]').click();
-  await expect(scheduler).toHaveAttribute('data-fkc-view', 'month');
+  // A click before React hydrates the page changes nothing: repeat it until it does.
+  await expect(async () => {
+    await scheduler.locator('[data-fkc-view-option="month"]').click();
+    await expect(scheduler).toHaveAttribute('data-fkc-view', 'month', { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   await scheduler.locator('[data-fkc-view-option="agenda"]').click();
   await expect(scheduler).toHaveAttribute('data-fkc-view', 'agenda');
 });
