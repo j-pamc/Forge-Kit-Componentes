@@ -5,18 +5,21 @@
  * types silently diverged from the real component API. This uses the TypeScript 5 compiler
  * (aliased as `typescript5`) because the repo's TypeScript 7 is the native build without a JS API.
  */
-import { readdirSync } from 'node:fs';
+import { listDir } from './list-dir.mjs';
 import path from 'node:path';
 import ts from 'typescript5';
 
 const walk = (dir, out = []) => {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+  for (const entry of listDir(dir)) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, out);
     else if (/\.(ts|tsx)$/.test(entry.name) && !/\.(stories|test)\./.test(entry.name)) out.push(full);
   }
   return out;
 };
+
+/** Joins the wrapped lines of a comment, the same for LF and CRLF sources; blank lines stay. */
+const unwrap = (text) => text.replace(/\r\n?/g, '\n').replace(/(?<!\n)\n(?!\n)/g, ' ').trim();
 
 export function createTsReader(srcDir) {
   const files = walk(srcDir);
@@ -76,7 +79,7 @@ export function createTsReader(srcDir) {
               .replace(/\bimport\("[^"]*"\)\./g, '')
               .replace(/"/g, "'"),
             optional: Boolean(symbol.flags & ts.SymbolFlags.Optional),
-            doc: ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim()
+            doc: unwrap(ts.displayPartsToString(symbol.getDocumentationComment(checker)))
           });
         }
         result = { props, extends: extendsList };

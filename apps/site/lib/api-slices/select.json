@@ -682,7 +682,7 @@
       "type": "((value: string | undefined) => void) | ((value: string[]) => void)",
       "required": false,
       "default": null,
-      "description": "Receives the value (or the edited text in editable mode), not the event.\nReceives the next selected values, not the event."
+      "description": "Receives the value (or the edited text in editable mode), not the event. Receives the next selected values, not the event."
     },
     {
       "name": "fullWidth",
@@ -706,7 +706,7 @@
       "type": "string",
       "required": false,
       "default": null,
-      "description": "The search text of `editable` + `multiple` (where `value` holds the selected values).\nControlled equivalent of the text the user types in the trigger."
+      "description": "The search text of `editable` + `multiple` (where `value` holds the selected values). Controlled equivalent of the text the user types in the trigger."
     },
     {
       "name": "defaultSearchValue",
@@ -786,7 +786,7 @@
       "type": "boolean",
       "required": false,
       "default": null,
-      "description": "Shows a search field above the options. Defaults to true when there are more than 10 options.\nFiltering is accent-insensitive over label, description and keywords."
+      "description": "Shows a search field above the options. Defaults to true when there are more than 10 options. Filtering is accent-insensitive over label, description and keywords."
     },
     {
       "name": "editable",
@@ -794,7 +794,7 @@
       "type": "boolean",
       "required": false,
       "default": "false",
-      "description": "Turns the trigger into a text input (Combobox mode): local filtering, or a remote source\nthrough `onSearch`. With `multiple`, the input doubles as the chip entry field."
+      "description": "Turns the trigger into a text input (Combobox mode): local filtering, or a remote source through `onSearch`. With `multiple`, the input doubles as the chip entry field."
     },
     {
       "name": "creatable",
@@ -818,7 +818,7 @@
       "type": "boolean",
       "required": false,
       "default": null,
-      "description": "Closes the popup after a selection. Defaults to true in single mode and false in\nmultiple mode, where toggling rows keeps the list open."
+      "description": "Closes the popup after a selection. Defaults to true in single mode and false in multiple mode, where toggling rows keeps the list open."
     },
     {
       "name": "onSearch",

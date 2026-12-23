@@ -133,7 +133,7 @@
       "type": "(values: FormValues, helpers: FormHelpers) => void | Promise<void>",
       "required": false,
       "default": null,
-      "description": "SPA by principle: the submit is always preventDefault. May return a Promise.\nReceives the collected values and the form helpers."
+      "description": "SPA by principle: the submit is always preventDefault. May return a Promise. Receives the collected values and the form helpers."
     },
     {
       "name": "onReset",

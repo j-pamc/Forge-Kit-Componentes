@@ -954,13 +954,14 @@
       "`external` adds `target=\"_blank\"`, `rel=\"noopener noreferrer\"` and `data-fkc-external`.",
       "`asChild` clones its single child element and merges `href`, `fkc-link` and the child class; the external attributes apply too.",
       "`asChild` without exactly one element child renders nothing and logs an error outside production.",
-      "`asChild` merges the wrapper `className` with the child's; a child that is not a single element degrades to a plain anchor instead of rendering nothing; long URLs wrap."
+      "`asChild` merges the wrapper `className` with the child's; a child that is not a single element degrades to a plain anchor instead of rendering nothing; long URLs wrap.",
+      "`href` accepts `http(s)`, `mailto`, `tel`, `sms` and relative URLs. Any other scheme (`javascript:`, `data:`) loses its `href` and logs an error outside production. Every component that renders links from data (Nav, Navbar, Sidebar, Breadcrumb, ListGroup, Kanban, Gantt, Scheduler, NotificationCenter) applies the same rule."
     ],
     "a11y": [
       "Native link semantics and keyboard behavior; the link text must describe the destination.",
       "Links that open a new tab are marked with `data-fkc-external` so CSS can show an indicator; mention it in the text for screen readers."
     ],
-    "words": 183,
+    "words": 226,
     "spec": "spec/components/Link.md"
   },
   "ListGroup": {
@@ -1282,9 +1283,9 @@
       "**Month overflow.** A day shows at most `maxEventsPerDay` chips (default 3); the remaining count is a `+n more` button. Clicking or pressing Enter on it opens a `role=\"dialog\"` popover anchored to the day cell with the day title, a close button and ALL that day's events (time, title, colour). Popover events call `onOpen` like grid events; Escape closes the popover and returns focus to the trigger. `onMoreClick` overrides the popover with the day (for example to switch to day view). On narrow screens the chips are replaced by dots and a count, and tapping the day cell opens the same list."
     ],
     "a11y": [
-      "The grid follows the WAI-ARIA Grid pattern with row, columnheader, rowheader and gridcell roles. The agenda list is the full keyboard and screen-reader alternative. Enter and Alt+Arrow cover every pointer gesture, moves are announced through `role=\"status\"`, focus is visible with `--fkc-focus-ring`, and no event relies on colour alone. The month day popover is a labelled non-modal dialog: opening it focuses the close button, Escape returns focus to the `+n more` trigger, and every listed event is a button with its time and title in its accessible name."
+      "The grid follows the WAI-ARIA Grid pattern with row, columnheader, rowheader and gridcell roles. A month day is named by its full date and its events. An event `href` follows the same URL rule as `Link`. The agenda list is the full keyboard and screen-reader alternative. Enter and Alt+Arrow cover every pointer gesture, moves are announced through `role=\"status\"`, focus is visible with `--fkc-focus-ring`, and no event relies on colour alone. The month day popover is a labelled non-modal dialog: opening it focuses the close button, Escape returns focus to the `+n more` trigger, and every listed event is a button with its time and title in its accessible name."
     ],
-    "words": 527,
+    "words": 549,
     "spec": "spec/components/Scheduler.md"
   },
   "Scrollspy": {
@@ -1559,10 +1560,11 @@
       "`role=\"tablist\"/\"tab\"/\"tabpanel\"` with `aria-selected`, `aria-controls`/`aria-labelledby`, `aria-orientation`.",
       "Panel is focusable (tabindex 0) so its content is reachable right after the tablist.",
       "Selection never relies on colour alone: `aria-selected` + `data-fkc-state`.",
+      "A tablist owns only tabs: with close buttons, the tablist is a hidden sibling that owns the tabs through `aria-owns`, and the buttons stay outside it.",
       "Close and add controls have accessible names from the text registry; the unsaved marker is text plus a dot.",
       "Reordering is keyboard reachable; pointer drag is never the only path. The reorder announcement is polite."
     ],
-    "words": 391,
+    "words": 417,
     "spec": "spec/components/Tabs.md"
   },
   "TagsInput": {
@@ -1736,9 +1738,9 @@
       "The move arrows mirror in right-to-left so they keep pointing at the target pane."
     ],
     "a11y": [
-      "The group is named by `label`; each listbox is named by its visible heading. Options expose `aria-selected`, `aria-disabled` and a roving `tabIndex`, so one Tab stop enters a list and the arrow keys move inside it. Disabled items are skipped by selection and by the move-all buttons. A visually hidden `role=\"status\"` region announces how many items moved, keeping focus on the button that caused the change."
+      "The group is named by `label`; each listbox is named by its visible heading. Options are named by their label and description, and expose `aria-selected`, `aria-disabled` and a roving `tabIndex`, so one Tab stop enters a list and the arrow keys move inside it. The empty message sits beside the listbox and describes it. Disabled items are skipped by selection and by the move-all buttons. A visually hidden `role=\"status\"` region announces how many items moved, keeping focus on the button that caused the change."
     ],
-    "words": 208,
+    "words": 226,
     "spec": "spec/components/TransferList.md"
   },
   "Tree": {
@@ -1900,7 +1902,7 @@
       "Shows a value as text that turns into an input when activated, so it can be edited in place."
     ],
     "behaviour": [
-      "Display mode is a button showing the value (or the placeholder) with the accessible name `Edit <label>`; click, Enter or F2 enter edit mode and focus the input with the text selected.",
+      "Display mode is a button showing the value (or the placeholder) with the accessible name `<value>, Edit <label>`; click, Enter or F2 enter edit mode and focus the input with the text selected.",
       "In edit mode Enter (Ctrl+Enter when multiline) confirms: `validate` runs, a rejection keeps edit mode and shows the reason with the error convention; Escape cancels and restores the previous value and calls `onCancel`; blur confirms, or cancels when `saveOnBlur={false}`. A rejection on blur keeps the editor open and returns focus to the field when focus did not move to another control.",
       "Mode changes are announced through a polite live region, using the `inplaceEdit.editing`, `inplaceEdit.saved` and `inplaceEdit.canceled` texts; focus returns to the display button after confirm or cancel.",
       "IME composition must not confirm or cancel.",
@@ -1909,9 +1911,9 @@
       "The editor is the library Input/Textarea and keeps the display's font, padding, stroke and minimum size, so switching modes does not shift the layout. A controlled `value` change while editing updates the draft."
     ],
     "a11y": [
-      "The display is a native button named `Edit <label>`, so it is keyboard operable and announces its purpose. The editor is a labelled textbox (or textarea when multiline) with the same accessible name and `aria-invalid` plus `aria-describedby` when rejected. Errors are shown in text and with the danger border, never by colour alone. The polite status region announces entering, saving and canceling, and focus returns to the display button after either outcome. IME composition is ignored until it ends."
+      "The display is a native button named `<value>, Edit <label>` (the visible text comes first, WCAG 2.5.3), so it is keyboard operable and announces its purpose. The editor is a labelled textbox (or textarea when multiline) with the same accessible name and `aria-invalid` plus `aria-describedby` when rejected. Errors are shown in text and with the danger border, never by colour alone. The polite status region announces entering, saving and canceling, and focus returns to the display button after either outcome. IME composition is ignored until it ends."
     ],
-    "words": 310,
+    "words": 319,
     "spec": "spec/components/InplaceEdit.md"
   },
   "Radio": {
@@ -1924,7 +1926,7 @@
       "`disabled` on the group (disabled fieldset) disables everything; `disabled` on an option disables only that one.",
       "`error` → `aria-invalid` on the fieldset + `data-fkc-invalid` + linked `error` part (the radiogroup announces the group).",
       "A caller `aria-describedby` is kept next to the generated ids; an option disabled on its own looks disabled; unchecked options have a hover border; the mark border uses the stroke token.",
-      "`required` adds the shared `RequiredMark` (visible asterisk plus the hidden \"(required)\" word) and `aria-required` to the fieldset. The fieldset provides the group semantics natively, so no redundant `role=\"radiogroup\"` is set.",
+      "`required` adds the shared `RequiredMark` (visible asterisk plus the hidden \"(required)\" word) and `aria-required` to the fieldset. The fieldset has `role=\"radiogroup\"`, because ARIA does not allow `aria-required` on its native group role.",
       "`label` and each option `label` accept a `ReactNode`, like the Checkbox label."
     ],
     "a11y": [
@@ -1932,7 +1934,7 @@
       "State never color alone: the center mark grows + text weight.",
       "Checked/white contrast validated in T2.8; target ≥ 24px (2.5.8)."
     ],
-    "words": 190,
+    "words": 192,
     "spec": "spec/components/RadioGroup.md"
   },
   "ScrollArea": {

@@ -282,7 +282,7 @@
       "type": "MenuTrigger",
       "required": false,
       "default": null,
-      "description": "What opens the menu. Omit it for the bare `role=\"menu\"` surface (Menubar and\nsubmenus); pass an element for the click/default mode; pass `\"contextmenu\"`\nto wrap an area opened by right-click, long-press or Shift+F10."
+      "description": "What opens the menu. Omit it for the bare `role=\"menu\"` surface (Menubar and submenus); pass an element for the click/default mode; pass `\"contextmenu\"` to wrap an area opened by right-click, long-press or Shift+F10."
     },
     {
       "name": "open",

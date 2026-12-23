@@ -4,7 +4,8 @@
  * component.json contract (parts, tokens, texts, data attributes). R8: the site never lists a prop
  * the code does not have. Run: pnpm api:site   Check only: pnpm api:site --check
  */
-import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import { listDir } from './lib/list-dir.mjs';
+import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { members } from './lib/ts-members.mjs';
@@ -20,7 +21,7 @@ const tsReader = createTsReader(src);
 
 const files = [];
 (function walk(dir) {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
+  for (const e of listDir(dir)) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p);
     else if (/\.tsx?$/.test(e.name) && !/\.(stories|test)\./.test(e.name)) files.push(p);
@@ -43,7 +44,7 @@ for (const m of index.matchAll(/export\s*\{([^}]*)\}\s*from/g)) {
 const entryOf = new Map();
 const entriesDir = path.join(src, 'entries');
 if (existsSync(entriesDir)) {
-  for (const file of readdirSync(entriesDir).filter((f) => f.endsWith('.ts'))) {
+  for (const file of listDir(entriesDir).map((e) => e.name).filter((f) => f.endsWith('.ts'))) {
     const text = readFileSync(path.join(entriesDir, file), 'utf8');
     for (const m of text.matchAll(/export\s*\{([^}]*)\}\s*from/g)) {
       for (let part of m[1].split(',')) {
@@ -320,7 +321,7 @@ function kindOf(p) {
   return 'prop';
 }
 
-const storyFiles = readdirSync(src).filter((f) => f.endsWith('.stories.tsx'));
+const storyFiles = listDir(src).map((e) => e.name).filter((f) => f.endsWith('.stories.tsx'));
 const storySources = storyFiles.map((f) => readFileSync(path.join(src, f), 'utf8'));
 const manualExamples = JSON.parse(readFileSync(path.join(root, 'spec/examples.json'), 'utf8'));
 /** Up to 12 examples: literal-args stories first, then the hand-written ones from spec/examples.json. */

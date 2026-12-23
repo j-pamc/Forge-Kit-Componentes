@@ -301,7 +301,7 @@
       "type": "ReactNode | (string | string[])[]",
       "required": false,
       "default": null,
-      "description": "Command names, or groups of command names, in toolbar order; `false` hides it.\nA React node is still accepted as a custom toolbar slot."
+      "description": "Command names, or groups of command names, in toolbar order; `false` hides it. A React node is still accepted as a custom toolbar slot."
     },
     {
       "name": "minHeight",
@@ -357,7 +357,7 @@
       "type": "(file: File) => Promise<{ src: string; alt?: string; }>",
       "required": false,
       "default": null,
-      "description": "Persists an uploaded image and returns the durable URL to insert.\nWithout it, images use object URLs that only live while the editor is mounted."
+      "description": "Persists an uploaded image and returns the durable URL to insert. Without it, images use object URLs that only live while the editor is mounted."
     },
     {
       "name": "onSave",

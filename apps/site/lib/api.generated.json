@@ -8446,7 +8446,7 @@
         "type": "(value: string, details: ColorPickerDetails) => void",
         "required": false,
         "default": null,
-        "description": "Called when the colour changes. `value` is a lowercase #rrggbb (or #rrggbbaa) string by default;\nwith `valueFormat=\"active\"` it is the string of the active format, as shown. `details` carries the\ncolour in HEX, RGB and HSL."
+        "description": "Called when the colour changes. `value` is a lowercase #rrggbb (or #rrggbbaa) string by default; with `valueFormat=\"active\"` it is the string of the active format, as shown. `details` carries the colour in HEX, RGB and HSL."
       },
       {
         "name": "valueFormat",
@@ -10958,7 +10958,7 @@
         "type": "string | DateRange",
         "required": false,
         "default": null,
-        "description": "Selected ISO date or `null` (controlled).\nSelected range `{ start, end }` (controlled)."
+        "description": "Selected ISO date or `null` (controlled). Selected range `{ start, end }` (controlled)."
       },
       {
         "name": "defaultValue",
@@ -10966,7 +10966,7 @@
         "type": "string | DateRange",
         "required": false,
         "default": null,
-        "description": "Initial date when uncontrolled.\nInitial range when uncontrolled."
+        "description": "Initial date when uncontrolled. Initial range when uncontrolled."
       },
       {
         "name": "onChange",
@@ -10974,7 +10974,7 @@
         "type": "((date: ISODate | null) => void) | ((value: DateRange) => void)",
         "required": false,
         "default": null,
-        "description": "null = cleared.\nCalled with the new range."
+        "description": "null = cleared. Called with the new range."
       },
       {
         "name": "presets",
@@ -10982,7 +10982,7 @@
         "type": "DatePreset[] | DateRangePreset[]",
         "required": false,
         "default": null,
-        "description": "Shortcut buttons that set the date (e.g. Today, Next Monday).\nQuick ranges shown beside the calendar, with consumer-provided labels."
+        "description": "Shortcut buttons that set the date (e.g. Today, Next Monday). Quick ranges shown beside the calendar, with consumer-provided labels."
       },
       {
         "name": "color",
@@ -20206,7 +20206,7 @@
         "type": "(values: FormValues, helpers: FormHelpers) => void | Promise<void>",
         "required": false,
         "default": null,
-        "description": "SPA by principle: the submit is always preventDefault. May return a Promise.\nReceives the collected values and the form helpers."
+        "description": "SPA by principle: the submit is always preventDefault. May return a Promise. Receives the collected values and the form helpers."
       },
       {
         "name": "onReset",
@@ -31090,7 +31090,7 @@
         "type": "MenuTrigger",
         "required": false,
         "default": null,
-        "description": "What opens the menu. Omit it for the bare `role=\"menu\"` surface (Menubar and\nsubmenus); pass an element for the click/default mode; pass `\"contextmenu\"`\nto wrap an area opened by right-click, long-press or Shift+F10."
+        "description": "What opens the menu. Omit it for the bare `role=\"menu\"` surface (Menubar and submenus); pass an element for the click/default mode; pass `\"contextmenu\"` to wrap an area opened by right-click, long-press or Shift+F10."
       },
       {
         "name": "open",
@@ -35177,7 +35177,7 @@
         "type": "boolean",
         "required": false,
         "default": null,
-        "description": "The total is unknown (cursor paging): only Previous, the current page and Next are shown, and Next\nis enabled when `hasNext` is true. `total` is then only used as a lower bound and is not displayed."
+        "description": "The total is unknown (cursor paging): only Previous, the current page and Next are shown, and Next is enabled when `hasNext` is true. `total` is then only used as a lower bound and is not displayed."
       },
       {
         "name": "label",
@@ -38834,7 +38834,7 @@
         "type": "ReactNode | (string | string[])[]",
         "required": false,
         "default": null,
-        "description": "Command names, or groups of command names, in toolbar order; `false` hides it.\nA React node is still accepted as a custom toolbar slot."
+        "description": "Command names, or groups of command names, in toolbar order; `false` hides it. A React node is still accepted as a custom toolbar slot."
       },
       {
         "name": "minHeight",
@@ -38890,7 +38890,7 @@
         "type": "(file: File) => Promise<{ src: string; alt?: string; }>",
         "required": false,
         "default": null,
-        "description": "Persists an uploaded image and returns the durable URL to insert.\nWithout it, images use object URLs that only live while the editor is mounted."
+        "description": "Persists an uploaded image and returns the durable URL to insert. Without it, images use object URLs that only live while the editor is mounted."
       },
       {
         "name": "onSave",
@@ -41609,7 +41609,7 @@
         "type": "((value: string | undefined) => void) | ((value: string[]) => void)",
         "required": false,
         "default": null,
-        "description": "Receives the value (or the edited text in editable mode), not the event.\nReceives the next selected values, not the event."
+        "description": "Receives the value (or the edited text in editable mode), not the event. Receives the next selected values, not the event."
       },
       {
         "name": "fullWidth",
@@ -41633,7 +41633,7 @@
         "type": "string",
         "required": false,
         "default": null,
-        "description": "The search text of `editable` + `multiple` (where `value` holds the selected values).\nControlled equivalent of the text the user types in the trigger."
+        "description": "The search text of `editable` + `multiple` (where `value` holds the selected values). Controlled equivalent of the text the user types in the trigger."
       },
       {
         "name": "defaultSearchValue",
@@ -41713,7 +41713,7 @@
         "type": "boolean",
         "required": false,
         "default": null,
-        "description": "Shows a search field above the options. Defaults to true when there are more than 10 options.\nFiltering is accent-insensitive over label, description and keywords."
+        "description": "Shows a search field above the options. Defaults to true when there are more than 10 options. Filtering is accent-insensitive over label, description and keywords."
       },
       {
         "name": "editable",
@@ -41721,7 +41721,7 @@
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Turns the trigger into a text input (Combobox mode): local filtering, or a remote source\nthrough `onSearch`. With `multiple`, the input doubles as the chip entry field."
+        "description": "Turns the trigger into a text input (Combobox mode): local filtering, or a remote source through `onSearch`. With `multiple`, the input doubles as the chip entry field."
       },
       {
         "name": "creatable",
@@ -41745,7 +41745,7 @@
         "type": "boolean",
         "required": false,
         "default": null,
-        "description": "Closes the popup after a selection. Defaults to true in single mode and false in\nmultiple mode, where toggling rows keeps the list open."
+        "description": "Closes the popup after a selection. Defaults to true in single mode and false in multiple mode, where toggling rows keeps the list open."
       },
       {
         "name": "onSearch",

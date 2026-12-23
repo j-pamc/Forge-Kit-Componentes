@@ -255,7 +255,7 @@
       "type": "boolean",
       "required": false,
       "default": null,
-      "description": "The total is unknown (cursor paging): only Previous, the current page and Next are shown, and Next\nis enabled when `hasNext` is true. `total` is then only used as a lower bound and is not displayed."
+      "description": "The total is unknown (cursor paging): only Previous, the current page and Next are shown, and Next is enabled when `hasNext` is true. `total` is then only used as a lower bound and is not displayed."
     },
     {
       "name": "label",

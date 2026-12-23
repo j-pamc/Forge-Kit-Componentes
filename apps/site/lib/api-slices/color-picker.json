@@ -398,7 +398,7 @@
       "type": "(value: string, details: ColorPickerDetails) => void",
       "required": false,
       "default": null,
-      "description": "Called when the colour changes. `value` is a lowercase #rrggbb (or #rrggbbaa) string by default;\nwith `valueFormat=\"active\"` it is the string of the active format, as shown. `details` carries the\ncolour in HEX, RGB and HSL."
+      "description": "Called when the colour changes. `value` is a lowercase #rrggbb (or #rrggbbaa) string by default; with `valueFormat=\"active\"` it is the string of the active format, as shown. `details` carries the colour in HEX, RGB and HSL."
     },
     {
       "name": "valueFormat",
