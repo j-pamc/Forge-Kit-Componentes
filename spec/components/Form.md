@@ -1,7 +1,7 @@
 # Spec: Form and FieldGroup
 
 - Tier: A (Core) · configKey: `components.defaults.Form`
-- Spec source: SPA: never navigate (ADR-0004)
+- Spec source: SPA: never navigate
 - Status: approved for implementation (2026-11-07)
 - Contracts: `packages/react/src/Form/component.json` and `packages/react/src/FieldGroup/component.json`
 
@@ -63,7 +63,7 @@ It registers the current value (read through a ref) for submit, allows `defaultV
 
 ## 4. Behavior
 
-1. **Submission always calls `preventDefault`** — SPA by principle: no submit reloads the page (ADR-0004, rule 3).
+1. **Submission always calls `preventDefault`** — SPA by principle: no submit reloads the page.
 2. **Values are collected on submit** (see section 3) and passed to `validate(values)` and `onSubmit(values, helpers)`. The old `onSubmit()` shape remains valid: extra arguments are ignored by a zero-argument handler.
 3. **`validate(values)`** returns `{ [name]: message }`. Non-empty messages mark the matching FormField/custom field invalid, block the submit, open the summary and focus the first invalid field. Returning nothing clears previous validation errors.
 4. **With registered errors** (FormField fields with `error`, or errors set by `validate`/`setError`): `onSubmit` does **not** run; focus goes to the first invalid field; the summary appears (`role=alert`, focusable), with links that focus the field.

@@ -18,7 +18,7 @@ Root provider: theme mode, config, texts and the shortcut engine.
 1. After mount it writes `data-mode` on `<html>` (the resolved light or dark; `system` follows `prefers-color-scheme`) and the `fkc-mode` cookie (path `/`, one year, `samesite=lax`).
 2. It creates the shortcut engine from `config.shortcuts` (profile, conflict strategy, sequence timeout, disabled, overrides) and attaches it to `window`.
 3. Components read texts through `useForgeKC()`; a text prop wins over a context text, which wins over the built-in default.
-4. It never navigates: the app stays a single page (ADR-0004).
+4. It never navigates: the app stays a single page.
 5. With `mode="system"` the provider follows `prefers-color-scheme` while mounted (the listener is removed on unmount), and `manageTheme` is part of the context value.
 
 ## 4. A11y

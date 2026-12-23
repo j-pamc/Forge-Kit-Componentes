@@ -27,7 +27,7 @@ const mockWidth = (width: number) => {
 };
 
 describe('Gantt — entry', () => {
-  it('lives in the planning entry and no longer in the main entry (ADR-0006)', () => {
+  it('lives in the planning entry and no longer in the main entry', () => {
     expect(typeof Gantt).toBe('object');
     expect((main as Record<string, unknown>).Gantt).toBeUndefined();
   });

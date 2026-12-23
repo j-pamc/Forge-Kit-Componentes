@@ -39,7 +39,7 @@ export interface ButtonProps
   fullWidth?: boolean;
   /** Native button type; `button` by default so it never submits a form by accident. */
   type?: 'button' | 'submit' | 'reset';
-  /** Renders the single child with merged props (router Link, ADR-0004). */
+  /** Renders the single child with merged props (router Link). */
   asChild?: boolean;
   /** Recorded shortcut, e.g. `Mod+K`: shown with Kbd and registered with the shortcut engine. */
   shortcut?: string;

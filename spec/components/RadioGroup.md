@@ -39,7 +39,7 @@ Parts: `root`, `legend`, `option`, `field`, `mark`, `label`, `error`. Attributes
 
 ## 4. Behavior and keyboard
 
-1. **Native by principle** (platform first, ADR-0001): `type=radio` inputs with a shared `name` — the browser gives a single Tab stop for the group, arrows move **and** select (including RTL), with no code of ours. No roving focus reimplemented.
+1. **Native by principle** (platform first): `type=radio` inputs with a shared `name` — the browser gives a single Tab stop for the group, arrows move **and** select (including RTL), with no code of ours. No roving focus reimplemented.
 2. `checked` controls the selection; clicking an option emits `onChange(value)`.
 3. `disabled` on the group (disabled fieldset) disables everything; `disabled` on an option disables only that one.
 4. `error` → `aria-invalid` on the fieldset + `data-fkc-invalid` + linked `error` part (the radiogroup announces the group).

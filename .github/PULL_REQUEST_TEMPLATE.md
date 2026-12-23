@@ -25,5 +25,5 @@
 
 ## House rules
 
-- [ ] Commits signed off (`git commit -s`, DCO) with no third-party or tooling mentions in the message
+- [ ] Commits with no third-party or tooling mentions in the message
 - [ ] No tooling files, caches or build output committed

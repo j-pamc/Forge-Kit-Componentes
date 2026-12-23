@@ -14,7 +14,7 @@ const EVENT = 'fkc-framework';
 
 /**
  * The selected framework. The first render is always React (server and client match); an effect then reads
- * `?fw=` and, failing that, the cookie. Changing it rewrites the URL without navigating (ADR-0004, ADR-0009).
+ * `?fw=` and, failing that, the cookie. Changing it rewrites the URL without navigating.
  */
 export function useFramework(): [Framework, (next: Framework) => void] {
   const [framework, setFramework] = useState<Framework>(defaultFramework);

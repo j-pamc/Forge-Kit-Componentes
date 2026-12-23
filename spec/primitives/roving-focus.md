@@ -3,7 +3,7 @@
 - Primitive: P5 (file 01, section 2) · Package: `@forgekc/behaviors`
 - Spec source: W3C ARIA APG — *Keyboard Interface* (roving tabindex), WAI-ARIA practices for toolbars/tabs/radio groups
 - Status: approved for implementation (2026-11-08)
-- Consumers: Tabs (T6.11), Toolbar (B17), segmented controls; native radios/checkboxes deliberately do NOT use it (platform-first, ADR-0001)
+- Consumers: Tabs (T6.11), Toolbar (B17), segmented controls; native radios/checkboxes deliberately do NOT use it (platform-first)
 
 ## 1. Purpose
 

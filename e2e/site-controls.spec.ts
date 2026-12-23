@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-/** W1 — version, system and language controls of the site header (ADR-0009). */
+/** W1 — version, system and language controls of the site header. */
 
 const SITE = 'http://localhost:3200';
 

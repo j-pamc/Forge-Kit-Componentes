@@ -42,13 +42,13 @@
   "specSources": [
     "APG: date picker dialog pattern",
     "File 05 A9: typeable segments and popover calendar",
-    "ADR-0003: ISO dates, Intl, visible error"
+    "ISO dates, Intl, visible error"
   ],
   "spec": "spec/components/DatePicker.md",
   "provenance": {
     "authors": ["j-pamc"],
     "date": "2026-11-08",
-    "declaration": "No third-party source code consulted or copied; implemented from the APG date picker dialog pattern description and ADR-0003",
+    "declaration": "No third-party source code consulted or copied; implemented from the APG date picker dialog pattern description",
     "referencesConsulted": [
       "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/date-picker-dialog/",
       "https://www.ecma-international.org/ecma-402/"

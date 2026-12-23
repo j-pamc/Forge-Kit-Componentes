@@ -61,7 +61,7 @@ function shortcutOptions(config?: Record<string, unknown>): ShortcutEngineOption
 /**
  * Root provider: theme (data-mode on the html + fkc-mode cookie, no flash in SPA),
  * config, texts, the shortcut engine and the single delegated TooltipLayer.
- * No navigation — SPA principle (ADR-0004, rule 4).
+ * No navigation — SPA principle.
  */
 export function ForgeKCProvider({
   mode = 'system',

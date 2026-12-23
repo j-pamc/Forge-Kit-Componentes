@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * SPA invariant — ADR-0004, rule 3: no internal navigation reloads the document.
+ * SPA invariant — no internal navigation reloads the document.
  * Persistent count in sessionStorage (survives reloads — a real reload would be counted).
  */
 async function armReloadCounter(page: Page) {

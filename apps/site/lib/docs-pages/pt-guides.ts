@@ -168,8 +168,8 @@ export const ptGuides: DocsPageDef[] = [
     sections: [
       {
         id: 'license',
-        title: 'Licença e assinatura',
-        body: 'O projeto usa a licença MIT. As contribuições usam o Developer Certificate of Origin: não há CLA e cada commit leva uma linha Signed-off-by, adicionada com git commit -s. Um pull request sem essa linha falha na CI.'
+        title: 'Licença',
+        body: 'O projeto usa a licença MIT. Ao abrir um pull request aceita que a sua contribuição use a mesma licença e declara que tem o direito de a submeter. Não há CLA nem linha de assinatura nos commits.'
       },
       {
         id: 'clean-room',
@@ -181,7 +181,6 @@ export const ptGuides: DocsPageDef[] = [
         title: 'Checklist do pull request',
         body: 'Antes de pedir revisão, confirme que a especificação foi criada ou aprovada, que o bloco de proveniência está completo, que o typecheck e os testes passam e que os orçamentos de tamanho continuam verdes.',
         bullets: [
-          'Signed-off-by presente.',
           'Um componente ou uma primitiva por pull request.',
           'Sem dependência de runtime nova.',
           'Testes de unidade, teclado, ARIA com axe e os casos end-to-end partilhados.',

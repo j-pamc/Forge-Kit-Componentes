@@ -35,7 +35,7 @@ const view = () => {
 };
 
 describe('Diagram — entry', () => {
-  it('lives in the diagrams entry and no longer in the main entry (ADR-0006)', () => {
+  it('lives in the diagrams entry and no longer in the main entry', () => {
     expect(typeof Diagram).toBe('object');
     for (const name of ['Diagram', 'Pipeline']) {
       expect((main as Record<string, unknown>)[name]).toBeUndefined();

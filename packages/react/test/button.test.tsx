@@ -155,7 +155,7 @@ describe('Button — iconOnly and dev errors (file 04, section 6)', () => {
   });
 });
 
-describe('Button — asChild (spec section 3; SPA navigation via Link, ADR-0004)', () => {
+describe('Button — asChild (spec section 3; SPA navigation via Link)', () => {
   it('renders the child with merged props (href and classes)', () => {
     render(
       <Button asChild>

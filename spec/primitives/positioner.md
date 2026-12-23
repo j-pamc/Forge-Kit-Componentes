@@ -1,7 +1,7 @@
 # Spec: Positioner (primitive P7)
 
 - Primitive: P7 (file 01, section 2) · Package: `@forgekc/behaviors`
-- **Spec source: DOM geometry — our original implementation** (ADR-0001: the Positioner is the contracted fallback even with native anchor positioning; no code from positioning libraries is consulted)
+- **Spec source: DOM geometry — our original implementation** (the Positioner is the contracted fallback even with native anchor positioning; no code from positioning libraries is consulted)
 - Status: approved for implementation (2026-11-07)
 - Consumers: Select, Combobox, DatePicker, Popover, Tooltip, DropdownMenu, ContextMenu (T6.5+)
 

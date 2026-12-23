@@ -2,7 +2,7 @@
  * P8 — after `next build`: the prerendered HTML of every localized route gets the right <html lang>.
  *
  * The site keeps ONE root layout so that switching language is a client-side navigation (no reload,
- * ADR-0004). A single root layout renders `lang="en"` into all static HTML, so first paint, crawlers and
+ * SPA by principle). A single root layout renders `lang="en"` into all static HTML, so first paint, crawlers and
  * screen readers saw the wrong language on /pt-AO. This step rewrites the attribute in the
  * generated files (the client script in layout.tsx keeps it right during SPA navigation).
  */

@@ -7,7 +7,7 @@ import { useSiteChrome } from '@/lib/site-chrome-context';
 
 type Mode = 'light' | 'dark';
 
-/** Theme toggle = local attribute + cookie, no navigation (ADR-0004). */
+/** Theme toggle = local attribute + cookie, no navigation. */
 export function ThemeToggle({ locale }: { locale: Locale }) {
   const t = useSiteChrome().t.theme;
   const [mode, setMode] = useState<Mode>('light');

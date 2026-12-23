@@ -11,7 +11,7 @@ export interface ApiProp {
 }
 
 export interface ComponentApi {
-  /** Where it is imported from: the main entry or a subpath entry (ADR-0006). */
+  /** Where it is imported from: the main entry or a subpath entry. */
   entry: string;
   /** Real classes, data attributes and tokens found in the component stylesheet. */
   css: { file: string; classes: string[]; tokens: string[]; attributes: string[] } | null;

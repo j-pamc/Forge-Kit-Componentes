@@ -66,7 +66,7 @@ const exportPattern = new RegExp(String.raw`export \{[^}]*\b${name}\b[^}]*\} fro
 const entryFiles = existsSync(path.join(root, 'packages/react/src/entries'))
   ? readdirSync(path.join(root, 'packages/react/src/entries')).map((file) => `packages/react/src/entries/${file}`)
   : [];
-// A component is exported from the main entry or from a subpath entry (ADR-0006).
+// A component is exported from the main entry or from a subpath entry.
 if (
   declaresComponent &&
   !['packages/react/src/index.ts', ...entryFiles].some((file) => exportPattern.test(read(file)))

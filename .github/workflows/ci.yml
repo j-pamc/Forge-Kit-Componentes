@@ -91,7 +91,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install ScanCode (ADR-0005)
+      - name: Install ScanCode
         run: pip install "scancode-toolkit==32.5.0" "pluggy<1.6"
 
       - name: "T1.5 - scan the changed source files"

@@ -8,7 +8,7 @@ import {
   searchWithFramework
 } from '../lib/frameworks';
 
-describe('framework selector (ADR-0009)', () => {
+describe('framework selector', () => {
   it('only React is stable; Angular and Blazor say they are under construction', () => {
     expect(frameworkStatus).toEqual({ react: 'stable', angular: 'building', blazor: 'building' });
     expect(defaultFramework).toBe('react');

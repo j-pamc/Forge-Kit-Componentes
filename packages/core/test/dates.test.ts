@@ -1,6 +1,6 @@
 /**
  * Spec tests — date kit (spec/core/date-kit.md), data-driven from
- * spec/test-vectors/dates.json (ADR-0003 test vectors).
+ * spec/test-vectors/dates.json.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';

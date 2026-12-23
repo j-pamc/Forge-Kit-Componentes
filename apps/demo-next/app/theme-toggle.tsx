@@ -6,7 +6,7 @@ type Mode = 'light' | 'dark';
 
 /**
  * Theme toggle = local attribute write + cookie (file 02, section 4).
- * No navigation, no reload — SPA principle (ADR-0004, rule 4).
+ * No navigation, no reload — SPA principle.
  */
 export function ThemeToggle() {
   const [mode, setMode] = useState<Mode>('light');

@@ -26,7 +26,7 @@ const ROWS = [
 const BASE = { title: 'Tasks per week', data: ROWS, x: 'week', y: 'done' } as const;
 
 describe('Charts — entry and shape of the API', () => {
-  it('lives in the charts entry and no longer in the main entry (ADR-0006)', () => {
+  it('lives in the charts entry and no longer in the main entry', () => {
     expect(typeof Charts).toBe('object');
     expect((main as Record<string, unknown>).Charts).toBeUndefined();
     expect((main as Record<string, unknown>).Sparkline).toBeUndefined();

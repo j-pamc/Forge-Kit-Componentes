@@ -4,7 +4,7 @@
 - Spec source: WAI-ARIA labelled group of images with accessible names; WCAG 1.4.1 use of colour; WCAG 1.1.1 text alternative
 - Status: rebuilt for the visual lot, V1 (2026-11-17); replaces the approved flat API of 2026-11-14 (the API may break, nothing is published yet)
 - Contract: `packages/react/src/Charts/component.json`
-- Entry: `@forgekc/react/charts` (ADR-0006), no longer exported from `@forgekc/react`
+- Entry: `@forgekc/react/charts`, no longer exported from `@forgekc/react`
 - Primitives: Scale (P17): `niceTicks`, `linearScale`, `lttb` from `@forgekc/behaviors`
 
 ## 1. Purpose

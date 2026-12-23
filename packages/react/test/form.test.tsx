@@ -24,7 +24,7 @@ const formWithErrors = (onSubmit: () => void) =>
     </Form>
   );
 
-describe('Form — SPA submission (ADR-0004: never navigates)', () => {
+describe('Form — SPA submission (never navigates)', () => {
   it('always preventDefault and calls onSubmit when there are no errors', () => {
     const onSubmit = vi.fn();
     render(

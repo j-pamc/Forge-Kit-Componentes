@@ -91,7 +91,7 @@ describe('DatePicker inline calendar (spec sections 2-4)', () => {
     expect(dayOf(container, '2026-11-01')!.hasAttribute('data-fkc-outside')).toBe(false);
   });
 
-  describe('keyboard (spec rule 4, ADR-0003)', () => {
+  describe('keyboard (spec rule 4)', () => {
     it('arrows move by day and by week', () => {
       const { container } = render(
         <DatePicker inline today={T.today} value="2026-11-04" defaultMonth="2026-11-01" />

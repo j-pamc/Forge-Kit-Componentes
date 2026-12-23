@@ -1,5 +1,5 @@
 /**
- * T1.5 — license/snippet scan over the changed source files (ScanCode, ADR-0005).
+ * T1.5 — license/snippet scan over the changed source files (ScanCode).
  *
  * Usage:
  *   node scripts/snippet-scan.mjs --from-git origin/main
@@ -61,7 +61,7 @@ function main() {
       stdio: 'pipe'
     });
   } catch (error) {
-    console.error('[snippets] ScanCode failed. Is it installed (ADR-0005)?');
+    console.error('[snippets] ScanCode failed. Is it installed?');
     console.error(String(error.stderr ?? error.message).slice(0, 2000));
     process.exitCode = 1;
     return;

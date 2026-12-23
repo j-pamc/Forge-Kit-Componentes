@@ -36,7 +36,7 @@ function Demo() {
   );
 }
 
-/** An empty form; submitting is always prevented (SPA principle, ADR-0004). */
+/** An empty form; submitting is always prevented (SPA principle). */
 export const Default: Story = { args: { children: 'Project details for Apollo.' } };
 
 /** Values written into named controls by `name` on mount. */

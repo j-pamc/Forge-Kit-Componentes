@@ -3,7 +3,7 @@
 - Tier: A (Núcleo) · configKey: `components.defaults.Kanban`
 - Spec source: WAI-ARIA region/section semantics; WCAG 2.1.1 (keyboard), 2.5.7 (dragging movements) and 1.4.1 (use of color)
 - Status: rebuilt for the visual lot, V2 (2026-11-17); the first rules are the approved contract of 2026-11-14, rules 7 to 13 are new
-- Entry: `@forgekc/react/planning` (ADR-0006), no longer exported from `@forgekc/react`
+- Entry: `@forgekc/react/planning`, no longer exported from `@forgekc/react`
 - Primitives: DragSession (P11) from `@forgekc/behaviors`
 - Contract: `packages/react/src/Kanban/component.json`
 

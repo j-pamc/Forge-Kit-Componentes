@@ -1,5 +1,5 @@
 /**
- * Entry @forgekc/react/diagrams (ADR-0006): the diagram core and the components built on it, kept out of the
+ * Entry @forgekc/react/diagrams: the diagram core and the components built on it, kept out of the
  * main entry because most pages never draw a diagram.
  */
 export { Diagram } from '../Diagram';

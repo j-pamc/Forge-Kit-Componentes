@@ -30,7 +30,7 @@ import { firstDayOfWeekFor } from './date-field';
 import { useComponentShortcuts, type ComponentShortcutsProp } from './shared/shortcuts';
 
 export interface CalendarGridProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** Selected day (civil ISO date, ADR-0003), or the range start in range mode. */
+  /** Selected day (civil ISO date), or the range start in range mode. */
   value?: ISODate | null;
   /** Range end; when set the grid renders a range selection. */
   rangeEnd?: ISODate | null;

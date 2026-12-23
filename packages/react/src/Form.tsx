@@ -69,7 +69,7 @@ export function useFormContext(): FormContextValue | null {
 
 export interface FormProps extends PartsProps<FormPart> {
   /**
-   * SPA by principle: the submit is always preventDefault (ADR-0004). May return a Promise.
+   * SPA by principle: the submit is always preventDefault. May return a Promise.
    * Receives the collected values and the form helpers.
    */
   onSubmit?: (values: FormValues, helpers: FormHelpers) => void | Promise<void>;

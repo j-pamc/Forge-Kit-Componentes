@@ -1,6 +1,6 @@
 # ForgeKC — Forge Kit Components
 
-Design system with **one look and three implementations** (React, then Angular, then Blazor), written from scratch: no runtime dependencies, clean-room, single-file configuration validated by a schema.
+Design system with **one look and three implementations** (React, then Angular, then Blazor), written from scratch: no runtime dependencies, clean-room, one provider for the configuration.
 
 > Status: under development. Documentation lives on the site (`apps/site`).
 
@@ -9,7 +9,7 @@ Design system with **one look and three implementations** (React, then Angular, 
 | Document  | Content  |
 | --- | --- |
 | [`legal/clean-room.md`](legal/clean-room.md) | Code provenance rules — required to contribute |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | DCO, PR checklist, ADRs |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | License, clean-room rules, PR checklist |
 
 ## Repository
 
@@ -34,7 +34,7 @@ pnpm build        # turbo build: tokens → styles → packages → apps
 pnpm test         # turbo unit tests (executable specs)
 pnpm test:e2e     # builds both Next apps, then Playwright (SPA, keyboard, axe)
 pnpm test:dotnet  # xUnit date vectors
-pnpm check:budget # gzip budgets: DataTable (50 KB), the charts entry (12 KB) and the planning entry (18.5 KB), the diagrams entry (16 KB) and the flow-editor entry (22 KB)
+pnpm check:budget # gzip budgets: DataTable (50 KB), the charts entry (12 KB) and the planning entry (30 KB), the diagrams entry (16 KB) and the flow-editor entry (22 KB)
 pnpm storybook    # component catalogue at http://localhost:6006
 pnpm audit:stories# axe over every built story (run build-storybook first)
 pnpm dev          # builds the packages, starts the demo at http://localhost:3000

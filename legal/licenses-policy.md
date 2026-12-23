@@ -3,7 +3,7 @@
 Status: **approved by the project owner (2026-11-09)**.
 Project: Forge Kit Components (ForgeKC).
 Project license: **MIT** (already in `LICENSE`).
-Contributions: **DCO with `Signed-off-by`**, no CLA — decided and documented in `CONTRIBUTING.md` (T0.2 done, 2026-11-07).
+Contributions: under the MIT, no CLA and no sign-off for now — documented in `CONTRIBUTING.md` (2026-12-23). A DCO returns when there are outside contributors.
 
 > This is compliance engineering, not legal advice. Legal review (T0.11) precedes the first release.
 

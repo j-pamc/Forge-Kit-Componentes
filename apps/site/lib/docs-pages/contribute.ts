@@ -8,9 +8,9 @@ export const page: DocsPageDef = {
   sections: [
     {
       id: 'license',
-      title: 'License and sign-off',
-      body: 'The project is MIT licensed. Contributions use the Developer Certificate of Origin: no CLA, and every commit carries a Signed-off-by line, added with git commit -s. A pull request without it fails in CI.',
-      code: 'git commit -s -m "feat(button): add loading state"'
+      title: 'License',
+      body: 'The project is MIT licensed. By opening a pull request you agree that your contribution uses the same license and that you have the right to submit it. There is no CLA and no sign-off line.',
+      code: 'git commit -m "feat(button): add loading state"'
     },
     {
       id: 'clean-room',
@@ -27,11 +27,10 @@ export const page: DocsPageDef = {
       id: 'checklist',
       title: 'Pull request checklist',
       bullets: [
-        'Signed-off-by is present.',
         'The spec was created or approved before the code, in that order of commits.',
         'The provenance block of the component.json and the spec is complete.',
         'The definition of done is met: tests, accessibility checks and size budgets all pass.',
-        'Conformance is green (forgekc doctor --components) and the snippet scan finds nothing.',
+        'pnpm test, pnpm lint and pnpm check:generated pass, and the snippet scan in CI finds nothing.',
         'No new runtime dependency.',
         'Tests cover unit behaviour, keyboard, ARIA with axe and the shared end-to-end cases.',
         'No loose strings; only tokens and CSS logical properties (the lint checks it).'

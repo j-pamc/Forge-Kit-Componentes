@@ -40,7 +40,7 @@ for (const m of index.matchAll(/export\s*\{([^}]*)\}\s*from/g)) {
   }
 }
 
-/** Subpath entries (ADR-0006): src/entries/<name>.ts is published as @forgekc/react/<name>. */
+/** Subpath entries: src/entries/<name>.ts is published as @forgekc/react/<name>. */
 const entryOf = new Map();
 const entriesDir = path.join(src, 'entries');
 if (existsSync(entriesDir)) {

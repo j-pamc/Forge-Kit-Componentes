@@ -4,7 +4,7 @@
 - Spec source: WAI-ARIA labelled group with named focusable children; WCAG 1.1.1 (text alternative), 1.4.1 (use of colour), 2.1.1 (keyboard), 2.5.7 (no path-based gesture needed) and 1.4.10 (reflow)
 - Status: approved for implementation (2026-11-17)
 - Contract: `packages/react/src/Diagram/component.json`
-- Entry: `@forgekc/react/diagrams` (ADR-0006)
+- Entry: `@forgekc/react/diagrams`
 - Primitives: GraphLayout (P19) and PanZoom (P18) from `@forgekc/behaviors`
 - Consumers: OrgChart, MindMap and Pipeline (this lot); Flowchart and BPMN (V4)
 

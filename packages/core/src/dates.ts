@@ -1,9 +1,9 @@
 /**
- * Gregorian civil-date kit — pure functions, no date library (ADR-0003).
+ * Gregorian civil-date kit — pure functions, no date library.
  * Spec: spec/core/date-kit.md · Vectors: spec/test-vectors/dates.json
  *
  * Identity is always the ISO 8601 day string ("YYYY-MM-DD"), never a
- * timestamp and never a local `Date` (ADR-0003 implementation rule 4).
+ * timestamp and never a local `Date`.
  */
 
 export type ISODate = string;
@@ -191,7 +191,7 @@ function formatterFor(locale: string | undefined, options: Intl.DateTimeFormatOp
 }
 
 /**
- * Formatting via Intl (ADR-0003 rule 3) with `timeZone: 'UTC'` pinned so the
+ * Formatting via Intl with `timeZone: 'UTC'` pinned so the
  * civil day never shifts with the host timezone (spec rule 15).
  */
 export function formatISODateIntl(

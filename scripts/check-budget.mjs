@@ -12,16 +12,16 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DATA_TABLE_BUDGET_BYTES = 50 * 1024;
-/** The @forgekc/react/charts entry (ADR-0006): Charts with Button. */
+/** The @forgekc/react/charts entry: Charts with Button. */
 export const CHARTS_BUDGET_BYTES = 12 * 1024;
 /**
- * The @forgekc/react/planning entry (ADR-0006): Kanban and Gantt with DropdownMenu, Popover,
+ * The @forgekc/react/planning entry: Kanban and Gantt with DropdownMenu, Popover,
  * Resizable and the Select used to pick a dependency target in the task details.
  */
 export const PLANNING_BUDGET_BYTES = 30 * 1024;
-/** The @forgekc/react/diagrams entry (ADR-0006): Diagram, Hierarchy, Flow and Pipeline. */
+/** The @forgekc/react/diagrams entry: Diagram, Hierarchy, Flow and Pipeline. */
 export const DIAGRAMS_BUDGET_BYTES = 16 * 1024;
-/** The @forgekc/react/flow-editor entry (ADR-0006): the Flow editor view with the Diagram, Input and Select it uses. */
+/** The @forgekc/react/flow-editor entry: the Flow editor view with the Diagram, Input and Select it uses. */
 export const FLOW_EDITOR_BUDGET_BYTES = 22 * 1024;
 const EXTERNAL = [
   'react',

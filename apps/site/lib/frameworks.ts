@@ -1,5 +1,5 @@
 /**
- * Framework ("system") selector of the site (ADR-0009).
+ * Framework ("system") selector of the site.
  *
  * Only React is published. Angular and Blazor are listed with their honest state, and choosing one never
  * changes the code shown: it only adds a notice, so a visitor is never told something exists that does not.

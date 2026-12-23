@@ -1,14 +1,14 @@
 # Spec: DatePicker
 
 - Tier: A (Núcleo) · configKey: `components.defaults.DatePicker`
-- Spec source: APG Date Picker Dialog; ADR-0003 (ISO dates, `Intl`, visible error on invalid input)
+- Spec source: APG Date Picker Dialog (ISO dates, `Intl`, visible error on invalid input)
 - Status: approved for implementation (2026-11-08)
 - Contract: `packages/react/src/DatePicker/component.json`
 - Composes: the internal `CalendarGrid` + `Popover`/`@forgekc/behaviors` Positioner + `@forgekc/core` date kit
 
 ## 1. Purpose
 
-Date field for forms: three typeable segments (day, month, year) in the **locale's numeric order**, plus a calendar in a popover. Identity is always the civil ISO day (ADR-0003).
+Date field for forms: three typeable segments (day, month, year) in the **locale's numeric order**, plus a calendar in a popover. Identity is always the civil ISO day.
 
 ## 2. Structure DOM
 
@@ -45,7 +45,7 @@ Attributes: `data-fkc-part` (`day|month|year`), `data-fkc-open`, `data-fkc-inval
 
 ## 4. Behaviour (testable rules)
 
-1. **Segments are strict:** digits only, capped (day/month 2, year 4); a year with fewer than 4 digits never completes. **Invalid input is never silently self-corrected** (ADR-0003): the offending segments get `aria-invalid="true"` + the root gets `data-fkc-invalid`, `onChange` is not called.
+1. **Segments are strict:** digits only, capped (day/month 2, year 4); a year with fewer than 4 digits never completes. **Invalid input is never silently self-corrected**: the offending segments get `aria-invalid="true"` + the root gets `data-fkc-invalid`, `onChange` is not called.
 2. **Auto-advance:** 2 digits typed in day/month and the value in range → focus moves to the next segment; `Backspace` on an empty segment → previous segment; a full valid date (4-digit year) commits on the fly.
 3. **Commit points:** `Enter` (any segment) or completing the last segment → if valid: `onChange(iso)`, segments normalised (zero-padded), error cleared. Empty date + `Enter` → `onChange(null)`.
 4. **`Escape`** on the segments reverts them to the last committed value (the explicit undo of a bad edit).
@@ -73,7 +73,7 @@ Locale order (en = MDY, pt-AO = DMY) + separators; segment labels from context; 
 {
   "authors": ["j-pamc"],
   "date": "2026-11-08",
-  "declaration": "No third-party source code consulted or copied; implemented from the APG date picker dialog pattern description and ADR-0003",
+  "declaration": "No third-party source code consulted or copied; implemented from the APG date picker dialog pattern description",
   "referencesConsulted": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/date-picker-dialog/",
     "https://www.ecma-international.org/ecma-402/"

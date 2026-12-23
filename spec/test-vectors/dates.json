@@ -1,5 +1,5 @@
 {
-  "$comment": "Gregorian civil-date test vectors (ADR-0003). Generated from V8 Date in UTC as an independent reference; consumed by packages/core/test/dates.test.ts (Vitest) and the future xUnit suite (T8).",
+  "$comment": "Gregorian civil-date test vectors. Generated from V8 Date in UTC as an independent reference; consumed by packages/core/test/dates.test.ts (Vitest) and the future xUnit suite (T8).",
   "leapYears": [
     {
       "year": 1900,

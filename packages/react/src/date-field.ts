@@ -52,7 +52,7 @@ export function segmentsFrom(value: ISODate | null | undefined): Segments {
   return { day: day!, month: month!, year: year! };
 }
 
-/** Strict assembly: complete + real calendar date, never self-corrected (ADR-0003). */
+/** Strict assembly: complete + real calendar date, never self-corrected. */
 export function assemble(segments: Segments): ISODate | null {
   const { day, month, year } = segments;
   if (!day || !month || !year) return null;
